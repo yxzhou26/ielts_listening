@@ -1,0 +1,29477 @@
+(function (root) {
+  'use strict';
+
+  const CHAPTER_GROUPS = [
+    {
+      id: 'ch5',
+      title: '第 5 章 · 吞音连读混合训练',
+      badge: '5.0→8.0 核心突破',
+      priority: 1,
+      desc: '专攻连读、弱读与吞音短语，解决“看着认识但听不出来”的问题',
+      match: function (k) { return k.indexOf('5.') === 0; }
+    },
+    {
+      id: 'ch3',
+      title: '第 3 章 · 特别名词',
+      badge: 'Part 1 & 4 填空主阵地',
+      priority: 1,
+      desc: '高频学术与生活名词，重点攻克单复数与拼写细节',
+      match: function (k) { return k.indexOf('3.') === 0; }
+    },
+    {
+      id: 'ch4',
+      title: '第 4 章 · 形容词与副词',
+      badge: '态度与修饰高频词',
+      priority: 2,
+      desc: '高频修饰词与情感态度词，听写兼顾阅读同义替换',
+      match: function (k) { return k.indexOf('4.') === 0; }
+    },
+    {
+      id: 'ch11',
+      title: '第 11 章 · 真题综合高频词',
+      badge: '考场全真词池',
+      priority: 3,
+      desc: '剑桥真题高频复现词库，适合后半程全面查漏补缺',
+      match: function (k) { return k.indexOf('11.') === 0; }
+    }
+  ];
+
+  const VOCAB = {
+  "3.2": [
+    {
+      "w": "bananas",
+      "p": "bəˈnɑːnəz",
+      "m": "香蕉"
+    },
+    {
+      "w": "insurance",
+      "p": "ɪnˈʃʊərəns",
+      "m": "保险"
+    },
+    {
+      "w": "town",
+      "p": "taʊn",
+      "m": "城镇"
+    },
+    {
+      "w": "hostel",
+      "p": "ˈhɒstl̩",
+      "m": "青年旅社"
+    },
+    {
+      "w": "qualifications",
+      "p": "ˌkwɒlɪfɪˈkeɪʃn̩z",
+      "m": "资格"
+    },
+    {
+      "w": "accommodation",
+      "p": "əˌkɒməˈdeɪʃn̩",
+      "m": "住宿"
+    },
+    {
+      "w": "photography",
+      "p": "fəˈtɒɡrəfi",
+      "m": "摄影"
+    },
+    {
+      "w": "photograph",
+      "p": "ˈfəʊtəɡrɑːf",
+      "m": "照片"
+    },
+    {
+      "w": "venue",
+      "p": "ˈvenjuː",
+      "m": "会场"
+    },
+    {
+      "w": "tutorial",
+      "p": "tjuːˈtɔːrɪəl",
+      "m": "教程"
+    },
+    {
+      "w": "website",
+      "p": "ˈwebsaɪt",
+      "m": "网站"
+    },
+    {
+      "w": "statistics",
+      "p": "stəˈtɪstɪks",
+      "m": "统计"
+    },
+    {
+      "w": "metallurgy",
+      "p": "mɪˈtælədʒi",
+      "m": "冶金"
+    },
+    {
+      "w": "citizens",
+      "p": "ˈsɪtɪzənz",
+      "m": "公民"
+    },
+    {
+      "w": "rubbish",
+      "p": "ˈrʌbɪʃ",
+      "m": "垃圾"
+    },
+    {
+      "w": "drawbacks",
+      "p": "ˈdrɔːbæks",
+      "m": "缺点"
+    },
+    {
+      "w": "stress",
+      "p": "stres",
+      "m": "压力"
+    },
+    {
+      "w": "diving",
+      "p": "ˈdaɪvɪŋ",
+      "m": "潜水"
+    },
+    {
+      "w": "organization",
+      "p": "ˌɔːɡənaɪˈzeɪʃn̩",
+      "m": "组织"
+    },
+    {
+      "w": "proposal",
+      "p": "prəˈpəʊzl̩",
+      "m": "建议，论文开题报告"
+    },
+    {
+      "w": "performance",
+      "p": "pəˈfɔːməns",
+      "m": "表现"
+    },
+    {
+      "w": "fair",
+      "p": "feə",
+      "m": "公平"
+    },
+    {
+      "w": "diploma",
+      "p": "dɪˈpləʊmə",
+      "m": "文凭，毕业证"
+    },
+    {
+      "w": "biology",
+      "p": "baɪˈɒlədʒi",
+      "m": "生物学"
+    },
+    {
+      "w": "operation",
+      "p": "ˌɒpəˈreɪʃn̩",
+      "m": "操作"
+    },
+    {
+      "w": "reputation",
+      "p": "ˌrepjʊˈteɪʃn̩",
+      "m": "声誉"
+    },
+    {
+      "w": "approach",
+      "p": "əˈprəʊtʃ",
+      "m": "方法"
+    },
+    {
+      "w": "dismissal",
+      "p": "dɪzˈmɪsl̩",
+      "m": "解雇"
+    },
+    {
+      "w": "manipulation",
+      "p": "məˌnɪpjʊˈleɪʃn̩",
+      "m": "操纵"
+    },
+    {
+      "w": "gear",
+      "p": "ɡɪə",
+      "m": "齿轮"
+    },
+    {
+      "w": "licence",
+      "p": "ˈlaɪsns",
+      "m": "牌照"
+    },
+    {
+      "w": "pasture",
+      "p": "ˈpɑːstʃə",
+      "m": "牧场"
+    },
+    {
+      "w": "woodland",
+      "p": "ˈwʊdlənd",
+      "m": "林地"
+    },
+    {
+      "w": "comparison",
+      "p": "kəmˈpærɪsn̩",
+      "m": "比较"
+    },
+    {
+      "w": "software",
+      "p": "ˈsɒftweə",
+      "m": "软件"
+    },
+    {
+      "w": "microscope",
+      "p": "ˈmaɪkrəskəʊp",
+      "m": "显微镜"
+    },
+    {
+      "w": "butterfly",
+      "p": "ˈbʌtəflaɪ",
+      "m": "蝴蝶"
+    },
+    {
+      "w": "species",
+      "p": "ˈspiːʃiːz",
+      "m": "物种"
+    },
+    {
+      "w": "contract",
+      "p": "kənˈtrækt",
+      "m": "合同"
+    },
+    {
+      "w": "contact",
+      "p": "ˈkɒntækt",
+      "m": "接触，印花税"
+    },
+    {
+      "w": "definition",
+      "p": "ˌdefɪˈnɪʃn̩",
+      "m": "定义"
+    },
+    {
+      "w": "peers",
+      "p": "pɪəz",
+      "m": "同龄人"
+    },
+    {
+      "w": "professionals",
+      "p": "prəˈfeʃnəlz",
+      "m": "专业人士"
+    },
+    {
+      "w": "vision",
+      "p": "ˈvɪʒn̩",
+      "m": "视觉"
+    },
+    {
+      "w": "security",
+      "p": "sɪˈkjʊərɪti",
+      "m": "安全"
+    },
+    {
+      "w": "community",
+      "p": "kəˈmjuːnɪti",
+      "m": "社区"
+    },
+    {
+      "w": "validity",
+      "p": "vəˈlɪdɪti",
+      "m": "有效性"
+    },
+    {
+      "w": "observer",
+      "p": "əbˈzɜːvə",
+      "m": "观察者"
+    },
+    {
+      "w": "accident",
+      "p": "ˈæksɪdənt",
+      "m": "事故"
+    },
+    {
+      "w": "testimony",
+      "p": "ˈtestɪməni",
+      "m": "证词"
+    },
+    {
+      "w": "consequence",
+      "p": "ˈkɒnsɪkwəns",
+      "m": "后果"
+    },
+    {
+      "w": "cellulose",
+      "p": "ˈseljʊləʊs",
+      "m": "纤维素"
+    },
+    {
+      "w": "fabric",
+      "p": "ˈfæbrɪk",
+      "m": "织物"
+    },
+    {
+      "w": "inventor",
+      "p": "ɪnˈventə",
+      "m": "发明家"
+    },
+    {
+      "w": "chandelier",
+      "p": "ˌʃændəˈlɪə",
+      "m": "吊灯"
+    },
+    {
+      "w": "technician",
+      "p": "tekˈnɪʃn̩",
+      "m": "技术员"
+    },
+    {
+      "w": "initials",
+      "p": "ɪˈnɪʃl̩z",
+      "m": "缩写"
+    },
+    {
+      "w": "administration",
+      "p": "ədˌmɪnɪˈstreɪʃn̩",
+      "m": "管理"
+    },
+    {
+      "w": "tent",
+      "p": "tent",
+      "m": "帐篷"
+    },
+    {
+      "w": "waterfall",
+      "p": "ˈwɔːtəfɔːl",
+      "m": "瀑布"
+    },
+    {
+      "w": "bladders",
+      "p": "ˈblædəz",
+      "m": "膀胱"
+    },
+    {
+      "w": "surface",
+      "p": "ˈsɜːfɪs",
+      "m": "表面"
+    },
+    {
+      "w": "antenna",
+      "p": "ænˈtenə",
+      "m": "天线"
+    },
+    {
+      "w": "layout",
+      "p": "ˈleɪaʊt",
+      "m": "布局"
+    },
+    {
+      "w": "request",
+      "p": "rɪˈkwest",
+      "m": "请求"
+    },
+    {
+      "w": "refreshments",
+      "p": "rɪˈfreʃmənts",
+      "m": "点心，小吃"
+    },
+    {
+      "w": "innovation",
+      "p": "ˌɪnəˈveɪʃn̩",
+      "m": "创新"
+    },
+    {
+      "w": "term",
+      "p": "tɜːm",
+      "m": "术语，学期"
+    },
+    {
+      "w": "toads",
+      "p": "təʊdz",
+      "m": "蟾蜍"
+    },
+    {
+      "w": "womb",
+      "p": "wuːm",
+      "m": "子宫"
+    },
+    {
+      "w": "flesh",
+      "p": "fleʃ",
+      "m": "肉"
+    },
+    {
+      "w": "pond",
+      "p": "pɒnd",
+      "m": "池塘"
+    },
+    {
+      "w": "habitat",
+      "p": "ˈhæbɪtæt",
+      "m": "栖息地"
+    },
+    {
+      "w": "dweller",
+      "p": "ˈdwelə",
+      "m": "居民"
+    },
+    {
+      "w": "farmland",
+      "p": "ˈfɑːmlænd",
+      "m": "农田"
+    },
+    {
+      "w": "leaflet",
+      "p": "ˈliːflɪt",
+      "m": "传单"
+    },
+    {
+      "w": "fuel",
+      "p": "ˈfjuːəl",
+      "m": "燃料"
+    },
+    {
+      "w": "predator",
+      "p": "ˈpredətə",
+      "m": "捕食者"
+    },
+    {
+      "w": "maximum",
+      "p": "ˈmæksɪməm",
+      "m": "最大"
+    },
+    {
+      "w": "calculation",
+      "p": "ˌkælkjʊˈleɪʃn̩",
+      "m": "计算"
+    },
+    {
+      "w": "indication",
+      "p": "ˌɪndɪˈkeɪʃn̩",
+      "m": "指示"
+    },
+    {
+      "w": "sperm",
+      "p": "spɜːm",
+      "m": "精子"
+    },
+    {
+      "w": "variables",
+      "p": "ˈveərɪəbl̩z",
+      "m": "变量"
+    },
+    {
+      "w": "dishwasher",
+      "p": "ˈdɪʃwɒʃə",
+      "m": "洗碗机"
+    },
+    {
+      "w": "jungle",
+      "p": "ˈdʒʌŋɡl̩",
+      "m": "丛林"
+    },
+    {
+      "w": "observation",
+      "p": "ˌɒbzəˈveɪʃn̩",
+      "m": "观察"
+    },
+    {
+      "w": "insect",
+      "p": "ˈɪnsekt",
+      "m": "昆虫"
+    },
+    {
+      "w": "prospect",
+      "p": "prəˈspekt",
+      "m": "展望"
+    },
+    {
+      "w": "permission",
+      "p": "pəˈmɪʃn̩",
+      "m": "许可"
+    },
+    {
+      "w": "grammar",
+      "p": "ˈɡræmə",
+      "m": "语法"
+    },
+    {
+      "w": "interruption",
+      "p": "ˌɪntəˈrʌpʃn̩",
+      "m": "中断"
+    },
+    {
+      "w": "poverty",
+      "p": "ˈpɒvəti",
+      "m": "贫困"
+    },
+    {
+      "w": "realism",
+      "p": "ˈrɪəlɪzəm",
+      "m": "现实主义"
+    },
+    {
+      "w": "frustration",
+      "p": "frʌˈstreɪʃn̩",
+      "m": "挫折"
+    },
+    {
+      "w": "friendship",
+      "p": "ˈfrendʃɪp",
+      "m": "友谊"
+    },
+    {
+      "w": "concentration",
+      "p": "ˌkɒnsənˈtreɪʃn̩",
+      "m": "浓度"
+    },
+    {
+      "w": "textile",
+      "p": "ˈtekstaɪl",
+      "m": "纺织"
+    },
+    {
+      "w": "joke",
+      "p": "dʒəʊk",
+      "m": "笑话"
+    },
+    {
+      "w": "orientation",
+      "p": "ˌɔːrɪenˈteɪʃn̩",
+      "m": "方向"
+    },
+    {
+      "w": "umbrella",
+      "p": "ʌmˈbrelə",
+      "m": "伞"
+    },
+    {
+      "w": "landscape",
+      "p": "ˈlændskeɪp",
+      "m": "景观"
+    },
+    {
+      "w": "ash",
+      "p": "æʃ",
+      "m": "灰"
+    },
+    {
+      "w": "concrete",
+      "p": "ˈkɒŋkriːt",
+      "m": "混凝土"
+    },
+    {
+      "w": "exterior",
+      "p": "ɪkˈstɪərɪə",
+      "m": "外部"
+    },
+    {
+      "w": "fountain",
+      "p": "ˈfaʊntɪn",
+      "m": "喷泉"
+    },
+    {
+      "w": "engineering",
+      "p": "ˌendʒɪˈnɪərɪŋ",
+      "m": "工程"
+    },
+    {
+      "w": "documentation",
+      "p": "ˌdɒkjʊmenˈteɪʃn̩",
+      "m": "文档"
+    },
+    {
+      "w": "tutorial",
+      "p": "tjuːˈtɔːrɪəl",
+      "m": "教程"
+    },
+    {
+      "w": "journalism",
+      "p": "ˈdʒɜːnəlɪzəm",
+      "m": "新闻"
+    },
+    {
+      "w": "theme",
+      "p": "θiːm",
+      "m": "主题"
+    },
+    {
+      "w": "juniors",
+      "p": "ˈdʒuːnɪəz",
+      "m": "大三"
+    },
+    {
+      "w": "teenagers",
+      "p": "ˈtiːneɪdʒəz",
+      "m": "青少年"
+    },
+    {
+      "w": "spa",
+      "p": "spɑː",
+      "m": "水疗"
+    },
+    {
+      "w": "hairdresser",
+      "p": "ˈheədresə",
+      "m": "理发师"
+    },
+    {
+      "w": "ingredients",
+      "p": "ɪnˈɡriːdɪənts",
+      "m": "成分"
+    },
+    {
+      "w": "core",
+      "p": "kɔː",
+      "m": "核心"
+    },
+    {
+      "w": "massage",
+      "p": "ˈmæsɑːʒ",
+      "m": "按摩"
+    },
+    {
+      "w": "ancestor",
+      "p": "ˈænsestə",
+      "m": "祖先"
+    },
+    {
+      "w": "ratio",
+      "p": "ˈreɪʃɪəʊ",
+      "m": "比率"
+    },
+    {
+      "w": "cord",
+      "p": "kɔːd",
+      "m": "线"
+    },
+    {
+      "w": "bark",
+      "p": "bɑːk",
+      "m": "树皮"
+    },
+    {
+      "w": "temperature",
+      "p": "ˈtemprətʃə",
+      "m": "温度"
+    },
+    {
+      "w": "concern",
+      "p": "kənˈsɜːn",
+      "m": "关心"
+    },
+    {
+      "w": "entertainment",
+      "p": "ˌentəˈteɪnmənt",
+      "m": "娱乐"
+    },
+    {
+      "w": "passion",
+      "p": "ˈpæʃn̩",
+      "m": "激情"
+    },
+    {
+      "w": "geographers",
+      "p": "dʒɪˈɒɡrəfəz",
+      "m": "地理学家"
+    },
+    {
+      "w": "parachute",
+      "p": "ˈpærəʃuːt",
+      "m": "降落伞"
+    },
+    {
+      "w": "valve",
+      "p": "vælv",
+      "m": "阀"
+    },
+    {
+      "w": "oxygen",
+      "p": "ˈɒksɪdʒən",
+      "m": "氧"
+    },
+    {
+      "w": "discussion",
+      "p": "dɪˈskʌʃn̩",
+      "m": "讨论"
+    },
+    {
+      "w": "meetings",
+      "p": "ˈmiːtɪŋz",
+      "m": "会议"
+    },
+    {
+      "w": "admission",
+      "p": "ədˈmɪʃn̩",
+      "m": "入场，承认"
+    },
+    {
+      "w": "bookshop",
+      "p": "ˈbʊkʃɒp",
+      "m": "书店"
+    },
+    {
+      "w": "chimpanzees",
+      "p": "ˌtʃɪmpænˈziːz",
+      "m": "黑猩猩"
+    },
+    {
+      "w": "behavior",
+      "p": "bɪˈheɪvjə",
+      "m": "行为"
+    },
+    {
+      "w": "dominance",
+      "p": "ˈdɒmɪnəns",
+      "m": "优势"
+    },
+    {
+      "w": "nutshell",
+      "p": "ˈnʌt ʃel",
+      "m": "果壳"
+    },
+    {
+      "w": "binoculars",
+      "p": "bɪˈnɒkjʊləz",
+      "m": "双筒望远镜"
+    },
+    {
+      "w": "Eskimo",
+      "p": "ˈeskɪməʊ",
+      "m": "爱斯基摩人"
+    },
+    {
+      "w": "steel",
+      "p": "stiːl",
+      "m": "钢"
+    },
+    {
+      "w": "athlete",
+      "p": "ˈæθliːt",
+      "m": "运动员"
+    },
+    {
+      "w": "vibration",
+      "p": "vaɪˈbreɪʃn̩",
+      "m": "振动"
+    },
+    {
+      "w": "bulb",
+      "p": "bʌlb",
+      "m": "灯泡"
+    },
+    {
+      "w": "mud",
+      "p": "mʌd",
+      "m": "泥浆"
+    },
+    {
+      "w": "waitress",
+      "p": "ˈweɪtrɪs",
+      "m": "女服务员"
+    },
+    {
+      "w": "proof",
+      "p": "pruːf",
+      "m": "证明"
+    },
+    {
+      "w": "reservoir",
+      "p": "ˈrezəvwɑː",
+      "m": "水库"
+    },
+    {
+      "w": "participation",
+      "p": "pɑ:ˌtɪsɪˈpeɪʃn̩",
+      "m": "参与"
+    },
+    {
+      "w": "partner",
+      "p": "ˈpɑːtnə",
+      "m": "合作伙伴"
+    },
+    {
+      "w": "proofreading",
+      "p": "ˈpruːfriːdɪŋ",
+      "m": "校对"
+    },
+    {
+      "w": "librarian",
+      "p": "laɪˈbreərɪən",
+      "m": "馆员"
+    },
+    {
+      "w": "ditch",
+      "p": "dɪtʃ",
+      "m": "沟"
+    },
+    {
+      "w": "protection",
+      "p": "prəˈtekʃn̩",
+      "m": "保护"
+    },
+    {
+      "w": "peas",
+      "p": "piːz",
+      "m": "豌豆"
+    },
+    {
+      "w": "fertilizer",
+      "p": "ˈfɜːtəlaɪzə",
+      "m": "肥料"
+    },
+    {
+      "w": "porcelain",
+      "p": "ˈpɔːsəlɪn",
+      "m": "瓷器"
+    },
+    {
+      "w": "cattle",
+      "p": "ˈkætl̩",
+      "m": "牛"
+    },
+    {
+      "w": "crops",
+      "p": "krɒps",
+      "m": "作物"
+    },
+    {
+      "w": "production",
+      "p": "prəˈdʌkʃn̩",
+      "m": "生产"
+    },
+    {
+      "w": "plow",
+      "p": "ˈplaʊ",
+      "m": "犁=plough"
+    },
+    {
+      "w": "function",
+      "p": "ˈfʌŋkʃn̩",
+      "m": "功能"
+    },
+    {
+      "w": "windmills",
+      "p": "ˈwɪndmɪlz",
+      "m": "风车"
+    },
+    {
+      "w": "labor",
+      "p": "ˈleɪbə",
+      "m": "劳动"
+    },
+    {
+      "w": "duration",
+      "p": "djʊˈreɪʃn̩",
+      "m": "持续时间"
+    },
+    {
+      "w": "gym",
+      "p": "dʒɪm",
+      "m": "健身房"
+    },
+    {
+      "w": "restroom",
+      "p": "ˈrestruːm",
+      "m": "厕所"
+    },
+    {
+      "w": "judo",
+      "p": "ˈdʒuːdəʊ",
+      "m": "柔道"
+    },
+    {
+      "w": "contribution",
+      "p": "ˌkɒntrɪˈbjuːʃn̩",
+      "m": "贡献"
+    },
+    {
+      "w": "fiancee",
+      "p": "fiˈɒnseɪ",
+      "m": "未婚妻"
+    },
+    {
+      "w": "acknowledgement",
+      "p": "əkˈnɒlɪdʒmənt",
+      "m": "确认"
+    },
+    {
+      "w": "discussion",
+      "p": "dɪˈskʌʃn̩",
+      "m": "讨论"
+    },
+    {
+      "w": "representative",
+      "p": "ˌreprɪˈzentətɪv",
+      "m": "代表"
+    },
+    {
+      "w": "piano",
+      "p": "pɪˈænəʊ",
+      "m": "钢琴"
+    },
+    {
+      "w": "bookshelf",
+      "p": "ˈbʊkʃelf",
+      "m": "书架"
+    },
+    {
+      "w": "reconstruction",
+      "p": "ˌriːkənˈstrʌkʃn̩",
+      "m": "重建"
+    },
+    {
+      "w": "logo",
+      "p": "ˈləʊɡəʊ",
+      "m": "标志"
+    },
+    {
+      "w": "failure",
+      "p": "ˈfeɪljə",
+      "m": "失败"
+    },
+    {
+      "w": "volunteers",
+      "p": "ˌvɒlənˈtɪəz",
+      "m": "志愿者"
+    },
+    {
+      "w": "voicemail",
+      "p": "ˌvɔɪˌsmel",
+      "m": "语音信箱"
+    },
+    {
+      "w": "stripe",
+      "p": "straɪp",
+      "m": "条纹"
+    },
+    {
+      "w": "warnings",
+      "p": "ˈwɔːnɪŋz",
+      "m": "警告"
+    },
+    {
+      "w": "Mars",
+      "p": "mɑːz",
+      "m": "火星"
+    },
+    {
+      "w": "chess",
+      "p": "tʃes",
+      "m": "国际象棋"
+    },
+    {
+      "w": "balcony",
+      "p": "ˈbælkəni",
+      "m": "阳台"
+    },
+    {
+      "w": "squirrel",
+      "p": "ˈskwɪrəl",
+      "m": "松鼠"
+    },
+    {
+      "w": "invasion",
+      "p": "ɪnˈveɪʒn̩",
+      "m": "入侵"
+    },
+    {
+      "w": "restriction",
+      "p": "rɪˈstrɪkʃn̩",
+      "m": "限制"
+    },
+    {
+      "w": "competition",
+      "p": "ˌkɒmpəˈtɪʃn̩",
+      "m": "竞争"
+    },
+    {
+      "w": "toleration",
+      "p": "ˌtɒləˈreɪʃn̩",
+      "m": "容忍"
+    },
+    {
+      "w": "polytechnic",
+      "p": "ˌpɒlɪˈteknɪk",
+      "m": "理工的"
+    },
+    {
+      "w": "hectares",
+      "p": "ˈhekteəz",
+      "m": "公顷"
+    },
+    {
+      "w": "community",
+      "p": "kəˈmjuːnɪti",
+      "m": "社区"
+    },
+    {
+      "w": "kangaroo",
+      "p": "ˌkæŋɡəˈruː",
+      "m": "袋鼠"
+    },
+    {
+      "w": "laundry",
+      "p": "ˈlɔːndri",
+      "m": "洗衣"
+    },
+    {
+      "w": "rubber",
+      "p": "ˈrʌbə",
+      "m": "橡胶"
+    },
+    {
+      "w": "champion",
+      "p": "ˈtʃæmpɪən",
+      "m": "冠军"
+    },
+    {
+      "w": "battle",
+      "p": "ˈbætl̩",
+      "m": "战争"
+    },
+    {
+      "w": "textbook",
+      "p": "ˈteksbʊk",
+      "m": "教材"
+    },
+    {
+      "w": "grams",
+      "p": "ɡræmz",
+      "m": "克"
+    },
+    {
+      "w": "preservation",
+      "p": "ˌprezəˈveɪʃn̩",
+      "m": "保存"
+    },
+    {
+      "w": "disorders",
+      "p": "dɪsˈɔːdəz",
+      "m": "紊乱"
+    },
+    {
+      "w": "cosmetics",
+      "p": "kɒzˈmetɪks",
+      "m": "化妆品"
+    },
+    {
+      "w": "message",
+      "p": "ˈmesɪdʒ",
+      "m": "消息"
+    },
+    {
+      "w": "refrigerator",
+      "p": "rɪˈfrɪdʒəreɪtə",
+      "m": "冰箱"
+    },
+    {
+      "w": "demonstration",
+      "p": "ˌdemənˈstreɪʃn̩",
+      "m": "示范"
+    },
+    {
+      "w": "hallway",
+      "p": "ˈhɔːlweɪ",
+      "m": "走廊"
+    },
+    {
+      "w": "mite",
+      "p": "maɪt",
+      "m": "螨虫"
+    },
+    {
+      "w": "hive",
+      "p": "haɪv",
+      "m": "蜂巢"
+    },
+    {
+      "w": "virus",
+      "p": "ˈvaɪərəs",
+      "m": "病毒"
+    },
+    {
+      "w": "fund",
+      "p": "fʌnd",
+      "m": "基金"
+    },
+    {
+      "w": "personnel",
+      "p": "ˌpɜːsəˈnel",
+      "m": "人员"
+    },
+    {
+      "w": "reputation",
+      "p": "ˌrepjʊˈteɪʃn̩",
+      "m": "声誉"
+    },
+    {
+      "w": "nerve",
+      "p": "nɜːv",
+      "m": "神经"
+    },
+    {
+      "w": "studio",
+      "p": "ˈstjuːdɪəʊ",
+      "m": "工作室"
+    },
+    {
+      "w": "deposit",
+      "p": "dɪˈpɒzɪt",
+      "m": "存款，押金"
+    },
+    {
+      "w": "motivation",
+      "p": "ˌməʊtɪˈveɪʃn̩",
+      "m": "动机"
+    },
+    {
+      "w": "pot",
+      "p": "ˈpɒt",
+      "m": "锅"
+    },
+    {
+      "w": "jewelry",
+      "p": "ˈdʒuːəlri",
+      "m": "珠宝"
+    },
+    {
+      "w": "teenagers",
+      "p": "ˈtiːneɪdʒəz",
+      "m": "青少年"
+    },
+    {
+      "w": "diet",
+      "p": "ˈdaɪət",
+      "m": "饮食"
+    },
+    {
+      "w": "limitation",
+      "p": "ˌlɪmɪˈteɪʃn̩",
+      "m": "限制"
+    },
+    {
+      "w": "minority",
+      "p": "maɪˈnɒrɪti",
+      "m": "少数民族"
+    },
+    {
+      "w": "relationship",
+      "p": "rɪˈleɪʃnʃɪp",
+      "m": "关系"
+    },
+    {
+      "w": "sightseeing",
+      "p": "ˈsaɪtsiːɪŋ",
+      "m": "观光"
+    },
+    {
+      "w": "composers",
+      "p": "kəmˈpəʊzəz",
+      "m": "作曲家"
+    },
+    {
+      "w": "cabin",
+      "p": "ˈkæbɪn",
+      "m": "小屋"
+    },
+    {
+      "w": "calendar",
+      "p": "ˈkælɪndə",
+      "m": "日历"
+    },
+    {
+      "w": "teapot",
+      "p": "ˈtiːpɒt",
+      "m": "茶壶"
+    },
+    {
+      "w": "gardening",
+      "p": "ˈɡɑːdn̩ɪŋ",
+      "m": "园艺"
+    },
+    {
+      "w": "gloves",
+      "p": "ɡlʌvz",
+      "m": "手套"
+    },
+    {
+      "w": "necklace",
+      "p": "ˈnekləs",
+      "m": "项链"
+    },
+    {
+      "w": "niece",
+      "p": "niːs",
+      "m": "侄女"
+    },
+    {
+      "w": "footwear",
+      "p": "ˈfʊtweə",
+      "m": "鞋子"
+    },
+    {
+      "w": "campaign",
+      "p": "kæmˈpeɪn",
+      "m": "竞选"
+    },
+    {
+      "w": "fault",
+      "p": "fɔːlt",
+      "m": "故障"
+    },
+    {
+      "w": "centralization",
+      "p": "ˌsentrəlaɪˈzeɪʃn̩",
+      "m": "集中"
+    },
+    {
+      "w": "slug",
+      "p": "slʌɡ",
+      "m": "投币机的代用币"
+    },
+    {
+      "w": "worms",
+      "p": "wɜːmz",
+      "m": "虫子"
+    },
+    {
+      "w": "snails",
+      "p": "sneɪlz",
+      "m": "蜗牛"
+    },
+    {
+      "w": "habitat",
+      "p": "ˈhæbɪtæt",
+      "m": "栖息"
+    },
+    {
+      "w": "indicator",
+      "p": "ˈɪndɪkeɪtə",
+      "m": "指示器"
+    },
+    {
+      "w": "speech",
+      "p": "spiːtʃ",
+      "m": "演讲"
+    },
+    {
+      "w": "fishery",
+      "p": "ˈfɪʃəri",
+      "m": "渔业"
+    },
+    {
+      "w": "grape",
+      "p": "ɡreɪp",
+      "m": "葡萄"
+    },
+    {
+      "w": "density",
+      "p": "ˈdensɪti",
+      "m": "密度"
+    },
+    {
+      "w": "exposure",
+      "p": "ɪkˈspəʊʒə",
+      "m": "曝光"
+    },
+    {
+      "w": "insulation",
+      "p": "ˌɪnsjʊˈleɪʃn̩",
+      "m": "绝缘"
+    },
+    {
+      "w": "trays",
+      "p": "treɪz",
+      "m": "托盘"
+    },
+    {
+      "w": "friction",
+      "p": "ˈfrɪkʃn̩",
+      "m": "摩擦"
+    },
+    {
+      "w": "stuff",
+      "p": "stʌf",
+      "m": "东西"
+    },
+    {
+      "w": "apron",
+      "p": "ˈeɪprən",
+      "m": "围裙"
+    },
+    {
+      "w": "sunglasses",
+      "p": "ˈsʌnɡlæsɪz",
+      "m": "太阳镜"
+    },
+    {
+      "w": "suncream",
+      "p": "ˈsʌnkriːm",
+      "m": "防晒霜"
+    },
+    {
+      "w": "celebrations",
+      "p": "ˌselɪˈbreɪʃn̩z",
+      "m": "庆祝"
+    },
+    {
+      "w": "pyramid",
+      "p": "ˈpɪrəmɪd",
+      "m": "金字塔"
+    },
+    {
+      "w": "dolphin",
+      "p": "ˈdɒlfɪn",
+      "m": "海豚"
+    },
+    {
+      "w": "payment",
+      "p": "ˈpeɪmənt",
+      "m": "付款"
+    },
+    {
+      "w": "soldiers",
+      "p": "ˈsəʊldʒəz",
+      "m": "士兵"
+    },
+    {
+      "w": "shipping",
+      "p": "ˈʃɪpɪŋ",
+      "m": "航运"
+    },
+    {
+      "w": "commodity",
+      "p": "kəˈmɒdɪti",
+      "m": "商品"
+    },
+    {
+      "w": "basin",
+      "p": "ˈbeɪsn̩",
+      "m": "盆地"
+    },
+    {
+      "w": "whales",
+      "p": "weɪlz",
+      "m": "鲸"
+    },
+    {
+      "w": "nationality",
+      "p": "ˌnæʃəˈnælɪti",
+      "m": "国籍"
+    },
+    {
+      "w": "absence",
+      "p": "ˈæbsəns",
+      "m": "缺席"
+    },
+    {
+      "w": "factors",
+      "p": "ˈfæktəz",
+      "m": "因素"
+    },
+    {
+      "w": "genders",
+      "p": "ˈdʒendəz",
+      "m": "性别"
+    },
+    {
+      "w": "outcomes",
+      "p": "ˈaʊtkʌmz",
+      "m": "结果"
+    },
+    {
+      "w": "workforce",
+      "p": "ˈwɜːkfɔːs",
+      "m": "劳动力"
+    },
+    {
+      "w": "cupboard",
+      "p": "ˈkʌbəd",
+      "m": "橱柜"
+    },
+    {
+      "w": "generalization",
+      "p": "ˌdʒenr̩əlaɪˈzeɪʃn̩",
+      "m": "概括，总结性"
+    },
+    {
+      "w": "documents",
+      "p": "ˈdɒkjʊments",
+      "m": "文件"
+    },
+    {
+      "w": "vegetation",
+      "p": "ˌvedʒɪˈteɪʃn̩",
+      "m": "植被"
+    },
+    {
+      "w": "exhibition",
+      "p": "ˌeksɪˈbɪʃn̩",
+      "m": "展览"
+    },
+    {
+      "w": "voting",
+      "p": "ˈvəʊtɪŋ",
+      "m": "投票"
+    },
+    {
+      "w": "dialogue",
+      "p": "ˈdaɪəlɒɡ",
+      "m": "对话"
+    },
+    {
+      "w": "regulator",
+      "p": "ˈreɡjʊleɪtə",
+      "m": "调节器"
+    },
+    {
+      "w": "hammer",
+      "p": "ˈhæmə",
+      "m": "锤子"
+    },
+    {
+      "w": "incubator",
+      "p": "ˈɪnkjʊbeɪtə",
+      "m": "孵化器"
+    },
+    {
+      "w": "quantity",
+      "p": "ˈkwɒntɪti",
+      "m": "量"
+    },
+    {
+      "w": "manpower",
+      "p": "ˈmænpaʊə",
+      "m": "人力"
+    },
+    {
+      "w": "rivals",
+      "p": "ˈraɪvəlz",
+      "m": "竞争对手"
+    },
+    {
+      "w": "extinction",
+      "p": "ɪkˈstɪŋkʃn̩",
+      "m": "灭绝"
+    },
+    {
+      "w": "ecosystem",
+      "p": "ˈiːkəʊsɪstəm",
+      "m": "生态系统"
+    },
+    {
+      "w": "radio",
+      "p": "ˈreɪdɪəʊ",
+      "m": "无线电"
+    },
+    {
+      "w": "jam",
+      "p": "dʒæm",
+      "m": "果酱"
+    },
+    {
+      "w": "candle",
+      "p": "ˈkændl̩",
+      "m": "蜡烛"
+    },
+    {
+      "w": "shampoo",
+      "p": "ʃæmˈpuː",
+      "m": "洗发水"
+    },
+    {
+      "w": "obesity",
+      "p": "əʊˈbiːsɪti",
+      "m": "肥胖"
+    },
+    {
+      "w": "congestion",
+      "p": "kənˈdʒestʃən",
+      "m": "拥塞"
+    },
+    {
+      "w": "categories",
+      "p": "ˈkætɪɡərɪz",
+      "m": "类别"
+    },
+    {
+      "w": "twilight",
+      "p": "ˈtwaɪlaɪt",
+      "m": "黄昏，暮光"
+    },
+    {
+      "w": "farmhouse",
+      "p": "ˈfɑːmhaʊs",
+      "m": "农舍"
+    },
+    {
+      "w": "passport",
+      "p": "ˈpɑːspɔːt",
+      "m": "护照"
+    },
+    {
+      "w": "windsurfing",
+      "p": "ˈwɪndsɜːfɪŋ",
+      "m": "滑浪风帆"
+    },
+    {
+      "w": "qualification",
+      "p": "ˌkwɒlɪfɪˈkeɪʃn̩",
+      "m": "资格"
+    },
+    {
+      "w": "van",
+      "p": "væn",
+      "m": "厢式货车"
+    },
+    {
+      "w": "responsibility",
+      "p": "rɪˌspɒnsəˈbɪlɪti",
+      "m": "责任"
+    },
+    {
+      "w": "authority",
+      "p": "ɔːˈθɒrəti",
+      "m": "权威"
+    },
+    {
+      "w": "competitors",
+      "p": "kəmˈpetɪtəz",
+      "m": "竞争对手"
+    },
+    {
+      "w": "determination",
+      "p": "dɪˌtɜːmɪˈneɪʃn̩",
+      "m": "决定"
+    },
+    {
+      "w": "labour",
+      "p": "ˈleɪbə",
+      "m": "劳动"
+    },
+    {
+      "w": "camel",
+      "p": "ˈkæməl",
+      "m": "骆驼"
+    },
+    {
+      "w": "label",
+      "p": "ˈleɪbl̩",
+      "m": "标签"
+    },
+    {
+      "w": "sprain",
+      "p": "spreɪn",
+      "m": "扭伤"
+    },
+    {
+      "w": "aspirin",
+      "p": "ˈæsprɪn",
+      "m": "阿司匹林"
+    },
+    {
+      "w": "critic",
+      "p": "ˈkrɪtɪk",
+      "m": "评论家"
+    },
+    {
+      "w": "biography",
+      "p": "baɪˈɒɡrəfi",
+      "m": "传记"
+    },
+    {
+      "w": "lighting",
+      "p": "ˈlaɪtɪŋ",
+      "m": "照明"
+    },
+    {
+      "w": "stage-set",
+      "p": "<stage-set>",
+      "m": "舞台布景"
+    },
+    {
+      "w": "storage",
+      "p": "ˈstɔːrɪdʒ",
+      "m": "存储"
+    },
+    {
+      "w": "regulation",
+      "p": "ˌreɡjʊˈleɪʃn̩",
+      "m": "调节"
+    },
+    {
+      "w": "graffiti",
+      "p": "ɡrəˈfiːtiː",
+      "m": "涂鸦"
+    },
+    {
+      "w": "sticks",
+      "p": "stɪks",
+      "m": "棒"
+    },
+    {
+      "w": "bins",
+      "p": "bɪnz",
+      "m": "垃圾箱"
+    },
+    {
+      "w": "wedding",
+      "p": "ˈwedɪŋ",
+      "m": "婚礼"
+    },
+    {
+      "w": "sauna",
+      "p": "ˈsaʊnə",
+      "m": "桑拿"
+    },
+    {
+      "w": "documentary",
+      "p": "ˌdɒkjʊˈmentəri",
+      "m": "纪录片"
+    },
+    {
+      "w": "landscape",
+      "p": "ˈlændskeɪp",
+      "m": "景观"
+    },
+    {
+      "w": "helmet",
+      "p": "ˈhelmɪt",
+      "m": "头盔"
+    },
+    {
+      "w": "bronze",
+      "p": "brɒnz",
+      "m": "青铜"
+    },
+    {
+      "w": "facilities",
+      "p": "fəˈsɪlɪtɪz",
+      "m": "设施"
+    },
+    {
+      "w": "calorie",
+      "p": "ˈkæləri",
+      "m": "热量"
+    },
+    {
+      "w": "wallet",
+      "p": "ˈwɒlɪt",
+      "m": "钱包"
+    },
+    {
+      "w": "dinosaur",
+      "p": "ˈdaɪnəsɔː",
+      "m": "恐龙"
+    },
+    {
+      "w": "extinct",
+      "p": "ɪkˈstɪŋt",
+      "m": "灭绝"
+    },
+    {
+      "w": "fossils",
+      "p": "ˈfɒsl̩z",
+      "m": "化石"
+    },
+    {
+      "w": "moa",
+      "p": "ˈməʊə",
+      "m": "恐鸟"
+    },
+    {
+      "w": "attitude",
+      "p": "ˈætɪtjuːd",
+      "m": "态度"
+    },
+    {
+      "w": "wreckage",
+      "p": "ˈrekɪdʒ",
+      "m": "残骸"
+    },
+    {
+      "w": "investment",
+      "p": "ɪnˈvestmənt",
+      "m": "投资"
+    },
+    {
+      "w": "roof",
+      "p": "ruːf",
+      "m": "屋顶"
+    },
+    {
+      "w": "tortoise",
+      "p": "ˈtɔːtəs",
+      "m": "乌龟"
+    },
+    {
+      "w": "certificate",
+      "p": "səˈtɪfɪkeɪt",
+      "m": "证书"
+    },
+    {
+      "w": "Cantonese",
+      "p": "ˌkæntəˈniːz",
+      "m": "粤语"
+    },
+    {
+      "w": "interpreter",
+      "p": "ɪnˈtɜːprɪtə",
+      "m": "口译者"
+    },
+    {
+      "w": "purchase",
+      "p": "ˈpɜːtʃəs",
+      "m": "购买"
+    },
+    {
+      "w": "forestry",
+      "p": "ˈfɒrəstri",
+      "m": "林业"
+    },
+    {
+      "w": "literature",
+      "p": "ˈlɪtrətʃə",
+      "m": "文学"
+    },
+    {
+      "w": "irrigation",
+      "p": "ˌɪrɪˈɡeɪʃn̩",
+      "m": "灌溉"
+    },
+    {
+      "w": "degradation",
+      "p": "ˌdeɡrəˈdeɪʃn̩",
+      "m": "降解"
+    },
+    {
+      "w": "nutrient",
+      "p": "ˈnjuːtrɪənt",
+      "m": "营养"
+    },
+    {
+      "w": "erosion",
+      "p": "ɪˈrəʊʒn̩",
+      "m": "侵蚀"
+    },
+    {
+      "w": "humidity",
+      "p": "hjuːˈmɪdɪti",
+      "m": "湿度"
+    },
+    {
+      "w": "fishery",
+      "p": "ˈfɪʃəri",
+      "m": "渔业"
+    },
+    {
+      "w": "contaminants",
+      "p": "kənˈtæmɪnənts",
+      "m": "污染物"
+    },
+    {
+      "w": "innocence",
+      "p": "ˈɪnəsns",
+      "m": "清白"
+    },
+    {
+      "w": "freedom",
+      "p": "ˈfriːdəm",
+      "m": "自由"
+    },
+    {
+      "w": "supervision",
+      "p": "ˌsuːpəˈvɪʒn̩",
+      "m": "监督"
+    },
+    {
+      "w": "draft",
+      "p": "drɑːft",
+      "m": "手稿"
+    },
+    {
+      "w": "content",
+      "p": "kənˈtent",
+      "m": "内容"
+    },
+    {
+      "w": "dictation",
+      "p": "dɪkˈteɪʃn̩",
+      "m": "听写"
+    },
+    {
+      "w": "subtitles",
+      "p": "ˈsʌbtaɪtl̩z",
+      "m": "字幕"
+    },
+    {
+      "w": "amber",
+      "p": "ˈæmbə",
+      "m": "琥珀"
+    },
+    {
+      "w": "resin",
+      "p": "ˈrezɪn",
+      "m": "树脂"
+    },
+    {
+      "w": "fungi",
+      "p": "ˈfʌŋɡaɪ",
+      "m": "真菌"
+    },
+    {
+      "w": "sunlight",
+      "p": "ˈsʌnlaɪt",
+      "m": "阳光"
+    },
+    {
+      "w": "bridge",
+      "p": "brɪdʒ",
+      "m": "桥"
+    },
+    {
+      "w": "concrete",
+      "p": "ˈkɒŋkriːt",
+      "m": "混凝土"
+    }
+  ],
+  "3.3-1": [
+    {
+      "w": "ability",
+      "p": "əˈbɪləti",
+      "m": "能力"
+    },
+    {
+      "w": "abstract",
+      "p": "ˈæbstrækt",
+      "m": "摘要"
+    },
+    {
+      "w": "accountant",
+      "p": "əˈkaʊntənt",
+      "m": "会计"
+    },
+    {
+      "w": "accuracy",
+      "p": "ˈækjərəsi",
+      "m": "准确度"
+    },
+    {
+      "w": "acid",
+      "p": "ˈæsɪd",
+      "m": "酸"
+    },
+    {
+      "w": "action",
+      "p": "ˈækʃn̩",
+      "m": "行动"
+    },
+    {
+      "w": "activity",
+      "p": "ækˈtɪvəti",
+      "m": "活动"
+    },
+    {
+      "w": "actor",
+      "p": "ˈæktə",
+      "m": "男演员"
+    },
+    {
+      "w": "adult",
+      "p": "ˈædʌlt",
+      "m": "成人"
+    },
+    {
+      "w": "adventure",
+      "p": "ədˈventʃə",
+      "m": "冒险"
+    },
+    {
+      "w": "advertisements",
+      "p": "ədˈvɜːtɪsmənts",
+      "m": "广告，宣传"
+    },
+    {
+      "w": "advertising",
+      "p": "ˈædvətaɪzɪŋ",
+      "m": "广告"
+    },
+    {
+      "w": "advice",
+      "p": "ədˈvaɪs",
+      "m": "建议"
+    },
+    {
+      "w": "age",
+      "p": "eɪdʒ",
+      "m": "年级"
+    },
+    {
+      "w": "agency",
+      "p": "ˈeɪdʒənsi",
+      "m": "代理机构，中介"
+    },
+    {
+      "w": "agreement",
+      "p": "əˈɡriːmənt",
+      "m": "同意"
+    },
+    {
+      "w": "agriculture",
+      "p": "ˈæɡrɪˌkʌltʃə",
+      "m": "农业"
+    },
+    {
+      "w": "aid",
+      "p": "eɪd",
+      "m": "帮助"
+    },
+    {
+      "w": "aim",
+      "p": "eɪm",
+      "m": "瞄准，对准，目的"
+    },
+    {
+      "w": "air",
+      "p": "eə",
+      "m": "空气"
+    },
+    {
+      "w": "allergy",
+      "p": "ˈælədʒi",
+      "m": "过敏"
+    },
+    {
+      "w": "alley",
+      "p": "ˈæli",
+      "m": "小巷，道"
+    },
+    {
+      "w": "allowance",
+      "p": "əˈlaʊəns",
+      "m": "津贴"
+    },
+    {
+      "w": "alteration",
+      "p": "ˌɔːltəˈreɪʃn̩",
+      "m": "改变"
+    },
+    {
+      "w": "altitude",
+      "p": "ˈæltɪtjuːd",
+      "m": "海拔，高度"
+    },
+    {
+      "w": "ambition",
+      "p": "æmˈbɪʃn̩",
+      "m": "野心，抱负"
+    },
+    {
+      "w": "ambulance",
+      "p": "ˈæmbjələns",
+      "m": "救护车"
+    },
+    {
+      "w": "amount",
+      "p": "əˈmaʊnt",
+      "m": "数量"
+    },
+    {
+      "w": "analysis",
+      "p": "əˈnæləsɪs",
+      "m": "分析"
+    },
+    {
+      "w": "analyst",
+      "p": "ˈænəlɪst",
+      "m": "分析家"
+    },
+    {
+      "w": "anger",
+      "p": "ˈæŋɡə",
+      "m": "愤怒"
+    },
+    {
+      "w": "animal",
+      "p": "ˈænɪml̩",
+      "m": "动物"
+    },
+    {
+      "w": "ankle",
+      "p": "ˈæŋkl̩",
+      "m": "踝"
+    },
+    {
+      "w": "answer",
+      "p": "ˈɑːnsə",
+      "m": "回答"
+    },
+    {
+      "w": "Antarctica",
+      "p": "ˌænˈtɑːktɪkə",
+      "m": "南极洲"
+    },
+    {
+      "w": "ape",
+      "p": "eɪp",
+      "m": "猿"
+    },
+    {
+      "w": "appearance",
+      "p": "əˈpɪərəns",
+      "m": "外貌"
+    },
+    {
+      "w": "architect",
+      "p": "ˈɑːkɪtekt",
+      "m": "建筑师"
+    },
+    {
+      "w": "architectures",
+      "p": "ˈɑːkɪtektʃəz",
+      "m": "建筑学，建筑物"
+    },
+    {
+      "w": "area",
+      "p": "ˈeəriə",
+      "m": "地区，部分"
+    },
+    {
+      "w": "argument",
+      "p": "ˈɑːɡjumənt",
+      "m": "论证"
+    },
+    {
+      "w": "aristocrat",
+      "p": "ˈærɪstəkræt",
+      "m": "贵族"
+    },
+    {
+      "w": "army",
+      "p": "ˈɑːmi",
+      "m": "军队"
+    },
+    {
+      "w": "art",
+      "p": "ɑːt",
+      "m": "艺术"
+    },
+    {
+      "w": "article",
+      "p": "ˈɑːtɪkl̩",
+      "m": "文章，用品"
+    },
+    {
+      "w": "aspirin",
+      "p": "ˈæsprɪn",
+      "m": "阿司匹林"
+    },
+    {
+      "w": "assignment",
+      "p": "əˈsaɪnmənt",
+      "m": "作业"
+    },
+    {
+      "w": "atlas",
+      "p": "ˈætləs",
+      "m": "地图册"
+    },
+    {
+      "w": "audience",
+      "p": "ˈɔːdiəns",
+      "m": "观众"
+    },
+    {
+      "w": "auditorium",
+      "p": "ˌɔːdɪˈtɔːriəm",
+      "m": "礼堂"
+    },
+    {
+      "w": "author",
+      "p": "ˈɔːθə",
+      "m": "作者"
+    },
+    {
+      "w": "authority",
+      "p": "ɔːˈθɒrəti",
+      "m": "权威"
+    },
+    {
+      "w": "average",
+      "p": "ˈævərɪdʒ",
+      "m": "平均"
+    },
+    {
+      "w": "award",
+      "p": "əˈwɔːd",
+      "m": "奖励"
+    },
+    {
+      "w": "bachelor",
+      "p": "ˈbætʃələ",
+      "m": "学士"
+    },
+    {
+      "w": "background",
+      "p": "ˈbækɡraʊnd",
+      "m": "背景"
+    },
+    {
+      "w": "bacteria",
+      "p": "bækˈtɪəriə",
+      "m": "细菌"
+    },
+    {
+      "w": "badge",
+      "p": "bædʒ",
+      "m": "徽章"
+    },
+    {
+      "w": "badminton",
+      "p": "ˈbædmɪntən",
+      "m": "羽毛球"
+    },
+    {
+      "w": "backpack",
+      "p": "ˈbækpæk",
+      "m": "肩背打包自助旅行"
+    },
+    {
+      "w": "baldness",
+      "p": "bɔːldnəs",
+      "m": "秃头"
+    },
+    {
+      "w": "band",
+      "p": "bænd",
+      "m": "乐队"
+    },
+    {
+      "w": "bandage",
+      "p": "ˈbændɪdʒ",
+      "m": "绷带"
+    },
+    {
+      "w": "bands",
+      "p": "bændz",
+      "m": "乐队"
+    },
+    {
+      "w": "bank",
+      "p": "bæŋk",
+      "m": "银行"
+    },
+    {
+      "w": "banquet",
+      "p": "ˈbæŋkwɪt",
+      "m": "宴会"
+    },
+    {
+      "w": "base",
+      "p": "beɪs",
+      "m": "基础"
+    },
+    {
+      "w": "basement",
+      "p": "ˈbeɪsmənt",
+      "m": "地下室"
+    },
+    {
+      "w": "bases",
+      "p": "ˈbeɪsiːz",
+      "m": "底部，基地"
+    },
+    {
+      "w": "basis",
+      "p": "ˈbeɪsɪs",
+      "m": "基础"
+    },
+    {
+      "w": "bath",
+      "p": "bɑːθ",
+      "m": "洗澡"
+    },
+    {
+      "w": "batteries",
+      "p": "ˈbætriz",
+      "m": "电池"
+    },
+    {
+      "w": "battery",
+      "p": "ˈbætri",
+      "m": "电池"
+    },
+    {
+      "w": "beach",
+      "p": "biːtʃ",
+      "m": "海滩"
+    },
+    {
+      "w": "beard",
+      "p": "bɪəd",
+      "m": "胡子"
+    },
+    {
+      "w": "beats",
+      "p": "biːts",
+      "m": "跳动的次数"
+    },
+    {
+      "w": "beauty",
+      "p": "ˈbjuːti",
+      "m": "美女"
+    },
+    {
+      "w": "bed",
+      "p": "bed",
+      "m": "床"
+    },
+    {
+      "w": "bedroom",
+      "p": "ˈbedruːm",
+      "m": "卧室"
+    },
+    {
+      "w": "bed sheet",
+      "p": "bed ʃiːt",
+      "m": "床单"
+    },
+    {
+      "w": "bedsit",
+      "p": "ˌbedˈsɪt",
+      "m": "小套房"
+    },
+    {
+      "w": "behaviors",
+      "p": "bɪˈheɪvjəz",
+      "m": "行为，态度"
+    },
+    {
+      "w": "belt",
+      "p": "belt",
+      "m": "带子"
+    },
+    {
+      "w": "benefit",
+      "p": "ˈbenɪfɪt",
+      "m": "优势"
+    },
+    {
+      "w": "beverage",
+      "p": "ˈbevərɪdʒ",
+      "m": "软饮料"
+    },
+    {
+      "w": "bibliography",
+      "p": "ˌbɪblɪˈɒɡrəfi",
+      "m": "参考书目"
+    },
+    {
+      "w": "bicycle",
+      "p": "ˈbaɪsɪkl̩",
+      "m": "自行车"
+    },
+    {
+      "w": "bill",
+      "p": "bɪl",
+      "m": "账单"
+    },
+    {
+      "w": "biologist",
+      "p": "baɪˈɒlədʒɪst",
+      "m": "生物学家"
+    },
+    {
+      "w": "bird",
+      "p": "bɜːd",
+      "m": "鸟类"
+    },
+    {
+      "w": "birth",
+      "p": "bɜːθ",
+      "m": "出生"
+    },
+    {
+      "w": "blanket",
+      "p": "ˈblæŋkɪt",
+      "m": "毯子"
+    },
+    {
+      "w": "blast",
+      "p": "blɑːst",
+      "m": "爆炸"
+    },
+    {
+      "w": "block",
+      "p": "ˈblɒk",
+      "m": "街区"
+    },
+    {
+      "w": "blouse",
+      "p": "blaʊz",
+      "m": "女式衬衫"
+    },
+    {
+      "w": "board",
+      "p": "bɔːd",
+      "m": "木板，董事会"
+    },
+    {
+      "w": "boarder",
+      "p": "ˈbɔːdə",
+      "m": "住校学生"
+    },
+    {
+      "w": "boat",
+      "p": "bəʊt",
+      "m": "船"
+    },
+    {
+      "w": "bone",
+      "p": "bəʊn",
+      "m": "骨头"
+    },
+    {
+      "w": "bowl",
+      "p": "bəʊl",
+      "m": "碗"
+    },
+    {
+      "w": "bowling",
+      "p": "ˈbəʊlɪŋ",
+      "m": "保龄球"
+    },
+    {
+      "w": "branch",
+      "p": "brɑːntʃ",
+      "m": "分支，分部"
+    },
+    {
+      "w": "breakfast",
+      "p": "ˈbrekfəst",
+      "m": "早餐"
+    },
+    {
+      "w": "brick",
+      "p": "brɪk",
+      "m": "砖"
+    },
+    {
+      "w": "bridge",
+      "p": "brɪdʒ",
+      "m": "桥"
+    },
+    {
+      "w": "brochures",
+      "p": "ˈbrəʊʃəz",
+      "m": "小册子"
+    },
+    {
+      "w": "building",
+      "p": "ˈbɪldɪŋ",
+      "m": "建筑物"
+    },
+    {
+      "w": "bungalow",
+      "p": "ˈbʌŋɡələʊ",
+      "m": "平房"
+    },
+    {
+      "w": "burger",
+      "p": "ˈbɜːɡə",
+      "m": "汉堡"
+    },
+    {
+      "w": "burglar",
+      "p": "ˈbɜːɡlə",
+      "m": "夜盗"
+    },
+    {
+      "w": "bus",
+      "p": "bʌs",
+      "m": "公共汽车"
+    },
+    {
+      "w": "cab",
+      "p": "kæb",
+      "m": "出租车"
+    }
+  ],
+  "3.3-2": [
+    {
+      "w": "cabinet",
+      "p": "ˈkæbɪnət",
+      "m": "橱柜"
+    },
+    {
+      "w": "cable",
+      "p": "ˈkeɪbl̩",
+      "m": "电缆，有线电视"
+    },
+    {
+      "w": "cafe",
+      "p": "ˈkæfeɪ",
+      "m": "咖啡厅"
+    },
+    {
+      "w": "cafeteria",
+      "p": "ˌkæfəˈtɪərɪə",
+      "m": "咖啡店，自助餐厅"
+    },
+    {
+      "w": "cage",
+      "p": "keɪdʒ",
+      "m": "笼子"
+    },
+    {
+      "w": "Cambridge",
+      "p": "ˈkeɪmbrɪdʒ",
+      "m": "剑桥"
+    },
+    {
+      "w": "camel",
+      "p": "ˈkæməl",
+      "m": "骆驼"
+    },
+    {
+      "w": "camera",
+      "p": "ˈkæmərə",
+      "m": "相机"
+    },
+    {
+      "w": "camp",
+      "p": "kæmp",
+      "m": "露营"
+    },
+    {
+      "w": "campus",
+      "p": "ˈkæmpəs",
+      "m": "校园"
+    },
+    {
+      "w": "candidate",
+      "p": "ˈkændɪdət",
+      "m": "候选人，考生"
+    },
+    {
+      "w": "candle",
+      "p": "ˈkændl̩",
+      "m": "蜡烛"
+    },
+    {
+      "w": "canteen",
+      "p": "kænˈtiːn",
+      "m": "食堂"
+    },
+    {
+      "w": "capital",
+      "p": "ˈkæpɪtəl",
+      "m": "资金，首都"
+    },
+    {
+      "w": "capsule",
+      "p": "ˈkæpsjuːl",
+      "m": "胶囊"
+    },
+    {
+      "w": "carbon",
+      "p": "ˈkɑːbən",
+      "m": "碳"
+    },
+    {
+      "w": "care",
+      "p": "keə",
+      "m": "关注，照顾"
+    },
+    {
+      "w": "career",
+      "p": "kəˈrɪə",
+      "m": "事业"
+    },
+    {
+      "w": "carpet",
+      "p": "ˈkɑːpɪt",
+      "m": "地毯"
+    },
+    {
+      "w": "carving",
+      "p": "ˈkɑːvɪŋ",
+      "m": "雕刻"
+    },
+    {
+      "w": "cashier",
+      "p": "kæˈʃɪə",
+      "m": "出纳员"
+    },
+    {
+      "w": "castle",
+      "p": "ˈkɑːsl̩",
+      "m": "城堡"
+    },
+    {
+      "w": "category",
+      "p": "ˈkætɪɡəri",
+      "m": "种类"
+    },
+    {
+      "w": "cathedral",
+      "p": "kəˈθiːdrəl",
+      "m": "大教堂"
+    },
+    {
+      "w": "cause",
+      "p": "kɔːz",
+      "m": "起因"
+    },
+    {
+      "w": "cave",
+      "p": "keɪv",
+      "m": "洞穴"
+    },
+    {
+      "w": "cents",
+      "p": "sents",
+      "m": "分"
+    },
+    {
+      "w": "century",
+      "p": "ˈsentʃəri",
+      "m": "世纪"
+    },
+    {
+      "w": "certificate",
+      "p": "səˈtɪfɪkeɪt",
+      "m": "证书"
+    },
+    {
+      "w": "chair",
+      "p": "tʃeə",
+      "m": "椅子"
+    },
+    {
+      "w": "chance",
+      "p": "tʃɑːns",
+      "m": "机会"
+    },
+    {
+      "w": "chancellor",
+      "p": "ˈtʃɑːnsələ",
+      "m": "大学校长"
+    },
+    {
+      "w": "channel",
+      "p": "ˈtʃænl̩",
+      "m": "海峡"
+    },
+    {
+      "w": "chapter",
+      "p": "ˈtʃæptə",
+      "m": "章节"
+    },
+    {
+      "w": "character",
+      "p": "ˈkærəktə",
+      "m": "品质，特性"
+    },
+    {
+      "w": "charge",
+      "p": "tʃɑːdʒ",
+      "m": "收费"
+    },
+    {
+      "w": "charity",
+      "p": "ˈtʃærɪti",
+      "m": "慈善"
+    },
+    {
+      "w": "chart",
+      "p": "tʃɑːt",
+      "m": "图表"
+    },
+    {
+      "w": "chat",
+      "p": "tʃæt",
+      "m": "聊天"
+    },
+    {
+      "w": "checklist",
+      "p": "ˈtʃeklɪst",
+      "m": "核对清单"
+    },
+    {
+      "w": "checks",
+      "p": "tʃeks",
+      "m": "核对支票"
+    },
+    {
+      "w": "cheese",
+      "p": "tʃiːz",
+      "m": "奶酪"
+    },
+    {
+      "w": "chemist's",
+      "p": "ˈkemɪstɪz",
+      "m": "药店"
+    },
+    {
+      "w": "chest",
+      "p": "tʃest",
+      "m": "胸部"
+    },
+    {
+      "w": "chick",
+      "p": "tʃɪk",
+      "m": "小鸡"
+    },
+    {
+      "w": "chicken",
+      "p": "ˈtʃɪkɪn",
+      "m": "鸡，鸡肉"
+    },
+    {
+      "w": "child",
+      "p": "tʃaɪld",
+      "m": "儿童"
+    },
+    {
+      "w": "chin",
+      "p": "tʃɪn",
+      "m": "下巴"
+    },
+    {
+      "w": "chocolate",
+      "p": "ˈtʃɒklət",
+      "m": "巧克力"
+    },
+    {
+      "w": "choice",
+      "p": "tʃɔɪs",
+      "m": "选择"
+    },
+    {
+      "w": "church",
+      "p": "tʃɜːtʃ",
+      "m": "教堂"
+    },
+    {
+      "w": "cinema",
+      "p": "ˈsɪnəmə",
+      "m": "电影院"
+    },
+    {
+      "w": "circle",
+      "p": "ˈsɜːkl̩",
+      "m": "圆"
+    },
+    {
+      "w": "city",
+      "p": "ˈsɪti",
+      "m": "城市"
+    },
+    {
+      "w": "clarity",
+      "p": "ˈklærɪti",
+      "m": "清楚"
+    },
+    {
+      "w": "cleaner",
+      "p": "ˈkliːnə",
+      "m": "清洁工"
+    },
+    {
+      "w": "cleaning",
+      "p": "ˈkliːnɪŋ",
+      "m": "清洁"
+    },
+    {
+      "w": "client",
+      "p": "ˈklaɪənt",
+      "m": "客户"
+    },
+    {
+      "w": "cliffs",
+      "p": "klɪfs",
+      "m": "悬崖，峭壁"
+    },
+    {
+      "w": "climate",
+      "p": "ˈklaɪmət",
+      "m": "天气"
+    },
+    {
+      "w": "clinic",
+      "p": "ˈklɪnɪk",
+      "m": "诊所"
+    },
+    {
+      "w": "clock",
+      "p": "ˈklɒk",
+      "m": "钟"
+    },
+    {
+      "w": "cloth",
+      "p": "klɒθ",
+      "m": "布"
+    },
+    {
+      "w": "clothing",
+      "p": "ˈkləʊðɪŋ",
+      "m": "服装"
+    },
+    {
+      "w": "club",
+      "p": "klʌb",
+      "m": "俱乐部"
+    },
+    {
+      "w": "coach",
+      "p": "kəʊtʃ",
+      "m": "长途汽车"
+    },
+    {
+      "w": "coast",
+      "p": "kəʊst",
+      "m": "海边"
+    },
+    {
+      "w": "code",
+      "p": "kəʊd",
+      "m": "密码，代码"
+    },
+    {
+      "w": "coke",
+      "p": "kəʊk",
+      "m": "可乐"
+    },
+    {
+      "w": "cola",
+      "p": "ˈkəʊlə",
+      "m": "可乐"
+    },
+    {
+      "w": "colleague",
+      "p": "ˈkɒliːɡ",
+      "m": "同事"
+    },
+    {
+      "w": "college",
+      "p": "ˈkɒlɪdʒ",
+      "m": "学院"
+    },
+    {
+      "w": "comedy",
+      "p": "ˈkɒmədi",
+      "m": "喜剧片"
+    },
+    {
+      "w": "commercials",
+      "p": "kəˈmɜːʃl̩z",
+      "m": "广告"
+    },
+    {
+      "w": "commuter",
+      "p": "kəˈmjuːtə",
+      "m": "通勤者"
+    },
+    {
+      "w": "companion",
+      "p": "kəmˈpænɪən",
+      "m": "同伴"
+    },
+    {
+      "w": "company",
+      "p": "ˈkʌmpəni",
+      "m": "公司，陪伴"
+    },
+    {
+      "w": "complaint",
+      "p": "kəmˈpleɪnt",
+      "m": "抱怨"
+    },
+    {
+      "w": "complex",
+      "p": "ˈkɒmpleks",
+      "m": "建筑群或街区"
+    },
+    {
+      "w": "computer",
+      "p": "kəmˈpjuːtə",
+      "m": "电脑"
+    },
+    {
+      "w": "concert",
+      "p": "kənˈsɜːt",
+      "m": "音乐会"
+    },
+    {
+      "w": "conclusion",
+      "p": "kənˈkluːʒn̩",
+      "m": "结论"
+    },
+    {
+      "w": "condition",
+      "p": "kənˈdɪʃn̩",
+      "m": "状况，条件"
+    },
+    {
+      "w": "conferences",
+      "p": "ˈkɒnfərənsɪz",
+      "m": "议会"
+    },
+    {
+      "w": "confidence",
+      "p": "ˈkɒnfɪdəns",
+      "m": "自信"
+    },
+    {
+      "w": "confirmation",
+      "p": "ˌkɒnfəˈmeɪʃn̩",
+      "m": "证实，确认"
+    },
+    {
+      "w": "congestion",
+      "p": "kənˈdʒestʃən",
+      "m": "拥挤"
+    },
+    {
+      "w": "conqueror",
+      "p": "ˈkɒŋkərə",
+      "m": "征服者"
+    },
+    {
+      "w": "conquest",
+      "p": "ˈkɒŋkwest",
+      "m": "征服"
+    },
+    {
+      "w": "conversation",
+      "p": "ˌkɒnvəˈseɪʃn̩",
+      "m": "对话"
+    },
+    {
+      "w": "conservation",
+      "p": "ˌkɒnsəˈveɪʃn̩",
+      "m": "保留，保护区"
+    },
+    {
+      "w": "construction",
+      "p": "kənˈstrʌkʃn̩",
+      "m": "建设"
+    },
+    {
+      "w": "consultant",
+      "p": "kənˈsʌltənt",
+      "m": "咨询者，顾问"
+    },
+    {
+      "w": "consumption",
+      "p": "kənˈsʌmpʃn̩",
+      "m": "消费"
+    },
+    {
+      "w": "contact",
+      "p": "ˈkɒntækt",
+      "m": "接触"
+    },
+    {
+      "w": "container",
+      "p": "kənˈteɪnə",
+      "m": "容器"
+    },
+    {
+      "w": "contaminants",
+      "p": "kənˈtæmɪnənts",
+      "m": "污染物"
+    },
+    {
+      "w": "contamination",
+      "p": "kənˌtæmɪˈneɪʃn̩",
+      "m": "污染=pollution"
+    },
+    {
+      "w": "content",
+      "p": "kənˈtent",
+      "m": "内容"
+    },
+    {
+      "w": "continent",
+      "p": "ˈkɒntɪnənt",
+      "m": "洲"
+    },
+    {
+      "w": "contract",
+      "p": "kənˈtrækt",
+      "m": "合同，印花税"
+    },
+    {
+      "w": "contracts",
+      "p": "kənˈtrækts",
+      "m": "合同，契约"
+    },
+    {
+      "w": "controversy",
+      "p": "ˈkɒntrəvɜːsi",
+      "m": "争议"
+    },
+    {
+      "w": "convenience",
+      "p": "kənˈviːnɪəns",
+      "m": "方便，便利"
+    },
+    {
+      "w": "cooperations",
+      "p": "koˌɑːpəˈreɪʃənz",
+      "m": "合作，协力"
+    },
+    {
+      "w": "cop",
+      "p": "kɒp",
+      "m": "男警察"
+    },
+    {
+      "w": "copy",
+      "p": "ˈkɒpi",
+      "m": "复印"
+    },
+    {
+      "w": "corporation",
+      "p": "ˌkɔːpəˈreɪʃn̩",
+      "m": "公司"
+    },
+    {
+      "w": "corpse",
+      "p": "kɔːps",
+      "m": "尸体"
+    },
+    {
+      "w": "correspondence",
+      "p": "ˌkɒrɪˈspɒndəns",
+      "m": "写信"
+    },
+    {
+      "w": "cost",
+      "p": "kɒst",
+      "m": "成本，花费"
+    },
+    {
+      "w": "costume",
+      "p": "ˈkɒstjuːm",
+      "m": "服装"
+    },
+    {
+      "w": "cot",
+      "p": "kɒt",
+      "m": "轻便小床"
+    },
+    {
+      "w": "cottage",
+      "p": "ˈkɒtɪdʒ",
+      "m": "农舍，小屋"
+    },
+    {
+      "w": "cough",
+      "p": "kɒf",
+      "m": "咳嗽"
+    },
+    {
+      "w": "council",
+      "p": "ˈkaʊnsl̩",
+      "m": "委员会"
+    },
+    {
+      "w": "country",
+      "p": "ˈkʌntri",
+      "m": "国家，乡村"
+    },
+    {
+      "w": "course",
+      "p": "kɔːs",
+      "m": "课程"
+    },
+    {
+      "w": "crack",
+      "p": "kræk",
+      "m": "裂缝"
+    },
+    {
+      "w": "craft",
+      "p": "krɑːft",
+      "m": "手艺"
+    },
+    {
+      "w": "cream",
+      "p": "kriːm",
+      "m": "奶油，药膏"
+    },
+    {
+      "w": "credit",
+      "p": "ˈkredɪt",
+      "m": "信用，信誉"
+    },
+    {
+      "w": "creek",
+      "p": "kriːk",
+      "m": "小溪"
+    },
+    {
+      "w": "crime",
+      "p": "kraɪm",
+      "m": "犯罪"
+    },
+    {
+      "w": "crisis",
+      "p": "ˈkraɪsɪs",
+      "m": "危机"
+    },
+    {
+      "w": "crocodile",
+      "p": "ˈkrɒkədaɪl",
+      "m": "鳄鱼"
+    },
+    {
+      "w": "crop",
+      "p": "krɒp",
+      "m": "庄稼"
+    },
+    {
+      "w": "cultivation",
+      "p": "ˌkʌltɪˈveɪʃn̩",
+      "m": "培育"
+    },
+    {
+      "w": "culture",
+      "p": "ˈkʌltʃə",
+      "m": "文化"
+    },
+    {
+      "w": "cup",
+      "p": "kʌp",
+      "m": "杯子"
+    },
+    {
+      "w": "cupboard",
+      "p": "ˈkʌbəd",
+      "m": "橱柜"
+    },
+    {
+      "w": "curtain",
+      "p": "ˈkɜːtn̩",
+      "m": "窗帘"
+    },
+    {
+      "w": "customer",
+      "p": "ˈkʌstəmə",
+      "m": "顾客"
+    },
+    {
+      "w": "cutlery",
+      "p": "ˈkʌtləri",
+      "m": "餐具"
+    },
+    {
+      "w": "cycle",
+      "p": "ˈsaɪkl̩",
+      "m": "循环，自行车"
+    },
+    {
+      "w": "cycling",
+      "p": "ˈsaɪkl̩ɪŋ",
+      "m": "骑自行车"
+    },
+    {
+      "w": "damage",
+      "p": "ˈdæmɪdʒ",
+      "m": "毁坏"
+    },
+    {
+      "w": "danger",
+      "p": "ˈdeɪndʒə",
+      "m": "危险"
+    },
+    {
+      "w": "data",
+      "p": "ˈdeɪtə",
+      "m": "数据"
+    },
+    {
+      "w": "date",
+      "p": "deɪt",
+      "m": "日期"
+    },
+    {
+      "w": "day",
+      "p": "ˈdeɪ",
+      "m": "日"
+    },
+    {
+      "w": "deadline",
+      "p": "ˈdedlaɪn",
+      "m": "截止期限"
+    },
+    {
+      "w": "debate",
+      "p": "dɪˈbeɪt",
+      "m": "辩论"
+    }
+  ],
+  "3.3-3": [
+    {
+      "w": "debt",
+      "p": "det",
+      "m": "债务"
+    },
+    {
+      "w": "decade",
+      "p": "ˈdekeɪd",
+      "m": "十年"
+    },
+    {
+      "w": "decision",
+      "p": "dɪˈsɪʒn̩",
+      "m": "决定"
+    },
+    {
+      "w": "decline",
+      "p": "dɪˈklaɪn",
+      "m": "下降"
+    },
+    {
+      "w": "decorations",
+      "p": "ˌdekəˈreɪʃn̩z",
+      "m": "装饰"
+    },
+    {
+      "w": "delay",
+      "p": "dɪˈleɪ",
+      "m": "耽搁"
+    },
+    {
+      "w": "delegate",
+      "p": "ˈdelɪɡeɪt",
+      "m": "代表"
+    },
+    {
+      "w": "delight",
+      "p": "dɪˈlaɪt",
+      "m": "高兴"
+    },
+    {
+      "w": "delivery",
+      "p": "dɪˈlɪvəri",
+      "m": "发送，送货"
+    },
+    {
+      "w": "demonstration",
+      "p": "ˌdemənˈstreɪʃn̩",
+      "m": "示威，演示"
+    },
+    {
+      "w": "dentist",
+      "p": "ˈdentɪst",
+      "m": "牙医"
+    },
+    {
+      "w": "department",
+      "p": "dɪˈpɑːtmənt",
+      "m": "系，商店"
+    },
+    {
+      "w": "deposit",
+      "p": "dɪˈpɒzɪt",
+      "m": "押金"
+    },
+    {
+      "w": "depth",
+      "p": "depθ",
+      "m": "深度"
+    },
+    {
+      "w": "description",
+      "p": "dɪˈskrɪpʃn̩",
+      "m": "描述"
+    },
+    {
+      "w": "desert",
+      "p": "ˈdezət",
+      "m": "沙漠"
+    },
+    {
+      "w": "design",
+      "p": "dɪˈzaɪn",
+      "m": "设计"
+    },
+    {
+      "w": "designer",
+      "p": "dɪˈzaɪnə",
+      "m": "设计师"
+    },
+    {
+      "w": "desire",
+      "p": "dɪˈzaɪə",
+      "m": "欲望"
+    },
+    {
+      "w": "desks",
+      "p": "desks",
+      "m": "书桌"
+    },
+    {
+      "w": "destination",
+      "p": "ˌdestɪˈneɪʃn̩",
+      "m": "目的地"
+    },
+    {
+      "w": "detail",
+      "p": "ˈdiːteɪl",
+      "m": "细节"
+    },
+    {
+      "w": "diary",
+      "p": "ˈdaɪəri",
+      "m": "日记"
+    },
+    {
+      "w": "dictation",
+      "p": "dɪkˈteɪʃn̩",
+      "m": "听写"
+    },
+    {
+      "w": "diet",
+      "p": "ˈdaɪət",
+      "m": "饮食"
+    },
+    {
+      "w": "dining",
+      "p": "ˈdaɪnɪŋ",
+      "m": "吃饭"
+    },
+    {
+      "w": "dinner",
+      "p": "ˈdɪnə",
+      "m": "晚餐，正餐"
+    },
+    {
+      "w": "dioxide",
+      "p": "daɪˈɒksaɪd",
+      "m": "二氧化物"
+    },
+    {
+      "w": "direction",
+      "p": "dɪˈrekʃn̩",
+      "m": "方向"
+    },
+    {
+      "w": "director",
+      "p": "dɪˈrektə",
+      "m": "主管，主任，董事，导演"
+    },
+    {
+      "w": "disagreement",
+      "p": "ˌdɪsəˈɡriːmənt",
+      "m": "不同意"
+    },
+    {
+      "w": "disaster",
+      "p": "dɪˈzɑːstə",
+      "m": "灾难片"
+    },
+    {
+      "w": "discipline",
+      "p": "ˈdɪsɪplɪn",
+      "m": "纪律，学科"
+    },
+    {
+      "w": "disco",
+      "p": "ˈdɪskəʊ",
+      "m": "迪斯科"
+    },
+    {
+      "w": "discomfort",
+      "p": "dɪsˈkʌmfət",
+      "m": "不适的地方"
+    },
+    {
+      "w": "discos",
+      "p": "ˈdɪskəʊz",
+      "m": "迪斯科"
+    },
+    {
+      "w": "discount",
+      "p": "ˈdɪskaʊnt",
+      "m": "打折"
+    },
+    {
+      "w": "discovery",
+      "p": "dɪˈskʌvəri",
+      "m": "发现"
+    },
+    {
+      "w": "disease",
+      "p": "dɪˈziːz",
+      "m": "疾病"
+    },
+    {
+      "w": "dish",
+      "p": "dɪʃ",
+      "m": "菜"
+    },
+    {
+      "w": "disposal",
+      "p": "dɪˈspəʊzl̩",
+      "m": "处理"
+    },
+    {
+      "w": "dispute",
+      "p": "dɪˈspjuːt",
+      "m": "争端"
+    },
+    {
+      "w": "distance",
+      "p": "ˈdɪstəns",
+      "m": "距离"
+    },
+    {
+      "w": "divorce",
+      "p": "dɪˈvɔːs",
+      "m": "离婚"
+    },
+    {
+      "w": "document",
+      "p": "ˈdɒkjʊment",
+      "m": "文件"
+    },
+    {
+      "w": "documentary",
+      "p": "ˌdɒkjʊˈmentəri",
+      "m": "纪录片，文献片"
+    },
+    {
+      "w": "donation",
+      "p": "dəʊˈneɪʃn̩",
+      "m": "捐款"
+    },
+    {
+      "w": "donkey",
+      "p": "ˈdɒŋki",
+      "m": "驴"
+    },
+    {
+      "w": "draft",
+      "p": "drɑːft",
+      "m": "草稿，汇票"
+    },
+    {
+      "w": "drama",
+      "p": "ˈdrɑːmə",
+      "m": "戏剧"
+    },
+    {
+      "w": "draw",
+      "p": "drɔː",
+      "m": "绘图"
+    },
+    {
+      "w": "drawer",
+      "p": "drɔː",
+      "m": "抽屉"
+    },
+    {
+      "w": "drink",
+      "p": "drɪŋk",
+      "m": "饮料"
+    },
+    {
+      "w": "drinking",
+      "p": "ˈdrɪŋkɪŋ",
+      "m": "饮水，喝"
+    },
+    {
+      "w": "driver",
+      "p": "ˈdraɪvə",
+      "m": "司机"
+    },
+    {
+      "w": "driving",
+      "p": "ˈdraɪvɪŋ",
+      "m": "开车"
+    },
+    {
+      "w": "drug",
+      "p": "ˈdrʌɡ",
+      "m": "药品"
+    },
+    {
+      "w": "drum",
+      "p": "drʌm",
+      "m": "鼓"
+    },
+    {
+      "w": "due",
+      "p": "djuː",
+      "m": "应付的"
+    },
+    {
+      "w": "duration",
+      "p": "djʊˈreɪʃn̩",
+      "m": "持续"
+    },
+    {
+      "w": "dust",
+      "p": "dʌst",
+      "m": "灰尘"
+    },
+    {
+      "w": "duty",
+      "p": "ˈdjuːti",
+      "m": "责任"
+    },
+    {
+      "w": "eagle",
+      "p": "ˈiːɡl̩",
+      "m": "鹰"
+    },
+    {
+      "w": "ear",
+      "p": "ɪə",
+      "m": "耳朵"
+    },
+    {
+      "w": "east",
+      "p": "iːst",
+      "m": "东部，东"
+    },
+    {
+      "w": "eating",
+      "p": "ˈiːtɪŋ",
+      "m": "吃饭"
+    },
+    {
+      "w": "economy",
+      "p": "ɪˈkɒnəmi",
+      "m": "经济"
+    },
+    {
+      "w": "editor",
+      "p": "ˈedɪtə",
+      "m": "编辑"
+    },
+    {
+      "w": "education",
+      "p": "ˌedʒʊˈkeɪʃn̩",
+      "m": "教育"
+    },
+    {
+      "w": "elbow",
+      "p": "ˈelbəʊ",
+      "m": "肘"
+    },
+    {
+      "w": "elder",
+      "p": "ˈeldə",
+      "m": "长辈"
+    },
+    {
+      "w": "electricity",
+      "p": "ɪˌlekˈtrɪsɪti",
+      "m": "电"
+    },
+    {
+      "w": "elements",
+      "p": "ˈelɪmənts",
+      "m": "因素"
+    },
+    {
+      "w": "elevator",
+      "p": "ˈelɪveɪtə",
+      "m": "电梯，起重机"
+    },
+    {
+      "w": "emotion",
+      "p": "ɪˈməʊʃn̩",
+      "m": "感情"
+    },
+    {
+      "w": "emperor",
+      "p": "ˈempərə",
+      "m": "皇帝"
+    },
+    {
+      "w": "employee",
+      "p": "ˌemploɪˈiː",
+      "m": "员工"
+    },
+    {
+      "w": "employer",
+      "p": "ɪmˈploɪə",
+      "m": "雇主"
+    },
+    {
+      "w": "encyclopedia",
+      "p": "ɪnˌsaɪkləˈpiːdɪə",
+      "m": "百科全书"
+    },
+    {
+      "w": "ending",
+      "p": "ˈendɪŋ",
+      "m": "结果"
+    },
+    {
+      "w": "energies",
+      "p": "ˈenədʒɪz",
+      "m": "能量"
+    },
+    {
+      "w": "engine",
+      "p": "ˈendʒɪn",
+      "m": "发动机"
+    },
+    {
+      "w": "engineer",
+      "p": "ˌendʒɪˈnɪə",
+      "m": "工程师"
+    },
+    {
+      "w": "entrance",
+      "p": "ɪnˈtrɑːns",
+      "m": "入口"
+    },
+    {
+      "w": "epidemic",
+      "p": "ˌepɪˈdemɪk",
+      "m": "流行病"
+    },
+    {
+      "w": "equipment",
+      "p": "ɪˈkwɪpmənt",
+      "m": "设备"
+    },
+    {
+      "w": "ethic",
+      "p": "ˈeθɪk",
+      "m": "道德"
+    },
+    {
+      "w": "evening",
+      "p": "ˈiːvn̩ɪŋ",
+      "m": "夜晚，晚会"
+    },
+    {
+      "w": "event",
+      "p": "ɪˈvent",
+      "m": "事件"
+    },
+    {
+      "w": "evidence",
+      "p": "ˈevɪdəns",
+      "m": "证据"
+    },
+    {
+      "w": "examination",
+      "p": "ɪɡˌzæmɪˈneɪʃn̩",
+      "m": "考试"
+    },
+    {
+      "w": "example",
+      "p": "ɪɡˈzɑːmpl̩",
+      "m": "例子"
+    },
+    {
+      "w": "exception",
+      "p": "ɪkˈsepʃn̩",
+      "m": "例外"
+    },
+    {
+      "w": "exchange",
+      "p": "ɪkˈstʃeɪndʒ",
+      "m": "交换"
+    },
+    {
+      "w": "excitement",
+      "p": "ɪkˈsaɪtmənt",
+      "m": "兴奋"
+    },
+    {
+      "w": "excursion",
+      "p": "ɪkˈskɜːʃn̩",
+      "m": "远足"
+    },
+    {
+      "w": "excuse",
+      "p": "ɪkˈskjuːz",
+      "m": "借口"
+    },
+    {
+      "w": "exercises",
+      "p": "ˈeksəsaɪzɪz",
+      "m": "运动，练习"
+    },
+    {
+      "w": "exhibition",
+      "p": "ˌeksɪˈbɪʃn̩",
+      "m": "展览"
+    },
+    {
+      "w": "existence",
+      "p": "ɪɡˈzɪstəns",
+      "m": "存在"
+    },
+    {
+      "w": "existing",
+      "p": "ɪɡˈzɪstɪŋ",
+      "m": "存在"
+    },
+    {
+      "w": "expansion",
+      "p": "ɪkˈspænʃn̩",
+      "m": "扩充"
+    },
+    {
+      "w": "expense",
+      "p": "ɪkˈspens",
+      "m": "花费"
+    },
+    {
+      "w": "experiment",
+      "p": "ɪkˈsperɪmənt",
+      "m": "实验"
+    },
+    {
+      "w": "expert",
+      "p": "ˈekspɜːt",
+      "m": "专家"
+    },
+    {
+      "w": "explanation",
+      "p": "ˌekspləˈneɪʃn̩",
+      "m": "解释"
+    },
+    {
+      "w": "explosion",
+      "p": "ɪkˈspləʊʒn̩",
+      "m": "爆炸"
+    },
+    {
+      "w": "exposition",
+      "p": "ˌekspəˈzɪʃn̩",
+      "m": "博览会"
+    },
+    {
+      "w": "exposure",
+      "p": "ɪkˈspəʊʒə",
+      "m": "曝光"
+    },
+    {
+      "w": "extension",
+      "p": "ɪkˈstenʃn̩",
+      "m": "分机，延期"
+    },
+    {
+      "w": "facility",
+      "p": "fəˈsɪlɪti",
+      "m": "设施"
+    },
+    {
+      "w": "factor",
+      "p": "ˈfæktə",
+      "m": "因素"
+    },
+    {
+      "w": "factory",
+      "p": "ˈfæktəri",
+      "m": "工厂"
+    }
+  ],
+  "3.3-4": [
+    {
+      "w": "faculty",
+      "p": "ˈfæklti",
+      "m": "系"
+    },
+    {
+      "w": "failure",
+      "p": "ˈfeɪljə",
+      "m": "失败"
+    },
+    {
+      "w": "falcon",
+      "p": "ˈfɔːlkən",
+      "m": "隼"
+    },
+    {
+      "w": "fan",
+      "p": "fæn",
+      "m": "迷，粉丝，扇子"
+    },
+    {
+      "w": "fare",
+      "p": "feə",
+      "m": "车船费用"
+    },
+    {
+      "w": "farm",
+      "p": "fɑːm",
+      "m": "农场"
+    },
+    {
+      "w": "farmer",
+      "p": "ˈfɑːmə",
+      "m": "农民"
+    },
+    {
+      "w": "farming",
+      "p": "ˈfɑːmɪŋ",
+      "m": "农业"
+    },
+    {
+      "w": "fashion",
+      "p": "ˈfæʃn̩",
+      "m": "时尚"
+    },
+    {
+      "w": "fat",
+      "p": "fæt",
+      "m": "脂肪"
+    },
+    {
+      "w": "feast",
+      "p": "fiːst",
+      "m": "盛宴"
+    },
+    {
+      "w": "feather",
+      "p": "ˈfeðə",
+      "m": "羽毛"
+    },
+    {
+      "w": "feature",
+      "p": "ˈfiːtʃə",
+      "m": "特点"
+    },
+    {
+      "w": "feedback",
+      "p": "ˈfiːdbæk",
+      "m": "反馈，返回"
+    },
+    {
+      "w": "fellowship",
+      "p": "ˈfeləʊʃɪp",
+      "m": "奖学金，伙伴关系"
+    },
+    {
+      "w": "female",
+      "p": "ˈfiːmeɪl",
+      "m": "女性"
+    },
+    {
+      "w": "ferries",
+      "p": "ˈferɪz",
+      "m": "摆渡，渡轮"
+    },
+    {
+      "w": "festival",
+      "p": "ˈfestɪvl̩",
+      "m": "节日"
+    },
+    {
+      "w": "field",
+      "p": "fiːld",
+      "m": "领域"
+    },
+    {
+      "w": "figure",
+      "p": "ˈfɪɡə",
+      "m": "数字"
+    },
+    {
+      "w": "film",
+      "p": "fɪlm",
+      "m": "胶卷，电影"
+    },
+    {
+      "w": "finding",
+      "p": "ˈfaɪndɪŋ",
+      "m": "发现"
+    },
+    {
+      "w": "finger",
+      "p": "ˈfɪŋɡə",
+      "m": "手指"
+    },
+    {
+      "w": "firms",
+      "p": "fɜːmz",
+      "m": "商号，公司"
+    },
+    {
+      "w": "fish",
+      "p": "fɪʃ",
+      "m": "鱼"
+    },
+    {
+      "w": "fishing",
+      "p": "ˈfɪʃɪŋ",
+      "m": "钓鱼"
+    },
+    {
+      "w": "flag",
+      "p": "flæɡ",
+      "m": "旗"
+    },
+    {
+      "w": "flash",
+      "p": "flæʃ",
+      "m": "闪"
+    },
+    {
+      "w": "flat",
+      "p": "flæt",
+      "m": "公寓"
+    },
+    {
+      "w": "flight",
+      "p": "flaɪt",
+      "m": "航班"
+    },
+    {
+      "w": "flood",
+      "p": "flʌd",
+      "m": "洪水"
+    },
+    {
+      "w": "flooding",
+      "p": "ˈflʌdɪŋ",
+      "m": "洪水"
+    },
+    {
+      "w": "flour",
+      "p": "ˈflaʊə",
+      "m": "面粉"
+    },
+    {
+      "w": "flourish",
+      "p": "ˈflʌrɪʃ",
+      "m": "炫耀，夸耀"
+    },
+    {
+      "w": "flow",
+      "p": "fləʊ",
+      "m": "流量"
+    },
+    {
+      "w": "flu",
+      "p": "fluː",
+      "m": "流感"
+    },
+    {
+      "w": "fly",
+      "p": "flaɪ",
+      "m": "飞行"
+    },
+    {
+      "w": "forest",
+      "p": "ˈfɒrɪst",
+      "m": "森林"
+    },
+    {
+      "w": "forestry",
+      "p": "ˈfɒrəstri",
+      "m": "林学，森林学"
+    },
+    {
+      "w": "form",
+      "p": "ˈfɔːm",
+      "m": "表格"
+    },
+    {
+      "w": "formula",
+      "p": "ˈfɔːmjʊlə",
+      "m": "公式"
+    },
+    {
+      "w": "fortnight",
+      "p": "ˈfɔːtnaɪt",
+      "m": "两周，十四天"
+    },
+    {
+      "w": "fortune",
+      "p": "ˈfɔːtʃuːn",
+      "m": "财产，运气"
+    },
+    {
+      "w": "foyer",
+      "p": "ˈfɔɪeɪ",
+      "m": "门厅"
+    },
+    {
+      "w": "freedom",
+      "p": "ˈfriːdəm",
+      "m": "自由"
+    },
+    {
+      "w": "freezer",
+      "p": "ˈfriːzə",
+      "m": "冷冻室"
+    },
+    {
+      "w": "freshman",
+      "p": "ˈfreʃmən",
+      "m": "大一学生"
+    },
+    {
+      "w": "fruit",
+      "p": "fruːt",
+      "m": "水果"
+    },
+    {
+      "w": "fur",
+      "p": "fɜː",
+      "m": "皮毛"
+    },
+    {
+      "w": "furniture",
+      "p": "ˈfɜːnɪtʃə",
+      "m": "家具"
+    },
+    {
+      "w": "future",
+      "p": "ˈfjuːtʃə",
+      "m": "未来"
+    },
+    {
+      "w": "gallery",
+      "p": "ˈɡæləri",
+      "m": "艺术馆"
+    },
+    {
+      "w": "gap",
+      "p": "ɡæp",
+      "m": "缝隙"
+    },
+    {
+      "w": "garage",
+      "p": "ˈɡærɑːʒ",
+      "m": "车库"
+    },
+    {
+      "w": "garbage",
+      "p": "ˈɡɑːbɪdʒ",
+      "m": "废物"
+    },
+    {
+      "w": "garden",
+      "p": "ˈɡɑːdn̩",
+      "m": "花园"
+    },
+    {
+      "w": "gasoline",
+      "p": "ˈɡæsəliːn",
+      "m": "石油"
+    },
+    {
+      "w": "gender",
+      "p": "ˈdʒendə",
+      "m": "性别"
+    },
+    {
+      "w": "germ",
+      "p": "dʒɜːm",
+      "m": "细菌"
+    },
+    {
+      "w": "gesture",
+      "p": "ˈdʒestʃə",
+      "m": "手势"
+    },
+    {
+      "w": "glass",
+      "p": "ˈɡlɑːs",
+      "m": "玻璃，眼睛"
+    },
+    {
+      "w": "goal",
+      "p": "ɡəʊl",
+      "m": "目标"
+    },
+    {
+      "w": "gold",
+      "p": "ɡəʊld",
+      "m": "金子"
+    },
+    {
+      "w": "golf",
+      "p": "ɡɒlf",
+      "m": "高尔夫"
+    },
+    {
+      "w": "grade",
+      "p": "ɡreɪd",
+      "m": "年级，成绩"
+    },
+    {
+      "w": "grades",
+      "p": "ɡreɪdz",
+      "m": "年级，成绩"
+    },
+    {
+      "w": "graduate",
+      "p": "ˈɡrædʒʊeɪt",
+      "m": "毕业生"
+    },
+    {
+      "w": "graduates",
+      "p": "ˈɡrædʒʊeɪts",
+      "m": "毕业生"
+    },
+    {
+      "w": "grain",
+      "p": "ɡreɪn",
+      "m": "谷物"
+    },
+    {
+      "w": "grass",
+      "p": "ɡrɑːs",
+      "m": "草"
+    },
+    {
+      "w": "green",
+      "p": "ˈɡriːn",
+      "m": "绿色"
+    },
+    {
+      "w": "ground",
+      "p": "ɡraʊnd",
+      "m": "场地，地面"
+    },
+    {
+      "w": "group",
+      "p": "ɡruːp",
+      "m": "群体，团队，小组"
+    },
+    {
+      "w": "growth",
+      "p": "ɡrəʊθ",
+      "m": "成长"
+    },
+    {
+      "w": "guest",
+      "p": "ɡest",
+      "m": "客人"
+    },
+    {
+      "w": "guide",
+      "p": "ɡaɪd",
+      "m": "导游，指导"
+    },
+    {
+      "w": "gulf",
+      "p": "ɡʌlf",
+      "m": "海湾，鸿沟"
+    },
+    {
+      "w": "guy",
+      "p": "ɡaɪ",
+      "m": "家伙"
+    },
+    {
+      "w": "gym",
+      "p": "dʒɪm",
+      "m": "体育馆"
+    },
+    {
+      "w": "habit",
+      "p": "ˈhæbɪt",
+      "m": "习惯"
+    },
+    {
+      "w": "hand",
+      "p": "hænd",
+      "m": "手，指针"
+    },
+    {
+      "w": "handball",
+      "p": "ˈhændbɔːl",
+      "m": "手球"
+    },
+    {
+      "w": "handbooks",
+      "p": "ˈhændbʊks",
+      "m": "手册"
+    },
+    {
+      "w": "handling",
+      "p": "ˈhændl̩ɪŋ",
+      "m": "处理"
+    },
+    {
+      "w": "handout",
+      "p": "ˈhændaʊt",
+      "m": "讲义"
+    },
+    {
+      "w": "hat",
+      "p": "hæt",
+      "m": "帽子"
+    },
+    {
+      "w": "headache",
+      "p": "ˈhedeɪk",
+      "m": "头痛"
+    },
+    {
+      "w": "heading",
+      "p": "ˈhedɪŋ",
+      "m": "标题"
+    },
+    {
+      "w": "health",
+      "p": "helθ",
+      "m": "健康"
+    },
+    {
+      "w": "hearing",
+      "p": "ˈhɪərɪŋ",
+      "m": "听觉"
+    },
+    {
+      "w": "heart",
+      "p": "hɑːt",
+      "m": "心脏"
+    },
+    {
+      "w": "heating",
+      "p": "ˈhiːtɪŋ",
+      "m": "供热，供暖"
+    },
+    {
+      "w": "hen",
+      "p": "hen",
+      "m": "母鸡"
+    },
+    {
+      "w": "herb",
+      "p": "hɜːb",
+      "m": "草药"
+    },
+    {
+      "w": "hero",
+      "p": "ˈhɪərəʊ",
+      "m": "英雄"
+    },
+    {
+      "w": "heroes",
+      "p": "ˈhɪərəʊz",
+      "m": "英雄"
+    },
+    {
+      "w": "heroine",
+      "p": "ˈherəʊɪn",
+      "m": "女主人公"
+    },
+    {
+      "w": "hike",
+      "p": "haɪk",
+      "m": "远足"
+    },
+    {
+      "w": "hiking",
+      "p": "ˈhaɪkɪŋ",
+      "m": "徒步旅行，远足"
+    },
+    {
+      "w": "hint",
+      "p": "hɪnt",
+      "m": "暗示"
+    },
+    {
+      "w": "hints",
+      "p": "hɪnts",
+      "m": "暗示"
+    },
+    {
+      "w": "historian",
+      "p": "hɪˈstɔːrɪən",
+      "m": "历史学家"
+    },
+    {
+      "w": "hit",
+      "p": "hɪt",
+      "m": "引起注意的东西，技巧"
+    },
+    {
+      "w": "hits",
+      "p": "hɪts",
+      "m": "引起注意的东西，技巧"
+    },
+    {
+      "w": "hobby",
+      "p": "ˈhɒbi",
+      "m": "爱好"
+    },
+    {
+      "w": "holiday",
+      "p": "ˈhɒlədeɪ",
+      "m": "假期"
+    },
+    {
+      "w": "horse",
+      "p": "hɔːs",
+      "m": "马"
+    },
+    {
+      "w": "hospital",
+      "p": "ˈhɒspɪtl̩",
+      "m": "医院"
+    },
+    {
+      "w": "housework",
+      "p": "ˈhaʊswɜːk",
+      "m": "家务"
+    },
+    {
+      "w": "housing",
+      "p": "ˈhaʊzɪŋ",
+      "m": "住房"
+    },
+    {
+      "w": "households",
+      "p": "ˈhaʊshəʊldz",
+      "m": "一家人，家庭"
+    },
+    {
+      "w": "hour",
+      "p": "ˈaʊə",
+      "m": "小时"
+    }
+  ],
+  "3.3-5": [
+    {
+      "w": "hotel",
+      "p": "ˌhəʊˈtel",
+      "m": "酒店"
+    },
+    {
+      "w": "hotline",
+      "p": "ˈhɒtlaɪn",
+      "m": "热线"
+    },
+    {
+      "w": "hunt",
+      "p": "hʌnt",
+      "m": "打猎"
+    },
+    {
+      "w": "hunting",
+      "p": "ˈhʌntɪŋ",
+      "m": "打猎"
+    },
+    {
+      "w": "idea",
+      "p": "aɪˈdɪə",
+      "m": "主意"
+    },
+    {
+      "w": "identification",
+      "p": "aɪˌdentɪfɪˈkeɪʃn̩",
+      "m": "识别，身份"
+    },
+    {
+      "w": "identity",
+      "p": "aɪˈdentɪti",
+      "m": "身份"
+    },
+    {
+      "w": "image",
+      "p": "ˈɪmɪdʒ",
+      "m": "形象"
+    },
+    {
+      "w": "impact",
+      "p": "ɪmˈpækt",
+      "m": "影响"
+    },
+    {
+      "w": "imports",
+      "p": "ɪmˈpɔːts",
+      "m": "进口"
+    },
+    {
+      "w": "inability",
+      "p": "ˌɪnəˈbɪlɪti",
+      "m": "没能力"
+    },
+    {
+      "w": "incoming",
+      "p": "ˌɪnˈkʌmɪŋ",
+      "m": "打入的电话"
+    },
+    {
+      "w": "index",
+      "p": "ˈɪndeks",
+      "m": "索引"
+    },
+    {
+      "w": "industry",
+      "p": "ˈɪndəstri",
+      "m": "工业，产业"
+    },
+    {
+      "w": "infection",
+      "p": "ɪnˈfekʃn̩",
+      "m": "发炎"
+    },
+    {
+      "w": "influence",
+      "p": "ˈɪnflʊəns",
+      "m": "影响"
+    },
+    {
+      "w": "information",
+      "p": "ˌɪnfəˈmeɪʃn̩",
+      "m": "信息"
+    },
+    {
+      "w": "injection",
+      "p": "ɪnˈdʒekʃn̩",
+      "m": "注射"
+    },
+    {
+      "w": "injury",
+      "p": "ˈɪndʒəri",
+      "m": "受伤"
+    },
+    {
+      "w": "inland",
+      "p": "ɪnˈlænd",
+      "m": "内陆"
+    },
+    {
+      "w": "insect",
+      "p": "ˈɪnsekt",
+      "m": "昆虫"
+    },
+    {
+      "w": "insomnia",
+      "p": "ɪnˈsɒmnɪə",
+      "m": "失眠"
+    },
+    {
+      "w": "institute",
+      "p": "ˈɪnstɪtjuːt",
+      "m": "机构"
+    },
+    {
+      "w": "institution",
+      "p": "ˌɪnstɪˈtjuːʃn̩",
+      "m": "机构"
+    },
+    {
+      "w": "instruction",
+      "p": "ɪnˈstrʌkʃn̩",
+      "m": "指示"
+    },
+    {
+      "w": "instructor",
+      "p": "ɪnˈstrʌktə",
+      "m": "教练"
+    },
+    {
+      "w": "instrument",
+      "p": "ˈɪnstrʊmənt",
+      "m": "仪器，乐器"
+    },
+    {
+      "w": "interest",
+      "p": "ˈɪntrəst",
+      "m": "兴趣"
+    },
+    {
+      "w": "internet",
+      "p": "ˈɪntənet",
+      "m": "互联网"
+    },
+    {
+      "w": "interviewer",
+      "p": "ˈɪntəvjuːə",
+      "m": "面试官，考官"
+    },
+    {
+      "w": "introduction",
+      "p": "ˌɪntrəˈdʌkʃn̩",
+      "m": "简介"
+    },
+    {
+      "w": "investigator",
+      "p": "ɪnˈvestɪɡeɪtə",
+      "m": "调查人"
+    },
+    {
+      "w": "investment",
+      "p": "ɪnˈvestmənt",
+      "m": "投资"
+    },
+    {
+      "w": "irrigation",
+      "p": "ˌɪrɪˈɡeɪʃn̩",
+      "m": "灌溉"
+    },
+    {
+      "w": "island",
+      "p": "ˈaɪlənd",
+      "m": "岛屿"
+    },
+    {
+      "w": "isolation",
+      "p": "ˌaɪsəˈleɪʃn̩",
+      "m": "隔离"
+    },
+    {
+      "w": "item",
+      "p": "ˈaɪtəm",
+      "m": "项目，货品，东西"
+    },
+    {
+      "w": "jacket",
+      "p": "ˈdʒækɪt",
+      "m": "夹克"
+    },
+    {
+      "w": "jam",
+      "p": "dʒæm",
+      "m": "堵塞"
+    },
+    {
+      "w": "jaw",
+      "p": "dʒɔː",
+      "m": "颚，颌，下巴"
+    },
+    {
+      "w": "jeans",
+      "p": "dʒiːnz",
+      "m": "牛仔服"
+    },
+    {
+      "w": "journal",
+      "p": "ˈdʒɜːnl̩",
+      "m": "学术期刊"
+    },
+    {
+      "w": "judge",
+      "p": "dʒʌdʒ",
+      "m": "评委"
+    },
+    {
+      "w": "juice",
+      "p": "dʒuːs",
+      "m": "果汁"
+    },
+    {
+      "w": "junction",
+      "p": "ˈdʒʌŋkʃn̩",
+      "m": "交汇处，交叉路口"
+    },
+    {
+      "w": "junior",
+      "p": "ˈdʒuːnɪə",
+      "m": "大三学生"
+    },
+    {
+      "w": "keeper",
+      "p": "ˈkiːpə",
+      "m": "养育者"
+    },
+    {
+      "w": "kelp",
+      "p": "kelp",
+      "m": "海藻"
+    },
+    {
+      "w": "keyword",
+      "p": "ˈkiːwɜːd",
+      "m": "关键词"
+    },
+    {
+      "w": "kid",
+      "p": "ˈkɪd",
+      "m": "儿童"
+    },
+    {
+      "w": "king",
+      "p": "kɪŋ",
+      "m": "国王"
+    },
+    {
+      "w": "kiosk",
+      "p": "ˈkiːɒsk",
+      "m": "小卖部"
+    },
+    {
+      "w": "kit",
+      "p": "kɪt",
+      "m": "工具箱"
+    },
+    {
+      "w": "kitchen",
+      "p": "ˈkɪtʃən",
+      "m": "厨房"
+    },
+    {
+      "w": "kits",
+      "p": "kɪts",
+      "m": "工具箱"
+    },
+    {
+      "w": "knife",
+      "p": "naɪf",
+      "m": "刀"
+    },
+    {
+      "w": "knowledge",
+      "p": "ˈnɒlɪdʒ",
+      "m": "知识"
+    },
+    {
+      "w": "koala",
+      "p": "kəʊˈɑːlə",
+      "m": "考拉"
+    },
+    {
+      "w": "lab",
+      "p": "læb",
+      "m": "实验室"
+    },
+    {
+      "w": "lake",
+      "p": "leɪk",
+      "m": "湖"
+    },
+    {
+      "w": "lamp",
+      "p": "læmp",
+      "m": "灯"
+    },
+    {
+      "w": "land",
+      "p": "lænd",
+      "m": "土地"
+    },
+    {
+      "w": "landmark",
+      "p": "ˈlændmɑːk",
+      "m": "标志性建筑，路标"
+    },
+    {
+      "w": "landscape",
+      "p": "ˈlændskeɪp",
+      "m": "风景"
+    },
+    {
+      "w": "language",
+      "p": "ˈlæŋɡwɪdʒ",
+      "m": "语言"
+    },
+    {
+      "w": "laptop",
+      "p": "ˈlæptɒp",
+      "m": "笔记本电脑"
+    },
+    {
+      "w": "laser",
+      "p": "ˈleɪzə",
+      "m": "激光"
+    },
+    {
+      "w": "lava",
+      "p": "ˈlɑːvə",
+      "m": "火山岩"
+    },
+    {
+      "w": "lawyer",
+      "p": "ˈlɔːjə",
+      "m": "律师"
+    },
+    {
+      "w": "layer",
+      "p": "ˈleɪə",
+      "m": "层"
+    },
+    {
+      "w": "lecture",
+      "p": "ˈlektʃə",
+      "m": "授课"
+    },
+    {
+      "w": "lecturer",
+      "p": "ˈlektʃərə",
+      "m": "授课教师"
+    },
+    {
+      "w": "leisure",
+      "p": "ˈleʒə",
+      "m": "休闲"
+    },
+    {
+      "w": "lemon",
+      "p": "ˈlemən",
+      "m": "柠檬"
+    },
+    {
+      "w": "lender",
+      "p": "ˈlendə",
+      "m": "借财物给别人的人"
+    },
+    {
+      "w": "length",
+      "p": "leŋθ",
+      "m": "长度"
+    },
+    {
+      "w": "lesson",
+      "p": "ˈlesn̩",
+      "m": "课程"
+    },
+    {
+      "w": "letter",
+      "p": "ˈletə",
+      "m": "字母，信件"
+    },
+    {
+      "w": "level",
+      "p": "ˈlevl̩",
+      "m": "水平，程度"
+    },
+    {
+      "w": "library",
+      "p": "ˈlaɪbrəri",
+      "m": "图书馆"
+    },
+    {
+      "w": "lift",
+      "p": "lɪft",
+      "m": "电梯"
+    },
+    {
+      "w": "light",
+      "p": "laɪt",
+      "m": "灯"
+    },
+    {
+      "w": "line",
+      "p": "laɪn",
+      "m": "队"
+    },
+    {
+      "w": "lion",
+      "p": "ˈlaɪən",
+      "m": "狮子"
+    },
+    {
+      "w": "lists",
+      "p": "lɪsts",
+      "m": "列表，清单"
+    },
+    {
+      "w": "loan",
+      "p": "ləʊn",
+      "m": "贷款"
+    },
+    {
+      "w": "location",
+      "p": "ləʊˈkeɪʃn̩",
+      "m": "地理位置"
+    },
+    {
+      "w": "lock",
+      "p": "lɒk",
+      "m": "锁"
+    },
+    {
+      "w": "loss",
+      "p": "lɒs",
+      "m": "损失"
+    },
+    {
+      "w": "lounge",
+      "p": "laʊndʒ",
+      "m": "休息大厅"
+    },
+    {
+      "w": "loyalty",
+      "p": "ˈlɔɪəlti",
+      "m": "忠诚"
+    },
+    {
+      "w": "luck",
+      "p": "lʌk",
+      "m": "运气"
+    },
+    {
+      "w": "lunch",
+      "p": "ˈlʌntʃ",
+      "m": "午餐"
+    },
+    {
+      "w": "lung",
+      "p": "lʌŋ",
+      "m": "肺"
+    },
+    {
+      "w": "machine",
+      "p": "məˈʃiːn",
+      "m": "机器"
+    },
+    {
+      "w": "magazine",
+      "p": "ˌmæɡəˈziːn",
+      "m": "杂志"
+    },
+    {
+      "w": "maid",
+      "p": "meɪd",
+      "m": "女仆"
+    },
+    {
+      "w": "mail",
+      "p": "meɪl",
+      "m": "邮件"
+    },
+    {
+      "w": "majority",
+      "p": "məˈdʒɒrɪti",
+      "m": "多数"
+    },
+    {
+      "w": "making",
+      "p": "ˈmeɪkɪŋ",
+      "m": "制造"
+    },
+    {
+      "w": "male",
+      "p": "meɪl",
+      "m": "男性，雄性"
+    },
+    {
+      "w": "manager",
+      "p": "ˈmænɪdʒə",
+      "m": "经理"
+    },
+    {
+      "w": "mane",
+      "p": "meɪn",
+      "m": "鬃毛"
+    },
+    {
+      "w": "manufacture",
+      "p": "ˌmænjʊˈfæktʃə",
+      "m": "生产"
+    },
+    {
+      "w": "map",
+      "p": "mæp",
+      "m": "地图"
+    },
+    {
+      "w": "margin",
+      "p": "ˈmɑːdʒɪn",
+      "m": "页边的空白"
+    },
+    {
+      "w": "mark",
+      "p": "mɑːk",
+      "m": "分数"
+    },
+    {
+      "w": "market",
+      "p": "ˈmɑːkɪt",
+      "m": "市场"
+    },
+    {
+      "w": "marketing",
+      "p": "ˈmɑːkɪtɪŋ",
+      "m": "市场营销"
+    },
+    {
+      "w": "marsh",
+      "p": "mɑːʃ",
+      "m": "沼泽"
+    },
+    {
+      "w": "master",
+      "p": "ˈmɑːstə",
+      "m": "硕士"
+    },
+    {
+      "w": "mat",
+      "p": "mæt",
+      "m": "脚垫"
+    },
+    {
+      "w": "matching",
+      "p": "ˈmætʃɪŋ",
+      "m": "搭配"
+    },
+    {
+      "w": "material",
+      "p": "məˈtɪərɪəl",
+      "m": "材料"
+    },
+    {
+      "w": "maturity",
+      "p": "məˈtjʊərɪti",
+      "m": "成熟"
+    },
+    {
+      "w": "maximum",
+      "p": "ˈmæksɪməm",
+      "m": "最大"
+    },
+    {
+      "w": "meal",
+      "p": "miːl",
+      "m": "膳食"
+    },
+    {
+      "w": "measure",
+      "p": "ˈmeʒə",
+      "m": "测量"
+    },
+    {
+      "w": "measurement",
+      "p": "ˈmeʒəmənt",
+      "m": "测量"
+    },
+    {
+      "w": "meat",
+      "p": "miːt",
+      "m": "肉类"
+    },
+    {
+      "w": "media",
+      "p": "ˈmiːdɪə",
+      "m": "媒体"
+    },
+    {
+      "w": "medication",
+      "p": "ˌmedɪˈkeɪʃn̩",
+      "m": "药物"
+    },
+    {
+      "w": "medicine",
+      "p": "ˈmedsn̩",
+      "m": "药物"
+    },
+    {
+      "w": "medium",
+      "p": "ˈmiːdɪəm",
+      "m": "中度，媒体"
+    },
+    {
+      "w": "method",
+      "p": "ˈmeθəd",
+      "m": "方法"
+    },
+    {
+      "w": "microphone",
+      "p": "ˈmaɪkrəfəʊn",
+      "m": "麦克风"
+    },
+    {
+      "w": "migration",
+      "p": "maɪˈɡreɪʃn̩",
+      "m": "迁徙，移民"
+    },
+    {
+      "w": "mile",
+      "p": "maɪl",
+      "m": "英里"
+    },
+    {
+      "w": "mileage",
+      "p": "ˈmaɪlɪdʒ",
+      "m": "里程表"
+    },
+    {
+      "w": "milk",
+      "p": "mɪlk",
+      "m": "牛奶"
+    },
+    {
+      "w": "mine",
+      "p": "maɪn",
+      "m": "矿"
+    },
+    {
+      "w": "mineral",
+      "p": "ˈmɪnərəl",
+      "m": "矿物"
+    },
+    {
+      "w": "mill",
+      "p": "mɪl",
+      "m": "作坊"
+    },
+    {
+      "w": "minimum",
+      "p": "ˈmɪnɪməm",
+      "m": "最小"
+    },
+    {
+      "w": "minute",
+      "p": "maɪˈnjuːt",
+      "m": "分钟"
+    },
+    {
+      "w": "mixture",
+      "p": "ˈmɪkstʃə",
+      "m": "合剂，混合物"
+    },
+    {
+      "w": "model",
+      "p": "ˈmɒdl̩",
+      "m": "模型"
+    },
+    {
+      "w": "money",
+      "p": "ˈmʌni",
+      "m": "钱"
+    },
+    {
+      "w": "monopoly",
+      "p": "məˈnɒpəli",
+      "m": "垄断"
+    },
+    {
+      "w": "month",
+      "p": "mʌnθ",
+      "m": "月"
+    },
+    {
+      "w": "mood",
+      "p": "muːd",
+      "m": "情绪"
+    },
+    {
+      "w": "morality",
+      "p": "məˈrælɪti",
+      "m": "道德，士气"
+    },
+    {
+      "w": "mosquito",
+      "p": "məˈskiːtəʊ",
+      "m": "蚊子"
+    },
+    {
+      "w": "motel",
+      "p": "məʊˈtel",
+      "m": "汽车旅馆"
+    },
+    {
+      "w": "mountain",
+      "p": "ˈmaʊntɪn",
+      "m": "山脉"
+    }
+  ],
+  "3.3-6": [
+    {
+      "w": "moustache",
+      "p": "məˈstɑːʃ",
+      "m": "上唇上的小胡子"
+    },
+    {
+      "w": "mouth",
+      "p": "maʊθ",
+      "m": "嘴巴"
+    },
+    {
+      "w": "movie",
+      "p": "ˈmuːvi",
+      "m": "电影"
+    },
+    {
+      "w": "muscle",
+      "p": "ˈmʌsl̩",
+      "m": "肌肉"
+    },
+    {
+      "w": "museum",
+      "p": "mjuːˈzɪəm",
+      "m": "博物馆"
+    },
+    {
+      "w": "music",
+      "p": "ˈmjuːzɪk",
+      "m": "音乐"
+    },
+    {
+      "w": "musical",
+      "p": "ˈmjuːzɪkl̩",
+      "m": "音乐剧"
+    },
+    {
+      "w": "musician",
+      "p": "mjuːˈzɪʃn̩",
+      "m": "音乐家"
+    },
+    {
+      "w": "nap",
+      "p": "næp",
+      "m": "小睡"
+    },
+    {
+      "w": "nature",
+      "p": "ˈneɪtʃə",
+      "m": "自然"
+    },
+    {
+      "w": "nought",
+      "p": "ˈnɔːt",
+      "m": "零"
+    },
+    {
+      "w": "neck",
+      "p": "nek",
+      "m": "脖子，颈部"
+    },
+    {
+      "w": "net",
+      "p": "net",
+      "m": "网"
+    },
+    {
+      "w": "newspaper",
+      "p": "ˈnjuːspeɪpə",
+      "m": "报纸"
+    },
+    {
+      "w": "night",
+      "p": "naɪt",
+      "m": "夜晚"
+    },
+    {
+      "w": "noise",
+      "p": "nɔɪz",
+      "m": "噪音"
+    },
+    {
+      "w": "north",
+      "p": "nɔːθ",
+      "m": "北"
+    },
+    {
+      "w": "northeast",
+      "p": "nɔːθˈiːst",
+      "m": "东北"
+    },
+    {
+      "w": "northwest",
+      "p": "nɔːθˈwest",
+      "m": "西北"
+    },
+    {
+      "w": "nose",
+      "p": "nəʊz",
+      "m": "鼻子"
+    },
+    {
+      "w": "note",
+      "p": "nəʊt",
+      "m": "笔记"
+    },
+    {
+      "w": "notice",
+      "p": "ˈnəʊtɪs",
+      "m": "注意"
+    },
+    {
+      "w": "nurse",
+      "p": "nɜːs",
+      "m": "护士"
+    },
+    {
+      "w": "nursery",
+      "p": "ˈnɜːsəri",
+      "m": "幼儿园"
+    },
+    {
+      "w": "nursing",
+      "p": "ˈnɜːsɪŋ",
+      "m": "护理"
+    },
+    {
+      "w": "nut",
+      "p": "nʌt",
+      "m": "坚果"
+    },
+    {
+      "w": "nutrition",
+      "p": "njuːˈtrɪʃn̩",
+      "m": "营养"
+    },
+    {
+      "w": "objective",
+      "p": "əbˈdʒektɪv",
+      "m": "目的，目标"
+    },
+    {
+      "w": "occasion",
+      "p": "əˈkeɪʒn̩",
+      "m": "场合，时机"
+    },
+    {
+      "w": "occupant",
+      "p": "ˈɒkjʊpənt",
+      "m": "占有人，居住者"
+    },
+    {
+      "w": "ocean",
+      "p": "ˈəʊʃn̩",
+      "m": "海洋"
+    },
+    {
+      "w": "oculist",
+      "p": "ˈɒkjʊlɪst",
+      "m": "眼科医生"
+    },
+    {
+      "w": "ointment",
+      "p": "ˈɔɪntmənt",
+      "m": "药膏"
+    },
+    {
+      "w": "option",
+      "p": "ˈɒpʃn̩",
+      "m": "选择"
+    },
+    {
+      "w": "order",
+      "p": "ˈɔːdə",
+      "m": "命令"
+    },
+    {
+      "w": "ordinary",
+      "p": "ˈɔːdɪnri",
+      "m": "普通的"
+    },
+    {
+      "w": "organizer",
+      "p": "ˈɔːɡənaɪzə",
+      "m": "组织者"
+    },
+    {
+      "w": "original",
+      "p": "əˈrɪdʒn̩əl",
+      "m": "最初的"
+    },
+    {
+      "w": "outline",
+      "p": "ˈaʊtlaɪn",
+      "m": "提纲"
+    },
+    {
+      "w": "overdraft",
+      "p": "ˈəʊvədrɑːft",
+      "m": "透支"
+    },
+    {
+      "w": "owner",
+      "p": "ˈəʊnə",
+      "m": "所有者"
+    },
+    {
+      "w": "ownership",
+      "p": "ˈəʊnəʃɪp",
+      "m": "所有权"
+    },
+    {
+      "w": "Oxford",
+      "p": "ˈɒksfəd",
+      "m": "牛津"
+    },
+    {
+      "w": "package",
+      "p": "ˈpækɪdʒ",
+      "m": "包装"
+    },
+    {
+      "w": "page",
+      "p": "peɪdʒ",
+      "m": "页码"
+    },
+    {
+      "w": "paint",
+      "p": "peɪnt",
+      "m": "油漆"
+    },
+    {
+      "w": "painting",
+      "p": "ˈpeɪntɪŋ",
+      "m": "绘画"
+    },
+    {
+      "w": "pair",
+      "p": "peə",
+      "m": "一副，一对"
+    },
+    {
+      "w": "pal",
+      "p": "pæl",
+      "m": "伙伴"
+    },
+    {
+      "w": "palace",
+      "p": "ˈpælɪs",
+      "m": "宫殿"
+    },
+    {
+      "w": "panic",
+      "p": "ˈpænɪk",
+      "m": "恐惧"
+    },
+    {
+      "w": "paper",
+      "p": "ˈpeɪpə",
+      "m": "报纸，论文"
+    },
+    {
+      "w": "parcel",
+      "p": "ˈpɑːsl̩",
+      "m": "包裹"
+    },
+    {
+      "w": "parent",
+      "p": "ˈpeərənt",
+      "m": "父母"
+    },
+    {
+      "w": "park",
+      "p": "pɑːk",
+      "m": "公园，停车"
+    },
+    {
+      "w": "parking",
+      "p": "ˈpɑːkɪŋ",
+      "m": "停车"
+    },
+    {
+      "w": "participant",
+      "p": "pɑːˈtɪsɪpənt",
+      "m": "参与者"
+    },
+    {
+      "w": "passages",
+      "p": "ˈpæsɪdʒɪz",
+      "m": "通行，通过"
+    },
+    {
+      "w": "passenger",
+      "p": "ˈpæsɪndʒə",
+      "m": "旅客"
+    },
+    {
+      "w": "pastime",
+      "p": "ˈpɑːstaɪm",
+      "m": "娱乐"
+    },
+    {
+      "w": "patient",
+      "p": "ˈpeɪʃnt",
+      "m": "病人"
+    },
+    {
+      "w": "payment",
+      "p": "ˈpeɪmənt",
+      "m": "报酬，付款"
+    },
+    {
+      "w": "pedestrian",
+      "p": "pɪˈdestrɪən",
+      "m": "行人"
+    },
+    {
+      "w": "pension",
+      "p": "ˈpenʃn̩",
+      "m": "养老金"
+    },
+    {
+      "w": "pensioners",
+      "p": "ˈpenʃnəz",
+      "m": "领退休金的人"
+    },
+    {
+      "w": "percent",
+      "p": "pəˈsent",
+      "m": "百分比"
+    },
+    {
+      "w": "performer",
+      "p": "pəˈfɔːmə",
+      "m": "表演者"
+    },
+    {
+      "w": "perfume",
+      "p": "pəˈfjuːm",
+      "m": "香水"
+    },
+    {
+      "w": "period",
+      "p": "ˈpɪərɪəd",
+      "m": "阶段"
+    },
+    {
+      "w": "periodical",
+      "p": "ˌpɪərɪˈɒdɪkl̩",
+      "m": "期刊"
+    },
+    {
+      "w": "perk",
+      "p": "pɜːk",
+      "m": "额外收入，公司优惠"
+    },
+    {
+      "w": "permit",
+      "p": "pəˈmɪt",
+      "m": "许可证"
+    },
+    {
+      "w": "person",
+      "p": "ˈpɜːsn̩",
+      "m": "人"
+    },
+    {
+      "w": "personality",
+      "p": "ˌpɜːsəˈnælɪti",
+      "m": "个性"
+    },
+    {
+      "w": "pet",
+      "p": "pet",
+      "m": "宠物"
+    },
+    {
+      "w": "petrol",
+      "p": "ˈpetrəl",
+      "m": "汽油"
+    },
+    {
+      "w": "petroleum",
+      "p": "pɪˈtrəʊlɪəm",
+      "m": "石油"
+    },
+    {
+      "w": "philosopher",
+      "p": "fɪˈlɒsəfə",
+      "m": "哲学家"
+    },
+    {
+      "w": "photo",
+      "p": "ˈfəʊtəʊ",
+      "m": "照片"
+    },
+    {
+      "w": "photograph",
+      "p": "ˈfəʊtəɡrɑːf",
+      "m": "照片"
+    },
+    {
+      "w": "physician",
+      "p": "fɪˈzɪʃn̩",
+      "m": "内科医生"
+    },
+    {
+      "w": "physics",
+      "p": "ˈfɪzɪks",
+      "m": "物理学"
+    },
+    {
+      "w": "pianist",
+      "p": "ˈpɪənɪst",
+      "m": "钢琴家"
+    },
+    {
+      "w": "piano",
+      "p": "pɪˈænəʊ",
+      "m": "钢琴"
+    },
+    {
+      "w": "picnic",
+      "p": "ˈpɪknɪk",
+      "m": "野餐"
+    },
+    {
+      "w": "picture",
+      "p": "ˈpɪktʃə",
+      "m": "图"
+    },
+    {
+      "w": "pie",
+      "p": "paɪ",
+      "m": "饼"
+    },
+    {
+      "w": "pill",
+      "p": "pɪl",
+      "m": "药丸"
+    },
+    {
+      "w": "pink",
+      "p": "pɪŋk",
+      "m": "粉色"
+    },
+    {
+      "w": "place",
+      "p": "ˈpleɪs",
+      "m": "地方，场所，位置"
+    },
+    {
+      "w": "placement",
+      "p": "ˈpleɪsmənt",
+      "m": "放置"
+    },
+    {
+      "w": "plan",
+      "p": "plæn",
+      "m": "计划"
+    },
+    {
+      "w": "planners",
+      "p": "ˈplænəz",
+      "m": "计划者"
+    },
+    {
+      "w": "plans",
+      "p": "plænz",
+      "m": "计划"
+    },
+    {
+      "w": "plant",
+      "p": "plɑːnt",
+      "m": "植物，种植"
+    },
+    {
+      "w": "planting",
+      "p": "ˈplɑːntɪŋ",
+      "m": "种植"
+    },
+    {
+      "w": "plastic",
+      "p": "ˈplæstɪk",
+      "m": "塑料"
+    },
+    {
+      "w": "plate",
+      "p": "pleɪt",
+      "m": "盘子，图版"
+    },
+    {
+      "w": "player",
+      "p": "ˈpleɪə",
+      "m": "选手"
+    },
+    {
+      "w": "playground",
+      "p": "ˈpleɪɡraʊnd",
+      "m": "操场"
+    },
+    {
+      "w": "pleasure",
+      "p": "ˈpleʒə",
+      "m": "乐趣"
+    },
+    {
+      "w": "pocket",
+      "p": "ˈpɒkɪt",
+      "m": "口袋"
+    },
+    {
+      "w": "point",
+      "p": "pɔɪnt",
+      "m": "要点，分数"
+    },
+    {
+      "w": "police",
+      "p": "pəˈliːs",
+      "m": "警察"
+    },
+    {
+      "w": "poll",
+      "p": "pəʊl",
+      "m": "民意调查"
+    },
+    {
+      "w": "pollutant",
+      "p": "pəˈluːtənt",
+      "m": "污染物，污染源"
+    },
+    {
+      "w": "pollute",
+      "p": "pəˈluːt",
+      "m": "污染，玷污"
+    },
+    {
+      "w": "pollution",
+      "p": "pəˈluːʃn̩",
+      "m": "污染"
+    },
+    {
+      "w": "port",
+      "p": "pɔːt",
+      "m": "港口"
+    },
+    {
+      "w": "position",
+      "p": "pəˈzɪʃn̩",
+      "m": "位置，职位"
+    },
+    {
+      "w": "post",
+      "p": "pəʊst",
+      "m": "职位，邮寄"
+    },
+    {
+      "w": "postgraduate",
+      "p": "ˌpəʊstˈɡrædʒʊət",
+      "m": "研究生"
+    },
+    {
+      "w": "particulars",
+      "p": "pəˈtɪkjʊləz",
+      "m": "详细情况，特色"
+    }
+  ],
+  "3.3-7": [
+    {
+      "w": "potteries",
+      "p": "ˈpɒtərɪz",
+      "m": "陶器"
+    },
+    {
+      "w": "power",
+      "p": "ˈpaʊə",
+      "m": "权力，能源"
+    },
+    {
+      "w": "powerpoint",
+      "p": "<powerpoint>",
+      "m": "投影的文件"
+    },
+    {
+      "w": "precaution",
+      "p": "prɪˈkɔːʃn̩",
+      "m": "预防"
+    },
+    {
+      "w": "precision",
+      "p": "prɪˈsɪʒn̩",
+      "m": "精密度"
+    },
+    {
+      "w": "preference",
+      "p": "ˈprefrəns",
+      "m": "偏爱"
+    },
+    {
+      "w": "preposition",
+      "p": "ˌprepəˈzɪʃn̩",
+      "m": "介词"
+    },
+    {
+      "w": "prescription",
+      "p": "prɪˈskrɪpʃn̩",
+      "m": "药方"
+    },
+    {
+      "w": "presentation",
+      "p": "ˌpreznˈteɪʃn̩",
+      "m": "演讲，陈述"
+    },
+    {
+      "w": "preservation",
+      "p": "ˌprezəˈveɪʃn̩",
+      "m": "保存"
+    },
+    {
+      "w": "president",
+      "p": "ˈprezɪdənt",
+      "m": "总统，校长，总裁"
+    },
+    {
+      "w": "prevention",
+      "p": "prɪˈvenʃn̩",
+      "m": "预防"
+    },
+    {
+      "w": "printing",
+      "p": "ˈprɪntɪŋ",
+      "m": "打印"
+    },
+    {
+      "w": "priority",
+      "p": "praɪˈɒrɪti",
+      "m": "优先"
+    },
+    {
+      "w": "privacy",
+      "p": "ˈprɪvəsi",
+      "m": "隐私"
+    },
+    {
+      "w": "prize",
+      "p": "praɪz",
+      "m": "奖金"
+    },
+    {
+      "w": "problem",
+      "p": "ˈprɒbləm",
+      "m": "问题"
+    },
+    {
+      "w": "product",
+      "p": "ˈprɒdʌkt",
+      "m": "产品"
+    },
+    {
+      "w": "production",
+      "p": "prəˈdʌkʃn̩",
+      "m": "生产"
+    },
+    {
+      "w": "professors",
+      "p": "prəˈfesəz",
+      "m": "教授"
+    },
+    {
+      "w": "profit",
+      "p": "ˈprɒfɪt",
+      "m": "利润"
+    },
+    {
+      "w": "project",
+      "p": "prəˈdʒekt",
+      "m": "工程，研究课题，项目"
+    },
+    {
+      "w": "promotion",
+      "p": "prəˈməʊʃn̩",
+      "m": "升职"
+    },
+    {
+      "w": "prone",
+      "p": "prəʊn",
+      "m": "容易，倾向于"
+    },
+    {
+      "w": "property",
+      "p": "ˈprɒpəti",
+      "m": "财产"
+    },
+    {
+      "w": "prospectus",
+      "p": "prəˈspektəs",
+      "m": "招生简章，内容简介"
+    },
+    {
+      "w": "protein",
+      "p": "ˈprəʊtiːn",
+      "m": "蛋白质"
+    },
+    {
+      "w": "psychiatrist",
+      "p": "sɪˈkaɪətrɪst",
+      "m": "精神病学家"
+    },
+    {
+      "w": "psychologist",
+      "p": "saɪˈkɒlədʒɪst",
+      "m": "心理学家"
+    },
+    {
+      "w": "psychotherapy",
+      "p": "ˌsaɪkəʊˈθerəpi",
+      "m": "精神疗法，心理疗法"
+    },
+    {
+      "w": "publication",
+      "p": "ˌpʌblɪˈkeɪʃn̩",
+      "m": "出版物"
+    },
+    {
+      "w": "pump",
+      "p": "pʌmp",
+      "m": "泵"
+    },
+    {
+      "w": "purpose",
+      "p": "ˈpɜːpəs",
+      "m": "目的"
+    },
+    {
+      "w": "purse",
+      "p": "pɜːs",
+      "m": "钱包"
+    },
+    {
+      "w": "quality",
+      "p": "ˈkwɒlɪti",
+      "m": "质量"
+    },
+    {
+      "w": "quantity",
+      "p": "ˈkwɒntɪti",
+      "m": "数量"
+    },
+    {
+      "w": "quarter",
+      "p": "ˈkwɔːtə",
+      "m": "四分之一"
+    },
+    {
+      "w": "question",
+      "p": "ˈkwestʃən",
+      "m": "问题"
+    },
+    {
+      "w": "radar",
+      "p": "ˈreɪdɑː",
+      "m": "雷达"
+    },
+    {
+      "w": "radiator",
+      "p": "ˈreɪdɪeɪtə",
+      "m": "冷却器，电暖炉"
+    },
+    {
+      "w": "radio",
+      "p": "ˈreɪdɪəʊ",
+      "m": "收音机"
+    },
+    {
+      "w": "railway",
+      "p": "ˈreɪlweɪ",
+      "m": "铁路"
+    },
+    {
+      "w": "rain",
+      "p": "ˈreɪn",
+      "m": "雨，下雨"
+    },
+    {
+      "w": "rainfall",
+      "p": "ˈreɪnfɔːl",
+      "m": "降水"
+    },
+    {
+      "w": "range",
+      "p": "reɪndʒ",
+      "m": "范围"
+    },
+    {
+      "w": "rank",
+      "p": "ræŋk",
+      "m": "等级"
+    },
+    {
+      "w": "rat",
+      "p": "ræt",
+      "m": "老鼠"
+    },
+    {
+      "w": "rate",
+      "p": "reɪt",
+      "m": "比例，比率"
+    },
+    {
+      "w": "rats",
+      "p": "ræts",
+      "m": "老鼠"
+    },
+    {
+      "w": "ray",
+      "p": "reɪ",
+      "m": "光线"
+    },
+    {
+      "w": "reader",
+      "p": "ˈriːdə",
+      "m": "读者"
+    },
+    {
+      "w": "reading",
+      "p": "ˈriːdɪŋ",
+      "m": "阅读"
+    },
+    {
+      "w": "reason",
+      "p": "ˈriːzən",
+      "m": "理由"
+    },
+    {
+      "w": "reception",
+      "p": "rɪˈsepʃn̩",
+      "m": "招待会，接待处"
+    },
+    {
+      "w": "recipe",
+      "p": "ˈresəpi",
+      "m": "处方"
+    },
+    {
+      "w": "recorder",
+      "p": "rɪˈkɔːdə",
+      "m": "录音机"
+    },
+    {
+      "w": "recording",
+      "p": "rɪˈkɔːdɪŋ",
+      "m": "录音"
+    },
+    {
+      "w": "recreation",
+      "p": "ˌrekrɪˈeɪʃn̩",
+      "m": "消遣，娱乐"
+    },
+    {
+      "w": "recruit",
+      "p": "rɪˈkruːt",
+      "m": "招聘"
+    },
+    {
+      "w": "recycling",
+      "p": "ˌriːˈsaɪkl̩ɪŋ",
+      "m": "回收"
+    },
+    {
+      "w": "referee",
+      "p": "ˌrefəˈriː",
+      "m": "裁判员"
+    },
+    {
+      "w": "reference",
+      "p": "ˈrefrəns",
+      "m": "参考书目，证明人"
+    },
+    {
+      "w": "reflectance",
+      "p": "rɪˈflektəns",
+      "m": "反射系数"
+    },
+    {
+      "w": "reform",
+      "p": "rɪˈfɔːm",
+      "m": "改革"
+    },
+    {
+      "w": "refuge",
+      "p": "ˈrefjuːdʒ",
+      "m": "避难所"
+    },
+    {
+      "w": "region",
+      "p": "ˈriːdʒən",
+      "m": "地区"
+    },
+    {
+      "w": "regulation",
+      "p": "ˌreɡjʊˈleɪʃn̩",
+      "m": "规章制度"
+    },
+    {
+      "w": "relation",
+      "p": "rɪˈleɪʃn̩",
+      "m": "关系"
+    },
+    {
+      "w": "relationship",
+      "p": "rɪˈleɪʃnʃɪp",
+      "m": "关系"
+    },
+    {
+      "w": "relaxation",
+      "p": "ˌriːlækˈseɪʃn̩",
+      "m": "放松"
+    },
+    {
+      "w": "relief",
+      "p": "rɪˈliːf",
+      "m": "减轻（痛苦）"
+    },
+    {
+      "w": "religion",
+      "p": "rɪˈlɪdʒən",
+      "m": "宗教"
+    },
+    {
+      "w": "remark",
+      "p": "rɪˈmɑːk",
+      "m": "评价"
+    },
+    {
+      "w": "removal",
+      "p": "rɪˈmuːvəl",
+      "m": "去掉"
+    },
+    {
+      "w": "renewal",
+      "p": "rɪˈnjuːəl",
+      "m": "更新，续借"
+    },
+    {
+      "w": "rent",
+      "p": "rent",
+      "m": "房租"
+    },
+    {
+      "w": "rental",
+      "p": "ˈrentl̩",
+      "m": "租"
+    },
+    {
+      "w": "repetition",
+      "p": "ˌrepɪˈtɪʃn̩",
+      "m": "重复"
+    },
+    {
+      "w": "replacement",
+      "p": "rɪˈpleɪsmənt",
+      "m": "替代"
+    },
+    {
+      "w": "report",
+      "p": "rɪˈpɔːt",
+      "m": "报告"
+    },
+    {
+      "w": "reproduce",
+      "p": "ˌriːprəˈdjuːs",
+      "m": "再生产"
+    },
+    {
+      "w": "research",
+      "p": "rɪˈsɜːtʃ",
+      "m": "研究，科研"
+    },
+    {
+      "w": "reservation",
+      "p": "ˌrezəˈveɪʃn̩",
+      "m": "保留，预订"
+    },
+    {
+      "w": "reserve",
+      "p": "rɪˈzɜːv",
+      "m": "保留，预订，预借"
+    },
+    {
+      "w": "residence",
+      "p": "ˈrezɪdəns",
+      "m": "居住"
+    },
+    {
+      "w": "resident",
+      "p": "ˈrezɪdənt",
+      "m": "居民"
+    },
+    {
+      "w": "resource",
+      "p": "rɪˈzɔːs",
+      "m": "资源"
+    },
+    {
+      "w": "respondent",
+      "p": "rɪˈspɒndənt",
+      "m": "受采访者，调查对象"
+    },
+    {
+      "w": "response",
+      "p": "rɪˈspɒns",
+      "m": "回答"
+    },
+    {
+      "w": "restaurant",
+      "p": "ˈrestrɒnt",
+      "m": "餐厅"
+    },
+    {
+      "w": "result",
+      "p": "rɪˈzʌlt",
+      "m": "结果"
+    },
+    {
+      "w": "retirement",
+      "p": "rɪˈtaɪəmənt",
+      "m": "退休"
+    },
+    {
+      "w": "return",
+      "p": "rɪˈtɜːn",
+      "m": "往返，退"
+    },
+    {
+      "w": "review",
+      "p": "rɪˈvjuː",
+      "m": "评论，复习"
+    },
+    {
+      "w": "revision",
+      "p": "rɪˈvɪʒn̩",
+      "m": "修改"
+    },
+    {
+      "w": "rice",
+      "p": "raɪs",
+      "m": "大米"
+    },
+    {
+      "w": "rider",
+      "p": "ˈraɪdə",
+      "m": "骑手"
+    },
+    {
+      "w": "riders",
+      "p": "ˈraɪdəz",
+      "m": "骑手"
+    },
+    {
+      "w": "risk",
+      "p": "rɪsk",
+      "m": "冒险"
+    },
+    {
+      "w": "river",
+      "p": "ˈrɪvə",
+      "m": "河"
+    },
+    {
+      "w": "robot",
+      "p": "ˈrəʊbɒt",
+      "m": "机器人"
+    },
+    {
+      "w": "rock",
+      "p": "rɒk",
+      "m": "岩石"
+    },
+    {
+      "w": "rocket",
+      "p": "ˈrɒkɪt",
+      "m": "火箭"
+    },
+    {
+      "w": "role",
+      "p": "rəʊl",
+      "m": "角色"
+    }
+  ],
+  "3.3-8": [
+    {
+      "w": "roommates",
+      "p": "ˈruːˌmets",
+      "m": "室友"
+    },
+    {
+      "w": "route",
+      "p": "ruːt",
+      "m": "路线"
+    },
+    {
+      "w": "rule",
+      "p": "ruːl",
+      "m": "规则"
+    },
+    {
+      "w": "safari",
+      "p": "səˈfɑːri",
+      "m": "野生动物园"
+    },
+    {
+      "w": "safety",
+      "p": "ˈseɪfti",
+      "m": "安全"
+    },
+    {
+      "w": "sail",
+      "p": "seɪl",
+      "m": "帆，乘船航行"
+    },
+    {
+      "w": "sailing",
+      "p": "ˈseɪlɪŋ",
+      "m": "航行"
+    },
+    {
+      "w": "salad",
+      "p": "ˈsæləd",
+      "m": "沙拉"
+    },
+    {
+      "w": "salads",
+      "p": "ˈsælədz",
+      "m": "沙拉"
+    },
+    {
+      "w": "salary",
+      "p": "ˈsæləri",
+      "m": "薪水"
+    },
+    {
+      "w": "sale",
+      "p": "seɪl",
+      "m": "销售"
+    },
+    {
+      "w": "salt",
+      "p": "sɔːlt",
+      "m": "盐"
+    },
+    {
+      "w": "sample",
+      "p": "ˈsɑːmpl̩",
+      "m": "样本"
+    },
+    {
+      "w": "sandal",
+      "p": "ˈsændl̩",
+      "m": "凉鞋"
+    },
+    {
+      "w": "satellite",
+      "p": "ˈsætəlaɪt",
+      "m": "卫星"
+    },
+    {
+      "w": "sauce",
+      "p": "sɔːs",
+      "m": "酱油"
+    },
+    {
+      "w": "saving",
+      "p": "ˈseɪvɪŋ",
+      "m": "存钱"
+    },
+    {
+      "w": "scale",
+      "p": "skeɪl",
+      "m": "天平"
+    },
+    {
+      "w": "scandal",
+      "p": "ˈskændl̩",
+      "m": "丑闻"
+    },
+    {
+      "w": "scandals",
+      "p": "ˈskændl̩z",
+      "m": "丑闻"
+    },
+    {
+      "w": "scar",
+      "p": "skɑː",
+      "m": "伤疤"
+    },
+    {
+      "w": "scent",
+      "p": "sent",
+      "m": "气味"
+    },
+    {
+      "w": "schedule",
+      "p": "ˈʃedjuːl",
+      "m": "时间表"
+    },
+    {
+      "w": "scheme",
+      "p": "skiːm",
+      "m": "方案"
+    },
+    {
+      "w": "scholar",
+      "p": "ˈskɒlə",
+      "m": "学者"
+    },
+    {
+      "w": "scholarship",
+      "p": "ˈskɒləʃɪp",
+      "m": "奖学金"
+    },
+    {
+      "w": "science",
+      "p": "ˈsaɪəns",
+      "m": "科学，立刻"
+    },
+    {
+      "w": "scientist",
+      "p": "ˈsaɪəntɪst",
+      "m": "科学家"
+    },
+    {
+      "w": "score",
+      "p": "skɔː",
+      "m": "分数"
+    },
+    {
+      "w": "script",
+      "p": "skrɪpt",
+      "m": "手稿"
+    },
+    {
+      "w": "sculpture",
+      "p": "ˈskʌlptʃə",
+      "m": "雕刻"
+    },
+    {
+      "w": "sea",
+      "p": "siː",
+      "m": "大海，海洋"
+    },
+    {
+      "w": "season",
+      "p": "ˈsiːzn̩",
+      "m": "季节"
+    },
+    {
+      "w": "seat",
+      "p": "siːt",
+      "m": "座位"
+    },
+    {
+      "w": "second",
+      "p": "ˈsekənd",
+      "m": "秒"
+    },
+    {
+      "w": "secretary",
+      "p": "ˈsekrətəri",
+      "m": "秘书"
+    },
+    {
+      "w": "section",
+      "p": "ˈsekʃn̩",
+      "m": "部分"
+    },
+    {
+      "w": "sector",
+      "p": "ˈsektə",
+      "m": "部分"
+    },
+    {
+      "w": "selection",
+      "p": "sɪˈlekʃn̩",
+      "m": "选择"
+    },
+    {
+      "w": "selections",
+      "p": "sɪˈlekʃn̩z",
+      "m": "选择"
+    },
+    {
+      "w": "seminar",
+      "p": "ˈsemɪnɑː",
+      "m": "学术研讨会"
+    },
+    {
+      "w": "sense",
+      "p": "sens",
+      "m": "感觉"
+    },
+    {
+      "w": "sentence",
+      "p": "ˈsentəns",
+      "m": "句子"
+    },
+    {
+      "w": "servant",
+      "p": "ˈsɜːvənt",
+      "m": "佣人，仆人"
+    },
+    {
+      "w": "service",
+      "p": "ˈsɜːvɪs",
+      "m": "服务"
+    },
+    {
+      "w": "sewage",
+      "p": "ˈsjuːɪdʒ",
+      "m": "污水"
+    },
+    {
+      "w": "sewer",
+      "p": "ˈsjuːə",
+      "m": "下水道"
+    },
+    {
+      "w": "sex",
+      "p": "seks",
+      "m": "性别"
+    },
+    {
+      "w": "shade",
+      "p": "ʃeɪd",
+      "m": "阴影"
+    },
+    {
+      "w": "sheep",
+      "p": "ʃiːp",
+      "m": "羊"
+    },
+    {
+      "w": "sheet",
+      "p": "ʃiːt",
+      "m": "床单"
+    },
+    {
+      "w": "shelf",
+      "p": "ʃelf",
+      "m": "架子"
+    },
+    {
+      "w": "shell",
+      "p": "ʃel",
+      "m": "贝壳"
+    },
+    {
+      "w": "shelter",
+      "p": "ˈʃeltə",
+      "m": "遮蔽处"
+    },
+    {
+      "w": "ship",
+      "p": "ʃɪp",
+      "m": "船"
+    },
+    {
+      "w": "shoe",
+      "p": "ʃuː",
+      "m": "鞋"
+    },
+    {
+      "w": "shoplifters",
+      "p": "ˈʃɒplɪftəz",
+      "m": "商店扒手"
+    },
+    {
+      "w": "shopper",
+      "p": "ˈʃɒpə",
+      "m": "购物者"
+    },
+    {
+      "w": "shortage",
+      "p": "ˈʃɔːtɪdʒ",
+      "m": "不足，缺点"
+    },
+    {
+      "w": "shower",
+      "p": "ˈʃaʊə",
+      "m": "淋浴"
+    },
+    {
+      "w": "side",
+      "p": "saɪd",
+      "m": "面，边"
+    },
+    {
+      "w": "sight",
+      "p": "saɪt",
+      "m": "视界，视野"
+    },
+    {
+      "w": "sign",
+      "p": "saɪn",
+      "m": "标记"
+    },
+    {
+      "w": "signature",
+      "p": "ˈsɪɡnətʃə",
+      "m": "签名"
+    },
+    {
+      "w": "silence",
+      "p": "ˈsaɪləns",
+      "m": "安静"
+    },
+    {
+      "w": "simulation",
+      "p": "ˌsɪmjʊˈleɪʃn̩",
+      "m": "模拟"
+    },
+    {
+      "w": "single",
+      "p": "ˈsɪŋɡl̩",
+      "m": "单程，单的"
+    },
+    {
+      "w": "site",
+      "p": "saɪt",
+      "m": "位置，地点"
+    },
+    {
+      "w": "size",
+      "p": "saɪz",
+      "m": "大小"
+    },
+    {
+      "w": "skating",
+      "p": "ˈskeɪtɪŋ",
+      "m": "滑冰"
+    },
+    {
+      "w": "skeleton",
+      "p": "ˈskelɪtn̩",
+      "m": "骨架"
+    },
+    {
+      "w": "skill",
+      "p": "skɪl",
+      "m": "技能"
+    },
+    {
+      "w": "skin",
+      "p": "skɪn",
+      "m": "皮肤"
+    },
+    {
+      "w": "skirt",
+      "p": "skɜːt",
+      "m": "短裙"
+    },
+    {
+      "w": "slang",
+      "p": "slæŋ",
+      "m": "俚语"
+    },
+    {
+      "w": "slave",
+      "p": "sleɪv",
+      "m": "奴隶"
+    },
+    {
+      "w": "sleep",
+      "p": "sliːp",
+      "m": "睡觉"
+    },
+    {
+      "w": "sleeping",
+      "p": "ˈsliːpɪŋ",
+      "m": "睡眠"
+    },
+    {
+      "w": "slip",
+      "p": "slɪp",
+      "m": "一张纸"
+    },
+    {
+      "w": "smell",
+      "p": "smel",
+      "m": "气味，臭味"
+    },
+    {
+      "w": "smoke",
+      "p": "sməʊk",
+      "m": "烟，吸烟"
+    },
+    {
+      "w": "smoking",
+      "p": "ˈsməʊkɪŋ",
+      "m": "吸烟"
+    },
+    {
+      "w": "snack",
+      "p": "snæk",
+      "m": "快餐，零食"
+    },
+    {
+      "w": "soil",
+      "p": "sɔɪl",
+      "m": "土壤"
+    },
+    {
+      "w": "solution",
+      "p": "səˈluːʃn̩",
+      "m": "解决，解决方案"
+    },
+    {
+      "w": "sound",
+      "p": "ˈsaʊnd",
+      "m": "声音"
+    },
+    {
+      "w": "source",
+      "p": "sɔːs",
+      "m": "来源"
+    },
+    {
+      "w": "south",
+      "p": "saʊθ",
+      "m": "南"
+    },
+    {
+      "w": "southeast",
+      "p": "saʊθˈiːst",
+      "m": "东南"
+    },
+    {
+      "w": "southwest",
+      "p": "saʊθˈwest",
+      "m": "西南"
+    },
+    {
+      "w": "space",
+      "p": "speɪs",
+      "m": "空间"
+    },
+    {
+      "w": "speaker",
+      "p": "ˈspiːkə",
+      "m": "演讲者，扬声器"
+    },
+    {
+      "w": "speaking",
+      "p": "ˈspiːkɪŋ",
+      "m": "口语"
+    },
+    {
+      "w": "speed",
+      "p": "spiːd",
+      "m": "速度"
+    },
+    {
+      "w": "spending",
+      "p": "ˈspendɪŋ",
+      "m": "花费"
+    },
+    {
+      "w": "spider",
+      "p": "ˈspaɪdə",
+      "m": "蜘蛛"
+    },
+    {
+      "w": "sponsor",
+      "p": "ˈspɒnsə",
+      "m": "赞助者"
+    },
+    {
+      "w": "spoons",
+      "p": "spuːnz",
+      "m": "汤匙"
+    },
+    {
+      "w": "sportsman",
+      "p": "ˈspɔːtsmən",
+      "m": "男运动员"
+    },
+    {
+      "w": "spot",
+      "p": "spɒt",
+      "m": "地点"
+    },
+    {
+      "w": "stability",
+      "p": "stəˈbɪlɪti",
+      "m": "稳定"
+    },
+    {
+      "w": "stack",
+      "p": "stæk",
+      "m": "书库"
+    },
+    {
+      "w": "stage",
+      "p": "steɪdʒ",
+      "m": "舞台，阶段"
+    },
+    {
+      "w": "stair",
+      "p": "steə",
+      "m": "楼梯"
+    },
+    {
+      "w": "standard",
+      "p": "ˈstændəd",
+      "m": "标准"
+    },
+    {
+      "w": "star",
+      "p": "stɑː",
+      "m": "恒星"
+    },
+    {
+      "w": "starter",
+      "p": "ˈstɑːtə",
+      "m": "开胃品"
+    },
+    {
+      "w": "starting",
+      "p": "ˈstɑːtɪŋ",
+      "m": "开始"
+    },
+    {
+      "w": "state",
+      "p": "steɪt",
+      "m": "州"
+    },
+    {
+      "w": "statement",
+      "p": "ˈsteɪtmənt",
+      "m": "陈述"
+    },
+    {
+      "w": "station",
+      "p": "ˈsteɪʃn̩",
+      "m": "车站"
+    },
+    {
+      "w": "status",
+      "p": "ˈsteɪtəs",
+      "m": "地位"
+    },
+    {
+      "w": "steak",
+      "p": "steɪk",
+      "m": "牛排"
+    },
+    {
+      "w": "steam",
+      "p": "stiːm",
+      "m": "蒸汽"
+    },
+    {
+      "w": "step",
+      "p": "step",
+      "m": "步骤，台阶"
+    },
+    {
+      "w": "sting",
+      "p": "stɪŋ",
+      "m": "刺"
+    },
+    {
+      "w": "stock",
+      "p": "stɒk",
+      "m": "存货，股票"
+    },
+    {
+      "w": "stomach",
+      "p": "ˈstʌmək",
+      "m": "胃，腹部"
+    },
+    {
+      "w": "stomachache",
+      "p": "<stomachache>",
+      "m": "胃痛"
+    },
+    {
+      "w": "stone",
+      "p": "stəʊn",
+      "m": "石头"
+    },
+    {
+      "w": "store",
+      "p": "stɔː",
+      "m": "商场"
+    },
+    {
+      "w": "story",
+      "p": "ˈstɔːri",
+      "m": "故事"
+    },
+    {
+      "w": "strategy",
+      "p": "ˈstrætədʒi",
+      "m": "策略"
+    },
+    {
+      "w": "strength",
+      "p": "streŋθ",
+      "m": "力量"
+    },
+    {
+      "w": "strike",
+      "p": "straɪk",
+      "m": "罢工"
+    },
+    {
+      "w": "style",
+      "p": "staɪl",
+      "m": "风格"
+    },
+    {
+      "w": "subject",
+      "p": "sʌbˈdʒekt",
+      "m": "主题，学科"
+    },
+    {
+      "w": "submit",
+      "p": "səbˈmɪt",
+      "m": "上交，提供"
+    },
+    {
+      "w": "subsidy",
+      "p": "ˈsʌbsədi",
+      "m": "津贴"
+    },
+    {
+      "w": "suburb",
+      "p": "ˈsʌbɜːb",
+      "m": "郊区"
+    },
+    {
+      "w": "sugar",
+      "p": "ˈʃʊɡə",
+      "m": "糖"
+    },
+    {
+      "w": "suit",
+      "p": "suːt",
+      "m": "西装"
+    },
+    {
+      "w": "sunshield",
+      "p": "<sunshield>",
+      "m": "遮阳板"
+    },
+    {
+      "w": "supervisor",
+      "p": "ˈsuːpəvaɪzə",
+      "m": "导师"
+    },
+    {
+      "w": "supports",
+      "p": "səˈpɔːts",
+      "m": "支撑，支柱"
+    },
+    {
+      "w": "surface",
+      "p": "ˈsɜːfɪs",
+      "m": "表面"
+    },
+    {
+      "w": "surgeon",
+      "p": "ˈsɜːdʒən",
+      "m": "外科医生"
+    },
+    {
+      "w": "surname",
+      "p": "ˈsɜːneɪm",
+      "m": "姓"
+    },
+    {
+      "w": "surprise",
+      "p": "səˈpraɪz",
+      "m": "惊奇"
+    },
+    {
+      "w": "survey",
+      "p": "səˈveɪ",
+      "m": "测量，调查"
+    },
+    {
+      "w": "survival",
+      "p": "səˈvaɪvl̩",
+      "m": "生存"
+    },
+    {
+      "w": "sweater",
+      "p": "ˈswetə",
+      "m": "毛衣"
+    },
+    {
+      "w": "switch",
+      "p": "swɪtʃ",
+      "m": "开关"
+    },
+    {
+      "w": "switches",
+      "p": "ˈswɪtʃɪz",
+      "m": "开关"
+    },
+    {
+      "w": "symptom",
+      "p": "ˈsɪmptəm",
+      "m": "症状"
+    },
+    {
+      "w": "syndicate",
+      "p": "ˈsɪndɪkeɪt",
+      "m": "财团"
+    },
+    {
+      "w": "syrup",
+      "p": "ˈsɪrəp",
+      "m": "糖浆"
+    },
+    {
+      "w": "system",
+      "p": "ˈsɪstəm",
+      "m": "系统，体系"
+    },
+    {
+      "w": "table",
+      "p": "ˈteɪbl̩",
+      "m": "桌子，图表"
+    },
+    {
+      "w": "tablet",
+      "p": "ˈtæblɪt",
+      "m": "药片"
+    },
+    {
+      "w": "tape",
+      "p": "teɪp",
+      "m": "磁带"
+    },
+    {
+      "w": "tax",
+      "p": "tæks",
+      "m": "税收"
+    }
+  ],
+  "3.3-9": [
+    {
+      "w": "taxi",
+      "p": "ˈtæksi",
+      "m": "出租车"
+    },
+    {
+      "w": "tea",
+      "p": "tiː",
+      "m": "茶"
+    },
+    {
+      "w": "teacher",
+      "p": "ˈtiːtʃə",
+      "m": "教师"
+    },
+    {
+      "w": "teaching",
+      "p": "ˈtiːtʃɪŋ",
+      "m": "教学"
+    },
+    {
+      "w": "team",
+      "p": "tiːm",
+      "m": "队伍，小组"
+    },
+    {
+      "w": "jargon",
+      "p": "ˈdʒɑːɡən",
+      "m": "行话，黑话"
+    },
+    {
+      "w": "term",
+      "p": "tɜːm",
+      "m": "学期，术语"
+    },
+    {
+      "w": "technology",
+      "p": "tekˈnɒlədʒi",
+      "m": "科技"
+    },
+    {
+      "w": "teeth",
+      "p": "tiːθ",
+      "m": "牙齿"
+    },
+    {
+      "w": "telephone",
+      "p": "ˈtelɪfəʊn",
+      "m": "电话"
+    },
+    {
+      "w": "telescope",
+      "p": "ˈtelɪskəʊp",
+      "m": "望远镜"
+    },
+    {
+      "w": "television",
+      "p": "ˈtelɪˌvɪʒn̩",
+      "m": "电视"
+    },
+    {
+      "w": "temper",
+      "p": "ˈtempə",
+      "m": "脾气"
+    },
+    {
+      "w": "temple",
+      "p": "ˈtempl̩",
+      "m": "寺庙"
+    },
+    {
+      "w": "text",
+      "p": "tekst",
+      "m": "文章"
+    },
+    {
+      "w": "texture",
+      "p": "ˈtekstʃə",
+      "m": "质地"
+    },
+    {
+      "w": "galaxy",
+      "p": "ˈɡæləksi",
+      "m": "银河"
+    },
+    {
+      "w": "theft",
+      "p": "θeft",
+      "m": "盗窃"
+    },
+    {
+      "w": "theory",
+      "p": "ˈθɪəri",
+      "m": "理论"
+    },
+    {
+      "w": "therapist",
+      "p": "ˈθerəpɪst",
+      "m": "理疗专家"
+    },
+    {
+      "w": "therapy",
+      "p": "ˈθerəpi",
+      "m": "理疗，疗法"
+    },
+    {
+      "w": "thesis",
+      "p": "ˈθiːsɪs",
+      "m": "主题，学位论文"
+    },
+    {
+      "w": "thief",
+      "p": "θiːf",
+      "m": "小偷"
+    },
+    {
+      "w": "thieves",
+      "p": "θiːvz",
+      "m": "小偷"
+    },
+    {
+      "w": "thinking",
+      "p": "ˈθɪŋkɪŋ",
+      "m": "思考"
+    },
+    {
+      "w": "third",
+      "p": "ˈθɜːd",
+      "m": "第三"
+    },
+    {
+      "w": "thought",
+      "p": "ˈθɔːt",
+      "m": "想法"
+    },
+    {
+      "w": "threat",
+      "p": "θret",
+      "m": "威胁"
+    },
+    {
+      "w": "thriller",
+      "p": "ˈθrɪlə",
+      "m": "惊悚片"
+    },
+    {
+      "w": "ticket",
+      "p": "ˈtɪkɪt",
+      "m": "票"
+    },
+    {
+      "w": "tide",
+      "p": "taɪd",
+      "m": "潮水"
+    },
+    {
+      "w": "tides",
+      "p": "taɪdz",
+      "m": "潮水"
+    },
+    {
+      "w": "tile",
+      "p": "taɪl",
+      "m": "瓦"
+    },
+    {
+      "w": "timber",
+      "p": "ˈtɪmbə",
+      "m": "木材"
+    },
+    {
+      "w": "time",
+      "p": "ˈtaɪm",
+      "m": "时间"
+    },
+    {
+      "w": "title",
+      "p": "ˈtaɪtl̩",
+      "m": "标题，题目"
+    },
+    {
+      "w": "toaster",
+      "p": "ˈtəʊstə",
+      "m": "烤面包机"
+    },
+    {
+      "w": "toilet",
+      "p": "ˈtɔɪlɪt",
+      "m": "卫生间"
+    },
+    {
+      "w": "tomato",
+      "p": "təˈmɑːtəʊ",
+      "m": "西红柿"
+    },
+    {
+      "w": "tone",
+      "p": "təʊn",
+      "m": "某种语言的音调"
+    },
+    {
+      "w": "tool",
+      "p": "tuːl",
+      "m": "工具"
+    },
+    {
+      "w": "top",
+      "p": "tɒp",
+      "m": "顶尖"
+    },
+    {
+      "w": "topic",
+      "p": "ˈtɒpɪk",
+      "m": "话题"
+    },
+    {
+      "w": "total",
+      "p": "ˈtəʊtl̩",
+      "m": "总数"
+    },
+    {
+      "w": "touching",
+      "p": "ˈtʌtʃɪŋ",
+      "m": "接触"
+    },
+    {
+      "w": "tour",
+      "p": "tʊə",
+      "m": "旅游"
+    },
+    {
+      "w": "touring",
+      "p": "ˈtʊərɪŋ",
+      "m": "旅游"
+    },
+    {
+      "w": "tourism",
+      "p": "ˈtʊərɪzəm",
+      "m": "旅游业"
+    },
+    {
+      "w": "tourist",
+      "p": "ˈtʊərɪst",
+      "m": "旅客"
+    },
+    {
+      "w": "towel",
+      "p": "ˈtaʊəl",
+      "m": "毛巾"
+    },
+    {
+      "w": "tower",
+      "p": "ˈtaʊə",
+      "m": "塔"
+    },
+    {
+      "w": "town",
+      "p": "taʊn",
+      "m": "小镇"
+    },
+    {
+      "w": "track",
+      "p": "træk",
+      "m": "轨迹"
+    },
+    {
+      "w": "tractor",
+      "p": "ˈtræktə",
+      "m": "拖拉机"
+    },
+    {
+      "w": "trade",
+      "p": "treɪd",
+      "m": "贸易"
+    },
+    {
+      "w": "tram",
+      "p": "træm",
+      "m": "有轨电车"
+    },
+    {
+      "w": "tragedy",
+      "p": "ˈtrædʒədi",
+      "m": "悲剧片"
+    },
+    {
+      "w": "trailer",
+      "p": "ˈtreɪlə",
+      "m": "预告片"
+    },
+    {
+      "w": "training",
+      "p": "ˈtreɪnɪŋ",
+      "m": "培训"
+    },
+    {
+      "w": "trend",
+      "p": "trend",
+      "m": "趋势"
+    },
+    {
+      "w": "travel",
+      "p": "ˈtrævl̩",
+      "m": "旅游"
+    },
+    {
+      "w": "traveler",
+      "p": "ˈtrævələ",
+      "m": "旅行者"
+    },
+    {
+      "w": "treatment",
+      "p": "ˈtriːtmənt",
+      "m": "治疗"
+    },
+    {
+      "w": "trip",
+      "p": "trɪp",
+      "m": "旅行"
+    },
+    {
+      "w": "tribe",
+      "p": "traɪb",
+      "m": "部落"
+    },
+    {
+      "w": "tribute",
+      "p": "ˈtrɪbjuːt",
+      "m": "贡品"
+    },
+    {
+      "w": "tributes",
+      "p": "ˈtrɪbjuːts",
+      "m": "贡品"
+    },
+    {
+      "w": "Trinity",
+      "p": "ˈtrɪnɪti",
+      "m": "三一学院"
+    },
+    {
+      "w": "trolley",
+      "p": "ˈtrɒli",
+      "m": "电车"
+    },
+    {
+      "w": "trouble",
+      "p": "ˈtrʌbl̩",
+      "m": "麻烦"
+    },
+    {
+      "w": "tube",
+      "p": "tjuːb",
+      "m": "管子，地铁"
+    },
+    {
+      "w": "tunnels",
+      "p": "ˈtʌnl̩z",
+      "m": "隧道，地道"
+    },
+    {
+      "w": "tuition",
+      "p": "tjuːˈɪʃn̩",
+      "m": "学费"
+    },
+    {
+      "w": "tune",
+      "p": "tjuːn",
+      "m": "曲调"
+    },
+    {
+      "w": "tunes",
+      "p": "tjuːnz",
+      "m": "曲调"
+    },
+    {
+      "w": "tutor",
+      "p": "ˈtjuːtə",
+      "m": "辅导老师，辅导员，导师"
+    },
+    {
+      "w": "type",
+      "p": "taɪp",
+      "m": "类型，种类"
+    },
+    {
+      "w": "umpire",
+      "p": "ˈʌmpaɪə",
+      "m": "裁判员"
+    },
+    {
+      "w": "understanding",
+      "p": "ˌʌndəˈstændɪŋ",
+      "m": "理解"
+    },
+    {
+      "w": "utensil",
+      "p": "juːˈtensɪl",
+      "m": "器具"
+    },
+    {
+      "w": "uniform",
+      "p": "ˈjuːnɪfɔːm",
+      "m": "制服"
+    },
+    {
+      "w": "union",
+      "p": "ˈjuːnɪən",
+      "m": "工会"
+    },
+    {
+      "w": "university",
+      "p": "ˌjuːnɪˈvɜːsɪti",
+      "m": "大学"
+    },
+    {
+      "w": "usage",
+      "p": "ˈjuːsɪdʒ",
+      "m": "使用"
+    },
+    {
+      "w": "vacancy",
+      "p": "ˈveɪkənsi",
+      "m": "空缺"
+    },
+    {
+      "w": "vacation",
+      "p": "vəˈkeɪʃn̩",
+      "m": "假期"
+    },
+    {
+      "w": "value",
+      "p": "ˈvæljuː",
+      "m": "价值"
+    },
+    {
+      "w": "particulars",
+      "p": "pəˈtɪkjʊləz",
+      "m": "详细情况，特色"
+    },
+    {
+      "w": "variety",
+      "p": "vəˈraɪəti",
+      "m": "种类"
+    },
+    {
+      "w": "vegetable",
+      "p": "ˈvedʒɪtəbl̩",
+      "m": "蔬菜"
+    },
+    {
+      "w": "velvet",
+      "p": "ˈvelvɪt",
+      "m": "天鹅绒"
+    },
+    {
+      "w": "vet",
+      "p": "vet",
+      "m": "兽医"
+    },
+    {
+      "w": "video",
+      "p": "ˈvɪdɪəʊ",
+      "m": "录像"
+    },
+    {
+      "w": "view",
+      "p": "vjuː",
+      "m": "风景，视线，观点"
+    },
+    {
+      "w": "village",
+      "p": "ˈvɪlɪdʒ",
+      "m": "山村，村庄"
+    },
+    {
+      "w": "vinegar",
+      "p": "ˈvɪnɪɡə",
+      "m": "醋"
+    },
+    {
+      "w": "visa",
+      "p": "ˈviːzə",
+      "m": "签证"
+    },
+    {
+      "w": "visitor",
+      "p": "ˈvɪzɪtə",
+      "m": "访问者"
+    },
+    {
+      "w": "vitamin",
+      "p": "ˈvɪtəmɪn",
+      "m": "维生素"
+    },
+    {
+      "w": "vocation",
+      "p": "vəʊˈkeɪʃn̩",
+      "m": "行业，职业"
+    },
+    {
+      "w": "volunteer",
+      "p": "ˌvɒlənˈtɪə",
+      "m": "志愿者"
+    },
+    {
+      "w": "volunteers",
+      "p": "ˌvɒlənˈtɪəz",
+      "m": "志愿者"
+    },
+    {
+      "w": "waist",
+      "p": "weɪst",
+      "m": "腰围"
+    },
+    {
+      "w": "waiter",
+      "p": "ˈweɪtə",
+      "m": "服务生，男服务生"
+    },
+    {
+      "w": "walk",
+      "p": "wɔːk",
+      "m": "步行"
+    },
+    {
+      "w": "walking",
+      "p": "ˈwɔːkɪŋ",
+      "m": "步行"
+    },
+    {
+      "w": "wall",
+      "p": "wɔːl",
+      "m": "墙"
+    },
+    {
+      "w": "world",
+      "p": "wɜːld",
+      "m": "世界"
+    },
+    {
+      "w": "warming",
+      "p": "ˈwɔːmɪŋ",
+      "m": "变暖"
+    },
+    {
+      "w": "washing",
+      "p": "ˈwɒʃɪŋ",
+      "m": "洗"
+    },
+    {
+      "w": "wasp",
+      "p": "wɒsp",
+      "m": "黄蜂"
+    },
+    {
+      "w": "waste",
+      "p": "weɪst",
+      "m": "浪费"
+    },
+    {
+      "w": "wasteland",
+      "p": "ˈweɪstlænd",
+      "m": "荒地"
+    },
+    {
+      "w": "water",
+      "p": "ˈwɔːtə",
+      "m": "水"
+    },
+    {
+      "w": "wave",
+      "p": "weɪv",
+      "m": "波浪"
+    },
+    {
+      "w": "wax",
+      "p": "wæks",
+      "m": "蜡"
+    },
+    {
+      "w": "wealth",
+      "p": "welθ",
+      "m": "财富"
+    },
+    {
+      "w": "weapon",
+      "p": "ˈwepən",
+      "m": "武器"
+    },
+    {
+      "w": "weather",
+      "p": "ˈweðə",
+      "m": "天气"
+    },
+    {
+      "w": "weeds",
+      "p": "wiːdz",
+      "m": "杂草，野草"
+    },
+    {
+      "w": "week",
+      "p": "wiːk",
+      "m": "星期"
+    },
+    {
+      "w": "weekday",
+      "p": "ˈwiːkdeɪ",
+      "m": "平日，工作日"
+    },
+    {
+      "w": "weekend",
+      "p": "wiːkˈend",
+      "m": "周末"
+    },
+    {
+      "w": "weight",
+      "p": "weɪt",
+      "m": "重量"
+    },
+    {
+      "w": "welfare",
+      "p": "ˈwelfeə",
+      "m": "福利"
+    },
+    {
+      "w": "west",
+      "p": "west",
+      "m": "西部，西"
+    },
+    {
+      "w": "wetland",
+      "p": "ˈwetlənd",
+      "m": "沼泽地，湿地"
+    },
+    {
+      "w": "whale",
+      "p": "weɪl",
+      "m": "鲸鱼"
+    },
+    {
+      "w": "wheel",
+      "p": "wiːl̩",
+      "m": "方向盘，车轮"
+    },
+    {
+      "w": "width",
+      "p": "wɪtθ",
+      "m": "宽度"
+    },
+    {
+      "w": "willows",
+      "p": "ˈwɪləʊz",
+      "m": "柳，柳木"
+    },
+    {
+      "w": "wind",
+      "p": "wɪnd",
+      "m": "风"
+    },
+    {
+      "w": "wing",
+      "p": "wɪŋ",
+      "m": "翅膀，配楼，厢房"
+    },
+    {
+      "w": "word",
+      "p": "ˈwɜːd",
+      "m": "单词"
+    },
+    {
+      "w": "workforce",
+      "p": "ˈwɜːkfɔːs",
+      "m": "劳动力"
+    },
+    {
+      "w": "working",
+      "p": "ˈwɜːkɪŋ",
+      "m": "工作"
+    },
+    {
+      "w": "wound",
+      "p": "wuːnd",
+      "m": "伤，创伤"
+    },
+    {
+      "w": "writing",
+      "p": "ˈraɪtɪŋ",
+      "m": "写作"
+    },
+    {
+      "w": "year",
+      "p": "ˈjiə",
+      "m": "年"
+    },
+    {
+      "w": "yoga",
+      "p": "ˈjəʊɡə",
+      "m": "瑜伽"
+    },
+    {
+      "w": "youth",
+      "p": "juːθ",
+      "m": "年轻人，青年"
+    },
+    {
+      "w": "zero",
+      "p": "ˈzɪərəʊ",
+      "m": "零"
+    }
+  ],
+  "4.2": [
+    {
+      "w": "digestive",
+      "p": "dɪˈdʒestɪv",
+      "m": "消化的"
+    },
+    {
+      "w": "comprehensive",
+      "p": "ˌkɒmprɪˈhensɪv",
+      "m": "综合的"
+    },
+    {
+      "w": "labor-consuming",
+      "p": "<labor-consuming>",
+      "m": "费力的"
+    },
+    {
+      "w": "pregnant",
+      "p": "ˈpreɡnənt",
+      "m": "怀孕的"
+    },
+    {
+      "w": "damp",
+      "p": "dæmp",
+      "m": "潮湿的"
+    },
+    {
+      "w": "obvious",
+      "p": "ˈɒbvɪəs",
+      "m": "明显的"
+    },
+    {
+      "w": "punctual",
+      "p": "ˈpʌŋktʃʊəl",
+      "m": "守时的"
+    },
+    {
+      "w": "vocal",
+      "p": "ˈvəʊkl̩",
+      "m": "声乐的"
+    },
+    {
+      "w": "complex",
+      "p": "ˈkɒmpleks",
+      "m": "复杂的"
+    },
+    {
+      "w": "stable",
+      "p": "ˈsteɪbl̩",
+      "m": "稳定的"
+    },
+    {
+      "w": "natural",
+      "p": "ˈnætʃrəl",
+      "m": "自然的"
+    },
+    {
+      "w": "beneficial",
+      "p": "ˌbenɪˈfɪʃl̩",
+      "m": "有益的"
+    },
+    {
+      "w": "insufficient",
+      "p": "ˌɪnsəˈfɪʃnt",
+      "m": "不足的"
+    },
+    {
+      "w": "vertical",
+      "p": "ˈvɜːtɪkl̩",
+      "m": "垂直的"
+    },
+    {
+      "w": "portable",
+      "p": "ˈpɔːtəbl̩",
+      "m": "便携的"
+    },
+    {
+      "w": "thriving",
+      "p": "ˈθraɪvɪŋ",
+      "m": "兴旺的"
+    },
+    {
+      "w": "objective",
+      "p": "əbˈdʒektɪv",
+      "m": "客观的"
+    },
+    {
+      "w": "enthusiastic",
+      "p": "ɪnˌθjuːzɪˈæstɪk",
+      "m": "热情的"
+    },
+    {
+      "w": "sensitive",
+      "p": "ˈsensətɪv",
+      "m": "敏感的"
+    },
+    {
+      "w": "influential",
+      "p": "ˌɪnflʊˈenʃl̩",
+      "m": "影响的"
+    },
+    {
+      "w": "aggressive",
+      "p": "əˈɡresɪv",
+      "m": "侵略性的"
+    },
+    {
+      "w": "exotic",
+      "p": "ɪɡˈzɒtɪk",
+      "m": "异国情调的"
+    },
+    {
+      "w": "compulsory",
+      "p": "kəmˈpʌlsəri",
+      "m": "义务的"
+    },
+    {
+      "w": "innovative",
+      "p": "ˈɪnəveɪtɪv",
+      "m": "创新的"
+    },
+    {
+      "w": "household",
+      "p": "ˈhaʊshəʊld",
+      "m": "家用的"
+    },
+    {
+      "w": "grateful",
+      "p": "ˈɡreɪtfəl",
+      "m": "感激的"
+    },
+    {
+      "w": "contributory",
+      "p": "kənˈtrɪbjʊtəri",
+      "m": "促进的"
+    },
+    {
+      "w": "packaging",
+      "p": "ˈpækɪdʒɪŋ",
+      "m": "包装的"
+    },
+    {
+      "w": "stylish",
+      "p": "ˈstaɪlɪʃ",
+      "m": "时尚的"
+    },
+    {
+      "w": "athletic",
+      "p": "æθˈletɪk",
+      "m": "运动的"
+    },
+    {
+      "w": "invalid",
+      "p": "ɪnˈvælɪd",
+      "m": "无效的"
+    },
+    {
+      "w": "imaginable",
+      "p": "ɪˈmædʒɪnəbl̩",
+      "m": "可以想象的"
+    },
+    {
+      "w": "administrative",
+      "p": "ədˈmɪnɪstrətɪv",
+      "m": "行政的"
+    },
+    {
+      "w": "steady",
+      "p": "ˈstedi",
+      "m": "稳固的"
+    },
+    {
+      "w": "prolific",
+      "p": "prəˈlɪfɪk",
+      "m": "多产的"
+    },
+    {
+      "w": "standard",
+      "p": "ˈstændəd",
+      "m": "标准的"
+    },
+    {
+      "w": "automatic",
+      "p": "ˌɔːtəˈmætɪk",
+      "m": "自动的"
+    },
+    {
+      "w": "cautious",
+      "p": "ˈkɔːʃəs",
+      "m": "谨慎的"
+    },
+    {
+      "w": "agricultural",
+      "p": "ˌæɡrɪˈkʌltʃrəl",
+      "m": "农业的"
+    },
+    {
+      "w": "extinct",
+      "p": "ɪkˈstɪŋt",
+      "m": "灭绝的"
+    },
+    {
+      "w": "ideal",
+      "p": "aɪˈdɪəl",
+      "m": "理想的"
+    },
+    {
+      "w": "occasional",
+      "p": "əˈkeɪʒənl̩",
+      "m": "偶尔的"
+    },
+    {
+      "w": "durable",
+      "p": "ˈdjʊərəbl̩",
+      "m": "耐用的"
+    },
+    {
+      "w": "permanent",
+      "p": "ˈpɜːmənənt",
+      "m": "永久"
+    },
+    {
+      "w": "surprising",
+      "p": "səˈpraɪzɪŋ",
+      "m": "令人惊讶的"
+    },
+    {
+      "w": "valuable",
+      "p": "ˈvæljʊəbl̩",
+      "m": "有价值的"
+    },
+    {
+      "w": "confusing",
+      "p": "kənˈfjuːzɪŋ",
+      "m": "迷惑的"
+    },
+    {
+      "w": "subjective",
+      "p": "səbˈdʒektɪv",
+      "m": "主观的"
+    },
+    {
+      "w": "partly",
+      "p": "ˈpɑːtli",
+      "m": "部分地"
+    },
+    {
+      "w": "underground",
+      "p": "ˈʌndəɡraʊnd",
+      "m": "地下的"
+    },
+    {
+      "w": "medium",
+      "p": "ˈmiːdɪəm",
+      "m": "中等的，半生熟的"
+    },
+    {
+      "w": "accountable",
+      "p": "əˈkaʊntəbl̩",
+      "m": "负责的"
+    },
+    {
+      "w": "commercial",
+      "p": "kəˈmɜːʃl̩",
+      "m": "商业的"
+    },
+    {
+      "w": "reflective",
+      "p": "rɪˈflektɪv",
+      "m": "反射的"
+    },
+    {
+      "w": "Latin",
+      "p": "ˈlætɪn",
+      "m": "拉丁语的"
+    },
+    {
+      "w": "implement",
+      "p": "ˈɪmplɪment",
+      "m": "工具 手段"
+    },
+    {
+      "w": "permanently",
+      "p": "ˈpɜːmənəntli",
+      "m": "永久地"
+    },
+    {
+      "w": "electronically",
+      "p": "ˌɪlekˈtrɒnɪkl̩i",
+      "m": "电子地"
+    }
+  ],
+  "4.3-1": [
+    {
+      "w": "abnormal",
+      "p": "æbˈnɔːml̩",
+      "m": "不正常的"
+    },
+    {
+      "w": "academic",
+      "p": "ˌækəˈdemɪk",
+      "m": "学术的"
+    },
+    {
+      "w": "accessible",
+      "p": "əkˈsesəbl̩",
+      "m": "可接近的"
+    },
+    {
+      "w": "accountable",
+      "p": "əˈkaʊntəbl̩",
+      "m": "负有责任的"
+    },
+    {
+      "w": "accurate",
+      "p": "ˈækjərət",
+      "m": "正确无误的"
+    },
+    {
+      "w": "additional",
+      "p": "əˈdɪʃn̩əl",
+      "m": "额外的"
+    },
+    {
+      "w": "adequate",
+      "p": "ˈædɪkwət",
+      "m": "充足的，令人满意的"
+    },
+    {
+      "w": "advanced",
+      "p": "ədˈvɑːnst",
+      "m": "高级的，先进的"
+    },
+    {
+      "w": "advisable",
+      "p": "ədˈvaɪzəbl̩",
+      "m": "明智的"
+    },
+    {
+      "w": "allergic",
+      "p": "əˈlɜːdʒɪk",
+      "m": "过敏的"
+    },
+    {
+      "w": "alternative",
+      "p": "ɔːlˈtɜːnətɪv",
+      "m": "可选择的"
+    },
+    {
+      "w": "amazing",
+      "p": "əˈmeɪzɪŋ",
+      "m": "令人惊讶的"
+    },
+    {
+      "w": "ambiguous",
+      "p": "æmˈbɪɡjuəs",
+      "m": "有歧义的"
+    },
+    {
+      "w": "ambitious",
+      "p": "æmˈbɪʃəs",
+      "m": "极富野心的"
+    },
+    {
+      "w": "analytical",
+      "p": "ˌænəˈlɪtɪkl̩",
+      "m": "分析的"
+    },
+    {
+      "w": "ancient",
+      "p": "ˈeɪnʃənt",
+      "m": "古代的"
+    },
+    {
+      "w": "angry",
+      "p": "ˈæŋɡri",
+      "m": "气愤的，生气的"
+    },
+    {
+      "w": "applied",
+      "p": "əˈplaɪd",
+      "m": "应用的"
+    },
+    {
+      "w": "archaeological",
+      "p": "ˌɑːkiəˈlɒdʒɪkl̩",
+      "m": "考古学的"
+    },
+    {
+      "w": "artificial",
+      "p": "ˌɑːtɪˈfɪʃl̩",
+      "m": "人工的"
+    },
+    {
+      "w": "artistic",
+      "p": "ɑːˈtɪstɪk",
+      "m": "艺术的"
+    },
+    {
+      "w": "ascending",
+      "p": "əˈsendɪŋ",
+      "m": "上升的"
+    },
+    {
+      "w": "atmospheric",
+      "p": "ˌætməsˈferɪk",
+      "m": "大气的"
+    },
+    {
+      "w": "attentive",
+      "p": "əˈtentɪv",
+      "m": "注意的"
+    },
+    {
+      "w": "audio",
+      "p": "ˈɔːdiəʊ",
+      "m": "声音的"
+    },
+    {
+      "w": "available",
+      "p": "əˈveɪləbl̩",
+      "m": "可获得的，有时间的"
+    },
+    {
+      "w": "aware",
+      "p": "əˈweə",
+      "m": "意识到的"
+    },
+    {
+      "w": "awful",
+      "p": "ˈɔːfl̩",
+      "m": "可怕的"
+    },
+    {
+      "w": "auto",
+      "p": "ˈɔːtəʊ",
+      "m": "自动的"
+    },
+    {
+      "w": "bald",
+      "p": "bɔːld",
+      "m": "光秃的"
+    },
+    {
+      "w": "barren",
+      "p": "ˈbærən",
+      "m": "贫瘠的"
+    },
+    {
+      "w": "basic",
+      "p": "ˈbeɪsɪk",
+      "m": "基础的"
+    },
+    {
+      "w": "beautiful",
+      "p": "ˈbjuːtəfl̩",
+      "m": "美丽的"
+    },
+    {
+      "w": "biological",
+      "p": "ˌbaɪəˈlɒdʒɪkl̩",
+      "m": "生物的"
+    },
+    {
+      "w": "blind",
+      "p": "blaɪnd",
+      "m": "盲的"
+    },
+    {
+      "w": "blond",
+      "p": "blɒnd",
+      "m": "金发的"
+    },
+    {
+      "w": "British",
+      "p": "ˈbrɪtɪʃ",
+      "m": "英国的"
+    },
+    {
+      "w": "broad",
+      "p": "brɔːd",
+      "m": "广泛的"
+    },
+    {
+      "w": "buried",
+      "p": "ˈberɪd",
+      "m": "埋藏的"
+    },
+    {
+      "w": "calculating",
+      "p": "ˈkælkjʊleɪtɪŋ",
+      "m": "计算的"
+    },
+    {
+      "w": "casual",
+      "p": "ˈkæʒʊəl",
+      "m": "随便的"
+    },
+    {
+      "w": "central",
+      "p": "ˈsentrəl",
+      "m": "中央的"
+    },
+    {
+      "w": "challenging",
+      "p": "ˈtʃæləndʒɪŋ",
+      "m": "挑战的"
+    },
+    {
+      "w": "cheaper",
+      "p": "ˈtʃiːpə",
+      "m": "便宜些的"
+    },
+    {
+      "w": "cheerful",
+      "p": "ˈtʃɪəfəl",
+      "m": "高兴的"
+    },
+    {
+      "w": "children's",
+      "p": "ˈtʃɪldrənz",
+      "m": "儿童的"
+    },
+    {
+      "w": "classical",
+      "p": "ˈkl̩æsɪkl",
+      "m": "古典的"
+    },
+    {
+      "w": "clean",
+      "p": "kliːn",
+      "m": "干净的"
+    },
+    {
+      "w": "cleanest",
+      "p": "ˈkliːnɪst",
+      "m": "最干净的"
+    },
+    {
+      "w": "clear",
+      "p": "klɪə",
+      "m": "清楚的"
+    },
+    {
+      "w": "clever",
+      "p": "ˈklevə",
+      "m": "聪明的"
+    },
+    {
+      "w": "coastal",
+      "p": "ˈkəʊstl̩",
+      "m": "海边的"
+    },
+    {
+      "w": "comfortable",
+      "p": "ˈkʌmftəbl̩",
+      "m": "舒适的"
+    },
+    {
+      "w": "common",
+      "p": "ˈkɒmən",
+      "m": "普通的"
+    },
+    {
+      "w": "commonsense",
+      "p": "ˌkɑːmənˈsens",
+      "m": "有常识的"
+    },
+    {
+      "w": "complete",
+      "p": "kəmˈpliːt",
+      "m": "完全的"
+    },
+    {
+      "w": "completed",
+      "p": "kəmˈpliːtɪd",
+      "m": "完成的"
+    },
+    {
+      "w": "confident",
+      "p": "ˈkɒnfɪdənt",
+      "m": "自信的"
+    },
+    {
+      "w": "conservative",
+      "p": "kənˈsɜːvətɪv",
+      "m": "保守的"
+    },
+    {
+      "w": "convenient",
+      "p": "kənˈviːnɪənt",
+      "m": "方便的"
+    },
+    {
+      "w": "cooperative",
+      "p": "kəʊˈɒpərətɪv",
+      "m": "合作的=co-operative"
+    },
+    {
+      "w": "corrupt",
+      "p": "kəˈrʌpt",
+      "m": "腐败的"
+    },
+    {
+      "w": "costly",
+      "p": "ˈkɒstli",
+      "m": "昂贵的，费钱的"
+    },
+    {
+      "w": "cream",
+      "p": "kriːm",
+      "m": "奶油色的"
+    },
+    {
+      "w": "critical",
+      "p": "ˈkrɪtɪkl̩",
+      "m": "批评的"
+    },
+    {
+      "w": "crucial",
+      "p": "ˈkruːʃl̩",
+      "m": "至关重要的，决定性的"
+    },
+    {
+      "w": "cultural",
+      "p": "ˈkʌltʃərəl",
+      "m": "文化的"
+    },
+    {
+      "w": "curly",
+      "p": "ˈkɜːli",
+      "m": "卷发的"
+    },
+    {
+      "w": "current",
+      "p": "ˈkʌrənt",
+      "m": "目前的"
+    },
+    {
+      "w": "daily",
+      "p": "ˈdeɪli",
+      "m": "每日的"
+    },
+    {
+      "w": "dairy",
+      "p": "ˈdeəri",
+      "m": "牛奶的"
+    },
+    {
+      "w": "dangerous",
+      "p": "ˈdeɪndʒərəs",
+      "m": "危险的"
+    },
+    {
+      "w": "dark",
+      "p": "dɑːk",
+      "m": "黑暗的，深色的"
+    },
+    {
+      "w": "departmental",
+      "p": "ˌdiːpɑːtˈmentl̩",
+      "m": "部门的"
+    },
+    {
+      "w": "dependent",
+      "p": "dɪˈpendənt",
+      "m": "依赖的"
+    },
+    {
+      "w": "detailed",
+      "p": "ˈdiːteɪld",
+      "m": "细节的"
+    },
+    {
+      "w": "different",
+      "p": "ˈdɪfrənt",
+      "m": "不同的"
+    },
+    {
+      "w": "direct",
+      "p": "dɪˈrekt",
+      "m": "直接的"
+    },
+    {
+      "w": "disabled",
+      "p": "dɪsˈeɪbl̩d",
+      "m": "肢体有残疾的"
+    },
+    {
+      "w": "distant",
+      "p": "ˈdɪstənt",
+      "m": "远的"
+    },
+    {
+      "w": "distinct",
+      "p": "dɪˈstɪŋkt",
+      "m": "明显的"
+    },
+    {
+      "w": "domestic",
+      "p": "dəˈmestɪk",
+      "m": "国内的，家里的，内部的"
+    },
+    {
+      "w": "dominant",
+      "p": "ˈdɒmɪnənt",
+      "m": "最主要的"
+    },
+    {
+      "w": "eastern",
+      "p": "ˈiːstən",
+      "m": "东方的，东部的"
+    },
+    {
+      "w": "economic",
+      "p": "ˌiːkəˈnɒmɪk",
+      "m": "经济的"
+    },
+    {
+      "w": "educational",
+      "p": "ˌedʒʊˈkeɪʃn̩əl",
+      "m": "教育的"
+    },
+    {
+      "w": "effective",
+      "p": "ɪˈfektɪv",
+      "m": "有效的"
+    },
+    {
+      "w": "efficient",
+      "p": "ɪˈfɪʃnt",
+      "m": "有效率的"
+    },
+    {
+      "w": "elementary",
+      "p": "ˌelɪˈmentəri",
+      "m": "初级的"
+    },
+    {
+      "w": "empty",
+      "p": "ˈempti",
+      "m": "空的"
+    },
+    {
+      "w": "enormous",
+      "p": "ɪˈnɔːməs",
+      "m": "广泛的，大的"
+    },
+    {
+      "w": "enthusiastic",
+      "p": "ɪnˌθjuːzɪˈæstɪk",
+      "m": "热情的"
+    },
+    {
+      "w": "environmental",
+      "p": "ɪnˌvaɪərənˈmentl̩",
+      "m": "环境的"
+    },
+    {
+      "w": "essential",
+      "p": "ɪˈsenʃl̩",
+      "m": "基本的"
+    },
+    {
+      "w": "excited",
+      "p": "ɪkˈsaɪtɪd",
+      "m": "兴奋的"
+    },
+    {
+      "w": "exciting",
+      "p": "ɪkˈsaɪtɪŋ",
+      "m": "令人兴奋的"
+    },
+    {
+      "w": "existent",
+      "p": "ɪɡˈzɪstənt",
+      "m": "存在的"
+    },
+    {
+      "w": "expensive",
+      "p": "ɪkˈspensɪv",
+      "m": "昂贵的"
+    },
+    {
+      "w": "experienced",
+      "p": "ɪkˈspɪərɪənst",
+      "m": "有经验的"
+    },
+    {
+      "w": "experimental",
+      "p": "ɪkˌsperɪˈmentl̩",
+      "m": "实验的"
+    },
+    {
+      "w": "extensive",
+      "p": "ɪkˈstensɪv",
+      "m": "广泛的"
+    },
+    {
+      "w": "extra",
+      "p": "ˈekstrə",
+      "m": "额外的"
+    },
+    {
+      "w": "fair",
+      "p": "feə",
+      "m": "美丽的，公平的"
+    },
+    {
+      "w": "fake",
+      "p": "feɪk",
+      "m": "假的，伪造的"
+    }
+  ],
+  "4.3-2": [
+    {
+      "w": "famed",
+      "p": "feɪmd",
+      "m": "著名的"
+    },
+    {
+      "w": "familiar",
+      "p": "fəˈmɪlɪə",
+      "m": "熟悉的"
+    },
+    {
+      "w": "famous",
+      "p": "ˈfeɪməs",
+      "m": "著名的"
+    },
+    {
+      "w": "fancy",
+      "p": "ˈfænsi",
+      "m": "奇怪的"
+    },
+    {
+      "w": "fashionable",
+      "p": "ˈfæʃnəbl̩",
+      "m": "流行的，时髦的"
+    },
+    {
+      "w": "favourite",
+      "p": "ˈfeɪvərɪt",
+      "m": "最喜爱的"
+    },
+    {
+      "w": "final",
+      "p": "ˈfaɪnl̩",
+      "m": "最后的"
+    },
+    {
+      "w": "financial",
+      "p": "faɪˈnænʃl̩",
+      "m": "金融的"
+    },
+    {
+      "w": "fine",
+      "p": "faɪn",
+      "m": "好的"
+    },
+    {
+      "w": "firm",
+      "p": "fɜːm",
+      "m": "坚实的"
+    },
+    {
+      "w": "flexible",
+      "p": "ˈfleksəbl̩",
+      "m": "灵活的"
+    },
+    {
+      "w": "foreign",
+      "p": "ˈfɒrən",
+      "m": "国外的"
+    },
+    {
+      "w": "formal",
+      "p": "ˈfɔːml̩",
+      "m": "正式的"
+    },
+    {
+      "w": "former",
+      "p": "ˈfɔːmə",
+      "m": "以前的"
+    },
+    {
+      "w": "free",
+      "p": "friː",
+      "m": "自由的"
+    },
+    {
+      "w": "frequent",
+      "p": "frɪˈkwent",
+      "m": "经常的，频繁的"
+    },
+    {
+      "w": "fundamental",
+      "p": "ˌfʌndəˈmentl̩",
+      "m": "基本的，基础的"
+    },
+    {
+      "w": "further",
+      "p": "ˈfɜːðə",
+      "m": "进一步的"
+    },
+    {
+      "w": "general",
+      "p": "ˈdʒenr̩əl",
+      "m": "普通的，笼统的"
+    },
+    {
+      "w": "genetic",
+      "p": "dʒɪˈnetɪk",
+      "m": "遗传的"
+    },
+    {
+      "w": "geographical",
+      "p": "ˌdʒɪəˈɡræfɪkl̩",
+      "m": "地理学的"
+    },
+    {
+      "w": "global",
+      "p": "ˈɡləʊbl̩",
+      "m": "全球的，整体的"
+    },
+    {
+      "w": "handy",
+      "p": "ˈhændi",
+      "m": "方便的"
+    },
+    {
+      "w": "harmful",
+      "p": "ˈhɑːmfəl",
+      "m": "有害的"
+    },
+    {
+      "w": "hazardous",
+      "p": "ˈhæzədəs",
+      "m": "冒险的，危险的"
+    },
+    {
+      "w": "healthy",
+      "p": "ˈhelθi",
+      "m": "健康的"
+    },
+    {
+      "w": "heavier",
+      "p": "ˈhevɪə",
+      "m": "更沉重的"
+    },
+    {
+      "w": "heavy",
+      "p": "ˈhevi",
+      "m": "重的"
+    },
+    {
+      "w": "helpful",
+      "p": "ˈhelpfəl",
+      "m": "有用的"
+    },
+    {
+      "w": "herbivorous",
+      "p": "hɜːˈbɪvərəs",
+      "m": "食草的"
+    },
+    {
+      "w": "higher",
+      "p": "ˈhaɪə",
+      "m": "更高的"
+    },
+    {
+      "w": "highly-trained",
+      "p": "<highly-trained>",
+      "m": "高度训练的"
+    },
+    {
+      "w": "historical",
+      "p": "hɪˈstɒrɪkl̩",
+      "m": "历史的"
+    },
+    {
+      "w": "least",
+      "p": "liːst",
+      "m": "最少的，最小的"
+    },
+    {
+      "w": "ill",
+      "p": "ɪl",
+      "m": "生病的"
+    },
+    {
+      "w": "illegal",
+      "p": "ɪˈliːɡl̩",
+      "m": "非法的"
+    },
+    {
+      "w": "immune",
+      "p": "ɪˈmjuːn",
+      "m": "免疫的"
+    },
+    {
+      "w": "important",
+      "p": "ɪmˈpɔːtnt",
+      "m": "重要的"
+    },
+    {
+      "w": "impossible",
+      "p": "ɪmˈpɒsəbl̩",
+      "m": "不可能的"
+    },
+    {
+      "w": "inaccurate",
+      "p": "ɪnˈækjʊrət",
+      "m": "不准确的"
+    },
+    {
+      "w": "inadequate",
+      "p": "ɪnˈædɪkwət",
+      "m": "不足的"
+    },
+    {
+      "w": "individual",
+      "p": "ˌɪndɪˈvɪdʒʊəl",
+      "m": "个人的"
+    },
+    {
+      "w": "industrial",
+      "p": "ɪnˈdʌstrɪəl",
+      "m": "工业的"
+    },
+    {
+      "w": "informative",
+      "p": "ɪnˈfɔːmətɪv",
+      "m": "通知的，有信息的"
+    },
+    {
+      "w": "initial",
+      "p": "ɪˈnɪʃl̩",
+      "m": "最初的"
+    },
+    {
+      "w": "inspiring",
+      "p": "ɪnˈspaɪərɪŋ",
+      "m": "鼓舞人心的"
+    },
+    {
+      "w": "intact",
+      "p": "ɪnˈtækt",
+      "m": "完好无损的"
+    },
+    {
+      "w": "intelligent",
+      "p": "ɪnˈtelɪdʒənt",
+      "m": "智力的"
+    },
+    {
+      "w": "intensive",
+      "p": "ɪnˈtensɪv",
+      "m": "强化的"
+    },
+    {
+      "w": "interesting",
+      "p": "ˈɪntrəstɪŋ",
+      "m": "有趣的"
+    },
+    {
+      "w": "intermediate",
+      "p": "ˌɪntəˈmiːdɪət",
+      "m": "中级的"
+    },
+    {
+      "w": "internal",
+      "p": "ɪnˈtɜːnl̩",
+      "m": "内部的"
+    },
+    {
+      "w": "international",
+      "p": "ˌɪntəˈnæʃn̩əl",
+      "m": "国际的"
+    },
+    {
+      "w": "irregular",
+      "p": "ɪˈreɡjʊlə",
+      "m": "不规则的"
+    },
+    {
+      "w": "irritable",
+      "p": "ˈɪrɪtəbl̩",
+      "m": "易怒的"
+    },
+    {
+      "w": "isolated",
+      "p": "ˈaɪsəleɪtɪd",
+      "m": "与世隔绝的"
+    },
+    {
+      "w": "key",
+      "p": "kiː",
+      "m": "重点的，关键的"
+    },
+    {
+      "w": "latest",
+      "p": "ˈleɪtɪst",
+      "m": "最新的"
+    },
+    {
+      "w": "legal",
+      "p": "ˈliːɡl̩",
+      "m": "合法的"
+    },
+    {
+      "w": "little-known",
+      "p": "<little-known>",
+      "m": "不知名的，无名的"
+    },
+    {
+      "w": "loyal",
+      "p": "ˈlɔɪəl",
+      "m": "忠诚的"
+    },
+    {
+      "w": "magic",
+      "p": "ˈmædʒɪk",
+      "m": "魔术的"
+    },
+    {
+      "w": "magical",
+      "p": "ˈmædʒɪkl̩",
+      "m": "难以想象的，不可思议的"
+    },
+    {
+      "w": "magnificent",
+      "p": "mæɡˈnɪfɪsnt",
+      "m": "华丽的"
+    },
+    {
+      "w": "major",
+      "p": "ˈmeɪdʒə",
+      "m": "主要的"
+    },
+    {
+      "w": "martial",
+      "p": "ˈmɑːʃl̩",
+      "m": "武术的"
+    },
+    {
+      "w": "mature",
+      "p": "məˈtjʊə",
+      "m": "成熟的"
+    },
+    {
+      "w": "medical",
+      "p": "ˈmedɪkl̩",
+      "m": "医疗的"
+    },
+    {
+      "w": "mental",
+      "p": "ˈmentl̩",
+      "m": "精神的"
+    },
+    {
+      "w": "mid",
+      "p": "mɪd",
+      "m": "中间的"
+    },
+    {
+      "w": "migratory",
+      "p": "ˈmaɪɡrətr̩i",
+      "m": "迁移的"
+    },
+    {
+      "w": "military",
+      "p": "ˈmɪlɪtri",
+      "m": "军人的，军队的"
+    },
+    {
+      "w": "miserable",
+      "p": "ˈmɪzrəbl̩",
+      "m": "痛苦的"
+    },
+    {
+      "w": "mobile",
+      "p": "ˈməʊbaɪl",
+      "m": "运动的"
+    },
+    {
+      "w": "moderate",
+      "p": "ˈmɒdəreɪt",
+      "m": "中度的"
+    },
+    {
+      "w": "modern",
+      "p": "ˈmɒdn̩",
+      "m": "现代的"
+    },
+    {
+      "w": "musical",
+      "p": "ˈmjuːzɪkl̩",
+      "m": "音乐的"
+    },
+    {
+      "w": "natural",
+      "p": "ˈnætʃrəl",
+      "m": "自然的"
+    },
+    {
+      "w": "negative",
+      "p": "ˈneɡətɪv",
+      "m": "消极的"
+    },
+    {
+      "w": "neighbouring",
+      "p": "ˈneɪbərɪŋ",
+      "m": "附近的，临近的"
+    },
+    {
+      "w": "nervous",
+      "p": "ˈnɜːvəs",
+      "m": "紧张的"
+    },
+    {
+      "w": "noble",
+      "p": "ˈnəʊbl̩",
+      "m": "高尚的，贵族的"
+    },
+    {
+      "w": "noisy",
+      "p": "ˈnɔɪzi",
+      "m": "嘈杂的"
+    },
+    {
+      "w": "non-active",
+      "p": "<non-active>",
+      "m": "不活跃的"
+    },
+    {
+      "w": "normal",
+      "p": "ˈnɔːml̩",
+      "m": "正常的"
+    },
+    {
+      "w": "northern",
+      "p": "ˈnɔːðən",
+      "m": "北方的"
+    },
+    {
+      "w": "objective",
+      "p": "əbˈdʒektɪv",
+      "m": "客观的"
+    },
+    {
+      "w": "occupational",
+      "p": "ˌɒkjʊˈpeɪʃnəl",
+      "m": "职业的"
+    },
+    {
+      "w": "Olympic",
+      "p": "əˈlɪmpɪk",
+      "m": "奥运会的"
+    },
+    {
+      "w": "optic",
+      "p": "ˈɒptɪk",
+      "m": "光学的"
+    },
+    {
+      "w": "optional",
+      "p": "ˈɒpʃnəl",
+      "m": "可选择的"
+    },
+    {
+      "w": "oral",
+      "p": "ˈɔːrəl",
+      "m": "口语的"
+    },
+    {
+      "w": "organic",
+      "p": "ɔːˈɡænɪk",
+      "m": "有机的"
+    },
+    {
+      "w": "overall",
+      "p": "ˌəʊvəˈrɔːl",
+      "m": "整个的"
+    },
+    {
+      "w": "overhead",
+      "p": "ˌəʊvəˈhed",
+      "m": "头上的"
+    },
+    {
+      "w": "overseas",
+      "p": "ˌəʊvəˈsiːz",
+      "m": "海外的"
+    },
+    {
+      "w": "parental",
+      "p": "pəˈrentl̩",
+      "m": "父母的"
+    },
+    {
+      "w": "payable",
+      "p": "ˈpeɪəbl̩",
+      "m": "可支付的"
+    },
+    {
+      "w": "perfect",
+      "p": "pəˈfekt",
+      "m": "完美的"
+    },
+    {
+      "w": "personal",
+      "p": "ˈpɜːsənl̩",
+      "m": "个人的"
+    },
+    {
+      "w": "physical",
+      "p": "ˈfɪzɪkl̩",
+      "m": "肉体的，身体的"
+    },
+    {
+      "w": "pleasant",
+      "p": "ˈpleznt",
+      "m": "愉快的"
+    },
+    {
+      "w": "political",
+      "p": "pəˈlɪtɪkl̩",
+      "m": "政治的"
+    },
+    {
+      "w": "pop",
+      "p": "pɒp",
+      "m": "流行的"
+    }
+  ],
+  "4.3-3": [
+    {
+      "w": "popular",
+      "p": "ˈpɒpjʊlə",
+      "m": "时髦的"
+    },
+    {
+      "w": "positive",
+      "p": "ˈpɒzətɪv",
+      "m": "积极的"
+    },
+    {
+      "w": "possible",
+      "p": "ˈpɒsəbl̩",
+      "m": "可能的"
+    },
+    {
+      "w": "potential",
+      "p": "pəˈtenʃl̩",
+      "m": "潜在的"
+    },
+    {
+      "w": "practical",
+      "p": "ˈpræktɪkl̩",
+      "m": "实际的"
+    },
+    {
+      "w": "precious",
+      "p": "ˈpreʃəs",
+      "m": "珍贵的"
+    },
+    {
+      "w": "predictable",
+      "p": "prɪˈdɪktəbl̩",
+      "m": "可预言的"
+    },
+    {
+      "w": "present",
+      "p": "prɪˈzent",
+      "m": "目前的"
+    },
+    {
+      "w": "previous",
+      "p": "ˈpriːvɪəs",
+      "m": "以前的，原来的"
+    },
+    {
+      "w": "printed",
+      "p": "ˈprɪntɪd",
+      "m": "打印出来的"
+    },
+    {
+      "w": "private",
+      "p": "ˈpraɪvɪt",
+      "m": "私人的"
+    },
+    {
+      "w": "professional",
+      "p": "prəˈfeʃnəl",
+      "m": "专业的"
+    },
+    {
+      "w": "promising",
+      "p": "ˈprɒmɪsɪŋ",
+      "m": "有前途的"
+    },
+    {
+      "w": "psychiatric",
+      "p": "ˌsaɪkɪˈætrɪk",
+      "m": "精神病的"
+    },
+    {
+      "w": "psychological",
+      "p": "ˌsaɪkəˈlɒdʒɪkl̩",
+      "m": "心理的"
+    },
+    {
+      "w": "public",
+      "p": "ˈpʌblɪk",
+      "m": "公共的"
+    },
+    {
+      "w": "pure",
+      "p": "pjʊə",
+      "m": "纯洁的"
+    },
+    {
+      "w": "purest",
+      "p": "ˈpjʊərɪst",
+      "m": "最纯净的"
+    },
+    {
+      "w": "Queen's",
+      "p": "ˈkwiːnz",
+      "m": "女王的"
+    },
+    {
+      "w": "random",
+      "p": "ˈrændəm",
+      "m": "随机的"
+    },
+    {
+      "w": "rapid",
+      "p": "ˈræpɪd",
+      "m": "快速的"
+    },
+    {
+      "w": "rare",
+      "p": "reə",
+      "m": "罕见的"
+    },
+    {
+      "w": "raw",
+      "p": "rɔː",
+      "m": "生的"
+    },
+    {
+      "w": "recycled",
+      "p": "ˌriːˈsaɪkl̩d",
+      "m": "回收的"
+    },
+    {
+      "w": "redundant",
+      "p": "rɪˈdʌndənt",
+      "m": "多余的"
+    },
+    {
+      "w": "regional",
+      "p": "ˈriːdʒənl̩",
+      "m": "局域的"
+    },
+    {
+      "w": "regular",
+      "p": "ˈreɡjʊlə",
+      "m": "定期的，规律的"
+    },
+    {
+      "w": "reinforced",
+      "p": "ˌriːɪnˈfɔːst",
+      "m": "加强的"
+    },
+    {
+      "w": "related",
+      "p": "rɪˈleɪtɪd",
+      "m": "相关的"
+    },
+    {
+      "w": "relevant",
+      "p": "ˈreləvənt",
+      "m": "相关的"
+    },
+    {
+      "w": "reliable",
+      "p": "rɪˈlaɪəbl̩",
+      "m": "可信赖的，可靠的，可依赖的"
+    },
+    {
+      "w": "remote",
+      "p": "rɪˈməʊt",
+      "m": "远的"
+    },
+    {
+      "w": "resistant",
+      "p": "rɪˈzɪstənt",
+      "m": "抵抗的"
+    },
+    {
+      "w": "reverse",
+      "p": "rɪˈvɜːs",
+      "m": "相反的"
+    },
+    {
+      "w": "rising",
+      "p": "ˈraɪzɪŋ",
+      "m": "上升的"
+    },
+    {
+      "w": "royal",
+      "p": "ˈrɔɪəl",
+      "m": "皇家的"
+    },
+    {
+      "w": "rural",
+      "p": "ˈrʊərəl",
+      "m": "乡下的"
+    },
+    {
+      "w": "sacked",
+      "p": "sækt",
+      "m": "被解雇的"
+    },
+    {
+      "w": "safe",
+      "p": "seɪf",
+      "m": "安全的"
+    },
+    {
+      "w": "satisfactory",
+      "p": "ˌsætɪsˈfæktəri",
+      "m": "满意的"
+    },
+    {
+      "w": "scarce",
+      "p": "skeəs",
+      "m": "不足的"
+    },
+    {
+      "w": "scientific",
+      "p": "ˌsaɪənˈtɪfɪk",
+      "m": "科学的"
+    },
+    {
+      "w": "seasonal",
+      "p": "ˈsiːzənl̩",
+      "m": "季节的"
+    },
+    {
+      "w": "seasoned",
+      "p": "ˈsiːzn̩d",
+      "m": "风干的"
+    },
+    {
+      "w": "secondary",
+      "p": "ˈsekəndri",
+      "m": "第二的"
+    },
+    {
+      "w": "second-hand",
+      "p": "ˈsekənd hænd",
+      "m": "二手的"
+    },
+    {
+      "w": "self-funded",
+      "p": "<self-funded>",
+      "m": "自给自足的"
+    },
+    {
+      "w": "self-sufficient",
+      "p": "self səˈfɪʃnt",
+      "m": "自给自足的"
+    },
+    {
+      "w": "senior",
+      "p": "ˈsiːnɪə",
+      "m": "高级的"
+    },
+    {
+      "w": "sensible",
+      "p": "ˈsensəbl̩",
+      "m": "明智的"
+    },
+    {
+      "w": "serial",
+      "p": "ˈsɪərɪəl",
+      "m": "连续的"
+    },
+    {
+      "w": "serious",
+      "p": "ˈsɪərɪəs",
+      "m": "严肃的"
+    },
+    {
+      "w": "seven-screen",
+      "p": "<seven-screen>",
+      "m": "七个屏幕的"
+    },
+    {
+      "w": "several",
+      "p": "ˈsevrəl",
+      "m": "几个"
+    },
+    {
+      "w": "shared",
+      "p": "ʃeəd",
+      "m": "共享的"
+    },
+    {
+      "w": "sharp",
+      "p": "ʃɑːp",
+      "m": "锋利的，紧急的"
+    },
+    {
+      "w": "short",
+      "p": "ʃɔːt",
+      "m": "短的"
+    },
+    {
+      "w": "sick",
+      "p": "sɪk",
+      "m": "生病的"
+    },
+    {
+      "w": "silent",
+      "p": "ˈsaɪlənt",
+      "m": "安静的"
+    },
+    {
+      "w": "silver",
+      "p": "ˈsɪlvə",
+      "m": "银的"
+    },
+    {
+      "w": "similar",
+      "p": "ˈsɪmələ",
+      "m": "相似的"
+    },
+    {
+      "w": "simple",
+      "p": "ˈsɪmpl̩",
+      "m": "简单的"
+    },
+    {
+      "w": "sleepy",
+      "p": "ˈsliːpi",
+      "m": "想睡的"
+    },
+    {
+      "w": "slim",
+      "p": "slɪm",
+      "m": "苗条的"
+    },
+    {
+      "w": "smart",
+      "p": "smɑːt",
+      "m": "聪明的"
+    },
+    {
+      "w": "smelly",
+      "p": "ˈsmeli",
+      "m": "有臭味的"
+    },
+    {
+      "w": "social",
+      "p": "ˈsəʊʃl̩",
+      "m": "社会的"
+    },
+    {
+      "w": "solar",
+      "p": "ˈsəʊlə",
+      "m": "太阳的"
+    },
+    {
+      "w": "soundproof",
+      "p": "ˈsaʊndpruːf",
+      "m": "隔音的"
+    },
+    {
+      "w": "southern",
+      "p": "ˈsʌðən",
+      "m": "南方的"
+    },
+    {
+      "w": "spacious",
+      "p": "ˈspeɪʃəs",
+      "m": "宽敞的，宽广的"
+    },
+    {
+      "w": "spare",
+      "p": "speə",
+      "m": "多余的"
+    },
+    {
+      "w": "special",
+      "p": "ˈspeʃl̩",
+      "m": "特别的"
+    },
+    {
+      "w": "specialized",
+      "p": "ˈspeʃəlaɪzd",
+      "m": "特别的，专门的"
+    },
+    {
+      "w": "species",
+      "p": "ˈspiːʃiːz",
+      "m": "种类，物种"
+    },
+    {
+      "w": "specific",
+      "p": "spəˈsɪfɪk",
+      "m": "特别的"
+    },
+    {
+      "w": "spiral",
+      "p": "ˈspaɪərəl",
+      "m": "螺旋的"
+    },
+    {
+      "w": "stable",
+      "p": "ˈsteɪbl̩",
+      "m": "稳定的"
+    },
+    {
+      "w": "steady",
+      "p": "ˈstedi",
+      "m": "稳定的"
+    },
+    {
+      "w": "stout",
+      "p": "staʊt",
+      "m": "（形容人）结实，强壮"
+    },
+    {
+      "w": "strained",
+      "p": "streɪnd",
+      "m": "紧张的"
+    },
+    {
+      "w": "stressful",
+      "p": "ˈstresfl̩",
+      "m": "压力的"
+    },
+    {
+      "w": "stretching",
+      "p": "ˈstretʃɪŋ",
+      "m": "伸展的"
+    },
+    {
+      "w": "strong",
+      "p": "strɒŋ",
+      "m": "强壮的"
+    },
+    {
+      "w": "stronger",
+      "p": "ˈstrɒŋɡə",
+      "m": "更强的"
+    },
+    {
+      "w": "subjective",
+      "p": "səbˈdʒektɪv",
+      "m": "主观的"
+    },
+    {
+      "w": "successful",
+      "p": "səkˈsesfəl",
+      "m": "成功的"
+    },
+    {
+      "w": "sufficient",
+      "p": "səˈfɪʃnt",
+      "m": "充分的"
+    },
+    {
+      "w": "suitable",
+      "p": "ˈsuːtəbl̩",
+      "m": "合适的"
+    },
+    {
+      "w": "super",
+      "p": "ˈsuːpə",
+      "m": "超级的"
+    },
+    {
+      "w": "surprised",
+      "p": "səˈpraɪzd",
+      "m": "惊奇的"
+    },
+    {
+      "w": "systematic",
+      "p": "ˌsɪstəˈmætɪk",
+      "m": "系统的"
+    },
+    {
+      "w": "technical",
+      "p": "ˈteknɪkl̩",
+      "m": "科技的"
+    },
+    {
+      "w": "theoretical",
+      "p": "θɪəˈretɪkl̩",
+      "m": "理论的"
+    },
+    {
+      "w": "traditional",
+      "p": "trəˈdɪʃn̩əl",
+      "m": "传统的"
+    },
+    {
+      "w": "troublesome",
+      "p": "ˈtrʌblsəm",
+      "m": "带来麻烦的"
+    },
+    {
+      "w": "typical",
+      "p": "ˈtɪpɪkl̩",
+      "m": "典型的"
+    },
+    {
+      "w": "unanimous",
+      "p": "juːˈnænɪməs",
+      "m": "意见一致的"
+    },
+    {
+      "w": "uncomfortable",
+      "p": "ʌnˈkʌmftəbl̩",
+      "m": "不舒服的"
+    },
+    {
+      "w": "unconvincing",
+      "p": "ˌʌnkənˈvɪnsɪŋ",
+      "m": "没有说服力的"
+    },
+    {
+      "w": "underground",
+      "p": "ˈʌndəɡraʊnd",
+      "m": "地下的"
+    },
+    {
+      "w": "unfair",
+      "p": "ˌʌnˈfeə",
+      "m": "不公平的"
+    },
+    {
+      "w": "unhealthy",
+      "p": "ʌnˈhelθi",
+      "m": "不健康的"
+    },
+    {
+      "w": "unique",
+      "p": "juːˈniːk",
+      "m": "独特的"
+    },
+    {
+      "w": "united",
+      "p": "juˈnaɪtɪd",
+      "m": "联合的"
+    },
+    {
+      "w": "unreliable",
+      "p": "ˌʌnrɪˈlaɪəbl̩",
+      "m": "不可依赖的"
+    },
+    {
+      "w": "unsocial",
+      "p": "ʌnˈsəʊʃl̩",
+      "m": "不合群的"
+    },
+    {
+      "w": "unusual",
+      "p": "ʌnˈjuːʒʊəl",
+      "m": "非同寻常的"
+    },
+    {
+      "w": "useful",
+      "p": "ˈjuːsfəl",
+      "m": "有用 的"
+    },
+    {
+      "w": "useless",
+      "p": "ˈjuːsləs",
+      "m": "没用的"
+    },
+    {
+      "w": "usual",
+      "p": "ˈjuːʒʊəl",
+      "m": "平常的，普通的"
+    },
+    {
+      "w": "various",
+      "p": "ˈveərɪəs",
+      "m": "各种的"
+    },
+    {
+      "w": "violent",
+      "p": "ˈvaɪələnt",
+      "m": "猛烈的，暴力的"
+    },
+    {
+      "w": "virtual",
+      "p": "ˈvɜːtʃʊəl",
+      "m": "虚拟的"
+    },
+    {
+      "w": "visible",
+      "p": "ˈvɪzəbl̩",
+      "m": "可见的"
+    },
+    {
+      "w": "visual",
+      "p": "ˈvɪʒuəl",
+      "m": "视觉的"
+    },
+    {
+      "w": "warm",
+      "p": "wɔːm",
+      "m": "温暖的"
+    },
+    {
+      "w": "washable",
+      "p": "ˈwɒʃəbl̩",
+      "m": "可洗的"
+    },
+    {
+      "w": "wealthy",
+      "p": "ˈwelθi",
+      "m": "有钱的"
+    },
+    {
+      "w": "weekly",
+      "p": "ˈwiːkli",
+      "m": "每周的"
+    },
+    {
+      "w": "western",
+      "p": "ˈwestən",
+      "m": "西方的"
+    },
+    {
+      "w": "whole",
+      "p": "həʊl",
+      "m": "整个的"
+    },
+    {
+      "w": "wide",
+      "p": "waɪd",
+      "m": "广泛的"
+    },
+    {
+      "w": "wise",
+      "p": "waɪz",
+      "m": "明智的"
+    },
+    {
+      "w": "worthwhile",
+      "p": "ˈwɜːθwaɪl",
+      "m": "值得的"
+    },
+    {
+      "w": "worthy",
+      "p": "ˈwɜːði",
+      "m": "值得做某事"
+    }
+  ],
+  "4.4": [
+    {
+      "w": "almost",
+      "p": "ˈɔːlməʊst",
+      "m": "几乎，差不多"
+    },
+    {
+      "w": "currently",
+      "p": "ˈkʌrəntli",
+      "m": "目前地"
+    },
+    {
+      "w": "directly",
+      "p": "dɪˈrektli",
+      "m": "直接地"
+    },
+    {
+      "w": "effectively",
+      "p": "ɪˈfektɪvli",
+      "m": "有效地"
+    },
+    {
+      "w": "efficiently",
+      "p": "ɪˈfɪʃntli",
+      "m": "有效率地"
+    },
+    {
+      "w": "originally",
+      "p": "əˈrɪdʒn̩əli",
+      "m": "最初地"
+    },
+    {
+      "w": "physically",
+      "p": "ˈfɪzɪkl̩i",
+      "m": "身体地"
+    },
+    {
+      "w": "professionally",
+      "p": "prəˈfeʃnəli",
+      "m": "专业地"
+    },
+    {
+      "w": "rapidly",
+      "p": "ˈræpɪdli",
+      "m": "快速地"
+    },
+    {
+      "w": "regularly",
+      "p": "ˈreɡjʊləli",
+      "m": "定期地"
+    },
+    {
+      "w": "scarcely",
+      "p": "ˈskeəsli",
+      "m": "不足地"
+    },
+    {
+      "w": "virtually",
+      "p": "ˈvɜːtʃʊəli",
+      "m": "几乎"
+    }
+  ],
+  "5.2": [
+    {
+      "w": "notice board",
+      "p": "ˈnəʊtɪs bɔːd",
+      "m": "告示板"
+    },
+    {
+      "w": "truck licence",
+      "p": "trʌk ˈlaɪsns",
+      "m": "许可证"
+    },
+    {
+      "w": "payment basis",
+      "p": "ˈpeɪmənt ˈbeɪsɪs",
+      "m": "付款基础"
+    },
+    {
+      "w": "life span",
+      "p": "laɪf spæn",
+      "m": "寿命"
+    },
+    {
+      "w": "consistent growth",
+      "p": "kənˈsɪstənt ɡrəʊθ",
+      "m": "一直增长"
+    },
+    {
+      "w": "picking fruit",
+      "p": "ˈpɪkɪŋ fruːt",
+      "m": "采水果"
+    },
+    {
+      "w": "health inquiry",
+      "p": "helθ ɪnˈkwaɪəri",
+      "m": "健康调查"
+    },
+    {
+      "w": "baseball coach",
+      "p": "ˈbeɪsbɔːl kəʊtʃ",
+      "m": "棒球教练"
+    },
+    {
+      "w": "medical insurance",
+      "p": "ˈmedɪkl̩ ɪnˈʃʊərəns",
+      "m": "医疗保险"
+    },
+    {
+      "w": "specialist staff",
+      "p": "ˈspeʃəlɪst stɑːf",
+      "m": "专业人员"
+    },
+    {
+      "w": "full-time officers",
+      "p": "fʊl ˈtaɪm ˈɒfɪsəz",
+      "m": "专职人员"
+    },
+    {
+      "w": "selective course",
+      "p": "sɪˈlektɪv kɔːs",
+      "m": "选修课"
+    },
+    {
+      "w": "teaching quality",
+      "p": "ˈtiːtʃɪŋ ˈkwɒlɪti",
+      "m": "教学质量"
+    },
+    {
+      "w": "fluid mechanics",
+      "p": "ˈfluːɪd mɪˈkænɪks",
+      "m": "流体力学"
+    },
+    {
+      "w": "practical work",
+      "p": "ˈpræktɪkl̩ ˈwɜːk",
+      "m": "实际工作"
+    },
+    {
+      "w": "energy efficient",
+      "p": "ˈenədʒi ɪˈfɪʃnt",
+      "m": "高效节能"
+    },
+    {
+      "w": "rural area",
+      "p": "ˈrʊərəl ˈeəriə",
+      "m": "农村区域"
+    },
+    {
+      "w": "economic wealth",
+      "p": "ˌiːkəˈnɒmɪk welθ",
+      "m": "经济财富"
+    },
+    {
+      "w": "pre-existing health conditions",
+      "p": "ˌpriː ɪɡˈzɪstɪŋ helθ kənˈdɪʃn̩z",
+      "m": "预存的健康状况"
+    },
+    {
+      "w": "relevant working experience",
+      "p": "ˈreləvənt ˈwɜːkɪŋ ɪkˈspɪərɪəns",
+      "m": "相关工作技能"
+    },
+    {
+      "w": "relevant skills",
+      "p": "ˈreləvənt skɪlz",
+      "m": "相关技能"
+    },
+    {
+      "w": "source of information",
+      "p": "sɔːs əv ˌɪnfəˈmeɪʃn̩",
+      "m": "信息来源"
+    },
+    {
+      "w": "school gym",
+      "p": "skuːl dʒɪm",
+      "m": "学校体育馆"
+    },
+    {
+      "w": "local school stadium",
+      "p": "ˈləʊkl̩ skuːl ˈsteɪdɪəm",
+      "m": "地方学校体育馆"
+    },
+    {
+      "w": "outdoor activities",
+      "p": "ˈaʊtdɔː ækˈtɪvətiz",
+      "m": "户外活动"
+    },
+    {
+      "w": "college ground",
+      "p": "ˈkɒlɪdʒ ɡraʊnd",
+      "m": "大学的地面"
+    },
+    {
+      "w": "local stadium",
+      "p": "ˈləʊkl̩ ˈsteɪdɪəm",
+      "m": "地方体育场"
+    },
+    {
+      "w": "community centre",
+      "p": "kəˈmjuːnɪti ˈsentə",
+      "m": "社区中心"
+    },
+    {
+      "w": "overseas team",
+      "p": "ˌəʊvəˈsiːz tiːm",
+      "m": "海外团队"
+    },
+    {
+      "w": "application fee",
+      "p": "ˌæplɪˈkeɪʃn̩ fiː",
+      "m": "申请费"
+    },
+    {
+      "w": "wood carving",
+      "p": "wʊd ˈkɑːvɪŋ",
+      "m": "木雕"
+    },
+    {
+      "w": "personal tutor system",
+      "p": "ˈpɜːsənl̩ ˈtjuːtə ˈsɪstəm",
+      "m": "个人导师制"
+    },
+    {
+      "w": "disciplinary measure",
+      "p": "ˈdɪsɪplɪnəri ˈmeʒə",
+      "m": "纪律措施"
+    },
+    {
+      "w": "employees' motivation",
+      "p": "ˌemploɪˈiːz ˌməʊtɪˈveɪʃn̩",
+      "m": "员工激励"
+    },
+    {
+      "w": "return-work interview",
+      "p": "<return-work> ˈɪntəvjuː",
+      "m": "返回工作面试"
+    },
+    {
+      "w": "flexible work pattern",
+      "p": "ˈfleksəbl̩ ˈwɜːk ˈpætn̩",
+      "m": "弹性工作模式"
+    },
+    {
+      "w": "automatic gear type",
+      "p": "ˌɔːtəˈmætɪk ɡɪə taɪp",
+      "m": "自动挡类型"
+    },
+    {
+      "w": "training courses",
+      "p": "ˈtreɪnɪŋ ˈkɔːsɪz",
+      "m": "培训课程"
+    },
+    {
+      "w": "different weather conditions",
+      "p": "ˈdɪfrənt ˈweðə kənˈdɪʃn̩z",
+      "m": "不同气候条件"
+    },
+    {
+      "w": "registration fee",
+      "p": "ˌredʒɪˈstreɪʃn̩ fiː",
+      "m": "登记费"
+    },
+    {
+      "w": "driving diary",
+      "p": "ˈdraɪvɪŋ ˈdaɪəri",
+      "m": "驾驶日记"
+    },
+    {
+      "w": "wild flower",
+      "p": "waɪld ˈflaʊə",
+      "m": "野生花卉"
+    },
+    {
+      "w": "nature reserve",
+      "p": "ˈneɪtʃə rɪˈzɜːv",
+      "m": "自然保护区"
+    },
+    {
+      "w": "old ruins",
+      "p": "əʊld ˈruːɪnz",
+      "m": "废墟"
+    },
+    {
+      "w": "tour guide",
+      "p": "tʊə ɡaɪd",
+      "m": "导游"
+    },
+    {
+      "w": "formal language",
+      "p": "ˈfɔːml̩ ˈlæŋɡwɪdʒ",
+      "m": "正式语言"
+    },
+    {
+      "w": "fruit growing",
+      "p": "fruːt ˈɡrəʊɪŋ",
+      "m": "种水果"
+    },
+    {
+      "w": "biological activity",
+      "p": "ˌbaɪəˈlɒdʒɪkl̩ ækˈtɪvəti",
+      "m": "生物活动"
+    },
+    {
+      "w": "local river",
+      "p": "ˈləʊkl̩ ˈrɪvə",
+      "m": "当地河流"
+    },
+    {
+      "w": "specialised microscope",
+      "p": "<specialised> ˈmaɪkrəskəʊp",
+      "m": "专用显微镜"
+    },
+    {
+      "w": "specialised software",
+      "p": "<specialised> ˈsɒftweə",
+      "m": "专业软件"
+    },
+    {
+      "w": "butterfly species",
+      "p": "ˈbʌtəflaɪ ˈspiːʃiːz",
+      "m": "蝴蝶物种"
+    },
+    {
+      "w": "tools for garden",
+      "p": "tuːlz fə ˈɡɑːdn̩",
+      "m": "园林工具"
+    },
+    {
+      "w": "training program",
+      "p": "ˈtreɪnɪŋ ˈprəʊɡræm",
+      "m": "培训计划"
+    },
+    {
+      "w": "defects in products",
+      "p": "dɪˈfekts ɪn ˈprɒdʌkts",
+      "m": "产品缺陷"
+    },
+    {
+      "w": "low salary",
+      "p": "ləʊ ˈsæləri",
+      "m": "低工资"
+    },
+    {
+      "w": "bad surroundings",
+      "p": "bæd səˈraʊndɪŋz",
+      "m": "环境差"
+    },
+    {
+      "w": "falling sales",
+      "p": "ˈfɔːlɪŋ seɪlz",
+      "m": "销售下降"
+    },
+    {
+      "w": "upset employees",
+      "p": "ˌʌpˈset ˌemploɪˈiːz",
+      "m": "不开心的员工"
+    },
+    {
+      "w": "engine types",
+      "p": "ˈendʒɪn taɪps",
+      "m": "发动机类型"
+    },
+    {
+      "w": "family ticket type",
+      "p": "ˈfæmli ˈtɪkɪt taɪp",
+      "m": "家庭套票"
+    },
+    {
+      "w": "road sign",
+      "p": "rəʊd saɪn",
+      "m": "道路标志"
+    },
+    {
+      "w": "monthly magazines",
+      "p": "ˈmʌnθli ˌmæɡəˈziːnz",
+      "m": "月刊"
+    },
+    {
+      "w": "quiz test",
+      "p": "kwɪz ˈtest",
+      "m": "测验"
+    },
+    {
+      "w": "library books",
+      "p": "ˈlaɪbrəri bʊks",
+      "m": "图书馆的书"
+    },
+    {
+      "w": "previous lectures",
+      "p": "ˈpriːvɪəs ˈlektʃəz",
+      "m": "之前的讲座"
+    },
+    {
+      "w": "permanent records",
+      "p": "ˈpɜːmənənt rɪˈkɔːdz",
+      "m": "永久记录"
+    },
+    {
+      "w": "recycled pens",
+      "p": "ˌriːˈsaɪkl̩d penz",
+      "m": "可回收笔"
+    },
+    {
+      "w": "football fan",
+      "p": "ˈfʊtbɔːl fæn",
+      "m": "足球迷"
+    },
+    {
+      "w": "proposed report",
+      "p": "prəˈpəʊzd rɪˈpɔːt",
+      "m": "建议报告"
+    },
+    {
+      "w": "health department",
+      "p": "helθ dɪˈpɑːtmənt",
+      "m": "卫生署"
+    },
+    {
+      "w": "food allergies",
+      "p": "fuːd ˈælədʒiz",
+      "m": "食物过敏"
+    },
+    {
+      "w": "food intake",
+      "p": "fuːd ˈɪnteɪk",
+      "m": "食物摄入量"
+    },
+    {
+      "w": "eating pattern",
+      "p": "ˈiːtɪŋ ˈpætn̩",
+      "m": "饮食模式"
+    },
+    {
+      "w": "random sample",
+      "p": "ˈrændəm ˈsɑːmpl̩",
+      "m": "随机抽取"
+    },
+    {
+      "w": "recruitment department",
+      "p": "rɪˈkruːtmənt dɪˈpɑːtmənt",
+      "m": "招聘部"
+    },
+    {
+      "w": "midnight flights",
+      "p": "ˈmɪdnaɪt flaɪts",
+      "m": "午夜航班"
+    },
+    {
+      "w": "heavy items",
+      "p": "ˈhevi ˈaɪtəmz",
+      "m": "重的物品"
+    },
+    {
+      "w": "communication skills",
+      "p": "kəˌmjuːnɪˈkeɪʃn̩ skɪlz",
+      "m": "沟通技巧"
+    },
+    {
+      "w": "interview time",
+      "p": "ˈɪntəvjuː ˈtaɪm",
+      "m": "面试时间"
+    },
+    {
+      "w": "witness report",
+      "p": "ˈwɪtnəs rɪˈpɔːt",
+      "m": "证人报告"
+    },
+    {
+      "w": "closure inquiry",
+      "p": "ˈkləʊʒər ɪnˈkwaɪəri",
+      "m": "封闭查询"
+    },
+    {
+      "w": "easier access",
+      "p": "ˈiːzɪə ˈækses",
+      "m": "更容易的访问，更好的入口"
+    },
+    {
+      "w": "semi-synthesised materials",
+      "p": "<semi-synthesised> məˈtɪərɪəlz",
+      "m": "半合成材料"
+    },
+    {
+      "w": "staff parking",
+      "p": "stɑːf ˈpɑːkɪŋ",
+      "m": "员工车位"
+    },
+    {
+      "w": "uneven path",
+      "p": "ʌnˈiːvn̩ pɑːθ",
+      "m": "不平的路径"
+    },
+    {
+      "w": "pony riding",
+      "p": "ˈpəʊni ˈraɪdɪŋ",
+      "m": "骑马（矮马）"
+    },
+    {
+      "w": "salt concentration",
+      "p": "sɔːlt ˌkɒnsənˈtreɪʃn̩",
+      "m": "盐浓度"
+    },
+    {
+      "w": "water quality",
+      "p": "ˈwɔːtə ˈkwɒlɪti",
+      "m": "水质"
+    },
+    {
+      "w": "water temperature",
+      "p": "ˈwɔːtə ˈtemprətʃə",
+      "m": "水温"
+    },
+    {
+      "w": "chemical level",
+      "p": "ˈkemɪkl̩ ˈlevl̩",
+      "m": "化学水平"
+    },
+    {
+      "w": "sea floor",
+      "p": "siː flɔː",
+      "m": "海底"
+    },
+    {
+      "w": "background music",
+      "p": "ˈbækɡraʊnd ˈmjuːzɪk",
+      "m": "背景音乐"
+    },
+    {
+      "w": "drinks and flowers",
+      "p": "drɪŋks ənd ˈflaʊəz",
+      "m": "饮料喝花卉"
+    },
+    {
+      "w": "engineer company",
+      "p": "ˌendʒɪˈnɪə ˈkʌmpəni",
+      "m": "工程师公司"
+    },
+    {
+      "w": "cutting cost",
+      "p": "ˈkʌtɪŋ kɒst",
+      "m": "减少成本"
+    },
+    {
+      "w": "conservation scheme",
+      "p": "ˌkɒnsəˈveɪʃn̩ skiːm",
+      "m": "保护方案"
+    },
+    {
+      "w": "damp soil",
+      "p": "dæmp sɔɪl",
+      "m": "湿土"
+    },
+    {
+      "w": "free parking",
+      "p": "friː ˈpɑːkɪŋ",
+      "m": "免费停车"
+    },
+    {
+      "w": "natural gas",
+      "p": "ˈnætʃrəl ɡæs",
+      "m": "天然气"
+    },
+    {
+      "w": "fuel consumption",
+      "p": "ˈfjuːəl kənˈsʌmpʃn̩",
+      "m": "燃料消耗"
+    },
+    {
+      "w": "gas tank",
+      "p": "ɡæs tæŋk",
+      "m": "煤气罐"
+    },
+    {
+      "w": "oil filter",
+      "p": "ɔɪl ˈfɪltə",
+      "m": "滤油器"
+    },
+    {
+      "w": "trunk load",
+      "p": "trʌŋk ləʊd",
+      "m": "行李箱负荷"
+    },
+    {
+      "w": "marine plants",
+      "p": "məˈriːn plɑːnts",
+      "m": "海洋植物"
+    },
+    {
+      "w": "growth spurts",
+      "p": "ɡrəʊθ spɜːts",
+      "m": "爆发性增长"
+    },
+    {
+      "w": "daily routine",
+      "p": "ˈdeɪli ruːˈtiːn",
+      "m": "日常业务"
+    },
+    {
+      "w": "career prospect",
+      "p": "kəˈrɪə prəˈspekt",
+      "m": "职业前景"
+    },
+    {
+      "w": "simplified language",
+      "p": "ˈsɪmplɪfaɪd ˈlæŋɡwɪdʒ",
+      "m": "简化语言"
+    },
+    {
+      "w": "oral expression",
+      "p": "ˈɔːrəl ɪkˈspreʃn̩",
+      "m": "口头表达"
+    },
+    {
+      "w": "role language",
+      "p": "rəʊl ˈlæŋɡwɪdʒ",
+      "m": "角色语言"
+    },
+    {
+      "w": "technical errors",
+      "p": "ˈteknɪkl̩ ˈerəz",
+      "m": "技术错误"
+    },
+    {
+      "w": "missed appointment",
+      "p": "mɪst əˈpɔɪntmənt",
+      "m": "错过约会"
+    },
+    {
+      "w": "swimming coach",
+      "p": "ˈswɪmɪŋ kəʊtʃ",
+      "m": "游泳教练"
+    },
+    {
+      "w": "problem solving",
+      "p": "ˈprɒbləm ˈsɒlvɪŋ",
+      "m": "解决问题"
+    },
+    {
+      "w": "physical condition",
+      "p": "ˈfɪzɪkl̩ kənˈdɪʃn̩",
+      "m": "物理条件"
+    },
+    {
+      "w": "excellent vision",
+      "p": "ˈeksələnt ˈvɪʒn̩",
+      "m": "卓越的视觉"
+    },
+    {
+      "w": "video clip",
+      "p": "ˈvɪdɪəʊ klɪp",
+      "m": "视频剪辑"
+    },
+    {
+      "w": "window shade",
+      "p": "ˈwɪndəʊ ʃeɪd",
+      "m": "百叶窗"
+    },
+    {
+      "w": "electronic cars",
+      "p": "ˌɪlekˈtrɒnɪk kɑːz",
+      "m": "电子汽车"
+    },
+    {
+      "w": "glass mirrors",
+      "p": "ˈɡlɑːs ˈmɪrəz",
+      "m": "玻璃镜子"
+    },
+    {
+      "w": "global market",
+      "p": "ˈɡləʊbl̩ ˈmɑːkɪt",
+      "m": "全球市场"
+    },
+    {
+      "w": "lowest carbon emission",
+      "p": "ˈləʊɪst ˈkɑːbən ɪˈmɪʃn̩",
+      "m": "最低碳排放量"
+    },
+    {
+      "w": "well-equipped suite",
+      "p": "<well-equipped> swiːt",
+      "m": "设备齐全的套房"
+    },
+    {
+      "w": "internet access",
+      "p": "ˈɪntənet ˈækses",
+      "m": "互联网接入"
+    },
+    {
+      "w": "room upgrade",
+      "p": "ruːm ˌʌpˈɡreɪd",
+      "m": "房间升级"
+    },
+    {
+      "w": "cookery book",
+      "p": "ˈkʊkəri bʊk",
+      "m": "烹饪书"
+    },
+    {
+      "w": "core food discipline",
+      "p": "kɔː fuːd ˈdɪsɪplɪn",
+      "m": "核心食品学"
+    },
+    {
+      "w": "train station",
+      "p": "treɪn ˈsteɪʃn̩",
+      "m": "火车站"
+    },
+    {
+      "w": "gold mine",
+      "p": "ɡəʊld maɪn",
+      "m": "金矿"
+    },
+    {
+      "w": "off-peak",
+      "p": "ˈɒf piːk",
+      "m": "非高峰的"
+    },
+    {
+      "w": "heart rate monitor",
+      "p": "hɑːt reɪt ˈmɒnɪtə",
+      "m": "心率监测"
+    },
+    {
+      "w": "archaeological sites",
+      "p": "ˌɑːkiəˈlɒdʒɪkl̩ saɪts",
+      "m": "考古遗址"
+    },
+    {
+      "w": "Tomb Raider",
+      "p": "tuːm ˈreɪdə",
+      "m": "古墓丽影"
+    },
+    {
+      "w": "frozen food",
+      "p": "ˈfrəʊzən fuːd",
+      "m": "冷冻食品"
+    },
+    {
+      "w": "prime motivation",
+      "p": "praɪm ˌməʊtɪˈveɪʃn̩",
+      "m": "主要动机"
+    },
+    {
+      "w": "cooking process",
+      "p": "ˈkʊkɪŋ ˈprəʊses",
+      "m": "烹饪过程"
+    },
+    {
+      "w": "healthy choices",
+      "p": "ˈhelθi ˈtʃɔɪsɪz",
+      "m": "健康选择"
+    },
+    {
+      "w": "detached house",
+      "p": "dɪˈtætʃt ˈhaʊs",
+      "m": "独立式住宅"
+    },
+    {
+      "w": "construction material",
+      "p": "kənˈstrʌkʃn̩ məˈtɪərɪəl",
+      "m": "建筑材料"
+    },
+    {
+      "w": "ski resort",
+      "p": "skiː rɪˈzɔːt",
+      "m": "滑雪胜地"
+    },
+    {
+      "w": "compressed air",
+      "p": "kəmˈprest eə",
+      "m": "压缩空气"
+    },
+    {
+      "w": "cone head",
+      "p": "kəʊn hed",
+      "m": "锥头"
+    },
+    {
+      "w": "bird's nest",
+      "p": "ˈbɜːdz nest",
+      "m": "鸟巢"
+    },
+    {
+      "w": "plastic bottle",
+      "p": "ˈplæstɪk ˈbɒtl̩",
+      "m": "塑料瓶"
+    },
+    {
+      "w": "wood cover",
+      "p": "wʊd ˈkʌvə",
+      "m": "木制盖子"
+    },
+    {
+      "w": "gas station",
+      "p": "ɡæs ˈsteɪʃn̩",
+      "m": "加油站"
+    },
+    {
+      "w": "measuring equipment",
+      "p": "ˈmeʒərɪŋ ɪˈkwɪpmənt",
+      "m": "测量设备"
+    },
+    {
+      "w": "video camera",
+      "p": "ˈvɪdɪəʊ ˈkæmərə",
+      "m": "摄像机"
+    },
+    {
+      "w": "hunting skill",
+      "p": "ˈhʌntɪŋ skɪl",
+      "m": "狩猎技术"
+    },
+    {
+      "w": "medical stitches",
+      "p": "ˈmedɪkl̩ ˈstɪtʃɪz",
+      "m": "医学缝合"
+    },
+    {
+      "w": "skating boards",
+      "p": "ˈskeɪtɪŋ bɔːdz",
+      "m": "溜冰 板"
+    },
+    {
+      "w": "delivery type",
+      "p": "dɪˈlɪvəri taɪp",
+      "m": "交货类型"
+    },
+    {
+      "w": "postal by mail",
+      "p": "ˈpəʊstl̩ baɪ meɪl",
+      "m": "邮寄邮件"
+    },
+    {
+      "w": "reading frequency",
+      "p": "ˈriːdɪŋ ˈfriːkwənsi",
+      "m": "阅读频率"
+    },
+    {
+      "w": "double-layer glass",
+      "p": "<double-layer> ˈɡlɑːs",
+      "m": "双层玻璃"
+    },
+    {
+      "w": "tap water",
+      "p": "tæp ˈwɔːtə",
+      "m": "自来水"
+    },
+    {
+      "w": "leaking pipes",
+      "p": "ˈliːkɪŋ paɪps",
+      "m": "管道泄漏"
+    },
+    {
+      "w": "fishing licenses",
+      "p": "ˈfɪʃɪŋ ˈlaɪsnsɪz",
+      "m": "捕捞许可证"
+    },
+    {
+      "w": "audio recording",
+      "p": "ˈɔːdiəʊ rɪˈkɔːdɪŋ",
+      "m": "录音"
+    },
+    {
+      "w": "sound quality",
+      "p": "ˈsaʊnd ˈkwɒlɪti",
+      "m": "声音音质"
+    },
+    {
+      "w": "field note",
+      "p": "fiːld nəʊt",
+      "m": "字段注释"
+    },
+    {
+      "w": "video recording",
+      "p": "ˈvɪdɪəʊ rɪˈkɔːdɪŋ",
+      "m": "视频录制"
+    },
+    {
+      "w": "museum archives",
+      "p": "mjuːˈzɪəm ˈɑːkaɪvz",
+      "m": "博物馆档案馆"
+    },
+    {
+      "w": "family relationship",
+      "p": "ˈfæmli rɪˈleɪʃnʃɪp",
+      "m": "家庭关系"
+    },
+    {
+      "w": "orientation session",
+      "p": "ˌɔːrɪenˈteɪʃn̩ ˈseʃn̩",
+      "m": "新生会议"
+    },
+    {
+      "w": "lab work",
+      "p": "læb ˈwɜːk",
+      "m": "实验室工作"
+    },
+    {
+      "w": "organic food",
+      "p": "ɔːˈɡænɪk fuːd",
+      "m": "有机食品"
+    },
+    {
+      "w": "good advertising",
+      "p": "ɡʊd ˈædvətaɪzɪŋ",
+      "m": "好广告"
+    },
+    {
+      "w": "ancient mirror",
+      "p": "ˈeɪnʃənt ˈmɪrə",
+      "m": "古镜"
+    },
+    {
+      "w": "coffee table",
+      "p": "ˈkɒfi ˈteɪbl̩",
+      "m": "咖啡桌"
+    },
+    {
+      "w": "collection time",
+      "p": "kəˈlekʃn̩ ˈtaɪm",
+      "m": "采集时间"
+    },
+    {
+      "w": "side door",
+      "p": "saɪd dɔː",
+      "m": "侧门"
+    },
+    {
+      "w": "traditional definition",
+      "p": "trəˈdɪʃn̩əl ˌdefɪˈnɪʃn̩",
+      "m": "传统定义"
+    },
+    {
+      "w": "current position",
+      "p": "ˈkʌrənt pəˈzɪʃn̩",
+      "m": "当前位置"
+    },
+    {
+      "w": "car wash",
+      "p": "kɑː wɒʃ",
+      "m": "洗车"
+    },
+    {
+      "w": "annual fee",
+      "p": "ˈænjuəl fiː",
+      "m": "年费"
+    },
+    {
+      "w": "fund raising",
+      "p": "fʌnd ˈreɪzɪŋ",
+      "m": "筹集资金"
+    },
+    {
+      "w": "bank account",
+      "p": "bæŋk əkaʊnt",
+      "m": "银行账户"
+    },
+    {
+      "w": "self assessment",
+      "p": "self əˈsesmənt",
+      "m": "自我评价"
+    },
+    {
+      "w": "weekly assignments",
+      "p": "ˈwiːkli əˈsaɪnmənts",
+      "m": "每周作业"
+    },
+    {
+      "w": "bright clothes",
+      "p": "braɪt kləʊðz",
+      "m": "鲜艳的衣服"
+    },
+    {
+      "w": "oral presentation",
+      "p": "ˈɔːrəl ˌpreznˈteɪʃn̩",
+      "m": "口头介绍"
+    },
+    {
+      "w": "model guide",
+      "p": "ˈmɒdl̩ ɡaɪd",
+      "m": "模型指南"
+    },
+    {
+      "w": "specialised expert",
+      "p": "<specialised> ˈekspɜːt",
+      "m": "专家"
+    },
+    {
+      "w": "peak season",
+      "p": "piːk ˈsiːzn̩",
+      "m": "旺季"
+    },
+    {
+      "w": "countryside living",
+      "p": "ˈkʌntrisaɪd ˈlɪvɪŋ",
+      "m": "农村生活"
+    },
+    {
+      "w": "exotic species",
+      "p": "ɪɡˈzɒtɪk ˈspiːʃiːz",
+      "m": "外来物种"
+    },
+    {
+      "w": "financial planning",
+      "p": "faɪˈnænʃl̩ ˈplænɪŋ",
+      "m": "财务计划"
+    },
+    {
+      "w": "aerial photographs",
+      "p": "ˈeəriəl ˈfəʊtəɡrɑːfs",
+      "m": "航空摄影"
+    },
+    {
+      "w": "language barriers",
+      "p": "ˈlæŋɡwɪdʒ ˈbæriəz",
+      "m": "语言障碍"
+    },
+    {
+      "w": "gold coast",
+      "p": "ɡəʊld kəʊst",
+      "m": "黄金海岸"
+    },
+    {
+      "w": "ice rink",
+      "p": "aɪs rɪŋk",
+      "m": "溜冰场"
+    },
+    {
+      "w": "horsehair",
+      "p": "ˈhɔːsheə",
+      "m": "马毛"
+    },
+    {
+      "w": "modern usage",
+      "p": "ˈmɒdn̩ ˈjuːsɪdʒ",
+      "m": "现代实用"
+    },
+    {
+      "w": "medical applications",
+      "p": "ˈmedɪkl̩ ˌæplɪˈkeɪʃn̩z",
+      "m": "医学应用"
+    },
+    {
+      "w": "Persian dye",
+      "p": "ˈpɜːʃn̩ daɪ",
+      "m": "波斯染料"
+    },
+    {
+      "w": "bird park",
+      "p": "bɜːd pɑːk",
+      "m": "鸟园"
+    },
+    {
+      "w": "bus tour",
+      "p": "bʌs tʊə",
+      "m": "巴士之旅"
+    },
+    {
+      "w": "budget activity",
+      "p": "ˈbʌdʒət ækˈtɪvəti",
+      "m": "预算活动"
+    },
+    {
+      "w": "guided walking tour",
+      "p": "ˈɡaɪdɪd ˈwɔːkɪŋ tʊə",
+      "m": "引导步行游览"
+    },
+    {
+      "w": "special ingredients",
+      "p": "ˈspeʃl̩ ɪnˈɡriːdɪənts",
+      "m": "特殊成分"
+    },
+    {
+      "w": "bumble bee",
+      "p": "ˈbʌmbl̩ biː",
+      "m": "大黄蜂"
+    },
+    {
+      "w": "research fund",
+      "p": "rɪˈsɜːtʃ fʌnd",
+      "m": "研究基金"
+    },
+    {
+      "w": "extensive educational activities",
+      "p": "ɪkˈstensɪv ˌedʒʊˈkeɪʃn̩əl ækˈtɪvətiz",
+      "m": "广泛的教育活动"
+    },
+    {
+      "w": "current subject",
+      "p": "ˈkʌrənt sʌbˈdʒekt",
+      "m": "当前主题"
+    },
+    {
+      "w": "home welcome",
+      "p": "həʊm ˈwelkəm",
+      "m": "欢迎回家"
+    },
+    {
+      "w": "water fee",
+      "p": "ˈwɔːtə fiː",
+      "m": "水费"
+    },
+    {
+      "w": "soil samples",
+      "p": "sɔɪl ˈsɑːmpl̩z",
+      "m": "土壤样品"
+    },
+    {
+      "w": "beach liens",
+      "p": "biːtʃ lɪənz",
+      "m": "海滩上的留置权"
+    },
+    {
+      "w": "famous concert",
+      "p": "ˈfeɪməs kənˈsɜːt",
+      "m": "著名音乐会"
+    },
+    {
+      "w": "nomad clothing",
+      "p": "ˈnəʊmæd ˈkləʊðɪŋ",
+      "m": "游牧民族服装"
+    },
+    {
+      "w": "global products",
+      "p": "ˈɡləʊbl̩ ˈprɒdʌkts",
+      "m": "全球产品"
+    },
+    {
+      "w": "local demand",
+      "p": "ˈləʊkl̩ dɪˈmɑːnd",
+      "m": "局部需求"
+    },
+    {
+      "w": "management strategies",
+      "p": "ˈmænɪdʒmənt ˈstrætədʒɪz",
+      "m": "管理策略"
+    },
+    {
+      "w": "global management",
+      "p": "ˈɡləʊbl̩ ˈmænɪdʒmənt",
+      "m": "全球管理"
+    },
+    {
+      "w": "shell and nail",
+      "p": "ʃel ənd neɪl",
+      "m": "壳和钉"
+    },
+    {
+      "w": "food environment",
+      "p": "fuːd ɪnˈvaɪərənmənt",
+      "m": "食物环境"
+    },
+    {
+      "w": "cost of fuel",
+      "p": "kɒst əv ˈfjuːəl",
+      "m": "燃料成本"
+    },
+    {
+      "w": "car club",
+      "p": "kɑː klʌb",
+      "m": "汽车俱乐部"
+    },
+    {
+      "w": "lemon and orange",
+      "p": "ˈlemən ənd ˈɒrɪndʒ",
+      "m": "柠檬和橙子"
+    },
+    {
+      "w": "costume party",
+      "p": "ˈkɒstjuːm ˈpɑːti",
+      "m": "服装派对"
+    },
+    {
+      "w": "photograph exhibition",
+      "p": "ˈfəʊtəɡrɑːf ˌeksɪˈbɪʃn̩",
+      "m": "摄影展"
+    },
+    {
+      "w": "career perspective",
+      "p": "kəˈrɪə pəˈspektɪv",
+      "m": "职业观"
+    },
+    {
+      "w": "sales technology",
+      "p": "seɪlz tekˈnɒlədʒi",
+      "m": "销售技术"
+    },
+    {
+      "w": "medical purpose",
+      "p": "ˈmedɪkl̩ ˈpɜːpəs",
+      "m": "医学目的"
+    },
+    {
+      "w": "hot spring",
+      "p": "hɒt sprɪŋ",
+      "m": "温泉"
+    },
+    {
+      "w": "special advice",
+      "p": "ˈspeʃl̩ ədˈvaɪs",
+      "m": "特别建议"
+    },
+    {
+      "w": "outdoor programs",
+      "p": "ˈaʊtdɔː ˈprəʊɡræmz",
+      "m": "户外节目"
+    },
+    {
+      "w": "free caring",
+      "p": "friː ˈkeərɪŋ",
+      "m": "自由关怀"
+    },
+    {
+      "w": "family photo",
+      "p": "ˈfæmli ˈfəʊtəʊ",
+      "m": "家庭照片"
+    },
+    {
+      "w": "extra income",
+      "p": "ˈekstrə ˈɪŋkʌm",
+      "m": "额外收入"
+    },
+    {
+      "w": "dramatic effect",
+      "p": "drəˈmætɪk ɪˈfekt",
+      "m": "戏剧效果"
+    },
+    {
+      "w": "fresh meat",
+      "p": "freʃ miːt",
+      "m": "新鲜肉类"
+    },
+    {
+      "w": "desert locations",
+      "p": "ˈdezət ləʊˈkeɪʃn̩z",
+      "m": "沙漠地点"
+    },
+    {
+      "w": "salt trade",
+      "p": "sɔːlt treɪd",
+      "m": "盐贸易"
+    },
+    {
+      "w": "high absence rate",
+      "p": "haɪ ˈæbsəns reɪt",
+      "m": "高缺勤率"
+    },
+    {
+      "w": "missed work",
+      "p": "mɪst ˈwɜːk",
+      "m": "错过工作"
+    },
+    {
+      "w": "external factors",
+      "p": "ɪkˈstɜːnl̩ ˈfæktəz",
+      "m": "外部因素"
+    },
+    {
+      "w": "financial loss",
+      "p": "faɪˈnænʃl̩ lɒs",
+      "m": "财物损失"
+    },
+    {
+      "w": "vocational course",
+      "p": "vəʊˈkeɪʃnəl kɔːs",
+      "m": "职业课程"
+    },
+    {
+      "w": "working hours",
+      "p": "ˈwɜːkɪŋ ˈaʊəz",
+      "m": "工作时间"
+    },
+    {
+      "w": "specific domestic work",
+      "p": "spəˈsɪfɪk dəˈmestɪk ˈwɜːk",
+      "m": "具体的国内工作"
+    },
+    {
+      "w": "unfurnished apartment",
+      "p": "ˌʌnˈfɜːnɪʃt əˈpɑːtmənt",
+      "m": "不带家具的公寓"
+    },
+    {
+      "w": "upper level",
+      "p": "ˈʌpə ˈlevl̩",
+      "m": "上一级"
+    },
+    {
+      "w": "modern language",
+      "p": "ˈmɒdn̩ ˈlæŋɡwɪdʒ",
+      "m": "现代语言"
+    },
+    {
+      "w": "resources room",
+      "p": "rɪˈzɔːsɪz ruːm",
+      "m": "资源室"
+    },
+    {
+      "w": "Law Department",
+      "p": "lɔː dɪˈpɑːtmənt",
+      "m": "法律部门"
+    },
+    {
+      "w": "cautious languages",
+      "p": "ˈkɔːʃəs ˈlæŋɡwɪdʒɪz",
+      "m": "谨慎的语言"
+    },
+    {
+      "w": "causes and effects",
+      "p": "ˈkɔːzɪz ənd ɪˈfekts",
+      "m": "原因及结果"
+    },
+    {
+      "w": "scientific evidence",
+      "p": "ˌsaɪənˈtɪfɪk ˈevɪdəns",
+      "m": "科学证据"
+    },
+    {
+      "w": "New Year's Day",
+      "p": "njuː ˈjiəz ˈdeɪ",
+      "m": "新年"
+    },
+    {
+      "w": "free entry",
+      "p": "friː ˈentri",
+      "m": "自由进入"
+    },
+    {
+      "w": "historical fans",
+      "p": "hɪˈstɒrɪkl̩ fænz",
+      "m": "历史迷"
+    },
+    {
+      "w": "cuisine festivals",
+      "p": "kwɪˈziːn ˈfestɪvl̩z",
+      "m": "美食节"
+    },
+    {
+      "w": "international chef",
+      "p": "ˌɪntəˈnæʃn̩əl ʃef",
+      "m": "国际厨师"
+    },
+    {
+      "w": "multimedia materials",
+      "p": "ˌmʌltiˈmiːdiə məˈtɪərɪəlz",
+      "m": "多媒体素材"
+    },
+    {
+      "w": "locomotive engines",
+      "p": "ˌləʊkəˈməʊtɪv ˈendʒɪnz",
+      "m": "机车发动机"
+    },
+    {
+      "w": "uniform costume",
+      "p": "ˈjuːnɪfɔːm ˈkɒstjuːm",
+      "m": "制服服装"
+    },
+    {
+      "w": "voting ages",
+      "p": "ˈvəʊtɪŋ ˈeɪdʒɪz",
+      "m": "投票年龄"
+    },
+    {
+      "w": "plate safety shield",
+      "p": "pleɪt ˈseɪfti ʃiːld",
+      "m": "安全防护罩"
+    },
+    {
+      "w": "flour outlet",
+      "p": "ˈflaʊə ˈaʊtlet",
+      "m": "面粉出口"
+    },
+    {
+      "w": "grain shatter",
+      "p": "ɡreɪn ˈʃætə",
+      "m": "谷物破碎"
+    },
+    {
+      "w": "chemical compound",
+      "p": "ˈkemɪkl̩ kəmˈpaʊnd",
+      "m": "化学复合物"
+    },
+    {
+      "w": "fossil fuels",
+      "p": "ˈfɒsl̩ ˈfjuːəlz",
+      "m": "化石燃料"
+    },
+    {
+      "w": "human activities",
+      "p": "ˈhjuːmən ækˈtɪvətiz",
+      "m": "人类活动"
+    },
+    {
+      "w": "blood system",
+      "p": "blʌd ˈsɪstəm",
+      "m": "血液系统"
+    },
+    {
+      "w": "side gate",
+      "p": "saɪd ɡeɪt",
+      "m": "侧浇口"
+    },
+    {
+      "w": "sleeping bag",
+      "p": "ˈsliːpɪŋ bæɡ",
+      "m": "睡袋"
+    },
+    {
+      "w": "business management",
+      "p": "ˈbɪznəs ˈmænɪdʒmənt",
+      "m": "商务管理"
+    },
+    {
+      "w": "phone interviews",
+      "p": "fəʊn ˈɪntəvjuːz",
+      "m": "电话访谈"
+    },
+    {
+      "w": "public sectors",
+      "p": "ˈpʌblɪk ˈsektəz",
+      "m": "公共部门"
+    },
+    {
+      "w": "problem solving",
+      "p": "ˈprɒbləm ˈsɒlvɪŋ",
+      "m": "解决问题"
+    },
+    {
+      "w": "essay writing",
+      "p": "eˈseɪ ˈraɪtɪŋ",
+      "m": "论文写作"
+    },
+    {
+      "w": "global roaming service",
+      "p": "ˈɡləʊbl̩ ˈrəʊmɪŋ ˈsɜːvɪs",
+      "m": "全球漫游业务"
+    },
+    {
+      "w": "forest valley campsite",
+      "p": "ˈfɒrɪst ˈvæli ˈkæmpsaɪt",
+      "m": "森林山谷营地"
+    },
+    {
+      "w": "currency problem",
+      "p": "ˈkʌrənsi ˈprɒbləm",
+      "m": "货币问题"
+    },
+    {
+      "w": "insufficient banknote",
+      "p": "ˌɪnsəˈfɪʃnt ˈbæŋknəʊt",
+      "m": "不够的钞票"
+    },
+    {
+      "w": "cave entrances",
+      "p": "keɪv ɪnˈtrɑːnsɪz",
+      "m": "洞穴入口"
+    },
+    {
+      "w": "transition zone caves",
+      "p": "trænˈzɪʃn̩ zəʊn keɪvz",
+      "m": "过渡带洞穴"
+    },
+    {
+      "w": "colour blind",
+      "p": "ˈkʌlə blaɪnd",
+      "m": "色盲"
+    },
+    {
+      "w": "small taxi hiring",
+      "p": "smɔːl ˈtæksi ˈhaɪərɪŋ",
+      "m": "小出租车招聘"
+    },
+    {
+      "w": "organic food vegetable",
+      "p": "ɔːˈɡænɪk fuːd ˈvedʒɪtəbl̩",
+      "m": "有机食品蔬菜"
+    },
+    {
+      "w": "overseas expansion opportunities",
+      "p": "ˌəʊvəˈsiːz ɪkˈspænʃn̩ ˌɒpəˈtjuːnɪtɪz",
+      "m": "海外扩张机会"
+    },
+    {
+      "w": "order form",
+      "p": "ˈɔːdə ˈfɔːm",
+      "m": "订单形式"
+    },
+    {
+      "w": "order contract",
+      "p": "ˈɔːdə kənˈtrækt",
+      "m": "订单合同"
+    },
+    {
+      "w": "delivery note",
+      "p": "dɪˈlɪvəri nəʊt",
+      "m": "交货票据"
+    },
+    {
+      "w": "dance course",
+      "p": "dɑːns kɔːs",
+      "m": "舞蹈课程"
+    },
+    {
+      "w": "legal legislation",
+      "p": "ˈliːɡl̩ ˌledʒɪsˈleɪʃn̩",
+      "m": "法律法规"
+    },
+    {
+      "w": "clear structure",
+      "p": "klɪə ˈstrʌktʃə",
+      "m": "结构清晰"
+    },
+    {
+      "w": "ice pack",
+      "p": "aɪs pæk",
+      "m": "冰袋"
+    },
+    {
+      "w": "regular exercises",
+      "p": "ˈreɡjʊlər ˈeksəsaɪzɪz",
+      "m": "规律训练"
+    },
+    {
+      "w": "theoretical dialogue",
+      "p": "θɪəˈretɪkl̩ ˈdaɪəlɒɡ",
+      "m": "理论对话"
+    },
+    {
+      "w": "cinema versions",
+      "p": "ˈsɪnəmə ˈvɜːʃn̩z",
+      "m": "电影版本"
+    },
+    {
+      "w": "performance script",
+      "p": "pəˈfɔːməns skrɪpt",
+      "m": "演出脚本"
+    },
+    {
+      "w": "warning signs",
+      "p": "ˈwɔːnɪŋ saɪnz",
+      "m": "警告标志"
+    },
+    {
+      "w": "traffic circulation",
+      "p": "ˈtræfɪk ˌsɜːkjʊˈleɪʃn̩",
+      "m": "交通循环"
+    },
+    {
+      "w": "legal requirement",
+      "p": "ˈliːɡl̩ rɪˈkwaɪəmənt",
+      "m": "法律要求"
+    },
+    {
+      "w": "national holiday",
+      "p": "ˈnæʃnəl ˈhɒlədeɪ",
+      "m": "国家假日"
+    },
+    {
+      "w": "photography record",
+      "p": "fəˈtɒɡrəfi rɪˈkɔːd",
+      "m": "摄影记录"
+    },
+    {
+      "w": "refreshment and souvenir",
+      "p": "rɪˈfreʃmənt ənd ˌsuːvəˈnɪə",
+      "m": "小吃和纪念品"
+    },
+    {
+      "w": "avenue of flags",
+      "p": "ˈævənjuː əv flæɡz",
+      "m": "旗帜大道"
+    },
+    {
+      "w": "visitor centre",
+      "p": "ˈvɪzɪtə ˈsentə",
+      "m": "游客中心"
+    },
+    {
+      "w": "diploma course",
+      "p": "dɪˈpləʊmə kɔːs",
+      "m": "文凭课程"
+    },
+    {
+      "w": "international reputation",
+      "p": "ˌɪntəˈnæʃn̩əl ˌrepjʊˈteɪʃn̩",
+      "m": "国际声誉"
+    },
+    {
+      "w": "occupational therapy",
+      "p": "ˌɒkjʊˈpeɪʃnəl ˈθerəpi",
+      "m": "职业治疗"
+    },
+    {
+      "w": "personal tutor system",
+      "p": "ˈpɜːsənl̩ ˈtjuːtə ˈsɪstəm",
+      "m": "个人导师制"
+    },
+    {
+      "w": "ancient shells",
+      "p": "ˈeɪnʃənt ʃelz",
+      "m": "古贝壳"
+    },
+    {
+      "w": "evidence of currency",
+      "p": "ˈevɪdəns əv ˈkʌrənsi",
+      "m": "货币证据"
+    },
+    {
+      "w": "brick making",
+      "p": "brɪk ˈmeɪkɪŋ",
+      "m": "制砖"
+    },
+    {
+      "w": "Roman invasion",
+      "p": "ˈrəʊmən ɪnˈveɪʒn̩",
+      "m": "罗马入侵"
+    },
+    {
+      "w": "Roman coins",
+      "p": "ˈrəʊmən kɔɪnz",
+      "m": "罗马硬币"
+    },
+    {
+      "w": "garden materials",
+      "p": "ˈɡɑːdn̩ məˈtɪərɪəlz",
+      "m": "园林材料"
+    },
+    {
+      "w": "window glass",
+      "p": "ˈwɪndəʊ ˈɡlɑːs",
+      "m": "窗户玻璃"
+    },
+    {
+      "w": "camp tent",
+      "p": "kæmp tent",
+      "m": "露营帐篷"
+    },
+    {
+      "w": "salt tablet",
+      "p": "sɔːlt ˈtæblɪt",
+      "m": "盐片"
+    },
+    {
+      "w": "snack kit",
+      "p": "snæk kɪt",
+      "m": "快餐盒"
+    },
+    {
+      "w": "healthy diet",
+      "p": "ˈhelθi ˈdaɪət",
+      "m": "健康饮食"
+    },
+    {
+      "w": "camping information",
+      "p": "ˈkæmpɪŋ ˌɪnfəˈmeɪʃn̩",
+      "m": "露营信息"
+    },
+    {
+      "w": "department stores",
+      "p": "dɪˈpɑːtmənt stɔːz",
+      "m": "百货商店"
+    },
+    {
+      "w": "public transport",
+      "p": "ˈpʌblɪk ˈtrænspɔːt",
+      "m": "公共交通"
+    },
+    {
+      "w": "summer clother",
+      "p": "ˈsʌmə <clother>",
+      "m": "夏季衣服"
+    },
+    {
+      "w": "dance show",
+      "p": "dɑːns ʃəʊ",
+      "m": "舞蹈表演"
+    },
+    {
+      "w": "discount card",
+      "p": "ˈdɪskaʊnt kɑːd",
+      "m": "折扣卡"
+    },
+    {
+      "w": "wing bones",
+      "p": "wɪŋ bəʊnz",
+      "m": "翼骨"
+    },
+    {
+      "w": "human interference",
+      "p": "ˈhjuːmən ˌɪntəˈfɪərəns",
+      "m": "人为干扰"
+    },
+    {
+      "w": "animal competition",
+      "p": "ˈænɪml̩ ˌkɒmpəˈtɪʃn̩",
+      "m": "动物竞争"
+    },
+    {
+      "w": "coastal moa",
+      "p": "ˈkəʊstl̩ ˈməʊə",
+      "m": "沿海恐鸟"
+    },
+    {
+      "w": "stout-legged moa",
+      "p": "<stout-legged> ˈməʊə",
+      "m": "粗腿恐鸟"
+    },
+    {
+      "w": "sand base",
+      "p": "sænd beɪs",
+      "m": "砂基"
+    },
+    {
+      "w": "high protection",
+      "p": "haɪ prəˈtekʃn̩",
+      "m": "高保护"
+    },
+    {
+      "w": "fiber diet",
+      "p": "ˈfaɪbə ˈdaɪət",
+      "m": "膳食纤维"
+    },
+    {
+      "w": "feeding time",
+      "p": "ˈfiːdɪŋ ˈtaɪm",
+      "m": "喂食时间"
+    },
+    {
+      "w": "constant temperature",
+      "p": "ˈkɒnstənt ˈtemprətʃə",
+      "m": "恒温"
+    },
+    {
+      "w": "body fluids",
+      "p": "ˈbɒdi ˈfluːɪdz",
+      "m": "体液"
+    },
+    {
+      "w": "kidney problems",
+      "p": "ˈkɪdni ˈprɒbləmz",
+      "m": "肾问题"
+    },
+    {
+      "w": "information display",
+      "p": "ˌɪnfəˈmeɪʃn̩ dɪˈspleɪ",
+      "m": "信息显示"
+    },
+    {
+      "w": "program assessment",
+      "p": "ˈprəʊɡræm əˈsesmənt",
+      "m": "程序评估"
+    },
+    {
+      "w": "case management",
+      "p": "keɪs ˈmænɪdʒmənt",
+      "m": "个案管理"
+    },
+    {
+      "w": "team building",
+      "p": "tiːm ˈbɪldɪŋ",
+      "m": "团队建设"
+    },
+    {
+      "w": "original vacuum problem",
+      "p": "əˈrɪdʒn̩əl ˈvækjʊəm ˈprɒbləm",
+      "m": "原始真空问题"
+    },
+    {
+      "w": "wild animal population",
+      "p": "waɪld ˈænɪml̩ ˌpɒpjʊˈleɪʃn̩",
+      "m": "野生动物群种"
+    },
+    {
+      "w": "reusable bag",
+      "p": "ˌriːˈjuːzəbl̩ bæɡ",
+      "m": "可循环使用袋子"
+    },
+    {
+      "w": "free repair",
+      "p": "friː rɪˈpeə",
+      "m": "免费维修"
+    },
+    {
+      "w": "entry level",
+      "p": "ˈentri ˈlevl̩",
+      "m": "入门水平"
+    },
+    {
+      "w": "changing room",
+      "p": "ˈtʃeɪndʒɪŋ ruːm",
+      "m": "更衣室"
+    },
+    {
+      "w": "transportation cost",
+      "p": "ˌtrænspɔːˈteɪʃn̩ kɒst",
+      "m": "运输成本"
+    },
+    {
+      "w": "choice of modules",
+      "p": "tʃɔɪs əv ˈmɒdjuːlz",
+      "m": "模块的选择"
+    },
+    {
+      "w": "background reading",
+      "p": "ˈbækɡraʊnd ˈriːdɪŋ",
+      "m": "背景阅读"
+    },
+    {
+      "w": "sustainable planting process",
+      "p": "səˈsteɪnəbl̩ ˈplɑːntɪŋ ˈprəʊses",
+      "m": "可持续种植"
+    },
+    {
+      "w": "labour cost",
+      "p": "ˈleɪbə kɒst",
+      "m": "人工成本"
+    },
+    {
+      "w": "maintenance equipment",
+      "p": "ˈmeɪntənəns ɪˈkwɪpmənt",
+      "m": "维护设备"
+    },
+    {
+      "w": "protective clothing",
+      "p": "prəˈtektɪv ˈkləʊðɪŋ",
+      "m": "防护服"
+    },
+    {
+      "w": "triangle shaped",
+      "p": "ˈtraɪæŋɡl̩ ʃeɪpt",
+      "m": "三角形"
+    },
+    {
+      "w": "night club",
+      "p": "naɪt klʌb",
+      "m": "夜总会"
+    },
+    {
+      "w": "taster sessions",
+      "p": "ˈteɪstə ˈseʃn̩z",
+      "m": "品酒师会议，试听课"
+    },
+    {
+      "w": "safety skills",
+      "p": "ˈseɪfti skɪlz",
+      "m": "安全技能"
+    },
+    {
+      "w": "group sessions",
+      "p": "ɡruːp ˈseʃn̩z",
+      "m": "小组会议"
+    },
+    {
+      "w": "climbing course",
+      "p": "ˈklaɪmɪŋ kɔːs",
+      "m": "攀岩课程"
+    },
+    {
+      "w": "tented accommodation",
+      "p": "tentɪd əˌkɒməˈdeɪʃn̩",
+      "m": "帐篷住宿"
+    },
+    {
+      "w": "mountain climbing",
+      "p": "ˈmaʊntɪn ˈklaɪmɪŋ",
+      "m": "登山"
+    },
+    {
+      "w": "skeleton coast",
+      "p": "ˈskelɪtn̩ kəʊst",
+      "m": "骷髅海岸"
+    },
+    {
+      "w": "target readers",
+      "p": "ˈtɑːɡɪt ˈriːdəz",
+      "m": "目标读者"
+    },
+    {
+      "w": "previous reports",
+      "p": "ˈpriːvɪəs rɪˈpɔːts",
+      "m": "以前的报告"
+    },
+    {
+      "w": "purpose of essay",
+      "p": "ˈpɜːpəs əv eˈseɪ",
+      "m": "论文目的"
+    },
+    {
+      "w": "relevant materials",
+      "p": "ˈreləvənt məˈtɪərɪəlz",
+      "m": "相关材料"
+    },
+    {
+      "w": "boiled water",
+      "p": "bɔɪld ˈwɔːtə",
+      "m": "热水"
+    },
+    {
+      "w": "health international",
+      "p": "helθ ˌɪntəˈnæʃn̩əl",
+      "m": "国际健康"
+    },
+    {
+      "w": "maximum output",
+      "p": "ˈmæksɪməm ˈaʊtpʊt",
+      "m": "最大输出"
+    },
+    {
+      "w": "shared time",
+      "p": "ʃeəd ˈtaɪm",
+      "m": "共享时间"
+    },
+    {
+      "w": "basic cover",
+      "p": "ˈbeɪsɪk ˈkʌvə",
+      "m": "基本涵盖"
+    },
+    {
+      "w": "global listening strategy",
+      "p": "ˈɡləʊbl̩ ˈlɪsn̩ɪŋ ˈstrætədʒi",
+      "m": "整体听力策略"
+    },
+    {
+      "w": "note-taking skills",
+      "p": "<note-taking> skɪlz",
+      "m": "记笔记技巧"
+    },
+    {
+      "w": "eye contact",
+      "p": "aɪ ˈkɒntækt",
+      "m": "目光接触"
+    },
+    {
+      "w": "mineral soil",
+      "p": "ˈmɪnərəl sɔɪl",
+      "m": "矿物质土壤"
+    },
+    {
+      "w": "volcanic dust",
+      "p": "vɒlˈkænɪk dʌst",
+      "m": "火山灰"
+    },
+    {
+      "w": "pressure heat",
+      "p": "ˈpreʃə hiːt",
+      "m": "高压热"
+    },
+    {
+      "w": "intermediate stage",
+      "p": "ˌɪntəˈmiːdɪət steɪdʒ",
+      "m": "中间阶段"
+    }
+  ],
+  "5.3-1": [
+    {
+      "w": "a great variety of",
+      "p": "ə ˈɡreɪt vəˈraɪəti ɒv",
+      "m": "很多种"
+    },
+    {
+      "w": "a balanced diet",
+      "p": "ə ˌbælənst ˈdaɪət",
+      "m": "均衡饮食"
+    },
+    {
+      "w": "a couple of",
+      "p": "ə ˈkʌpl̩ ɒv",
+      "m": "几个"
+    },
+    {
+      "w": "a pair of glasses",
+      "p": "ə peər əv ˈɡlɑːsɪz",
+      "m": "一副眼镜"
+    },
+    {
+      "w": "a period of time",
+      "p": "ə ˈpɪərɪəd əv ˈtaɪm",
+      "m": "一段时间"
+    },
+    {
+      "w": "A plus",
+      "p": "ə plʌs",
+      "m": "A+"
+    },
+    {
+      "w": "a series of",
+      "p": "ə ˈsɪəriːz ɒv",
+      "m": "一系列的"
+    },
+    {
+      "w": "a serious person",
+      "p": "ə ˈsɪərɪəs ˈpɜːsn̩",
+      "m": "一个严肃的人"
+    },
+    {
+      "w": "a sharp turn",
+      "p": "ə ʃɑːp tɜːn",
+      "m": "急转弯"
+    },
+    {
+      "w": "abilities",
+      "p": "əˈbɪlətiz",
+      "m": "能力（复数）"
+    },
+    {
+      "w": "academic English",
+      "p": "ˌækəˈdemɪk ˈɪŋɡlɪʃ",
+      "m": "学术英语"
+    },
+    {
+      "w": "academic problems",
+      "p": "ˌækəˈdemɪk ˈprɒbləmz",
+      "m": "学术问题，学习问题"
+    },
+    {
+      "w": "academic system",
+      "p": "ˌækəˈdemɪk ˈsɪstəm",
+      "m": "学术系统"
+    },
+    {
+      "w": "academic teaching staff",
+      "p": "ˌækəˈdemɪk ˈtiːtʃɪŋ stɑːf",
+      "m": "教学人员"
+    },
+    {
+      "w": "accommodation expense",
+      "p": "əˌkɒməˈdeɪʃn̩ ɪkˈspens",
+      "m": "住宿费"
+    },
+    {
+      "w": "accommodation fee",
+      "p": "əˌkɒməˈdeɪʃn̩ fiː",
+      "m": "住宿费"
+    },
+    {
+      "w": "accommodation form",
+      "p": "əˌkɒməˈdeɪʃn̩ ˈfɔːm",
+      "m": "住宿单"
+    },
+    {
+      "w": "accountants",
+      "p": "əˈkaʊntənts",
+      "m": "会计"
+    },
+    {
+      "w": "action plan",
+      "p": "ˈækʃn̩ plæn",
+      "m": "行动计划"
+    },
+    {
+      "w": "added panic",
+      "p": "ˈædɪd ˈpænɪk",
+      "m": "增加恐惧心理"
+    },
+    {
+      "w": "admission card",
+      "p": "ədˈmɪʃn̩ kɑːd",
+      "m": "借书卡"
+    },
+    {
+      "w": "admission office",
+      "p": "ədˈmɪʃn̩ ˈɒfɪs",
+      "m": "招生办公室"
+    },
+    {
+      "w": "adult students",
+      "p": "ˈædʌlt ˈstjuːdnts",
+      "m": "成年学生"
+    },
+    {
+      "w": "advanced course",
+      "p": "ədˈvɑːnst kɔːs",
+      "m": "高级课程"
+    },
+    {
+      "w": "advanced degree",
+      "p": "ədˈvɑːnst dɪˈɡriː",
+      "m": "高阶"
+    },
+    {
+      "w": "Advanced English Studies",
+      "p": "ədˈvɑːnst ˈɪŋɡlɪʃ ˈstʌdɪz",
+      "m": "高级英语研究"
+    },
+    {
+      "w": "agrarian reform",
+      "p": "əˈɡreəriən rɪˈfɔːm",
+      "m": "土地改革"
+    },
+    {
+      "w": "ahead of time",
+      "p": "əˈhed əv ˈtaɪm",
+      "m": "预先"
+    },
+    {
+      "w": "aim of lecture",
+      "p": "eɪm əv ˈlektʃə",
+      "m": "授课目标"
+    },
+    {
+      "w": "aims",
+      "p": "eɪmz",
+      "m": "目标"
+    },
+    {
+      "w": "air pollution",
+      "p": "eə pəˈluːʃn̩",
+      "m": "空气污染"
+    },
+    {
+      "w": "air pump",
+      "p": "eə pʌmp",
+      "m": "空气泵"
+    },
+    {
+      "w": "air shuttle bus",
+      "p": "eə ˈʃʌtl̩ bʌs",
+      "m": "机场巴士"
+    },
+    {
+      "w": "air conditioner",
+      "p": "eə kənˈdɪʃənə",
+      "m": "空调"
+    },
+    {
+      "w": "alarm system",
+      "p": "əˈlɑːm ˈsɪstəm",
+      "m": "警报系统"
+    },
+    {
+      "w": "alternative energies",
+      "p": "ɔːlˈtɜːnətɪv ˈenədʒɪz",
+      "m": "可替代能源"
+    },
+    {
+      "w": "ATM",
+      "p": "ˌeɪtiːˈem",
+      "m": "自动取款机"
+    },
+    {
+      "w": "amusement park",
+      "p": "əˈmjuːzmənt pɑːk",
+      "m": "游乐场"
+    },
+    {
+      "w": "an educational film",
+      "p": "ən ˌedʒʊˈkeɪʃn̩əl fɪlm",
+      "m": "有教育意义的影片"
+    },
+    {
+      "w": "analyse data",
+      "p": "ˈænəlaɪz ˈdeɪtə",
+      "m": "分析数据"
+    },
+    {
+      "w": "ancient temple",
+      "p": "ˈeɪnʃənt ˈtempl̩",
+      "m": "古庙"
+    },
+    {
+      "w": "annual membership fee",
+      "p": "ˈænjuəl ˈmembəʃɪp fiː",
+      "m": "年会费"
+    },
+    {
+      "w": "answer questions",
+      "p": "ˈɑːnsə ˈkwestʃənz",
+      "m": "回答问题"
+    },
+    {
+      "w": "ant intelligence",
+      "p": "ænt ɪnˈtelɪdʒəns",
+      "m": "蚂蚁的智商"
+    },
+    {
+      "w": "antibiotics and acid",
+      "p": "ˌæntibaɪˈɒtɪks ənd ˈæsɪd",
+      "m": "抗生素和酸"
+    },
+    {
+      "w": "appearances",
+      "p": "əˈpɪərənsɪz",
+      "m": "外貌"
+    },
+    {
+      "w": "apple juice",
+      "p": "ˈæpl̩ dʒuːs",
+      "m": "苹果汁"
+    },
+    {
+      "w": "application form",
+      "p": "ˌæplɪˈkeɪʃn̩ ˈfɔːm",
+      "m": "申请表"
+    },
+    {
+      "w": "applied mathematics",
+      "p": "əˈplaɪd ˌmæθəˈmætɪks",
+      "m": "应用数学"
+    },
+    {
+      "w": "applied science",
+      "p": "əˈplaɪd ˈsaɪəns",
+      "m": "应用科学"
+    },
+    {
+      "w": "architecture style",
+      "p": "ˈɑːkɪtektʃə staɪl",
+      "m": "建筑风格"
+    },
+    {
+      "w": "Arctic Ocean",
+      "p": "ˈɑːktɪk ˈəʊʃn̩",
+      "m": "北冰洋"
+    },
+    {
+      "w": "Atlantic Ocean",
+      "p": "ətˌlæntɪk ˈəʊʃn̩",
+      "m": "大西洋"
+    },
+    {
+      "w": "avoid touching rocks",
+      "p": "əˈvɔɪd ˈtʌtʃɪŋ rɒks",
+      "m": "不要接触岩石"
+    },
+    {
+      "w": "arm badge",
+      "p": "ɑːm bædʒ",
+      "m": "胳膊上戴的臂章"
+    },
+    {
+      "w": "arrive at one's destination",
+      "p": "əˈraɪv ət wʌnz ˌdestɪˈneɪʃn̩",
+      "m": "到达目的地"
+    },
+    {
+      "w": "art gallery",
+      "p": "ɑːt ˈɡæləri",
+      "m": "画廊，美术馆"
+    },
+    {
+      "w": "art museum",
+      "p": "ɑːt mjuːˈzɪəm",
+      "m": "艺术博物馆"
+    },
+    {
+      "w": "articles from journal",
+      "p": "ˈɑːtɪkl̩z frəm ˈdʒɜːnl̩",
+      "m": "期刊文章"
+    },
+    {
+      "w": "artistic approach",
+      "p": "ɑːˈtɪstɪk əˈprəʊtʃ",
+      "m": "艺术的方法"
+    },
+    {
+      "w": "Asian studies",
+      "p": "ˈeɪdʒn̩ ˈstʌdɪz",
+      "m": "亚洲研究"
+    },
+    {
+      "w": "assessment methods",
+      "p": "əˈsesmənt ˈmeθədz",
+      "m": "评估方法"
+    },
+    {
+      "w": "assessment of patients",
+      "p": "əˈsesmənt əv ˈpeɪʃnts",
+      "m": "对病人的评估"
+    },
+    {
+      "w": "assistant professor",
+      "p": "əˌsɪstənt prəˈfesə",
+      "m": "助教，副教授"
+    },
+    {
+      "w": "associate with",
+      "p": "əˈsəʊsieɪt wɪð",
+      "m": "与。。。关联"
+    },
+    {
+      "w": "assume the responsibility",
+      "p": "əˈsjuːm ðə rɪˌspɒnsəˈbɪlɪti",
+      "m": "承担责任"
+    },
+    {
+      "w": "at least",
+      "p": "ət liːst",
+      "m": "至少"
+    },
+    {
+      "w": "area for improvement",
+      "p": "ˈeəriə fər ɪmˈpruːvmənt",
+      "m": "不足之处"
+    },
+    {
+      "w": "awards",
+      "p": "əˈwɔːdz",
+      "m": "奖励"
+    },
+    {
+      "w": "atmospheric pollution",
+      "p": "ˌætməsˈferɪk pəˈluːʃn̩",
+      "m": "大气污染"
+    },
+    {
+      "w": "atmospheric warming",
+      "p": "ˌætməsˈferɪk ˈwɔːmɪŋ",
+      "m": "全球气候变暖"
+    },
+    {
+      "w": "Australian dollars",
+      "p": "ɒˈstreɪliən ˈdɒləz",
+      "m": "澳元"
+    },
+    {
+      "w": "average ability",
+      "p": "ˈævərɪdʒ əˈbɪləti",
+      "m": "平均能力"
+    },
+    {
+      "w": "bricks",
+      "p": "brɪks",
+      "m": "砖"
+    },
+    {
+      "w": "bowls",
+      "p": "bəʊlz",
+      "m": "碗"
+    },
+    {
+      "w": "Bachelor's degree",
+      "p": "ˈbætʃələz dɪˌgri:",
+      "m": "学士学位"
+    },
+    {
+      "w": "bad eyesight",
+      "p": "bæd ˈaɪsaɪt",
+      "m": "视力不好"
+    },
+    {
+      "w": "bad management",
+      "p": "bæd ˈmænɪdʒmənt",
+      "m": "管理不善"
+    },
+    {
+      "w": "Baked Earth",
+      "p": "beɪkt ɜːθ",
+      "m": "烤热的地球"
+    },
+    {
+      "w": "bank statement",
+      "p": "bæŋk ˌsteɪtmənt",
+      "m": "银行对账单"
+    },
+    {
+      "w": "bank transfer",
+      "p": "bæŋk ˈtrænsfɜː",
+      "m": "银行转账"
+    },
+    {
+      "w": "banking center",
+      "p": "bæŋkɪŋ ˈsentə",
+      "m": "银行中心"
+    },
+    {
+      "w": "bar chart",
+      "p": "bɑ:r tʃɑːt",
+      "m": "柱状图"
+    },
+    {
+      "w": "bar code",
+      "p": "bɑː kəʊd",
+      "m": "条形码"
+    },
+    {
+      "w": "barbecue set",
+      "p": "ˈbɑːbɪkjuː set",
+      "m": "烧烤架"
+    },
+    {
+      "w": "barren land",
+      "p": "ˈbærən lænd",
+      "m": "荒地"
+    },
+    {
+      "w": "barren mine",
+      "p": "ˈbærən maɪn",
+      "m": "废弃矿"
+    },
+    {
+      "w": "basic course",
+      "p": "ˈbeɪsɪk kɔːs",
+      "m": "基础课"
+    },
+    {
+      "w": "basic rule",
+      "p": "ˈbeɪsɪk ruːl",
+      "m": "基本规则"
+    },
+    {
+      "w": "be allergic to sth.",
+      "p": "bi əˈlɜːdʒɪk tə <sth>.",
+      "m": "对。。。过敏"
+    },
+    {
+      "w": "be out of temper",
+      "p": "bi ˈaʊt əv ˈtempə",
+      "m": "生气"
+    },
+    {
+      "w": "bed sheet",
+      "p": "bed ʃiːt",
+      "m": "床单"
+    },
+    {
+      "w": "bed linen",
+      "p": "bed ˈlɪnɪn",
+      "m": "床单"
+    },
+    {
+      "w": "be prone to",
+      "p": "bi prəʊn tuː",
+      "m": "易于"
+    },
+    {
+      "w": "beginning course",
+      "p": "bɪˈɡɪnɪŋ kɔːs",
+      "m": "入门课程"
+    },
+    {
+      "w": "belts",
+      "p": "belts",
+      "m": "带子，腰带"
+    },
+    {
+      "w": "biological clock",
+      "p": "ˌbaɪəˈlɒdʒɪkl̩ ˈklɒk",
+      "m": "生物钟"
+    },
+    {
+      "w": "black raincoat",
+      "p": "blæk ˈreɪnkəʊt",
+      "m": "黑雨衣"
+    },
+    {
+      "w": "black skirt",
+      "p": "blæk skɜːt",
+      "m": "黑色短裙"
+    },
+    {
+      "w": "black tea",
+      "p": "blæk tiː",
+      "m": "红茶"
+    },
+    {
+      "w": "black trousers",
+      "p": "blæk ˈtraʊzəz",
+      "m": "黑色裤子"
+    },
+    {
+      "w": "black velvet",
+      "p": "blæk ˈvelvɪt",
+      "m": "黑天鹅绒"
+    },
+    {
+      "w": "blocks",
+      "p": "ˈblɒks",
+      "m": "街区"
+    },
+    {
+      "w": "blood flow",
+      "p": "blʌd fləʊ",
+      "m": "血流"
+    },
+    {
+      "w": "blood sample",
+      "p": "blʌd ˈsɑːmpl̩",
+      "m": "血液样本"
+    },
+    {
+      "w": "bloom of flowers",
+      "p": "bluːm əv ˈflaʊəz",
+      "m": "百花盛开"
+    },
+    {
+      "w": "blue sweater",
+      "p": "bluː ˈswetə",
+      "m": "蓝色毛衣"
+    },
+    {
+      "w": "boarding school",
+      "p": "ˈbɔːdɪŋ skuːl",
+      "m": "住宿学校(常指小学和中学)"
+    },
+    {
+      "w": "boat trip",
+      "p": "bəʊt trɪp",
+      "m": "划船之旅"
+    },
+    {
+      "w": "book in advance",
+      "p": "bʊk ɪn ədˈvɑːns",
+      "m": "预订"
+    },
+    {
+      "w": "book reservation",
+      "p": "bʊk ˌrezəˈveɪʃn̩",
+      "m": "预订书"
+    },
+    {
+      "w": "bones",
+      "p": "bəʊnz",
+      "m": "骨头"
+    },
+    {
+      "w": "bowling alley",
+      "p": "ˈbəʊlɪŋ ˈæli",
+      "m": "保龄球道"
+    },
+    {
+      "w": "botanical garden",
+      "p": "bəˈtænɪkl̩ ˈɡɑːdn̩",
+      "m": "植物园"
+    }
+  ],
+  "5.3-2": [
+    {
+      "w": "bulletin board",
+      "p": "ˈbʊlətɪn bɔːd",
+      "m": "布告栏"
+    },
+    {
+      "w": "breathtaking",
+      "p": "ˈbreθteɪkɪŋ",
+      "m": "令人屏住呼吸的"
+    },
+    {
+      "w": "breed fish",
+      "p": "briːd fɪʃ",
+      "m": "养鱼"
+    },
+    {
+      "w": "British Council",
+      "p": "ˈbrɪtɪʃ ˈkaʊnsl̩",
+      "m": "英国使馆文化处"
+    },
+    {
+      "w": "British Library",
+      "p": "ˈbrɪtɪʃ ˈlaɪbrəri",
+      "m": "大英图书馆"
+    },
+    {
+      "w": "British Museum",
+      "p": "ˈbrɪtɪʃ mjuːˈzɪəm",
+      "m": "大英博物馆"
+    },
+    {
+      "w": "broaden one's horizon",
+      "p": "ˈbrɔːdn̩ wʌnz həˈraɪzn̩",
+      "m": "拓宽视野"
+    },
+    {
+      "w": "broaden one's view",
+      "p": "ˈbrɔːdn̩ wʌnz vjuː",
+      "m": "拓宽视野"
+    },
+    {
+      "w": "brother-in-law",
+      "p": "ˈbrʌðərɪnˌlɔː",
+      "m": "姐夫，妹夫"
+    },
+    {
+      "w": "buses",
+      "p": "ˈbʌsɪz",
+      "m": "公共汽车"
+    },
+    {
+      "w": "bus pass",
+      "p": "bʌs pɑːs",
+      "m": "月票"
+    },
+    {
+      "w": "bus routes",
+      "p": "bʌs ruːts",
+      "m": "乘车路线"
+    },
+    {
+      "w": "business card",
+      "p": "ˈbɪznəs kɑːd",
+      "m": "名片"
+    },
+    {
+      "w": "business class",
+      "p": "ˈbɪznəs klɑːs",
+      "m": "商务舱"
+    },
+    {
+      "w": "business culture",
+      "p": "ˈbɪznəs ˈkʌltʃə",
+      "m": "企业文化"
+    },
+    {
+      "w": "business ethics",
+      "p": "ˈbɪznəs ˈeθɪks",
+      "m": "商业道德"
+    },
+    {
+      "w": "business faculty",
+      "p": "ˈbɪznəs ˈfæklti",
+      "m": "商务系"
+    },
+    {
+      "w": "business studies",
+      "p": "ˈbɪznəs ˈstʌdɪz",
+      "m": "商业研究"
+    },
+    {
+      "w": "business trip",
+      "p": "ˈbɪznəs trɪp",
+      "m": "出差"
+    },
+    {
+      "w": "cages",
+      "p": "ˈkeɪdʒɪz",
+      "m": "笼子"
+    },
+    {
+      "w": "cabin keys",
+      "p": "ˈkæbɪn kiːz",
+      "m": "小屋钥匙"
+    },
+    {
+      "w": "cable car",
+      "p": "ˈkeɪbl̩ kɑː",
+      "m": "缆车"
+    },
+    {
+      "w": "circulation desk",
+      "p": "ˌsɜːkjʊˈleɪʃn̩ desk",
+      "m": "借书台"
+    },
+    {
+      "w": "call slip",
+      "p": "kɔːl slɪp",
+      "m": "借书证"
+    },
+    {
+      "w": "campus crime",
+      "p": "ˈkæmpəs kraɪm",
+      "m": "校园犯罪"
+    },
+    {
+      "w": "candles",
+      "p": "ˈkændl̩z",
+      "m": "蜡烛"
+    },
+    {
+      "w": "cannot meet the deadline",
+      "p": "ˈkænɒt miːt ðə ˈdedlaɪn",
+      "m": "不能在最后期限内完成"
+    },
+    {
+      "w": "car model",
+      "p": "kɑː ˈmɒdl̩",
+      "m": "汽车模型"
+    },
+    {
+      "w": "car rental",
+      "p": "kɑː ˈrentl̩",
+      "m": "租车"
+    },
+    {
+      "w": "car tires",
+      "p": "kɑː ˈtaɪəz",
+      "m": "汽车轮胎"
+    },
+    {
+      "w": "card index",
+      "p": "kɑːd ˈɪndeks",
+      "m": "卡片索引"
+    },
+    {
+      "w": "card catalog",
+      "p": "kɑːd ˈkætəlɒɡ",
+      "m": "卡片目录"
+    },
+    {
+      "w": "comment card",
+      "p": "ˈkɒment kɑːd",
+      "m": "注解卡片"
+    },
+    {
+      "w": "carbon dioxide",
+      "p": "ˈkɑːbən daɪˈɒksaɪd",
+      "m": "二氧化碳"
+    },
+    {
+      "w": "carve",
+      "p": "kɑːv",
+      "m": "雕刻东西"
+    },
+    {
+      "w": "carving wood",
+      "p": "ˈkɑːvɪŋ wʊd",
+      "m": "木头雕刻"
+    },
+    {
+      "w": "case study",
+      "p": "keɪs ˈstʌdi",
+      "m": "个案分析"
+    },
+    {
+      "w": "case studies",
+      "p": "keɪs ˈstʌdɪz",
+      "m": "个案分析"
+    },
+    {
+      "w": "choices for facilities",
+      "p": "ˈtʃɔɪsɪz fə fəˈsɪlɪtɪz",
+      "m": "设施选择"
+    },
+    {
+      "w": "cassette recorders",
+      "p": "kəˈset rɪˈkɔːdəz",
+      "m": "卡带式录音机"
+    },
+    {
+      "w": "CD player",
+      "p": "ˌsiːˈdiː ˈpleɪə",
+      "m": "CD播放器"
+    },
+    {
+      "w": "CD-ROM",
+      "p": "ˌsiˌdiˈrɑːm",
+      "m": "光驱"
+    },
+    {
+      "w": "casual clothes",
+      "p": "ˈkæʒʊəl kləʊðz",
+      "m": "休闲服"
+    },
+    {
+      "w": "casual wear",
+      "p": "ˈkæʒʊəl weə",
+      "m": "休闲服"
+    },
+    {
+      "w": "charges",
+      "p": "ˈtʃɑːdʒɪz",
+      "m": "收费"
+    },
+    {
+      "w": "cater to",
+      "p": "ˈkeɪtə tuː",
+      "m": "迎合"
+    },
+    {
+      "w": "catering facilities",
+      "p": "ˈkeɪtərɪŋ fəˈsɪlɪtɪz",
+      "m": "餐饮设施"
+    },
+    {
+      "w": "catering staff",
+      "p": "ˈkeɪtərɪŋ stɑːf",
+      "m": "餐饮部员工"
+    },
+    {
+      "w": "center hall",
+      "p": "ˈsentə hɔːl",
+      "m": "中央大厅"
+    },
+    {
+      "w": "center manager",
+      "p": "ˈsentə ˈmænɪdʒə",
+      "m": "中心经理"
+    },
+    {
+      "w": "central heating",
+      "p": "ˈsentrəl ˈhiːtɪŋ",
+      "m": "中央取暖"
+    },
+    {
+      "w": "Central Avenue",
+      "p": "ˈsentrəl ˈævənjuː",
+      "m": "中央大街"
+    },
+    {
+      "w": "Central Park",
+      "p": "ˈsentrəl pɑːk",
+      "m": "中央公园"
+    },
+    {
+      "w": "Central Station",
+      "p": "ˈsentrəl ˈsteɪʃn̩",
+      "m": "中央火车站"
+    },
+    {
+      "w": "certificate of childcare",
+      "p": "səˈtɪfɪkeɪt əv ˈtʃaɪldkeə",
+      "m": "儿童护理证书"
+    },
+    {
+      "w": "charitable organization",
+      "p": "ˈtʃærɪtəbl̩ ˌɔːɡənaɪˈzeɪʃn̩",
+      "m": "慈善机构"
+    },
+    {
+      "w": "charity hospital",
+      "p": "ˈtʃærɪti ˈhɒspɪtl̩",
+      "m": "慈善医院"
+    },
+    {
+      "w": "check in",
+      "p": "tʃek ɪn",
+      "m": "办理登机，入住手续"
+    },
+    {
+      "w": "check out",
+      "p": "tʃek ˈaʊt",
+      "m": "结账"
+    },
+    {
+      "w": "checklist",
+      "p": "ˈtʃeklɪst",
+      "m": "核对清单"
+    },
+    {
+      "w": "chest infection",
+      "p": "tʃest ɪnˈfekʃn̩",
+      "m": "胸部发炎"
+    },
+    {
+      "w": "chemistry lab",
+      "p": "ˈkemɪstri læb",
+      "m": "化学实验室"
+    },
+    {
+      "w": "Church Road",
+      "p": "tʃɜːtʃ rəʊd",
+      "m": "教堂路"
+    },
+    {
+      "w": "chequebook",
+      "p": "ˈtʃekbʊk",
+      "m": "支票本"
+    },
+    {
+      "w": "cheque card",
+      "p": "tʃek kɑːd",
+      "m": "支票卡"
+    },
+    {
+      "w": "concentrate on",
+      "p": "ˈkɒnsəntreɪt ɒn",
+      "m": "注意"
+    },
+    {
+      "w": "circus performance",
+      "p": "ˈsɜːkəs pəˈfɔːməns",
+      "m": "马戏团的表演"
+    },
+    {
+      "w": "Children's Day",
+      "p": "ˈtʃɪldrənz ˈdeɪ",
+      "m": "儿童节"
+    },
+    {
+      "w": "cheese production",
+      "p": "tʃiːz prəˈdʌkʃn̩",
+      "m": "奶酪生产"
+    },
+    {
+      "w": "city's expansion",
+      "p": "ˈsɪtiz ɪkˈspænʃn̩",
+      "m": "城市扩张"
+    },
+    {
+      "w": "city council",
+      "p": "ˈsɪti ˈkaʊnsl̩",
+      "m": "城市委员会"
+    },
+    {
+      "w": "city overhead view",
+      "p": "ˈsɪti ˌəʊvəˈhed vjuː",
+      "m": "城市俯视图"
+    },
+    {
+      "w": "commuters",
+      "p": "kəˈmjuːtəz",
+      "m": "通勤者"
+    },
+    {
+      "w": "class representative",
+      "p": "klɑːs ˌreprɪˈzentətɪv",
+      "m": "班级代表"
+    },
+    {
+      "w": "conquerors",
+      "p": "ˈkɒŋkərəz",
+      "m": "征服者"
+    },
+    {
+      "w": "cleaning equipment",
+      "p": "ˈkliːnɪŋ ɪˈkwɪpmənt",
+      "m": "清洁设备"
+    },
+    {
+      "w": "cleaning materials",
+      "p": "ˈkliːnɪŋ məˈtɪərɪəlz",
+      "m": "清洁材料"
+    },
+    {
+      "w": "clear argument",
+      "p": "klɪər ˈɑːɡjumənt",
+      "m": "清晰论证"
+    },
+    {
+      "w": "classmates",
+      "p": "ˈklɑːsmeɪts",
+      "m": "同学"
+    },
+    {
+      "w": "coarse texture",
+      "p": "kɔːs ˈtekstʃə",
+      "m": "质地粗糙"
+    },
+    {
+      "w": "comfortable clothes",
+      "p": "ˈkʌmftəbl̩ kləʊðz",
+      "m": "舒服的衣服"
+    },
+    {
+      "w": "colleagues",
+      "p": "ˈkɒliːɡz",
+      "m": "同事"
+    },
+    {
+      "w": "clock watch",
+      "p": "ˈklɒk wɒtʃ",
+      "m": "报时表"
+    },
+    {
+      "w": "closed shelves",
+      "p": "kləʊzd ʃelvz",
+      "m": "闭架书库"
+    },
+    {
+      "w": "close-book exam",
+      "p": "<close-book> ɪɡˈzæm",
+      "m": "闭卷考试"
+    },
+    {
+      "w": "closed reserve",
+      "p": "kləʊzd rɪˈzɜːv",
+      "m": "闭架书库"
+    },
+    {
+      "w": "closed-circuit TV",
+      "p": "<closed-circuit> ˌtiːˈviː",
+      "m": "闭路电视"
+    },
+    {
+      "w": "coffee shop",
+      "p": "ˈkɒfi ʃɒp",
+      "m": "咖啡店"
+    },
+    {
+      "w": "coffee break",
+      "p": "ˈkɒfi breɪk",
+      "m": "喝咖啡的休息时间"
+    },
+    {
+      "w": "coffee machine",
+      "p": "ˈkɒfi məˈʃiːn",
+      "m": "咖啡机"
+    },
+    {
+      "w": "collection tank",
+      "p": "kəˈlekʃn̩ tæŋk",
+      "m": "储存罐"
+    },
+    {
+      "w": "collections",
+      "p": "kəˈlekʃn̩z",
+      "m": "收藏"
+    },
+    {
+      "w": "college close-up",
+      "p": "ˈkɒlɪdʒ ˈkləʊs ʌp",
+      "m": "大学特写"
+    },
+    {
+      "w": "common residence",
+      "p": "ˈkɒmən ˈrezɪdəns",
+      "m": "普通住宅"
+    },
+    {
+      "w": "common room",
+      "p": "ˈkɒmən ruːm",
+      "m": "师生公用的休息室"
+    },
+    {
+      "w": "common sense",
+      "p": "ˈkɒmən sens",
+      "m": "常识"
+    },
+    {
+      "w": "communication skills",
+      "p": "kəˌmjuːnɪˈkeɪʃn̩ skɪlz",
+      "m": "交流技巧"
+    },
+    {
+      "w": "communication strategies",
+      "p": "kəˌmjuːnɪˈkeɪʃn̩ ˈstrætədʒɪz",
+      "m": "交际策略"
+    },
+    {
+      "w": "communication technology",
+      "p": "kəˌmjuːnɪˈkeɪʃn̩ tekˈnɒlədʒi",
+      "m": "通信技术"
+    },
+    {
+      "w": "conference reports",
+      "p": "ˈkɒnfərəns rɪˈpɔːts",
+      "m": "会议报告"
+    },
+    {
+      "w": "contact list",
+      "p": "ˈkɒntækt lɪst",
+      "m": "联系人清单"
+    },
+    {
+      "w": "company actions",
+      "p": "ˈkʌmpəni ˈækʃn̩z",
+      "m": "公司行动"
+    },
+    {
+      "w": "compulsory course",
+      "p": "kəmˈpʌlsəri kɔːs",
+      "m": "必修课"
+    },
+    {
+      "w": "computer model",
+      "p": "kəmˈpjuːtə ˈmɒdl̩",
+      "m": "电脑模型"
+    },
+    {
+      "w": "computer programmer",
+      "p": "kəmˈpjuːtə ˈprəʊɡræmə",
+      "m": "电脑程序员"
+    },
+    {
+      "w": "computer sound card",
+      "p": "kəmˈpjuːtə ˈsaʊnd kɑːd",
+      "m": "电脑声卡"
+    },
+    {
+      "w": "computer system",
+      "p": "kəmˈpjuːtə ˈsɪstəm",
+      "m": "计算机系统"
+    },
+    {
+      "w": "connecting flight",
+      "p": "kəˈnektɪŋ flaɪt",
+      "m": "转机"
+    },
+    {
+      "w": "concert hall",
+      "p": "kənˈsɜːt hɔːl",
+      "m": "音乐厅"
+    },
+    {
+      "w": "concert room",
+      "p": "kənˈsɜːt ruːm",
+      "m": "音乐厅"
+    },
+    {
+      "w": "classical music",
+      "p": "ˈkl̩æsɪkl ˈmjuːzɪk",
+      "m": "古典音乐"
+    }
+  ],
+  "5.3-3": [
+    {
+      "w": "contact lenses",
+      "p": "ˈkɒntækt ˈlenzɪz",
+      "m": "隐形眼镜"
+    },
+    {
+      "w": "cooperating research elements",
+      "p": "kəʊˈɒpəreɪtɪŋ rɪˈsɜːtʃ ˈelɪmənts",
+      "m": "合作研究原理"
+    },
+    {
+      "w": "coping with stress",
+      "p": "ˈkəʊpɪŋ wɪð stres",
+      "m": "环节压力"
+    },
+    {
+      "w": "corporate loan",
+      "p": "ˈkɔːpərət ləʊn",
+      "m": "筹资"
+    },
+    {
+      "w": "cost effective",
+      "p": "kɒst ɪˈfektɪv",
+      "m": "性价比较高"
+    },
+    {
+      "w": "cost of living",
+      "p": "kɒst əv ˈlɪvɪŋ",
+      "m": "生活开销"
+    },
+    {
+      "w": "costume party",
+      "p": "ˈkɒstjuːm ˈpɑːti",
+      "m": "化装晚会"
+    },
+    {
+      "w": "cough mixture",
+      "p": "kɒf ˈmɪkstʃə",
+      "m": "止咳药"
+    },
+    {
+      "w": "country music",
+      "p": "ˈkʌntri ˈmjuːzɪk",
+      "m": "乡村音乐"
+    },
+    {
+      "w": "course fee",
+      "p": "kɔːs fiː",
+      "m": "学费"
+    },
+    {
+      "w": "course and materials",
+      "p": "kɔːs ənd məˈtɪərɪəlz",
+      "m": "课程和材料"
+    },
+    {
+      "w": "course director",
+      "p": "kɔːs dɪˈrektə",
+      "m": "课程主管"
+    },
+    {
+      "w": "cover the cost",
+      "p": "ˈkʌvə ðə kɒst",
+      "m": "足以支付成本"
+    },
+    {
+      "w": "craft goods",
+      "p": "krɑːft ɡʊdz",
+      "m": "手工艺制品"
+    },
+    {
+      "w": "credit card",
+      "p": "ˈkredɪt kɑːd",
+      "m": "信用卡"
+    },
+    {
+      "w": "creeks",
+      "p": "kriːks",
+      "m": "小溪"
+    },
+    {
+      "w": "crime awareness",
+      "p": "kraɪm əˈweənəs",
+      "m": "犯罪意识"
+    },
+    {
+      "w": "crime rate",
+      "p": "kraɪm reɪt",
+      "m": "犯罪率"
+    },
+    {
+      "w": "cross passage",
+      "p": "ˈkrɒs ˈpæsɪdʒ",
+      "m": "通道"
+    },
+    {
+      "w": "cultural differences",
+      "p": "ˈkʌltʃərəl ˈdɪfrənsɪz",
+      "m": "文化差异"
+    },
+    {
+      "w": "culture shock",
+      "p": "ˈkʌltʃə ʃɒk",
+      "m": "文化冲击"
+    },
+    {
+      "w": "curve chart",
+      "p": "kɜːv tʃɑːt",
+      "m": "曲线图"
+    },
+    {
+      "w": "currency form",
+      "p": "ˈkʌrənsi ˈfɔːm",
+      "m": "货币申报单"
+    },
+    {
+      "w": "current account",
+      "p": "ˈkʌrənt əˈkaʊnt",
+      "m": "现金账户"
+    },
+    {
+      "w": "cycling route",
+      "p": "ˈsaɪkl̩ɪŋ ruːt",
+      "m": "路线"
+    },
+    {
+      "w": "customs service",
+      "p": "ˈkʌstəmz ˈsɜːvɪs",
+      "m": "海关服务"
+    },
+    {
+      "w": "cut and polished",
+      "p": "kʌt ənd ˈpɒlɪʃt",
+      "m": "经过切割和抛光的"
+    },
+    {
+      "w": "damages",
+      "p": "ˈdæmɪdʒɪz",
+      "m": "损害"
+    },
+    {
+      "w": "dark clothes",
+      "p": "dɑːk kləʊðz",
+      "m": "深色衣服"
+    },
+    {
+      "w": "dark trousers",
+      "p": "dɑːk ˈtraʊzəz",
+      "m": "深色裤子"
+    },
+    {
+      "w": "dateline",
+      "p": "ˈdeɪtlaɪn",
+      "m": "日界线"
+    },
+    {
+      "w": "data analysis",
+      "p": "ˈdeɪtə əˈnæləsɪs",
+      "m": "数据分析"
+    },
+    {
+      "w": "data assessment",
+      "p": "ˈdeɪtə əˈsesmənt",
+      "m": "数据评估"
+    },
+    {
+      "w": "date of birth",
+      "p": "deɪt əv bɜːθ",
+      "m": "出生日期"
+    },
+    {
+      "w": "date of expiry",
+      "p": "deɪt əv ɪkˈspaɪəri",
+      "m": "期限"
+    },
+    {
+      "w": "date slip",
+      "p": "deɪt slɪp",
+      "m": "期限"
+    },
+    {
+      "w": "day pupil",
+      "p": "ˈdeɪ ˈpjuːpl̩",
+      "m": "只是白天来上学的学生"
+    },
+    {
+      "w": "day school",
+      "p": "ˈdeɪ skuːl",
+      "m": "不住宿的学校"
+    },
+    {
+      "w": "day shift",
+      "p": "ˈdeɪ ʃɪft",
+      "m": "白班"
+    },
+    {
+      "w": "debts",
+      "p": "dets",
+      "m": "债"
+    },
+    {
+      "w": "decades",
+      "p": "ˈdekeɪdz",
+      "m": "十年"
+    },
+    {
+      "w": "decayed teeth",
+      "p": "dɪˈkeɪd tiːθ",
+      "m": "蛀牙"
+    },
+    {
+      "w": "decoration balloons",
+      "p": "ˌdekəˈreɪʃn̩ bəˈluːnz",
+      "m": "装饰气球"
+    },
+    {
+      "w": "deliver a speech",
+      "p": "dɪˈlɪvər ə spiːtʃ",
+      "m": "作演讲"
+    },
+    {
+      "w": "delivery desk",
+      "p": "dɪˈlɪvəri desk",
+      "m": "借书台"
+    },
+    {
+      "w": "department building",
+      "p": "dɪˈpɑːtmənt ˈbɪldɪŋ",
+      "m": "系里的建筑物"
+    },
+    {
+      "w": "department store",
+      "p": "dɪˈpɑːtmənt stɔː",
+      "m": "商场"
+    },
+    {
+      "w": "departmental address",
+      "p": "ˌdiːpɑːtˈmentl̩ əˈdres",
+      "m": "系的地址"
+    },
+    {
+      "w": "desire to learn",
+      "p": "dɪˈzaɪə tə lɜːn",
+      "m": "学习的欲望"
+    },
+    {
+      "w": "desk lamp",
+      "p": "desk læmp",
+      "m": "台灯"
+    },
+    {
+      "w": "details",
+      "p": "ˈdiːteɪlz",
+      "m": "细节"
+    },
+    {
+      "w": "detective film",
+      "p": "dɪˈtektɪv fɪlm",
+      "m": "侦探片"
+    },
+    {
+      "w": "digital camera",
+      "p": "ˈdɪdʒɪtl̩ ˈkæmərə",
+      "m": "数码相机"
+    },
+    {
+      "w": "digital system",
+      "p": "ˈdɪdʒɪtl̩ ˈsɪstəm",
+      "m": "数码系统"
+    },
+    {
+      "w": "different levels",
+      "p": "ˈdɪfrənt ˈlevl̩z",
+      "m": "不同水平"
+    },
+    {
+      "w": "dining hall",
+      "p": "ˈdaɪnɪŋ hɔːl",
+      "m": "学校的餐厅"
+    },
+    {
+      "w": "dining room",
+      "p": "ˈdaɪnɪŋ ruːm",
+      "m": "餐厅"
+    },
+    {
+      "w": "diseases",
+      "p": "dɪˈziːzɪz",
+      "m": "疾病"
+    },
+    {
+      "w": "distant deadline",
+      "p": "ˈdɪstənt ˈdedlaɪn",
+      "m": "离最后期限还有段时间"
+    },
+    {
+      "w": "distance learning",
+      "p": "ˈdɪstəns ˈlɜːnɪŋ",
+      "m": "远程教育"
+    },
+    {
+      "w": "divorce rate",
+      "p": "dɪˈvɔːs reɪt",
+      "m": "离婚率"
+    },
+    {
+      "w": "distinguishing feature",
+      "p": "dɪˈstɪŋɡwɪʃɪŋ ˈfiːtʃə",
+      "m": "显著特色"
+    },
+    {
+      "w": "distribution of population",
+      "p": "ˌdɪstrɪˈbjuːʃn̩ əv ˌpɒpjʊˈleɪʃn̩",
+      "m": "人口分布"
+    },
+    {
+      "w": "downward trend",
+      "p": "ˈdaʊnwəd trend",
+      "m": "下降趋势"
+    },
+    {
+      "w": "do training courses",
+      "p": "də ˈtreɪnɪŋ ˈkɔːsɪz",
+      "m": "上培训课"
+    },
+    {
+      "w": "Doctor's degree",
+      "p": "ˈdɒktəz dɪˈɡriː",
+      "m": "博士学位"
+    },
+    {
+      "w": "domestic factors",
+      "p": "dəˈmestɪk ˈfæktəz",
+      "m": "内部因素"
+    },
+    {
+      "w": "domestic student",
+      "p": "dəˈmestɪk ˈstjuːdnt",
+      "m": "当地学生"
+    },
+    {
+      "w": "domestic violence",
+      "p": "dəˈmestɪk ˈvaɪələns",
+      "m": "家庭暴力"
+    },
+    {
+      "w": "door key",
+      "p": "dɔː kiː",
+      "m": "门钥匙"
+    },
+    {
+      "w": "door-to-door service",
+      "p": "ˌdɔː tə ˈdɔː ˈsɜːvɪs",
+      "m": "上门服务"
+    },
+    {
+      "w": "drugs",
+      "p": "ˈdrʌɡz",
+      "m": "药品"
+    },
+    {
+      "w": "double lock",
+      "p": "ˈdʌbl̩ lɒk",
+      "m": "反锁"
+    },
+    {
+      "w": "double room",
+      "p": "ˈdʌbl̩ ruːm",
+      "m": "配有一张双人床的房间"
+    },
+    {
+      "w": "double grill",
+      "p": "ˈdʌbl̩ ɡrɪl",
+      "m": "双层烤架，双格栅"
+    },
+    {
+      "w": "Drama Theater",
+      "p": "ˈdrɑːmə ˈθiːətə",
+      "m": "戏剧影院"
+    },
+    {
+      "w": "Drama Festival",
+      "p": "ˈdrɑːmə ˈfestɪvl̩",
+      "m": "戏剧节"
+    },
+    {
+      "w": "drama teacher",
+      "p": "ˈdrɑːmə ˈtiːtʃə",
+      "m": "话剧老师"
+    },
+    {
+      "w": "draw a conclusion",
+      "p": "drɔː ə kənˈkluːʒn̩",
+      "m": "得出结论"
+    },
+    {
+      "w": "disabled access",
+      "p": "dɪsˈeɪbl̩d ˈækses",
+      "m": "残疾人通道"
+    },
+    {
+      "w": "dropout rate",
+      "p": "ˈdrɒpaʊt reɪt",
+      "m": "辍学率"
+    },
+    {
+      "w": "dress code",
+      "p": "dres kəʊd",
+      "m": "着装要求"
+    },
+    {
+      "w": "dress rehearsal",
+      "p": "dres rɪˈhɜːsl̩",
+      "m": "彩排"
+    },
+    {
+      "w": "disputes",
+      "p": "dɪˈspjuːts",
+      "m": "争论"
+    },
+    {
+      "w": "drinking machine",
+      "p": "ˈdrɪŋkɪŋ məˈʃiːn",
+      "m": "饮水机"
+    },
+    {
+      "w": "drinks and snacks",
+      "p": "drɪŋks ənd snæks",
+      "m": "饮料和零食"
+    },
+    {
+      "w": "drink less coffee",
+      "p": "drɪŋk les ˈkɒfi",
+      "m": "少喝咖啡"
+    },
+    {
+      "w": "driver's license",
+      "p": "ˈdraɪvərz ˈlaɪsns",
+      "m": "驾照"
+    },
+    {
+      "w": "driving license",
+      "p": "ˈdraɪvɪŋ ˈlaɪsns",
+      "m": "驾照"
+    },
+    {
+      "w": "directors",
+      "p": "dɪˈrektəz",
+      "m": "董事"
+    },
+    {
+      "w": "drop-off site",
+      "p": "ˈdrɑːˌpɒf saɪt",
+      "m": "丢垃圾的地点"
+    },
+    {
+      "w": "drop-off",
+      "p": "ˈdrɑːˌpɒf",
+      "m": "放下"
+    },
+    {
+      "w": "El Nino",
+      "p": "ˌel ˈniːnjəʊ ˈniːnəʊ",
+      "m": "厄尔尼诺现象"
+    },
+    {
+      "w": "Eagle Road",
+      "p": "ˈiːɡl̩ rəʊd",
+      "m": "鹰路"
+    },
+    {
+      "w": "eastern beach",
+      "p": "ˈiːstən biːtʃ",
+      "m": "东海滩"
+    },
+    {
+      "w": "eat harmful insects",
+      "p": "iːt ˈhɑːmfəl ˈɪnsekts",
+      "m": "吃有害昆虫"
+    },
+    {
+      "w": "economic growth",
+      "p": "ˌiːkəˈnɒmɪk ɡrəʊθ",
+      "m": "经济增长"
+    },
+    {
+      "w": "economic history",
+      "p": "ˌiːkəˈnɒmɪk ˈhɪstr̩i",
+      "m": "经济学史"
+    },
+    {
+      "w": "economy class",
+      "p": "ɪˈkɒnəmi klɑːs",
+      "m": "经济舱"
+    },
+    {
+      "w": "education exhibition",
+      "p": "ˌedʒʊˈkeɪʃn̩ ˌeksɪˈbɪʃn̩",
+      "m": "教育展"
+    },
+    {
+      "w": "education officer",
+      "p": "ˌedʒʊˈkeɪʃn̩ ˈɒfɪsə",
+      "m": "教育官员"
+    },
+    {
+      "w": "education standard",
+      "p": "ˌedʒʊˈkeɪʃn̩ ˈstændəd",
+      "m": "教育标准"
+    },
+    {
+      "w": "education system",
+      "p": "ˌedʒʊˈkeɪʃn̩ ˈsɪstəm",
+      "m": "教育制度"
+    },
+    {
+      "w": "electronic director",
+      "p": "ˌɪlekˈtrɒnɪk dɪˈrektə",
+      "m": "电子监控器"
+    },
+    {
+      "w": "electric fan",
+      "p": "ɪˈlektrɪk fæn",
+      "m": "电风扇"
+    },
+    {
+      "w": "electricity bill",
+      "p": "ɪˌlekˈtrɪsɪti bɪl",
+      "m": "电费"
+    },
+    {
+      "w": "electricity fee",
+      "p": "ɪˌlekˈtrɪsɪti fiː",
+      "m": "电费"
+    },
+    {
+      "w": "electronic dictionary",
+      "p": "ˌɪlekˈtrɒnɪk ˈdɪkʃənri",
+      "m": "电子词典"
+    },
+    {
+      "w": "email attachment",
+      "p": "ˈiːmeɪl əˈtætʃmənt",
+      "m": "电子邮件附件"
+    },
+    {
+      "w": "email account",
+      "p": "ˈiːmeɪl əˈkaʊnt",
+      "m": "电邮账户"
+    },
+    {
+      "w": "email address",
+      "p": "ˈiːmeɪl əˈdres",
+      "m": "电子邮箱地址"
+    },
+    {
+      "w": "emergency contact person",
+      "p": "ɪˈmɜːdʒənsi ˈkɒntækt ˈpɜːsn̩",
+      "m": "紧急联系人"
+    },
+    {
+      "w": "emergency telephone number",
+      "p": "ɪˈmɜːdʒənsi ˈtelɪfəʊn ˈnʌmbə",
+      "m": "紧急电话号码"
+    },
+    {
+      "w": "dial",
+      "p": "ˈdaɪəl",
+      "m": "表盘，拨"
+    }
+  ],
+  "5.3-4": [
+    {
+      "w": "emotion and mood",
+      "p": "ɪˈməʊʃn̩ ənd muːd",
+      "m": "感情和情绪"
+    },
+    {
+      "w": "end of term",
+      "p": "end əv tɜːm",
+      "m": "学期末"
+    },
+    {
+      "w": "endangered species",
+      "p": "ɪnˈdeɪndʒəd ˈspiːʃiːz",
+      "m": "濒危物种"
+    },
+    {
+      "w": "energy industry",
+      "p": "ˈenədʒi ˈɪndəstri",
+      "m": "能源业"
+    },
+    {
+      "w": "engineers",
+      "p": "ˌendʒɪˈnɪəz",
+      "m": "工程师"
+    },
+    {
+      "w": "engineering room",
+      "p": "ˌendʒɪˈnɪərɪŋ ruːm",
+      "m": "工程室"
+    },
+    {
+      "w": "engrave",
+      "p": "ɪnˈɡreɪv",
+      "m": "雕刻东西"
+    },
+    {
+      "w": "enrollment fee",
+      "p": "enˈrolmənt fiː",
+      "m": "报名费"
+    },
+    {
+      "w": "entrance fee",
+      "p": "ɪnˈtrɑːns fiː",
+      "m": "游览门票"
+    },
+    {
+      "w": "environment agency",
+      "p": "ɪnˈvaɪərənmənt ˈeɪdʒənsi",
+      "m": "环境机构"
+    },
+    {
+      "w": "environmental damage",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈdæmɪdʒ",
+      "m": "环境破坏"
+    },
+    {
+      "w": "environmental issues",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈɪʃuːz",
+      "m": "环境问题"
+    },
+    {
+      "w": "environmental science",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈsaɪəns",
+      "m": "环境科学"
+    },
+    {
+      "w": "environmental studies",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈstʌdɪz",
+      "m": "环境研究"
+    },
+    {
+      "w": "environmentally-friendly",
+      "p": "<environmentally-friendly>",
+      "m": "环保的"
+    },
+    {
+      "w": "Evening News",
+      "p": "ˈiːvn̩ɪŋ njuːz",
+      "m": "晚间新闻"
+    },
+    {
+      "w": "evening appointment",
+      "p": "ˈiːvn̩ɪŋ əˈpɔɪntmənt",
+      "m": "晚间约会"
+    },
+    {
+      "w": "exercise one's muscles",
+      "p": "ˈeksəsaɪz wʌnz ˈmʌsl̩z",
+      "m": "锻炼肌肉"
+    },
+    {
+      "w": "exhibition of instruments",
+      "p": "ˌeksɪˈbɪʃn̩ əv ˈɪnstrʊmənts",
+      "m": "乐器展"
+    },
+    {
+      "w": "experimental for construction",
+      "p": "ɪkˌsperɪˈmentl̩ fə kənˈstrʌkʃn̩",
+      "m": "建筑实验"
+    },
+    {
+      "w": "experimental facilities",
+      "p": "ɪkˌsperɪˈmentl̩ fəˈsɪlɪtɪz",
+      "m": "实验设施"
+    },
+    {
+      "w": "expected duration",
+      "p": "ɪkˈspektɪd djʊˈreɪʃn̩",
+      "m": "预计持续时间"
+    },
+    {
+      "w": "express train",
+      "p": "ɪkˈspres treɪn",
+      "m": "特快列车"
+    },
+    {
+      "w": "express way",
+      "p": "ɪkˈspres ˈweɪ",
+      "m": "高速公路"
+    },
+    {
+      "w": "extension number",
+      "p": "ɪkˈstenʃn̩ ˈnʌmbə",
+      "m": "分机号"
+    },
+    {
+      "w": "extensive writing",
+      "p": "ɪkˈstensɪv ˈraɪtɪŋ",
+      "m": "大量的写作"
+    },
+    {
+      "w": "exchange drafts",
+      "p": "ɪkˈstʃeɪndʒ drɑːfts",
+      "m": "交换草稿"
+    },
+    {
+      "w": "extra charge",
+      "p": "ˈekstrə tʃɑːdʒ",
+      "m": "小费"
+    },
+    {
+      "w": "extra workload",
+      "p": "ˈekstrə ˈwɜːkləʊd",
+      "m": "额外工作量"
+    },
+    {
+      "w": "ethical film",
+      "p": "ˈeθɪkl̩ fɪlm",
+      "m": "伦理片"
+    },
+    {
+      "w": "eye doctor",
+      "p": "aɪ ˈdɒktə",
+      "m": "眼科医生"
+    },
+    {
+      "w": "eye contacts",
+      "p": "aɪ ˈkɒntækts",
+      "m": "目光交流"
+    },
+    {
+      "w": "essay plan",
+      "p": "eˈseɪ plæn",
+      "m": "提纲，论文计划"
+    },
+    {
+      "w": "extinct species",
+      "p": "ɪkˈstɪŋt ˈspiːʃiːz",
+      "m": "灭绝物种"
+    },
+    {
+      "w": "face-to-face interview",
+      "p": "<face-to-face> ˈɪntəvjuː",
+      "m": "面对面采访"
+    },
+    {
+      "w": "failure rate",
+      "p": "ˈfeɪljə reɪt",
+      "m": "不及格率"
+    },
+    {
+      "w": "family medical history",
+      "p": "ˈfæmli ˈmedɪkl̩ ˈhɪstr̩i",
+      "m": "家族病史"
+    },
+    {
+      "w": "familiar with",
+      "p": "fəˈmɪlɪə wɪð",
+      "m": "熟悉，通晓"
+    },
+    {
+      "w": "family abuse",
+      "p": "ˈfæmli əˈbjuːs",
+      "m": "家庭暴力"
+    },
+    {
+      "w": "family ticket",
+      "p": "ˈfæmli ˈtɪkɪt",
+      "m": "家庭套票"
+    },
+    {
+      "w": "family name",
+      "p": "ˈfæmli ˈneɪm",
+      "m": "姓"
+    },
+    {
+      "w": "family relationship",
+      "p": "ˈfæmli rɪˈleɪʃnʃɪp",
+      "m": "家庭关系"
+    },
+    {
+      "w": "fancy dress",
+      "p": "ˈfænsi dres",
+      "m": "奇装异服"
+    },
+    {
+      "w": "fancy ball",
+      "p": "ˈfænsi bɔːl",
+      "m": "化装舞会"
+    },
+    {
+      "w": "fancy dress party",
+      "p": "ˈfænsi dres ˈpɑːti",
+      "m": "化装舞会"
+    },
+    {
+      "w": "falcons",
+      "p": "ˈfɔːlkənz",
+      "m": "隼"
+    },
+    {
+      "w": "farewell party",
+      "p": "ˌfeəˈwel ˈpɑːti",
+      "m": "告别会"
+    },
+    {
+      "w": "farming products",
+      "p": "ˈfɑːmɪŋ ˈprɒdʌkts",
+      "m": "农产品"
+    },
+    {
+      "w": "fear of unemployment",
+      "p": "fɪər əv ˌʌnɪmˈploɪmənt",
+      "m": "担心失业"
+    },
+    {
+      "w": "feel one's pulse",
+      "p": "fiːl wʌnz pʌls",
+      "m": "测脉搏"
+    },
+    {
+      "w": "female corpse study",
+      "p": "ˈfiːmeɪl kɔːps ˈstʌdi",
+      "m": "女尸的研究"
+    },
+    {
+      "w": "field method",
+      "p": "fiːld ˈmeθəd",
+      "m": "土地作业方式"
+    },
+    {
+      "w": "field system",
+      "p": "fiːld ˈsɪstəm",
+      "m": "土地系统"
+    },
+    {
+      "w": "field trip",
+      "p": "fiːld trɪp",
+      "m": "实习"
+    },
+    {
+      "w": "field work",
+      "p": "fiːld ˈwɜːk",
+      "m": "实习"
+    },
+    {
+      "w": "film festival",
+      "p": "fɪlm ˈfestɪvl̩",
+      "m": "电影节"
+    },
+    {
+      "w": "film studio",
+      "p": "fɪlm ˈstjuːdɪəʊ",
+      "m": "电影工作室"
+    },
+    {
+      "w": "financial advice",
+      "p": "faɪˈnænʃl̩ ədˈvaɪs",
+      "m": "理财建议"
+    },
+    {
+      "w": "financial affairs",
+      "p": "faɪˈnænʃl̩ əˈfeəz",
+      "m": "财务问题"
+    },
+    {
+      "w": "financial budget",
+      "p": "faɪˈnænʃl̩ ˈbʌdʒət",
+      "m": "财政预算"
+    },
+    {
+      "w": "financial department",
+      "p": "faɪˈnænʃl̩ dɪˈpɑːtmənt",
+      "m": "金融系"
+    },
+    {
+      "w": "financial executive",
+      "p": "faɪˈnænʃl̩ ɪɡˈzekjʊtɪv",
+      "m": "财务主管"
+    },
+    {
+      "w": "financial goals",
+      "p": "faɪˈnænʃl̩ ɡəʊlz",
+      "m": "经济目标"
+    },
+    {
+      "w": "financial market",
+      "p": "faɪˈnænʃl̩ ˈmɑːkɪt",
+      "m": "金融市场"
+    },
+    {
+      "w": "financial organization",
+      "p": "faɪˈnænʃl̩ ˌɔːɡənaɪˈzeɪʃn̩",
+      "m": "金融团体"
+    },
+    {
+      "w": "financial policy",
+      "p": "faɪˈnænʃl̩ ˈpɒləsi",
+      "m": "金融政策"
+    },
+    {
+      "w": "financial problems",
+      "p": "faɪˈnænʃl̩ ˈprɒbləmz",
+      "m": "财务问题，经济问题"
+    },
+    {
+      "w": "financial shortage",
+      "p": "faɪˈnænʃl̩ ˈʃɔːtɪdʒ",
+      "m": "缺钱"
+    },
+    {
+      "w": "financial source",
+      "p": "faɪˈnænʃl̩ sɔːs",
+      "m": "经济来源"
+    },
+    {
+      "w": "fine arts",
+      "p": "faɪn ɑːts",
+      "m": "美术"
+    },
+    {
+      "w": "fine texture",
+      "p": "faɪn ˈtekstʃə",
+      "m": "质地细腻"
+    },
+    {
+      "w": "fire alarm",
+      "p": "ˈfaɪər əˈlɑːm",
+      "m": "火警"
+    },
+    {
+      "w": "fire blanket",
+      "p": "ˈfaɪə ˈblæŋkɪt",
+      "m": "灭火毯"
+    },
+    {
+      "w": "fire drill",
+      "p": "ˈfaɪə drɪl",
+      "m": "火警演习"
+    },
+    {
+      "w": "fire management",
+      "p": "ˈfaɪə ˈmænɪdʒmənt",
+      "m": "火灾防范"
+    },
+    {
+      "w": "first floor",
+      "p": "ˈfɜːst flɔː",
+      "m": "二楼(英),一楼(美)"
+    },
+    {
+      "w": "first name",
+      "p": "ˈfɜːst ˈneɪm",
+      "m": "名"
+    },
+    {
+      "w": "first-aid kit",
+      "p": "ˈfɜːsteɪd kɪt",
+      "m": "急救箱"
+    },
+    {
+      "w": "first-year student",
+      "p": "<first-year> ˈstjuːdnt",
+      "m": "大一学生"
+    },
+    {
+      "w": "fish cakes",
+      "p": "fɪʃ keɪks",
+      "m": "鱼饼"
+    },
+    {
+      "w": "fish tank",
+      "p": "fɪʃ tæŋk",
+      "m": "鱼缸"
+    },
+    {
+      "w": "fishing boat",
+      "p": "ˈfɪʃɪŋ bəʊt",
+      "m": "渔船"
+    },
+    {
+      "w": "fishing industry",
+      "p": "ˈfɪʃɪŋ ˈɪndəstri",
+      "m": "渔业"
+    },
+    {
+      "w": "fitness centre",
+      "p": "ˈfɪtnəs ˈsentə",
+      "m": "健身中心"
+    },
+    {
+      "w": "fitness club",
+      "p": "ˈfɪtnəs klʌb",
+      "m": "健身会所，健身俱乐部"
+    },
+    {
+      "w": "fitness level",
+      "p": "ˈfɪtnəs ˈlevl̩",
+      "m": "身体状况"
+    },
+    {
+      "w": "fitness training",
+      "p": "ˈfɪtnəs ˈtreɪnɪŋ",
+      "m": "健身训练"
+    },
+    {
+      "w": "fixed expenses",
+      "p": "fɪkst ɪkˈspensɪz",
+      "m": "固定花费"
+    },
+    {
+      "w": "flexible working time",
+      "p": "ˈfleksəbl̩ ˈwɜːkɪŋ ˈtaɪm",
+      "m": "弹性工作时间"
+    },
+    {
+      "w": "flight number",
+      "p": "flaɪt ˈnʌmbə",
+      "m": "航班号"
+    },
+    {
+      "w": "flowers' taste",
+      "p": "ˈflaʊəz teɪst",
+      "m": "花朵的味道(注意所有格写法)"
+    },
+    {
+      "w": "flying craft",
+      "p": "ˈflaɪɪŋ krɑːft",
+      "m": "飞行器"
+    },
+    {
+      "w": "flying speed",
+      "p": "ˈflaɪɪŋ spiːd",
+      "m": "飞行速度"
+    },
+    {
+      "w": "food processing",
+      "p": "fuːd ˈprəʊsesɪŋ",
+      "m": "食品加工"
+    },
+    {
+      "w": "food and oil",
+      "p": "fuːd ənd ɔɪl",
+      "m": "食物和油"
+    },
+    {
+      "w": "food chain",
+      "p": "fuːd tʃeɪn",
+      "m": "食物链"
+    },
+    {
+      "w": "focus on",
+      "p": "ˈfəʊkəs ɒn",
+      "m": "集中于"
+    },
+    {
+      "w": "football club",
+      "p": "ˈfʊtbɔːl klʌb",
+      "m": "足球俱乐部"
+    },
+    {
+      "w": "football match",
+      "p": "ˈfʊtbɔːl mætʃ",
+      "m": "足球比赛"
+    },
+    {
+      "w": "for sale",
+      "p": "fə seɪl",
+      "m": "出售"
+    },
+    {
+      "w": "forestry industry",
+      "p": "ˈfɒrəstri ˈɪndəstri",
+      "m": "林业"
+    },
+    {
+      "w": "formal clothes",
+      "p": "ˈfɔːml̩ kləʊðz",
+      "m": "正式服装"
+    },
+    {
+      "w": "four nights",
+      "p": "fɔː naɪts",
+      "m": "四个晚上"
+    },
+    {
+      "w": "fortnight",
+      "p": "ˈfɔːtnaɪt",
+      "m": "十四天"
+    },
+    {
+      "w": "fourth-year student",
+      "p": "<fourth-year> ˈstjuːdnt",
+      "m": "大四学生"
+    }
+  ],
+  "5.3-5": [
+    {
+      "w": "free for heating",
+      "p": "friː fə ˈhiːtɪŋ",
+      "m": "免费供暖"
+    },
+    {
+      "w": "free of charge",
+      "p": "friː əv tʃɑːdʒ",
+      "m": "免费"
+    },
+    {
+      "w": "free transportation",
+      "p": "friː ˌtrænspɔːˈteɪʃn̩",
+      "m": "免费运送"
+    },
+    {
+      "w": "fruit juice",
+      "p": "fruːt dʒuːs",
+      "m": "果汁"
+    },
+    {
+      "w": "fruit trees",
+      "p": "fruːt triːz",
+      "m": "果树"
+    },
+    {
+      "w": "functions and places",
+      "p": "ˈfʌŋkʃn̩z ənd ˈpleɪsɪz",
+      "m": "位置及其功能"
+    },
+    {
+      "w": "full-time",
+      "p": "fʊl ˈtaɪm",
+      "m": "全日制"
+    },
+    {
+      "w": "full name",
+      "p": "fʊl ˈneɪm",
+      "m": "全名"
+    },
+    {
+      "w": "fur trade",
+      "p": "fɜː treɪd",
+      "m": "皮毛交易"
+    },
+    {
+      "w": "further education",
+      "p": "ˈfɜːðər ˌedʒʊˈkeɪʃn̩",
+      "m": "继续教育"
+    },
+    {
+      "w": "Garden Hall",
+      "p": "ˈɡɑːdn̩ hɔːl",
+      "m": "花园大厅"
+    },
+    {
+      "w": "garden tools",
+      "p": "ˈɡɑːdn̩ tuːlz",
+      "m": "园艺工具"
+    },
+    {
+      "w": "generation of electricity",
+      "p": "ˌdʒenəˈreɪʃn̩ əv ɪˌlekˈtrɪsɪti",
+      "m": "发电"
+    },
+    {
+      "w": "gas station",
+      "p": "ɡæs ˈsteɪʃn̩",
+      "m": "加油站"
+    },
+    {
+      "w": "general election",
+      "p": "ˈdʒenr̩əl ɪˈlekʃn̩",
+      "m": "大选，普选"
+    },
+    {
+      "w": "general English",
+      "p": "ˈdʒenr̩əl ˈɪŋɡlɪʃ",
+      "m": "普通英语"
+    },
+    {
+      "w": "general English practice",
+      "p": "ˈdʒenr̩əl ˈɪŋɡlɪʃ ˈpræktɪs",
+      "m": "普通英语练习"
+    },
+    {
+      "w": "general health",
+      "p": "ˈdʒenr̩əl helθ",
+      "m": "总体健康"
+    },
+    {
+      "w": "general ideas",
+      "p": "ˈdʒenr̩əl aɪˈdɪəz",
+      "m": "综合观点"
+    },
+    {
+      "w": "general method",
+      "p": "ˈdʒenr̩əl ˈmeθəd",
+      "m": "常规方法"
+    },
+    {
+      "w": "general science",
+      "p": "ˈdʒenr̩əl ˈsaɪəns",
+      "m": "大众科学"
+    },
+    {
+      "w": "geography trip",
+      "p": "dʒɪˈɒɡrəfi trɪp",
+      "m": "地理考察"
+    },
+    {
+      "w": "geographic location",
+      "p": "ˌdʒiəˈɡræfɪk ləʊˈkeɪʃn̩",
+      "m": "地理位置"
+    },
+    {
+      "w": "geographical value",
+      "p": "ˌdʒɪəˈɡræfɪkl̩ ˈvæljuː",
+      "m": "地理的价值"
+    },
+    {
+      "w": "give sb. A sack",
+      "p": "ɡɪv <sb>. ə sæk",
+      "m": "解雇"
+    },
+    {
+      "w": "given name",
+      "p": "ɡɪvn̩ ˈneɪm",
+      "m": "名"
+    },
+    {
+      "w": "give a prescription",
+      "p": "ɡɪv ə prɪˈskrɪpʃn̩",
+      "m": "开药方"
+    },
+    {
+      "w": "give up",
+      "p": "ɡɪv ʌp",
+      "m": "放弃"
+    },
+    {
+      "w": "give a speech",
+      "p": "ɡɪv ə spiːtʃ",
+      "m": "作演讲"
+    },
+    {
+      "w": "give confirmation",
+      "p": "ɡɪv ˌkɒnfəˈmeɪʃn̩",
+      "m": "发出确认信"
+    },
+    {
+      "w": "get feedback",
+      "p": "ˈɡet ˈfiːdbæk",
+      "m": "获得反馈"
+    },
+    {
+      "w": "guide book",
+      "p": "ɡaɪd bʊk",
+      "m": "指导手册"
+    },
+    {
+      "w": "guided tour",
+      "p": "ˈɡaɪdɪd tʊə",
+      "m": "有导游带领的旅行"
+    },
+    {
+      "w": "go to hospital",
+      "p": "ˈɡəʊ tə ˈhɒspɪtl̩",
+      "m": "去医院看病"
+    },
+    {
+      "w": "global listening",
+      "p": "ˈɡləʊbl̩ ˈlɪsn̩ɪŋ",
+      "m": "整体听力"
+    },
+    {
+      "w": "global warming",
+      "p": "ˈɡləʊbl̩ ˈwɔːmɪŋ",
+      "m": "全球变暖"
+    },
+    {
+      "w": "gold medal",
+      "p": "ɡəʊld ˈmedl̩",
+      "m": "金牌"
+    },
+    {
+      "w": "Gold Street",
+      "p": "ɡəʊld striːt",
+      "m": "金色大街"
+    },
+    {
+      "w": "Golf Club",
+      "p": "ɡɒlf klʌb",
+      "m": "高尔夫俱乐部"
+    },
+    {
+      "w": "good eyesight",
+      "p": "ɡʊd ˈaɪsaɪt",
+      "m": "视力好"
+    },
+    {
+      "w": "good shoes",
+      "p": "ɡʊd ʃuːz",
+      "m": "运动鞋"
+    },
+    {
+      "w": "good steering",
+      "p": "ɡʊd ˈstɪərɪŋ",
+      "m": "方便操纵"
+    },
+    {
+      "w": "goodbye party",
+      "p": "ˌɡʊdˈbaɪ ˈpɑːti",
+      "m": "告别会"
+    },
+    {
+      "w": "government policy",
+      "p": "ˈɡʌvənmənt ˈpɒləsi",
+      "m": "政府政策"
+    },
+    {
+      "w": "government-funded",
+      "p": "<government-funded>",
+      "m": "政府资助的"
+    },
+    {
+      "w": "grasp keywords",
+      "p": "ɡrɑːsp ˈkiːwɜːdz",
+      "m": "抓住关键词"
+    },
+    {
+      "w": "graduate school",
+      "p": "ˈɡrædʒʊeɪt skuːl",
+      "m": "研究生院"
+    },
+    {
+      "w": "graduation announcements",
+      "p": "ˌɡrædʒʊˈeɪʃn̩ əˈnaʊnsmənts",
+      "m": "毕业典礼请柬"
+    },
+    {
+      "w": "grain pattern of timber",
+      "p": "ɡreɪn ˈpætn̩ əv ˈtɪmbə",
+      "m": "木材的花纹，细腻的木纹图案"
+    },
+    {
+      "w": "grain pattern",
+      "p": "ɡreɪn ˈpætn̩",
+      "m": "图案"
+    },
+    {
+      "w": "great favourites",
+      "p": "ˈɡreɪt ˈfeɪvərɪts",
+      "m": "最喜爱的"
+    },
+    {
+      "w": "ground floor",
+      "p": "ɡraʊnd flɔː",
+      "m": "底层，一楼"
+    },
+    {
+      "w": "green waste",
+      "p": "ˈɡriːn weɪst",
+      "m": "可回收垃圾，可降解废物"
+    },
+    {
+      "w": "greyhound bus",
+      "p": "ˈɡreɪhaʊnd bʌs",
+      "m": "灰狗巴士"
+    },
+    {
+      "w": "group discussion",
+      "p": "ɡruːp dɪˈskʌʃn̩",
+      "m": "小组讨论"
+    },
+    {
+      "w": "gym membership",
+      "p": "dʒɪm ˈmembəʃɪp",
+      "m": "健身房会员"
+    },
+    {
+      "w": "hens",
+      "p": "henz",
+      "m": "母鸡"
+    },
+    {
+      "w": "high wind",
+      "p": "haɪ wɪnd",
+      "m": "大风"
+    },
+    {
+      "w": "half human",
+      "p": "hɑːf ˈhjuːmən",
+      "m": "半人"
+    },
+    {
+      "w": "half term",
+      "p": "hɑːf tɜːm",
+      "m": "学期中"
+    },
+    {
+      "w": "hard-hoofed animals",
+      "p": "<hard-hoofed> ˈænɪml̩z",
+      "m": "硬蹄动物"
+    },
+    {
+      "w": "hall of residence",
+      "p": "hɔːl əv ˈrezɪdəns",
+      "m": "英国学生宿舍"
+    },
+    {
+      "w": "halls of residence",
+      "p": "hɔːlz əv ˈrezɪdəns",
+      "m": "英国学生宿舍"
+    },
+    {
+      "w": "hand pump",
+      "p": "hænd pʌmp",
+      "m": "手提式灭火器"
+    },
+    {
+      "w": "hands broken",
+      "p": "hændz ˈbrəʊkən",
+      "m": "指针坏了"
+    },
+    {
+      "w": "have access to",
+      "p": "həv ˈækses tuː",
+      "m": "拥有，，，权利，接近"
+    },
+    {
+      "w": "harmful insects",
+      "p": "ˈhɑːmfəl ˈɪnsekts",
+      "m": "有害昆虫"
+    },
+    {
+      "w": "harmful to humans",
+      "p": "ˈhɑːmfəl tə ˈhjuːmənz",
+      "m": "对人类有害"
+    },
+    {
+      "w": "have strong hearts and lungs",
+      "p": "həv strɒŋ hɑːts ənd lʌŋz",
+      "m": "心肺功能良好"
+    },
+    {
+      "w": "have an operation",
+      "p": "həv ən ˌɒpəˈreɪʃn̩",
+      "m": "动手术"
+    },
+    {
+      "w": "have high rank in geography",
+      "p": "həv haɪ ræŋk ɪn dʒɪˈɒɡrəfi",
+      "m": "地理级别高"
+    },
+    {
+      "w": "have strong financial muscles",
+      "p": "həv strɒŋ faɪˈnænʃl̩ ˈmʌsl̩z",
+      "m": "经济实力雄厚"
+    },
+    {
+      "w": "help desk",
+      "p": "help desk",
+      "m": "咨询处"
+    },
+    {
+      "w": "headmaster",
+      "p": "hedˈmɑːstə",
+      "m": "高中以下学校校长"
+    },
+    {
+      "w": "head office",
+      "p": "hed ˈɒfɪs",
+      "m": "总部"
+    },
+    {
+      "w": "healthcare",
+      "p": "ˈhelθˌker",
+      "m": "健康护理"
+    },
+    {
+      "w": "health check",
+      "p": "helθ tʃek",
+      "m": "体检"
+    },
+    {
+      "w": "health club",
+      "p": "helθ klʌb",
+      "m": "健身会所"
+    },
+    {
+      "w": "heart attack",
+      "p": "hɑːt əˈtæk",
+      "m": "心脏病"
+    },
+    {
+      "w": "heartbeats",
+      "p": "ˈhɑːtbiːts",
+      "m": "心跳"
+    },
+    {
+      "w": "heart disease",
+      "p": "hɑːt dɪˈziːz",
+      "m": "心脏病"
+    },
+    {
+      "w": "heat indicator",
+      "p": "hiːt ˈɪndɪkeɪtə",
+      "m": "热度指示"
+    },
+    {
+      "w": "horse hair",
+      "p": "hɔːs heə",
+      "m": "马毛"
+    },
+    {
+      "w": "horse riding",
+      "p": "hɔːs ˈraɪdɪŋ",
+      "m": "骑马"
+    },
+    {
+      "w": "herb tea",
+      "p": "hɜːb tiː",
+      "m": "草药茶"
+    },
+    {
+      "w": "herd of cattle",
+      "p": "hɜːd əv ˈkætl̩",
+      "m": "牧群"
+    },
+    {
+      "w": "host family",
+      "p": "həʊst ˈfæmli",
+      "m": "接待家庭"
+    },
+    {
+      "w": "high rank",
+      "p": "haɪ ræŋk",
+      "m": "高级"
+    },
+    {
+      "w": "highly-trained staff",
+      "p": "<highly-trained> stɑːf",
+      "m": "高度受训的员工"
+    },
+    {
+      "w": "higher education",
+      "p": "ˈhaɪər ˌedʒʊˈkeɪʃn̩",
+      "m": "高等教育"
+    },
+    {
+      "w": "high-rise buildings",
+      "p": "ˈhaɪ raɪz ˈbɪldɪŋz",
+      "m": "高层建筑"
+    },
+    {
+      "w": "high-quality camera",
+      "p": "<high-quality> ˈkæmərə",
+      "m": "高质量相机"
+    },
+    {
+      "w": "honeymoon suite",
+      "p": "ˈhʌnɪmuːn swiːt",
+      "m": "蜜月套房suite读音[swiːt]"
+    },
+    {
+      "w": "historical museum",
+      "p": "hɪˈstɒrɪkl̩ mjuːˈzɪəm",
+      "m": "历史博物馆"
+    },
+    {
+      "w": "history of school",
+      "p": "ˈhɪstr̩i əv skuːl",
+      "m": "学校历史"
+    },
+    {
+      "w": "historical maps",
+      "p": "hɪˈstɒrɪkl̩ mæps",
+      "m": "历史地图"
+    },
+    {
+      "w": "horror film",
+      "p": "ˈhɒrə fɪlm",
+      "m": "恐怖片"
+    },
+    {
+      "w": "hot dog",
+      "p": "hɒt dɒɡ",
+      "m": "热狗"
+    },
+    {
+      "w": "hot meal",
+      "p": "hɒt miːl",
+      "m": "热饭"
+    },
+    {
+      "w": "hothouse effect",
+      "p": "ˈhɒthaʊs ɪˈfekt",
+      "m": "温室效应"
+    }
+  ],
+  "5.3-6": [
+    {
+      "w": "hotel crime",
+      "p": "ˌhəʊˈtel kraɪm",
+      "m": "酒店犯罪"
+    },
+    {
+      "w": "hunt for",
+      "p": "hʌnt fɔː",
+      "m": "寻找"
+    },
+    {
+      "w": "house insurance",
+      "p": "ˈhaʊs ɪnˈʃʊərəns",
+      "m": "房屋财产险"
+    },
+    {
+      "w": "house key",
+      "p": "ˈhaʊs kiː",
+      "m": "门钥匙"
+    },
+    {
+      "w": "housing agency",
+      "p": "ˈhaʊzɪŋ ˈeɪdʒənsi",
+      "m": "房屋中介"
+    },
+    {
+      "w": "human beings",
+      "p": "ˈhjuːmən ˈbiːɪŋz",
+      "m": "人类"
+    },
+    {
+      "w": "human consumption",
+      "p": "ˈhjuːmən kənˈsʌmpʃn̩",
+      "m": "人类消费"
+    },
+    {
+      "w": "human race",
+      "p": "ˈhjuːmən reɪs",
+      "m": "人类"
+    },
+    {
+      "w": "human resources",
+      "p": "ˈhjuːmən rɪˈzɔːsɪz",
+      "m": "人力资源"
+    },
+    {
+      "w": "ice curling",
+      "p": "aɪs ˈkɜːlɪŋ",
+      "m": "冰壶运动"
+    },
+    {
+      "w": "ice pack",
+      "p": "aɪs pæk",
+      "m": "冰袋"
+    },
+    {
+      "w": "ice skating",
+      "p": "aɪs ˈskeɪtɪŋ",
+      "m": "滑冰"
+    },
+    {
+      "w": "identities",
+      "p": "aɪˈdentɪtɪz",
+      "m": "身份"
+    },
+    {
+      "w": "identity card",
+      "p": "aɪˈdentɪti kɑːd",
+      "m": "身份证"
+    },
+    {
+      "w": "illegal profits",
+      "p": "ɪˈliːɡl̩ ˈprɒfɪts",
+      "m": "非法利润"
+    },
+    {
+      "w": "in visible view",
+      "p": "ɪn ˈvɪzəbl̩ vjuː",
+      "m": "在视野范围内"
+    },
+    {
+      "w": "immune system",
+      "p": "ɪˈmjuːn ˈsɪstəm",
+      "m": "免疫系统"
+    },
+    {
+      "w": "in advance",
+      "p": "ɪn ədˈvɑːns",
+      "m": "预先"
+    },
+    {
+      "w": "in chemistry lab",
+      "p": "ɪn ˈkemɪstri læb",
+      "m": "在化学实验室"
+    },
+    {
+      "w": "in circles",
+      "p": "ɪn ˈsɜːkl̩z",
+      "m": "在剧场中圆形的位置"
+    },
+    {
+      "w": "in circulation",
+      "p": "ɪn ˌsɜːkjʊˈleɪʃn̩",
+      "m": "在流通的"
+    },
+    {
+      "w": "Indian Ocean",
+      "p": "ˈɪndɪən ˈəʊʃn̩",
+      "m": "印度洋"
+    },
+    {
+      "w": "incoming calls",
+      "p": "ˌɪnˈkʌmɪŋ kɔːlz",
+      "m": "打入的电话，接电话"
+    },
+    {
+      "w": "Independence Day",
+      "p": "ˌɪndɪˈpendəns ˈdeɪ",
+      "m": "独立纪念日"
+    },
+    {
+      "w": "industrial material",
+      "p": "ɪnˈdʌstrɪəl məˈtɪərɪəl",
+      "m": "工业材料"
+    },
+    {
+      "w": "information board",
+      "p": "ˌɪnfəˈmeɪʃn̩ bɔːd",
+      "m": "布告栏"
+    },
+    {
+      "w": "information video",
+      "p": "ˌɪnfəˈmeɪʃn̩ ˈvɪdɪəʊ",
+      "m": "介绍内容的录像"
+    },
+    {
+      "w": "information desk",
+      "p": "ˌɪnfəˈmeɪʃn̩ desk",
+      "m": "咨询台"
+    },
+    {
+      "w": "information page",
+      "p": "ˌɪnfəˈmeɪʃn̩ peɪdʒ",
+      "m": "信息页"
+    },
+    {
+      "w": "information sector",
+      "p": "ˌɪnfəˈmeɪʃn̩ ˈsektə",
+      "m": "信息部门"
+    },
+    {
+      "w": "inland region",
+      "p": "ɪnˈlænd ˈriːdʒən",
+      "m": "内陆地区"
+    },
+    {
+      "w": "initial migration",
+      "p": "ɪˈnɪʃl̩ maɪˈɡreɪʃn̩",
+      "m": "最初的迁徙，移民"
+    },
+    {
+      "w": "injection of vaccine",
+      "p": "ɪnˈdʒekʃn̩ əv ˈvæksiːn",
+      "m": "疫苗注射"
+    },
+    {
+      "w": "institutes",
+      "p": "ˈɪnstɪtjuːts",
+      "m": "机构"
+    },
+    {
+      "w": "institutions",
+      "p": "ˌɪnstɪˈtjuːʃn̩z",
+      "m": "机构"
+    },
+    {
+      "w": "insects haunting",
+      "p": "ˈɪnsekts ˈhɔːntɪŋ",
+      "m": "闹昆虫"
+    },
+    {
+      "w": "instructors",
+      "p": "ɪnˈstrʌktəz",
+      "m": "教练"
+    },
+    {
+      "w": "instruction of handbook",
+      "p": "ɪnˈstrʌkʃn̩ əv ˈhændbʊk",
+      "m": "手册中的要求"
+    },
+    {
+      "w": "instant coffee",
+      "p": "ˈɪnstənt ˈkɒfi",
+      "m": "速溶咖啡"
+    },
+    {
+      "w": "interpersonal skills",
+      "p": "ˌɪntəˈpɜːsənl̩ skɪlz",
+      "m": "人际交往能力"
+    },
+    {
+      "w": "insurance companies",
+      "p": "ɪnˈʃʊərəns ˈkʌmpənɪz",
+      "m": "保险公司"
+    },
+    {
+      "w": "insurance company",
+      "p": "ɪnˈʃʊərəns ˈkʌmpəni",
+      "m": "保险公司"
+    },
+    {
+      "w": "intensive course",
+      "p": "ɪnˈtensɪv kɔːs",
+      "m": "强化课"
+    },
+    {
+      "w": "intensive study",
+      "p": "ɪnˈtensɪv ˈstʌdi",
+      "m": "集中学习"
+    },
+    {
+      "w": "interlibrary service",
+      "p": "<interlibrary> ˈsɜːvɪs",
+      "m": "图书馆际服务"
+    },
+    {
+      "w": "intermediate course",
+      "p": "ˌɪntəˈmiːdɪət kɔːs",
+      "m": "中级课程"
+    },
+    {
+      "w": "internal clock",
+      "p": "ɪnˈtɜːnl̩ ˈklɒk",
+      "m": "生物钟"
+    },
+    {
+      "w": "international club",
+      "p": "ˌɪntəˈnæʃn̩əl klʌb",
+      "m": "国际俱乐部"
+    },
+    {
+      "w": "international evening",
+      "p": "ˌɪntəˈnæʃn̩əl ˈiːvn̩ɪŋ",
+      "m": "国际学生晚会"
+    },
+    {
+      "w": "international student card",
+      "p": "ˌɪntəˈnæʃn̩əl ˈstjuːdnt kɑːd",
+      "m": "国际学生证"
+    },
+    {
+      "w": "international student",
+      "p": "ˌɪntəˈnæʃn̩əl ˈstjuːdnt",
+      "m": "国际学生"
+    },
+    {
+      "w": "internet access",
+      "p": "ˈɪntənet ˈækses",
+      "m": "互联网接口"
+    },
+    {
+      "w": "internet cafe",
+      "p": "ˈɪntənet ˈkæfeɪ",
+      "m": "网吧"
+    },
+    {
+      "w": "internet system",
+      "p": "ˈɪntənet ˈsɪstəm",
+      "m": "互联网系统"
+    },
+    {
+      "w": "investigators",
+      "p": "ɪnˈvestɪɡeɪtəz",
+      "m": "调查者"
+    },
+    {
+      "w": "irrigable land",
+      "p": "<irrigable> lænd",
+      "m": "水浇地"
+    },
+    {
+      "w": "isolated spot",
+      "p": "ˈaɪsəleɪtɪd spɒt",
+      "m": "离市区较远的地方"
+    },
+    {
+      "w": "job interview",
+      "p": "dʒɒb ˈɪntəvjuː",
+      "m": "求职面试"
+    },
+    {
+      "w": "jaws",
+      "p": "dʒɔːz",
+      "m": "下巴"
+    },
+    {
+      "w": "joint membership",
+      "p": "dʒɔɪnt ˈmembəʃɪp",
+      "m": "联合会员资格"
+    },
+    {
+      "w": "keepers",
+      "p": "ˈkiːpəz",
+      "m": "看守的人"
+    },
+    {
+      "w": "jump the queue",
+      "p": "dʒʌmp ðə kjuː",
+      "m": "插队"
+    },
+    {
+      "w": "jump the line",
+      "p": "dʒʌmp ðə laɪn",
+      "m": "插队"
+    },
+    {
+      "w": "killer whales",
+      "p": "ˈkɪlə weɪlz",
+      "m": "杀人鲸"
+    },
+    {
+      "w": "Kungfu film",
+      "p": "<kungfu> fɪlm",
+      "m": "功夫片"
+    },
+    {
+      "w": "kelp forest",
+      "p": "kelp ˈfɒrɪst",
+      "m": "成片海藻"
+    },
+    {
+      "w": "key approach",
+      "p": "kiː əˈprəʊtʃ",
+      "m": "主要方法"
+    },
+    {
+      "w": "key to reception",
+      "p": "kiː tə rɪˈsepʃn̩",
+      "m": "接待处钥匙"
+    },
+    {
+      "w": "keywords",
+      "p": "ˈkiːwɜːdz",
+      "m": "关键词"
+    },
+    {
+      "w": "kick sb. out of work",
+      "p": "ˈkɪk <sb>. ˈaʊt əv ˈwɜːk",
+      "m": "解雇"
+    },
+    {
+      "w": "king-sized bed",
+      "p": "ˈkɪŋ saɪzd bed",
+      "m": "1.8米大床"
+    },
+    {
+      "w": "King's suite",
+      "p": "ˈkɪŋz swiːt",
+      "m": "国王套房"
+    },
+    {
+      "w": "knives",
+      "p": "naɪvz",
+      "m": "小刀"
+    },
+    {
+      "w": "kitchen table",
+      "p": "ˈkɪtʃən ˈteɪbl̩",
+      "m": "餐桌"
+    },
+    {
+      "w": "kitchen utensils",
+      "p": "ˈkɪtʃən juːˈtensɪlz",
+      "m": "厨房器皿"
+    },
+    {
+      "w": "lamps",
+      "p": "læmps",
+      "m": "灯"
+    },
+    {
+      "w": "listening tapescript",
+      "p": "ˈlɪsn̩ɪŋ <tapescript>",
+      "m": "听力原文"
+    },
+    {
+      "w": "lab equipment",
+      "p": "læb ɪˈkwɪpmənt",
+      "m": "实验器材"
+    },
+    {
+      "w": "lack confidence",
+      "p": "læk ˈkɒnfɪdəns",
+      "m": "缺乏自信"
+    },
+    {
+      "w": "lack of confidence",
+      "p": "læk əv ˈkɒnfɪdəns",
+      "m": "缺乏自信"
+    },
+    {
+      "w": "landmark",
+      "p": "ˈlændmɑːk",
+      "m": "地标"
+    },
+    {
+      "w": "large slide",
+      "p": "lɑːdʒ slaɪd",
+      "m": "大型滑梯"
+    },
+    {
+      "w": "large-scale housing",
+      "p": "ˈlɑːdʒ skeɪl ˈhaʊzɪŋ",
+      "m": "大规模住房"
+    },
+    {
+      "w": "lecture hall",
+      "p": "ˈlektʃə hɔːl",
+      "m": "阶梯教室"
+    },
+    {
+      "w": "laser printing",
+      "p": "ˈleɪzə ˈprɪntɪŋ",
+      "m": "激光打印"
+    },
+    {
+      "w": "last but not least",
+      "p": "lɑːst bət nɒt liːst",
+      "m": "最后的但是也是很重要的"
+    },
+    {
+      "w": "last name",
+      "p": "lɑːst ˈneɪm",
+      "m": "姓"
+    },
+    {
+      "w": "lawyers",
+      "p": "ˈlɔːjəz",
+      "m": "律师"
+    },
+    {
+      "w": "layout of resume",
+      "p": "ˈleɪaʊt əv rɪˈzjuːm",
+      "m": "简历布局"
+    },
+    {
+      "w": "learning strategies",
+      "p": "ˈlɜːnɪŋ ˈstrætədʒɪz",
+      "m": "学习策略"
+    },
+    {
+      "w": "learning styles",
+      "p": "ˈlɜːnɪŋ staɪlz",
+      "m": "学习方式"
+    },
+    {
+      "w": "leisure wear",
+      "p": "ˈleʒə weə",
+      "m": "休闲服"
+    },
+    {
+      "w": "leisure activities",
+      "p": "ˈleʒə ækˈtɪvətiz",
+      "m": "休闲活动"
+    },
+    {
+      "w": "level of maturity",
+      "p": "ˈlevl̩ əv məˈtjʊərɪti",
+      "m": "成熟水平"
+    },
+    {
+      "w": "lemon tree",
+      "p": "ˈlemən triː",
+      "m": "柠檬树"
+    },
+    {
+      "w": "letter of recommendation",
+      "p": "ˈletər əv ˌrekəmenˈdeɪʃn̩",
+      "m": "推荐信"
+    },
+    {
+      "w": "library card",
+      "p": "ˈlaɪbrəri kɑːd",
+      "m": "借书卡"
+    },
+    {
+      "w": "library resource",
+      "p": "ˈlaɪbrəri rɪˈzɔːs",
+      "m": "图书馆资源"
+    },
+    {
+      "w": "life science",
+      "p": "laɪf ˈsaɪəns",
+      "m": "生命科学"
+    },
+    {
+      "w": "life cycle",
+      "p": "laɪf ˈsaɪkl̩",
+      "m": "生命周期"
+    },
+    {
+      "w": "life expectancy",
+      "p": "laɪf ɪkˈspektənsi",
+      "m": "预期寿命"
+    },
+    {
+      "w": "life insurance",
+      "p": "laɪf ɪnˈʃʊərəns",
+      "m": "寿险"
+    },
+    {
+      "w": "lights",
+      "p": "laɪts",
+      "m": "灯"
+    },
+    {
+      "w": "link to",
+      "p": "lɪŋk tuː",
+      "m": "关于"
+    },
+    {
+      "w": "literary film",
+      "p": "ˈlɪtərəri fɪlm",
+      "m": "文艺片"
+    },
+    {
+      "w": "list of headings",
+      "p": "lɪst əv ˈhedɪŋz",
+      "m": "标题列表"
+    },
+    {
+      "w": "list of objectives",
+      "p": "lɪst əv əbˈdʒektɪvz",
+      "m": "列出本文目的"
+    },
+    {
+      "w": "lecture theater",
+      "p": "ˈlektʃə ˈθiːətə",
+      "m": "阶梯教室"
+    }
+  ],
+  "5.3-7": [
+    {
+      "w": "living cost",
+      "p": "ˈlɪvɪŋ kɒst",
+      "m": "生活开销"
+    },
+    {
+      "w": "living expenses",
+      "p": "ˈlɪvɪŋ ɪkˈspensɪz",
+      "m": "生活费"
+    },
+    {
+      "w": "loans",
+      "p": "ləʊnz",
+      "m": "贷款"
+    },
+    {
+      "w": "local walking club",
+      "p": "ˈləʊkl̩ ˈwɔːkɪŋ klʌb",
+      "m": "当地徒步俱乐部"
+    },
+    {
+      "w": "local history",
+      "p": "ˈləʊkl̩ ˈhɪstr̩i",
+      "m": "当地历史"
+    },
+    {
+      "w": "local industry",
+      "p": "ˈləʊkl̩ ˈɪndəstri",
+      "m": "当地工业"
+    },
+    {
+      "w": "local pet shop",
+      "p": "ˈləʊkl̩ pet ʃɒp",
+      "m": "当地宠物店"
+    },
+    {
+      "w": "local product",
+      "p": "ˈləʊkl̩ ˈprɒdʌkt",
+      "m": "当地产品"
+    },
+    {
+      "w": "local resident",
+      "p": "ˈləʊkl̩ ˈrezɪdənt",
+      "m": "当地居民"
+    },
+    {
+      "w": "local school",
+      "p": "ˈləʊkl̩ skuːl",
+      "m": "当地学校"
+    },
+    {
+      "w": "local shop",
+      "p": "ˈləʊkl̩ ʃɒp",
+      "m": "当地商店"
+    },
+    {
+      "w": "local student",
+      "p": "ˈləʊkl̩ ˈstjuːdnt",
+      "m": "当地学生"
+    },
+    {
+      "w": "local tribes",
+      "p": "ˈləʊkl̩ traɪbz",
+      "m": "当地部落"
+    },
+    {
+      "w": "lookout points",
+      "p": "ˈlʊkaʊt pɔɪnts",
+      "m": "观看景点"
+    },
+    {
+      "w": "lock all windows",
+      "p": "lɒk ɔːl ˈwɪndəʊz",
+      "m": "锁上所有窗户"
+    },
+    {
+      "w": "long-term loan",
+      "p": "ˈlɒŋ tɜːm ləʊn",
+      "m": "长期贷款"
+    },
+    {
+      "w": "loss of soil",
+      "p": "lɒs əv sɔɪl",
+      "m": "土壤流失"
+    },
+    {
+      "w": "lose temper",
+      "p": "luːz ˈtempə",
+      "m": "生气"
+    },
+    {
+      "w": "loudspeaker",
+      "p": "laʊdˈspiːkə",
+      "m": "扬声器"
+    },
+    {
+      "w": "love story",
+      "p": "ˈlʌv ˈstɔːri",
+      "m": "爱情片"
+    },
+    {
+      "w": "low nutrition",
+      "p": "ləʊ njuːˈtrɪʃn̩",
+      "m": "低营养"
+    },
+    {
+      "w": "low-frequency noise",
+      "p": "<low-frequency> nɔɪz",
+      "m": "低频噪声"
+    },
+    {
+      "w": "low income",
+      "p": "ləʊ ˈɪŋkʌm",
+      "m": "低收入"
+    },
+    {
+      "w": "magazines and journals",
+      "p": "ˌmæɡəˈziːnz ənd ˈdʒɜːnl̩z",
+      "m": "杂志和期刊"
+    },
+    {
+      "w": "magical animals",
+      "p": "ˈmædʒɪkl̩ ˈænɪml̩z",
+      "m": "神奇的动物"
+    },
+    {
+      "w": "machines and robots",
+      "p": "məˈʃiːnz ənd ˈrəʊbɒts",
+      "m": "机器和机器人"
+    },
+    {
+      "w": "martial art",
+      "p": "ˈmɑːʃl̩ ɑːt",
+      "m": "武术"
+    },
+    {
+      "w": "maid servant",
+      "p": "meɪd ˈsɜːvənt",
+      "m": "女佣人"
+    },
+    {
+      "w": "mails",
+      "p": "meɪlz",
+      "m": "邮件"
+    },
+    {
+      "w": "mailing list",
+      "p": "ˈmeɪlɪŋ lɪst",
+      "m": "邮寄清单"
+    },
+    {
+      "w": "major in nursing",
+      "p": "ˈmeɪdʒər ɪn ˈnɜːsɪŋ",
+      "m": "护理专业"
+    },
+    {
+      "w": "main course",
+      "p": "meɪn kɔːs",
+      "m": "主菜"
+    },
+    {
+      "w": "main entrance",
+      "p": "meɪn ɪnˈtrɑːns",
+      "m": "主入口，主入口处"
+    },
+    {
+      "w": "main hall",
+      "p": "meɪn hɔːl",
+      "m": "主厅"
+    },
+    {
+      "w": "main kitchen",
+      "p": "meɪn ˈkɪtʃən",
+      "m": "主厨房"
+    },
+    {
+      "w": "main library",
+      "p": "meɪn ˈlaɪbrəri",
+      "m": "主要图书馆"
+    },
+    {
+      "w": "make an appointment",
+      "p": "ˈmeɪk ən əˈpɔɪntmənt",
+      "m": "预约"
+    },
+    {
+      "w": "make plans",
+      "p": "ˈmeɪk plænz",
+      "m": "制订计划"
+    },
+    {
+      "w": "map of cave",
+      "p": "mæp əv keɪv",
+      "m": "山洞的地图"
+    },
+    {
+      "w": "manage time better",
+      "p": "ˈmænɪdʒ ˈtaɪm ˈbetə",
+      "m": "合理管理时间"
+    },
+    {
+      "w": "manmade dam",
+      "p": "ˈmænˈmeɪd dæm",
+      "m": "人造大坝"
+    },
+    {
+      "w": "manual facilities",
+      "p": "ˈmænjʊəl fəˈsɪlɪtɪz",
+      "m": "手工设施"
+    },
+    {
+      "w": "market research",
+      "p": "ˈmɑːkɪt rɪˈsɜːtʃ",
+      "m": "市场调查"
+    },
+    {
+      "w": "market cycle",
+      "p": "ˈmɑːkɪt ˈsaɪkl̩",
+      "m": "市场周期"
+    },
+    {
+      "w": "market economy",
+      "p": "ˈmɑːkɪt ɪˈkɒnəmi",
+      "m": "市场经济"
+    },
+    {
+      "w": "marketing management",
+      "p": "ˈmɑːkɪtɪŋ ˈmænɪdʒmənt",
+      "m": "销售管理"
+    },
+    {
+      "w": "marketing research",
+      "p": "ˈmɑːkɪtɪŋ rɪˈsɜːtʃ",
+      "m": "销售调研"
+    },
+    {
+      "w": "marketing techniques",
+      "p": "ˈmɑːkɪtɪŋ tekˈniːks",
+      "m": "销售技巧"
+    },
+    {
+      "w": "marketing seminar",
+      "p": "ˈmɑːkɪtɪŋ ˈsemɪnɑː",
+      "m": "市场营销研讨会"
+    },
+    {
+      "w": "marketing strategies",
+      "p": "ˈmɑːkɪtɪŋ ˈstrætədʒɪz",
+      "m": "营销策略，市场战略"
+    },
+    {
+      "w": "mass media",
+      "p": "mæs ˈmiːdɪə",
+      "m": "大众传媒"
+    },
+    {
+      "w": "mind map",
+      "p": "maɪnd mæp",
+      "m": "提纲"
+    },
+    {
+      "w": "Master's degree",
+      "p": "ˈmɑːstəz dɪˈɡriː",
+      "m": "硕士学位"
+    },
+    {
+      "w": "Master Card",
+      "p": "ˈmɑːstə kɑːd",
+      "m": "万事达信用卡"
+    },
+    {
+      "w": "meat and cheese",
+      "p": "miːt ənd tʃiːz",
+      "m": "肉类和乳酪"
+    },
+    {
+      "w": "mathematic formula",
+      "p": "ˌmæθəˈmætɪk ˈfɔːmjʊlə",
+      "m": "数学公式"
+    },
+    {
+      "w": "mature students",
+      "p": "məˈtjʊə ˈstjuːdnts",
+      "m": "成年学生"
+    },
+    {
+      "w": "media studies",
+      "p": "ˈmiːdɪə ˈstʌdɪz",
+      "m": "媒体研究"
+    },
+    {
+      "w": "media centre",
+      "p": "ˈmiːdɪə ˈsentə",
+      "m": "媒体中心"
+    },
+    {
+      "w": "media room",
+      "p": "ˈmiːdɪə ruːm",
+      "m": "媒体房间"
+    },
+    {
+      "w": "medical science",
+      "p": "ˈmedɪkl̩ ˈsaɪəns",
+      "m": "医学"
+    },
+    {
+      "w": "medical centre",
+      "p": "ˈmedɪkl̩ ˈsentə",
+      "m": "医疗中心"
+    },
+    {
+      "w": "medical history",
+      "p": "ˈmedɪkl̩ ˈhɪstr̩i",
+      "m": "病史"
+    },
+    {
+      "w": "booklist",
+      "p": "<booklist>",
+      "m": "书单"
+    },
+    {
+      "w": "membership consultant",
+      "p": "ˈmembəʃɪp kənˈsʌltənt",
+      "m": "会籍顾问"
+    },
+    {
+      "w": "membership of a club",
+      "p": "ˈmembəʃɪp əv ə klʌb",
+      "m": "俱乐部会员资格"
+    },
+    {
+      "w": "mental ability",
+      "p": "ˈmentl̩ əˈbɪləti",
+      "m": "精神能力"
+    },
+    {
+      "w": "mental education",
+      "p": "ˈmentl̩ ˌedʒʊˈkeɪʃn̩",
+      "m": "思想教育"
+    },
+    {
+      "w": "microwave oven",
+      "p": "ˈmaɪkrəweɪv ˈʌvn̩",
+      "m": "微波炉"
+    },
+    {
+      "w": "mid-autumn festival",
+      "p": "<mid-autumn> ˈfestɪvl̩",
+      "m": "中秋节"
+    },
+    {
+      "w": "midmorning snacks",
+      "p": "ˈmɪdˌmɔːnɪŋ snæks",
+      "m": "加餐（上午十点左右喝咖啡吃零食）"
+    },
+    {
+      "w": "mid-range",
+      "p": "ˈmɪˌdrendʒ",
+      "m": "中间范围"
+    },
+    {
+      "w": "mid-semester",
+      "p": "<mid-semester>",
+      "m": "学期中"
+    },
+    {
+      "w": "migration patterns",
+      "p": "maɪˈɡreɪʃn̩ ˈpætn̩z",
+      "m": "迁徙方式，迁徙路线"
+    },
+    {
+      "w": "mileage ticket",
+      "p": "ˈmaɪlɪdʒ ˈtɪkɪt",
+      "m": "可乘坐一定英里数的火车票"
+    },
+    {
+      "w": "miles",
+      "p": "maɪlz",
+      "m": "英里"
+    },
+    {
+      "w": "military museum",
+      "p": "ˈmɪlɪtri mjuːˈzɪəm",
+      "m": "军事博物馆"
+    },
+    {
+      "w": "mill the grain on the ground",
+      "p": "mɪl ðə ɡreɪn ɒn ðə ɡraʊnd",
+      "m": "在地上把谷物磨细"
+    },
+    {
+      "w": "millions of",
+      "p": "ˈmɪlɪənz ɒv",
+      "m": "上百万的"
+    },
+    {
+      "w": "mountains",
+      "p": "ˈmaʊntɪnz",
+      "m": "山"
+    },
+    {
+      "w": "mineral water",
+      "p": "ˈmɪnərəl ˈwɔːtə",
+      "m": "矿泉水"
+    },
+    {
+      "w": "minimum qualification",
+      "p": "ˈmɪnɪməm ˌkwɒlɪfɪˈkeɪʃn̩",
+      "m": "最低资格"
+    },
+    {
+      "w": "mining industry",
+      "p": "ˈmaɪnɪŋ ˈɪndəstri",
+      "m": "矿业，采矿业"
+    },
+    {
+      "w": "mobile phone",
+      "p": "ˈməʊbaɪl fəʊn",
+      "m": "手机"
+    },
+    {
+      "w": "Modern Languages",
+      "p": "ˈmɒdn̩ ˈlæŋɡwɪdʒɪz",
+      "m": "现代语言(建筑物的名称)"
+    },
+    {
+      "w": "modern management hotel",
+      "p": "ˈmɒdn̩ ˈmænɪdʒmənt ˌhəʊˈtel",
+      "m": "现代化管理的酒店"
+    },
+    {
+      "w": "modern sports facilities",
+      "p": "ˈmɒdn̩ spɔːts fəˈsɪlɪtɪz",
+      "m": "现代体育设施"
+    },
+    {
+      "w": "money diary",
+      "p": "ˈmʌni ˈdaɪəri",
+      "m": "花销日记"
+    },
+    {
+      "w": "money lender",
+      "p": "ˈmʌni ˈlendə",
+      "m": "钱商"
+    },
+    {
+      "w": "money management",
+      "p": "ˈmʌni ˈmænɪdʒmənt",
+      "m": "理财"
+    },
+    {
+      "w": "money order",
+      "p": "ˈmʌni ˈɔːdə",
+      "m": "汇票"
+    },
+    {
+      "w": "monopoly of education",
+      "p": "məˈnɒpəli əv ˌedʒʊˈkeɪʃn̩",
+      "m": "教育垄断"
+    },
+    {
+      "w": "mosquito net",
+      "p": "məˈskiːtəʊ net",
+      "m": "蚊帐"
+    },
+    {
+      "w": "mother-in-law",
+      "p": "ˈmʌðərɪnˌlɔː",
+      "m": "岳母或者婆婆"
+    },
+    {
+      "w": "movie poster",
+      "p": "ˈmuːvi ˈpəʊstə",
+      "m": "电影海报"
+    },
+    {
+      "w": "movement of muscle",
+      "p": "ˈmuːvmənt əv ˈmʌsl̩",
+      "m": "肌肉运动"
+    },
+    {
+      "w": "music equipment",
+      "p": "ˈmjuːzɪk ɪˈkwɪpmənt",
+      "m": "音乐设备"
+    },
+    {
+      "w": "music instrument",
+      "p": "ˈmjuːzɪk ˈɪnstrʊmənt",
+      "m": "乐器"
+    },
+    {
+      "w": "notice board",
+      "p": "ˈnəʊtɪs bɔːd",
+      "m": "布告栏"
+    },
+    {
+      "w": "name badge",
+      "p": "ˈneɪm bædʒ",
+      "m": "写有名字的胸牌"
+    },
+    {
+      "w": "native animals",
+      "p": "ˈneɪtɪv ˈænɪml̩z",
+      "m": "本土动物"
+    },
+    {
+      "w": "negative effect",
+      "p": "ˈneɡətɪv ɪˈfekt",
+      "m": "消极影响"
+    },
+    {
+      "w": "natural medicine",
+      "p": "ˈnætʃrəl ˈmedsn̩",
+      "m": "天然药品"
+    },
+    {
+      "w": "natural museum",
+      "p": "ˈnætʃrəl mjuːˈzɪəm",
+      "m": "自然博物馆"
+    },
+    {
+      "w": "natural fiber",
+      "p": "ˈnætʃrəl ˈfaɪbə",
+      "m": "自然纤维"
+    },
+    {
+      "w": "new technologies",
+      "p": "njuː tekˈnɒlədʒɪz",
+      "m": "新科技"
+    },
+    {
+      "w": "nights",
+      "p": "naɪts",
+      "m": "夜"
+    },
+    {
+      "w": "night shift",
+      "p": "naɪt ʃɪft",
+      "m": "晚班"
+    },
+    {
+      "w": "no allergy",
+      "p": "nəʊ ˈælədʒi",
+      "m": "不过敏"
+    },
+    {
+      "w": "no charge",
+      "p": "nəʊ tʃɑːdʒ",
+      "m": "免费"
+    },
+    {
+      "w": "no nuts",
+      "p": "nəʊ nʌts",
+      "m": "不吃坚果"
+    },
+    {
+      "w": "non-medicine items",
+      "p": "<non-medicine> ˈaɪtəmz",
+      "m": "非药品类东西"
+    },
+    {
+      "w": "non-stop flight",
+      "p": "ˈnɒnˈstɒp flaɪt",
+      "m": "直达航班"
+    },
+    {
+      "w": "not check identities",
+      "p": "nɒt tʃek aɪˈdentɪtɪz",
+      "m": "不检查身份"
+    },
+    {
+      "w": "not for circulation",
+      "p": "nɒt fə ˌsɜːkjʊˈleɪʃn̩",
+      "m": "不外借"
+    },
+    {
+      "w": "number of exposure",
+      "p": "ˈnʌmbər əv ɪkˈspəʊʒə",
+      "m": "拍照的数量"
+    },
+    {
+      "w": "number of occupants",
+      "p": "ˈnʌmbər əv ˈɒkjʊpənts",
+      "m": "居住者人数"
+    },
+    {
+      "w": "nursing care",
+      "p": "ˈnɜːsɪŋ keə",
+      "m": "护理，医疗护理"
+    },
+    {
+      "w": "Nursing Diploma",
+      "p": "ˈnɜːsɪŋ dɪˈpləʊmə",
+      "m": "护理毕业证，护理文凭"
+    },
+    {
+      "w": "occupational factors",
+      "p": "ˌɒkjʊˈpeɪʃnəl ˈfæktəz",
+      "m": "职业因素"
+    },
+    {
+      "w": "nursery",
+      "p": "ˈnɜːsəri",
+      "m": "托儿所"
+    },
+    {
+      "w": "nursery school",
+      "p": "ˈnɜːsəri skuːl",
+      "m": "托儿所"
+    },
+    {
+      "w": "obligatory course",
+      "p": "əˈblɪɡətr̩i kɔːs",
+      "m": "必修课"
+    },
+    {
+      "w": "self-sufficient",
+      "p": "self səˈfɪʃnt",
+      "m": "自给自足"
+    },
+    {
+      "w": "off campus",
+      "p": "ɒf ˈkæmpəs",
+      "m": "校外"
+    },
+    {
+      "w": "office assistant",
+      "p": "ˈɒfɪs əˈsɪstənt",
+      "m": "办公室助手"
+    },
+    {
+      "w": "overfill",
+      "p": "ˈəʊvəˌfɪl",
+      "m": "填满"
+    },
+    {
+      "w": "oil explosion",
+      "p": "ɔɪl ɪkˈspləʊʒn̩",
+      "m": "石油爆炸"
+    },
+    {
+      "w": "olive oil",
+      "p": "ˈɒlɪv ɔɪl",
+      "m": "橄榄油"
+    },
+    {
+      "w": "OHPEN",
+      "p": "<ohpen>",
+      "m": "用来在白板上写字的笔"
+    }
+  ],
+  "5.3-8": [
+    {
+      "w": "on campus",
+      "p": "ɒn ˈkæmpəs",
+      "m": "在学校"
+    },
+    {
+      "w": "on foot",
+      "p": "ɒn fʊt",
+      "m": "步行"
+    },
+    {
+      "w": "on sale",
+      "p": "ɒn seɪl",
+      "m": "热卖，打折"
+    },
+    {
+      "w": "on small scale",
+      "p": "ɒn smɔːl skeɪl",
+      "m": "小范围地"
+    },
+    {
+      "w": "one-way ticket",
+      "p": "ˌwʌnˈweɪ ˈtɪkɪt",
+      "m": "单程票"
+    },
+    {
+      "w": "one-way",
+      "p": "ˌwʌnˈweɪ",
+      "m": "单程"
+    },
+    {
+      "w": "online shopping",
+      "p": "ˈɒnˌlaɪn ˈʃɒpɪŋ",
+      "m": "电子购物，网上购物"
+    },
+    {
+      "w": "open admission",
+      "p": "ˈəʊpən ədˈmɪʃn̩",
+      "m": "免试入学制"
+    },
+    {
+      "w": "open shelves",
+      "p": "ˈəʊpən ʃelvz",
+      "m": "开架书库"
+    },
+    {
+      "w": "open-book exam",
+      "p": "<open-book> ɪɡˈzæm",
+      "m": "开卷考试"
+    },
+    {
+      "w": "optic examination",
+      "p": "ˈɒptɪk ɪɡˌzæmɪˈneɪʃn̩",
+      "m": "眼部检查"
+    },
+    {
+      "w": "optional course",
+      "p": "ˈɒpʃnəl kɔːs",
+      "m": "选修课"
+    },
+    {
+      "w": "optional expenses",
+      "p": "ˈɒpʃnəl ɪkˈspensɪz",
+      "m": "选择性花销"
+    },
+    {
+      "w": "oral defence",
+      "p": "ˈɔːrəl dɪˈfens",
+      "m": "回答问题部分，答辩"
+    },
+    {
+      "w": "orange juice",
+      "p": "ˈɒrɪndʒ dʒuːs",
+      "m": "橙汁"
+    },
+    {
+      "w": "ordinary farmers",
+      "p": "ˈɔːdɪnri ˈfɑːməz",
+      "m": "普通农民"
+    },
+    {
+      "w": "organic farming",
+      "p": "ɔːˈɡænɪk ˈfɑːmɪŋ",
+      "m": "有机农业"
+    },
+    {
+      "w": "organic fiber",
+      "p": "ɔːˈɡænɪk ˈfaɪbə",
+      "m": "有机纤维"
+    },
+    {
+      "w": "organic food",
+      "p": "ɔːˈɡænɪk fuːd",
+      "m": "有机食物"
+    },
+    {
+      "w": "organic material",
+      "p": "ɔːˈɡænɪk məˈtɪərɪəl",
+      "m": "有机材料"
+    },
+    {
+      "w": "Oriental studies",
+      "p": "ˌɔːrɪˈentl̩ ˈstʌdɪz",
+      "m": "东方研究"
+    },
+    {
+      "w": "original reason",
+      "p": "əˈrɪdʒn̩əl ˈriːzən",
+      "m": "最初理由"
+    },
+    {
+      "w": "out circulation",
+      "p": "ˈaʊt ˌsɜːkjʊˈleɪʃn̩",
+      "m": "已借走"
+    },
+    {
+      "w": "out of temper",
+      "p": "ˈaʊt əv ˈtempə",
+      "m": "生气"
+    },
+    {
+      "w": "out on loan",
+      "p": "ˈaʊt ɒn ləʊn",
+      "m": "借出的（书，CD等）"
+    },
+    {
+      "w": "outside activity",
+      "p": "ˌaʊtˈsaɪd ækˈtɪvəti",
+      "m": "户外活动"
+    },
+    {
+      "w": "overall aim of the health club",
+      "p": "ˌəʊvəˈrɔːl eɪm əv ðə helθ klʌb",
+      "m": "健康俱乐部的总目标"
+    },
+    {
+      "w": "overall trend",
+      "p": "ˌəʊvəˈrɔːl trend",
+      "m": "总体趋势"
+    },
+    {
+      "w": "overdue and pay a fine",
+      "p": "ˌəʊvəˈdjuː ənd peɪ ə faɪn",
+      "m": "过期并交罚款"
+    },
+    {
+      "w": "overhead projector",
+      "p": "ˌəʊvəˈhed prəˈdʒektə",
+      "m": "投影仪"
+    },
+    {
+      "w": "overhead view",
+      "p": "ˌəʊvəˈhed vjuː",
+      "m": "俯视图"
+    },
+    {
+      "w": "overseas student",
+      "p": "ˌəʊvəˈsiːz ˈstjuːdnt",
+      "m": "国际学生，留学生"
+    },
+    {
+      "w": "hitchhike",
+      "p": "ˈhɪtʃhaɪk",
+      "m": "搭便车旅行"
+    },
+    {
+      "w": "packages",
+      "p": "ˈpækɪdʒɪz",
+      "m": "包裹"
+    },
+    {
+      "w": "package tour",
+      "p": "ˈpækɪdʒ tʊə",
+      "m": "全包游"
+    },
+    {
+      "w": "packing list",
+      "p": "ˈpækɪŋ lɪst",
+      "m": "(旅行时的)打包单"
+    },
+    {
+      "w": "Pacific Ocean",
+      "p": "pəˈsɪfɪk ˈəʊʃn̩",
+      "m": "太平洋"
+    },
+    {
+      "w": "paddling pool",
+      "p": "ˈpædl̩ɪŋ puːl",
+      "m": "嬉水池"
+    },
+    {
+      "w": "pages",
+      "p": "ˈpeɪdʒɪz",
+      "m": "页"
+    },
+    {
+      "w": "pal group relationship",
+      "p": "pæl ɡruːp rɪˈleɪʃnʃɪp",
+      "m": "伙伴关系"
+    },
+    {
+      "w": "palaces",
+      "p": "ˈpælɪsɪz",
+      "m": "宫殿"
+    },
+    {
+      "w": "palm tree",
+      "p": "pɑːm triː",
+      "m": "棕榈树"
+    },
+    {
+      "w": "paper jam",
+      "p": "ˈpeɪpə dʒæm",
+      "m": "卷纸现象"
+    },
+    {
+      "w": "parent's meeting's aim",
+      "p": "ˈperənts ˈmiːtɪŋz eɪm",
+      "m": "家长会的目的"
+    },
+    {
+      "w": "parental teaching",
+      "p": "pəˈrentl̩ ˈtiːtʃɪŋ",
+      "m": "父母的教育"
+    },
+    {
+      "w": "part-time job",
+      "p": "ˈpɑːt taɪm dʒɒb",
+      "m": "兼职工作"
+    },
+    {
+      "w": "part-time",
+      "p": "ˈpɑːt taɪm",
+      "m": "兼职的，业余时间的"
+    },
+    {
+      "w": "party wears",
+      "p": "ˈpɑːti weəz",
+      "m": "晚宴装"
+    },
+    {
+      "w": "passport photos",
+      "p": "ˈpɑːspɔːt ˈfəʊtəʊz",
+      "m": "护照照片"
+    },
+    {
+      "w": "pay for loss",
+      "p": "peɪ fə lɒs",
+      "m": "补偿损失"
+    },
+    {
+      "w": "payment method",
+      "p": "ˈpeɪmənt ˈmeθəd",
+      "m": "付款方式"
+    },
+    {
+      "w": "per day",
+      "p": "pɜː ˈdeɪ",
+      "m": "每天"
+    },
+    {
+      "w": "per month",
+      "p": "pɜː mʌnθ",
+      "m": "每月"
+    },
+    {
+      "w": "per person",
+      "p": "pɜː ˈpɜːsn̩",
+      "m": "每人"
+    },
+    {
+      "w": "per week",
+      "p": "pɜː wiːk",
+      "m": "每周"
+    },
+    {
+      "w": "per year",
+      "p": "pɜː ˈjiə",
+      "m": "每年"
+    },
+    {
+      "w": "permit required",
+      "p": "pəˈmɪt rɪˈkwaɪəd",
+      "m": "查许可证"
+    },
+    {
+      "w": "personal alarm",
+      "p": "ˈpɜːsənl̩ əˈlɑːm",
+      "m": "个人警报"
+    },
+    {
+      "w": "personal statement",
+      "p": "ˈpɜːsənl̩ ˈsteɪtmənt",
+      "m": "个人陈述"
+    },
+    {
+      "w": "personal trainer",
+      "p": "ˈpɜːsənl̩ ˈtreɪnə",
+      "m": "私人教练"
+    },
+    {
+      "w": "PHD",
+      "p": "ˌpi:ˌeɪtʃˈdiː",
+      "m": "博士Doctor of Philosophy"
+    },
+    {
+      "w": "philosophers",
+      "p": "fɪˈlɒsəfəz",
+      "m": "哲学家"
+    },
+    {
+      "w": "phone bill",
+      "p": "fəʊn bɪl",
+      "m": "电话费，电话账单"
+    },
+    {
+      "w": "photocopies of notes",
+      "p": "ˈfəʊtəʊkɒpɪz əv nəʊts",
+      "m": "复印笔记"
+    },
+    {
+      "w": "photocopies of articles",
+      "p": "ˈfəʊtəʊkɒpɪz əv ˈɑːtɪkl̩z",
+      "m": "复印文章"
+    },
+    {
+      "w": "photocopy of article",
+      "p": "ˈfəʊtəʊkɒpi əv ˈɑːtɪkl̩",
+      "m": "复印文章"
+    },
+    {
+      "w": "photocopy office",
+      "p": "ˈfəʊtəʊkɒpi ˈɒfɪs",
+      "m": "复印室"
+    },
+    {
+      "w": "physical activities",
+      "p": "ˈfɪzɪkl̩ ækˈtɪvətiz",
+      "m": "体育活动"
+    },
+    {
+      "w": "physical education",
+      "p": "ˈfɪzɪkl̩ ˌedʒʊˈkeɪʃn̩",
+      "m": "体育课"
+    },
+    {
+      "w": "physical surroundings",
+      "p": "ˈfɪzɪkl̩ səˈraʊndɪŋz",
+      "m": "周边环境"
+    },
+    {
+      "w": "physical therapy",
+      "p": "ˈfɪzɪkl̩ ˈθerəpi",
+      "m": "理疗"
+    },
+    {
+      "w": "pie chart",
+      "p": "paɪ tʃɑːt",
+      "m": "饼图"
+    },
+    {
+      "w": "pine tree",
+      "p": "paɪn triː",
+      "m": "松树"
+    },
+    {
+      "w": "pink slip",
+      "p": "pɪŋk slɪp",
+      "m": "解雇通知书"
+    },
+    {
+      "w": "placement test",
+      "p": "ˈpleɪsmənt ˈtest",
+      "m": "分班考试"
+    },
+    {
+      "w": "planet science",
+      "p": "ˈplænɪt ˈsaɪəns",
+      "m": "行星科学"
+    },
+    {
+      "w": "Planet Society",
+      "p": "ˈplænɪt səˈsaɪəti",
+      "m": "行星协会"
+    },
+    {
+      "w": "planning meeting",
+      "p": "ˈplænɪŋ ˈmiːtɪŋ",
+      "m": "筹划会"
+    },
+    {
+      "w": "planting garden",
+      "p": "ˈplɑːntɪŋ ˈɡɑːdn̩",
+      "m": "种植园"
+    },
+    {
+      "w": "plastic bags",
+      "p": "ˈplæstɪk bæɡz",
+      "m": "塑料袋"
+    },
+    {
+      "w": "plastic collection",
+      "p": "ˈplæstɪk kəˈlekʃn̩",
+      "m": "回收塑料"
+    },
+    {
+      "w": "plus",
+      "p": "plʌs",
+      "m": "加"
+    },
+    {
+      "w": "pocket money",
+      "p": "ˈpɒkɪt ˈmʌni",
+      "m": "零用钱"
+    },
+    {
+      "w": "point of view",
+      "p": "pɔɪnt əv vjuː",
+      "m": "观点"
+    },
+    {
+      "w": "polish cars",
+      "p": "ˈpɒlɪʃ kɑːz",
+      "m": "汽车抛光"
+    },
+    {
+      "w": "poor area",
+      "p": "pʊər ˈeəriə",
+      "m": "不发达地区"
+    },
+    {
+      "w": "pop test",
+      "p": "pɒp ˈtest",
+      "m": "抽考"
+    },
+    {
+      "w": "population explosion",
+      "p": "ˌpɒpjʊˈleɪʃn̩ ɪkˈspləʊʒn̩",
+      "m": "人口爆炸"
+    },
+    {
+      "w": "population growth",
+      "p": "ˌpɒpjʊˈleɪʃn̩ ɡrəʊθ",
+      "m": "人口增长"
+    },
+    {
+      "w": "population of crocodiles",
+      "p": "ˌpɒpjʊˈleɪʃn̩ əv ˈkrɒkədaɪlz",
+      "m": "鳄鱼的数量"
+    },
+    {
+      "w": "positive effect",
+      "p": "ˈpɒzətɪv ɪˈfekt",
+      "m": "积极影响"
+    },
+    {
+      "w": "possible causes of stress",
+      "p": "ˈpɒsəbl̩ ˈkɔːzɪz əv stres",
+      "m": "可能的压力来源"
+    },
+    {
+      "w": "postal survey",
+      "p": "ˈpəʊstl̩ səˈveɪ",
+      "m": "邮寄调查"
+    },
+    {
+      "w": "power company",
+      "p": "ˈpaʊə ˈkʌmpəni",
+      "m": "供电公司"
+    },
+    {
+      "w": "practical material",
+      "p": "ˈpræktɪkl̩ məˈtɪərɪəl",
+      "m": "实用材料"
+    },
+    {
+      "w": "practical skills",
+      "p": "ˈpræktɪkl̩ skɪlz",
+      "m": "实用技能"
+    },
+    {
+      "w": "precautions",
+      "p": "prɪˈkɔːʃn̩z",
+      "m": "预防措施"
+    },
+    {
+      "w": "precious stone",
+      "p": "ˈpreʃəs stəʊn",
+      "m": "宝石"
+    },
+    {
+      "w": "presentation skills",
+      "p": "ˌpreznˈteɪʃn̩ skɪlz",
+      "m": "陈述技巧"
+    },
+    {
+      "w": "President's suite",
+      "p": "ˈprezədənts swiːt",
+      "m": "总统套房"
+    },
+    {
+      "w": "previous data",
+      "p": "ˈpriːvɪəs ˈdeɪtə",
+      "m": "原来的数据"
+    },
+    {
+      "w": "previous insurance company",
+      "p": "ˈpriːvɪəs ɪnˈʃʊərəns ˈkʌmpəni",
+      "m": "原来的保险公司"
+    },
+    {
+      "w": "previous result",
+      "p": "ˈpriːvɪəs rɪˈzʌlt",
+      "m": "原来的结果"
+    },
+    {
+      "w": "previous studies",
+      "p": "ˈpriːvɪəs ˈstʌdɪz",
+      "m": "前人的研究"
+    },
+    {
+      "w": "price list",
+      "p": "praɪs lɪst",
+      "m": "价目单"
+    },
+    {
+      "w": "principal",
+      "p": "ˈprɪnsəpl̩",
+      "m": "高中以下学校校长"
+    },
+    {
+      "w": "printed card",
+      "p": "ˈprɪntɪd kɑːd",
+      "m": "打印出的卡片"
+    },
+    {
+      "w": "printed catalogue",
+      "p": "ˈprɪntɪd ˈkætəlɒɡ",
+      "m": "打印出的目录"
+    },
+    {
+      "w": "private bathroom",
+      "p": "ˈpraɪvɪt ˈbɑːθruːm",
+      "m": "私人卫生间"
+    },
+    {
+      "w": "private property",
+      "p": "ˈpraɪvɪt ˈprɒpəti",
+      "m": "私人财产"
+    },
+    {
+      "w": "private school",
+      "p": "ˈpraɪvɪt skuːl",
+      "m": "私立学校"
+    },
+    {
+      "w": "private trip",
+      "p": "ˈpraɪvɪt trɪp",
+      "m": "私人旅行"
+    },
+    {
+      "w": "prize giving",
+      "p": "praɪz ˈɡɪvɪŋ",
+      "m": "分配奖品"
+    },
+    {
+      "w": "professional learning",
+      "p": "prəˈfeʃnəl ˈlɜːnɪŋ",
+      "m": "专业学习"
+    },
+    {
+      "w": "project work",
+      "p": "prəˈdʒekt ˈwɜːk",
+      "m": "项目"
+    },
+    {
+      "w": "project background",
+      "p": "prəˈdʒekt ˈbækɡraʊnd",
+      "m": "项目背景"
+    },
+    {
+      "w": "project outline",
+      "p": "prəˈdʒekt ˈaʊtlaɪn",
+      "m": "项目大纲"
+    },
+    {
+      "w": "profits",
+      "p": "ˈprɒfɪts",
+      "m": "利润"
+    },
+    {
+      "w": "psychological patients",
+      "p": "ˌsaɪkəˈlɒdʒɪkl̩ ˈpeɪʃnts",
+      "m": "有心理疾病的人"
+    },
+    {
+      "w": "psychological course",
+      "p": "ˌsaɪkəˈlɒdʒɪkl̩ kɔːs",
+      "m": "心理课"
+    },
+    {
+      "w": "public transport",
+      "p": "ˈpʌblɪk ˈtrænspɔːt",
+      "m": "公交"
+    },
+    {
+      "w": "public awareness",
+      "p": "ˈpʌblɪk əˈweənəs",
+      "m": "公众意识"
+    },
+    {
+      "w": "public examination",
+      "p": "ˈpʌblɪk ɪɡˌzæmɪˈneɪʃn̩",
+      "m": "公共考试"
+    },
+    {
+      "w": "public facilities",
+      "p": "ˈpʌblɪk fəˈsɪlɪtɪz",
+      "m": "公共设施"
+    },
+    {
+      "w": "public health",
+      "p": "ˈpʌblɪk helθ",
+      "m": "公共健康"
+    },
+    {
+      "w": "public interest",
+      "p": "ˈpʌblɪk ˈɪntrəst",
+      "m": "公共利益"
+    },
+    {
+      "w": "public school",
+      "p": "ˈpʌblɪk skuːl",
+      "m": "公立学校"
+    },
+    {
+      "w": "public service",
+      "p": "ˈpʌblɪk ˈsɜːvɪs",
+      "m": "大众服务"
+    },
+    {
+      "w": "public skills",
+      "p": "ˈpʌblɪk skɪlz",
+      "m": "大众技能"
+    },
+    {
+      "w": "quality of teaching",
+      "p": "ˈkwɒlɪti əv ˈtiːtʃɪŋ",
+      "m": "教学质量"
+    },
+    {
+      "w": "quality of education",
+      "p": "ˈkwɒlɪti əv ˌedʒʊˈkeɪʃn̩",
+      "m": "教育质量"
+    },
+    {
+      "w": "quality of personnel",
+      "p": "ˈkwɒlɪti əv ˌpɜːsəˈnel",
+      "m": "职员的素质"
+    },
+    {
+      "w": "quarry tiles",
+      "p": "ˈkwɒri taɪlz",
+      "m": "瓦片的一种"
+    },
+    {
+      "w": "property insurance",
+      "p": "ˈprɒpəti ɪnˈʃʊərəns",
+      "m": "财产险"
+    },
+    {
+      "w": "question handling",
+      "p": "ˈkwestʃən ˈhændl̩ɪŋ",
+      "m": "问题处理"
+    },
+    {
+      "w": "Queen's suite",
+      "p": "ˈkwiːnz swiːt",
+      "m": "皇后套房"
+    },
+    {
+      "w": "queen-sized bed",
+      "p": "<queen-sized> bed",
+      "m": "1.5床"
+    },
+    {
+      "w": "Queen's Park",
+      "p": "ˈkwiːnz pɑːk",
+      "m": "女王公园"
+    },
+    {
+      "w": "RA(research assistant)",
+      "p": "ˌɑːˈreɪ rɪˈsɜːtʃ əˈsɪstənt",
+      "m": "研究助理"
+    },
+    {
+      "w": "railway rail",
+      "p": "ˈreɪlweɪ reɪl",
+      "m": "铁轨"
+    },
+    {
+      "w": "railway station",
+      "p": "ˈreɪlweɪ ˈsteɪʃn̩",
+      "m": "火车站"
+    },
+    {
+      "w": "railway tracks",
+      "p": "ˈreɪlweɪ træks",
+      "m": "铁轨"
+    },
+    {
+      "w": "railway worker",
+      "p": "ˈreɪlweɪ ˈwɜːkə",
+      "m": "铁路工人"
+    },
+    {
+      "w": "random selection",
+      "p": "ˈrændəm sɪˈlekʃn̩",
+      "m": "随机选取"
+    }
+  ],
+  "5.3-9": [
+    {
+      "w": "range of English level",
+      "p": "reɪndʒ əv ˈɪŋɡlɪʃ ˈlevl̩",
+      "m": "英语水平范围"
+    },
+    {
+      "w": "rapid population growth",
+      "p": "ˈræpɪd ˌpɒpjʊˈleɪʃn̩ ɡrəʊθ",
+      "m": "快速人口增长"
+    },
+    {
+      "w": "raw materials",
+      "p": "rɔː məˈtɪərɪəlz",
+      "m": "原材料"
+    },
+    {
+      "w": "rare lions",
+      "p": "reə ˈlaɪənz",
+      "m": "罕见的狮子"
+    },
+    {
+      "w": "rare species",
+      "p": "reə ˈspiːʃiːz",
+      "m": "稀有物种"
+    },
+    {
+      "w": "rare fish",
+      "p": "reə fɪʃ",
+      "m": "稀有鱼类"
+    },
+    {
+      "w": "reach one's destination",
+      "p": "riːtʃ wʌnz ˌdestɪˈneɪʃn̩",
+      "m": "到达目的地"
+    },
+    {
+      "w": "readers",
+      "p": "ˈriːdəz",
+      "m": "读者"
+    },
+    {
+      "w": "reading habits",
+      "p": "ˈriːdɪŋ ˈhæbɪts",
+      "m": "阅读习惯"
+    },
+    {
+      "w": "reading hits",
+      "p": "ˈriːdɪŋ hɪts",
+      "m": "阅读技巧"
+    },
+    {
+      "w": "reading list",
+      "p": "ˈriːdɪŋ lɪst",
+      "m": "书单，阅读清单"
+    },
+    {
+      "w": "reading session",
+      "p": "ˈriːdɪŋ ˈseʃn̩",
+      "m": "阅读课"
+    },
+    {
+      "w": "recall library books",
+      "p": "rɪˈkɔːl ˈlaɪbrəri bʊks",
+      "m": "要求归还图书馆图书"
+    },
+    {
+      "w": "recall system",
+      "p": "rɪˈkɔːl ˈsɪstəm",
+      "m": "图书查询系统"
+    },
+    {
+      "w": "receive prizes",
+      "p": "rɪˈsiːv ˈpraɪzɪz",
+      "m": "收到奖品"
+    },
+    {
+      "w": "reception area",
+      "p": "rɪˈsepʃn̩ ˈeəriə",
+      "m": "接待处"
+    },
+    {
+      "w": "reception centre",
+      "p": "rɪˈsepʃn̩ ˈsentə",
+      "m": "接待处"
+    },
+    {
+      "w": "reception desk",
+      "p": "rɪˈsepʃn̩ desk",
+      "m": "接待处"
+    },
+    {
+      "w": "recreation therapy",
+      "p": "ˌrekrɪˈeɪʃn̩ ˈθerəpi",
+      "m": "娱乐疗法"
+    },
+    {
+      "w": "recruit method",
+      "p": "rɪˈkruːt ˈmeθəd",
+      "m": "招聘方法"
+    },
+    {
+      "w": "recruiting method",
+      "p": "rɪˈkruːtɪŋ ˈmeθəd",
+      "m": "招聘方法"
+    },
+    {
+      "w": "recycling material",
+      "p": "ˌriːˈsaɪkl̩ɪŋ məˈtɪərɪəl",
+      "m": "回收材料"
+    },
+    {
+      "w": "Red Flag",
+      "p": "red flæɡ",
+      "m": "一家保险公司的名称"
+    },
+    {
+      "w": "red kangaroo",
+      "p": "red ˌkæŋɡəˈruː",
+      "m": "红袋鼠"
+    },
+    {
+      "w": "red meat",
+      "p": "red miːt",
+      "m": "红肉"
+    },
+    {
+      "w": "reference books",
+      "p": "ˈrefrəns bʊks",
+      "m": "参考书目"
+    },
+    {
+      "w": "reference skills",
+      "p": "ˈrefrəns skɪlz",
+      "m": "参考技能"
+    },
+    {
+      "w": "reference stacks",
+      "p": "ˈrefrəns stæks",
+      "m": "书库"
+    },
+    {
+      "w": "refresher course",
+      "p": "rɪˈfreʃə kɔːs",
+      "m": "进修课"
+    },
+    {
+      "w": "registered mail",
+      "p": "ˈredʒɪstəd meɪl",
+      "m": "挂号信"
+    },
+    {
+      "w": "regular meetings",
+      "p": "ˈreɡjʊlə ˈmiːtɪŋz",
+      "m": "定期召开的会议"
+    },
+    {
+      "w": "regulations",
+      "p": "ˌreɡjʊˈleɪʃn̩z",
+      "m": "规则"
+    },
+    {
+      "w": "reinforced by wood and steel",
+      "p": "ˌriːɪnˈfɔːst baɪ wʊd ənd stiːl",
+      "m": "由木头和钢材加固"
+    },
+    {
+      "w": "relate to",
+      "p": "rɪˈleɪt tuː",
+      "m": "关于"
+    },
+    {
+      "w": "remain steady",
+      "p": "rɪˈmeɪn ˈstedi",
+      "m": "保持稳定"
+    },
+    {
+      "w": "replacement of jobs",
+      "p": "rɪˈpleɪsmənt əv dʒɒbz",
+      "m": "换工作"
+    },
+    {
+      "w": "replacement policy",
+      "p": "rɪˈpleɪsmənt ˈpɒləsi",
+      "m": "替代政策"
+    },
+    {
+      "w": "required course",
+      "p": "rɪˈkwaɪəd kɔːs",
+      "m": "必修课"
+    },
+    {
+      "w": "research approach",
+      "p": "rɪˈsɜːtʃ əˈprəʊtʃ",
+      "m": "研究方法"
+    },
+    {
+      "w": "research assistant",
+      "p": "rɪˈsɜːtʃ əˈsɪstənt",
+      "m": "助理研究员"
+    },
+    {
+      "w": "research findings",
+      "p": "rɪˈsɜːtʃ ˈfaɪndɪŋz",
+      "m": "研究结果"
+    },
+    {
+      "w": "research methods",
+      "p": "rɪˈsɜːtʃ ˈmeθədz",
+      "m": "科研方法，搜集数据的方式"
+    },
+    {
+      "w": "research opportunities",
+      "p": "rɪˈsɜːtʃ ˌɒpəˈtjuːnɪtɪz",
+      "m": "科研机会"
+    },
+    {
+      "w": "research results",
+      "p": "rɪˈsɜːtʃ rɪˈzʌlts",
+      "m": "研究结果"
+    },
+    {
+      "w": "research source",
+      "p": "rɪˈsɜːtʃ sɔːs",
+      "m": "研究来源"
+    },
+    {
+      "w": "resident student",
+      "p": "ˈrezɪdənt ˈstjuːdnt",
+      "m": "当地学生"
+    },
+    {
+      "w": "residential college",
+      "p": "ˌrezɪˈdenʃl̩ ˈkɒlɪdʒ",
+      "m": "大学里的寄宿学院"
+    },
+    {
+      "w": "resistance from parents",
+      "p": "rɪˈzɪstəns frəm ˈpeərənts",
+      "m": "来自家长的反对"
+    },
+    {
+      "w": "resource management",
+      "p": "rɪˈzɔːs ˈmænɪdʒmənt",
+      "m": "资源管理"
+    },
+    {
+      "w": "resource protection",
+      "p": "rɪˈzɔːs prəˈtekʃn̩",
+      "m": "资源保护"
+    },
+    {
+      "w": "resource sharing",
+      "p": "rɪˈzɔːs ˈʃeərɪŋ",
+      "m": "资源共享"
+    },
+    {
+      "w": "resources room",
+      "p": "rɪˈzɔːsɪz ruːm",
+      "m": "资源中心"
+    },
+    {
+      "w": "respect the local environment",
+      "p": "rɪˈspekt ðə ˈləʊkl̩ ɪnˈvaɪərənmənt",
+      "m": "保护当地环境"
+    },
+    {
+      "w": "result from",
+      "p": "rɪˈzʌlt frɒm",
+      "m": "归因于"
+    },
+    {
+      "w": "result in",
+      "p": "rɪˈzʌlt ɪn",
+      "m": "导致"
+    },
+    {
+      "w": "review of literature",
+      "p": "rɪˈvjuː əv ˈlɪtrətʃə",
+      "m": "文献综述"
+    },
+    {
+      "w": "review promptly",
+      "p": "rɪˈvjuː ˈprɒmptli",
+      "m": "立刻复习"
+    },
+    {
+      "w": "rice cultivation",
+      "p": "raɪs ˌkʌltɪˈveɪʃn̩",
+      "m": "水稻培养"
+    },
+    {
+      "w": "Riverside Restaurant",
+      "p": "ˈrɪvəsaɪd ˈrestrɒnt",
+      "m": "河边餐厅"
+    },
+    {
+      "w": "Rose Lane",
+      "p": "rəʊz leɪn",
+      "m": "玫瑰小巷"
+    },
+    {
+      "w": "robots",
+      "p": "ˈrəʊbɒts",
+      "m": "机器人"
+    },
+    {
+      "w": "rock salt",
+      "p": "rɒk sɔːlt",
+      "m": "岩盐"
+    },
+    {
+      "w": "romance story",
+      "p": "rəʊˈmæns ˈstɔːri",
+      "m": "爱情片"
+    },
+    {
+      "w": "Rose Garden",
+      "p": "rəʊz ˈɡɑːdn̩",
+      "m": "玫瑰花园"
+    },
+    {
+      "w": "row house",
+      "p": "raʊ ˈhaʊs",
+      "m": "联排房屋"
+    },
+    {
+      "w": "round trip ticket",
+      "p": "ˈraʊnd trɪp ˈtɪkɪt",
+      "m": "往返票"
+    },
+    {
+      "w": "round trip",
+      "p": "ˈraʊnd trɪp",
+      "m": "往返"
+    },
+    {
+      "w": "route map",
+      "p": "ruːt mæp",
+      "m": "路线图"
+    },
+    {
+      "w": "road map",
+      "p": "rəʊd mæp",
+      "m": "道路图"
+    },
+    {
+      "w": "royal commission",
+      "p": "ˈrɔɪəl kəˈmɪʃn̩",
+      "m": "皇家委员会"
+    },
+    {
+      "w": "rubber blanket",
+      "p": "ˈrʌbə ˈblæŋkɪt",
+      "m": "橡胶毯"
+    },
+    {
+      "w": "rubber tree",
+      "p": "ˈrʌbə triː",
+      "m": "橡胶树"
+    },
+    {
+      "w": "rules and regulations",
+      "p": "ruːlz ənd ˌreɡjʊˈleɪʃn̩z",
+      "m": "规章制度"
+    },
+    {
+      "w": "run risks",
+      "p": "rʌn rɪsks",
+      "m": "冒风险"
+    },
+    {
+      "w": "running facilities",
+      "p": "ˈrʌnɪŋ fəˈsɪlɪtɪz",
+      "m": "跑步的设施"
+    },
+    {
+      "w": "running tunnel",
+      "p": "ˈrʌnɪŋ ˈtʌnl̩",
+      "m": "行车隧道"
+    },
+    {
+      "w": "rural area",
+      "p": "ˈrʊərəl ˈeəriə",
+      "m": "乡下地区"
+    },
+    {
+      "w": "role of staff",
+      "p": "rəʊl əv stɑːf",
+      "m": "员工的角色"
+    },
+    {
+      "w": "rush hour",
+      "p": "rʌʃ ˈaʊə",
+      "m": "交通高峰期"
+    },
+    {
+      "w": "safety check",
+      "p": "ˈseɪfti tʃek",
+      "m": "安全检查"
+    },
+    {
+      "w": "safety helmet",
+      "p": "ˈseɪfti ˈhelmɪt",
+      "m": "安全头盔"
+    },
+    {
+      "w": "safety helmets",
+      "p": "ˈseɪfti ˈhelmɪts",
+      "m": "安全头盔"
+    },
+    {
+      "w": "sales team",
+      "p": "seɪlz tiːm",
+      "m": "销售小组"
+    },
+    {
+      "w": "safety office",
+      "p": "ˈseɪfti ˈɒfɪs",
+      "m": "保卫处"
+    },
+    {
+      "w": "safety regulations",
+      "p": "ˈseɪfti ˌreɡjʊˈleɪʃn̩z",
+      "m": "安全规则"
+    },
+    {
+      "w": "Silent Island",
+      "p": "ˈsaɪlənt ˈaɪlənd",
+      "m": "CD名称"
+    },
+    {
+      "w": "sandglass clock",
+      "p": "ˈsændɡlɑːs ˈklɒk",
+      "m": "沙漏"
+    },
+    {
+      "w": "satellite TV station",
+      "p": "ˈsætəlaɪt ˌtiːˈviː ˈsteɪʃn̩",
+      "m": "卫星电视台"
+    },
+    {
+      "w": "School of Arts and Sciences",
+      "p": "skuːl əv ɑːts ənd ˈsaɪənsɪz",
+      "m": "文理学院"
+    },
+    {
+      "w": "school uniform",
+      "p": "skuːl ˈjuːnɪfɔːm",
+      "m": "校服"
+    },
+    {
+      "w": "science fiction",
+      "p": "ˈsaɪəns ˈfɪkʃn̩",
+      "m": "科幻片"
+    },
+    {
+      "w": "science museum",
+      "p": "ˈsaɪəns mjuːˈzɪəm",
+      "m": "科技博物馆"
+    },
+    {
+      "w": "scientific approach",
+      "p": "ˌsaɪənˈtɪfɪk əˈprəʊtʃ",
+      "m": "科学方法"
+    },
+    {
+      "w": "scientific research",
+      "p": "ˌsaɪənˈtɪfɪk rɪˈsɜːtʃ",
+      "m": "科学研究"
+    },
+    {
+      "w": "scores",
+      "p": "skɔːz",
+      "m": "分数"
+    },
+    {
+      "w": "sea otter",
+      "p": "siː ˈɒtə",
+      "m": "水獭"
+    },
+    {
+      "w": "sea urchin",
+      "p": "siː ˈɜːtʃɪn",
+      "m": "海胆"
+    },
+    {
+      "w": "sea watch",
+      "p": "siː wɒtʃ",
+      "m": "海洋监测"
+    },
+    {
+      "w": "seafood restaurant",
+      "p": "ˈsiːfuːd ˈrestrɒnt",
+      "m": "海鲜店"
+    },
+    {
+      "w": "seat belt",
+      "p": "siːt belt",
+      "m": "安全带"
+    },
+    {
+      "w": "seating capacity",
+      "p": "ˈsiːtɪŋ kəˈpæsɪti",
+      "m": "容纳观众人数"
+    },
+    {
+      "w": "second floor",
+      "p": "ˈsekənd flɔː",
+      "m": "二楼"
+    },
+    {
+      "w": "second-hand textbooks",
+      "p": "ˈsekənd hænd ˈteksbʊks",
+      "m": "二手教材"
+    },
+    {
+      "w": "secondary school",
+      "p": "ˈsekəndri skuːl",
+      "m": "中学"
+    },
+    {
+      "w": "second-year student",
+      "p": "<second-year> ˈstjuːdnt",
+      "m": "大二学生"
+    },
+    {
+      "w": "sedentary lifestyle",
+      "p": "ˈsedntri ˈlaɪfstaɪl",
+      "m": "久坐的生活方式"
+    },
+    {
+      "w": "selection method",
+      "p": "sɪˈlekʃn̩ ˈmeθəd",
+      "m": "选择方法"
+    },
+    {
+      "w": "self-access lab",
+      "p": "<self-access> læb",
+      "m": "自学实验室"
+    },
+    {
+      "w": "self-defense",
+      "p": "<self-defense>",
+      "m": "自卫"
+    },
+    {
+      "w": "self-service restaurant",
+      "p": "self ˈsɜːvɪs ˈrestrɒnt",
+      "m": "自助餐厅"
+    },
+    {
+      "w": "senior advisor",
+      "p": "ˈsiːnɪə ædˈvaɪzə",
+      "m": "资深督导师"
+    },
+    {
+      "w": "senior manager",
+      "p": "ˈsiːnɪə ˈmænɪdʒə",
+      "m": "高级经理"
+    },
+    {
+      "w": "senior staff",
+      "p": "ˈsiːnɪə stɑːf",
+      "m": "高级员工"
+    },
+    {
+      "w": "sense of achievement",
+      "p": "sens əv əˈtʃiːvmənt",
+      "m": "成就感"
+    },
+    {
+      "w": "sense of success",
+      "p": "sens əv səkˈses",
+      "m": "成就感"
+    },
+    {
+      "w": "sensible exercise",
+      "p": "ˈsensəbl̩ ˈeksəsaɪz",
+      "m": "合适的运动"
+    },
+    {
+      "w": "sentences",
+      "p": "ˈsentənsɪz",
+      "m": "句子"
+    },
+    {
+      "w": "service manager",
+      "p": "ˈsɜːvɪs ˈmænɪdʒə",
+      "m": "服务经理"
+    },
+    {
+      "w": "set money aside",
+      "p": "set ˈmʌni əˈsaɪd",
+      "m": "存钱"
+    },
+    {
+      "w": "shared bathroom",
+      "p": "ʃeəd ˈbɑːθruːm",
+      "m": "公用卫生间"
+    },
+    {
+      "w": "shared social area",
+      "p": "ʃeəd ˈsəʊʃl̩ ˈeəriə",
+      "m": "公共活动区域"
+    },
+    {
+      "w": "shear the sheep",
+      "p": "ʃɪə ðə ʃiːp",
+      "m": "剪羊毛"
+    },
+    {
+      "w": "sheep and cattle",
+      "p": "ʃiːp ənd ˈkætl̩",
+      "m": "畜群，羊和牛"
+    },
+    {
+      "w": "sheep shearing",
+      "p": "ʃiːp ˈʃɪərɪŋ",
+      "m": "剪羊毛"
+    },
+    {
+      "w": "shift work",
+      "p": "ʃɪft ˈwɜːk",
+      "m": "倒班"
+    },
+    {
+      "w": "shop assistant",
+      "p": "ʃɒp əˈsɪstənt",
+      "m": "售货员"
+    },
+    {
+      "w": "shop manager",
+      "p": "ʃɒp ˈmænɪdʒə",
+      "m": "商店经理"
+    },
+    {
+      "w": "shopping centre",
+      "p": "ˈʃɒpɪŋ ˈsentə",
+      "m": "购物中心"
+    },
+    {
+      "w": "shopping list",
+      "p": "ˈʃɒpɪŋ lɪst",
+      "m": "购物清单"
+    },
+    {
+      "w": "shopping mall",
+      "p": "ˈʃɒpɪŋ mɔːl",
+      "m": "购物中心"
+    },
+    {
+      "w": "shortage of money",
+      "p": "ˈʃɔːtɪdʒ əv ˈmʌni",
+      "m": "缺钱"
+    },
+    {
+      "w": "sick note",
+      "p": "sɪk nəʊt",
+      "m": "病假条"
+    },
+    {
+      "w": "side effects",
+      "p": "saɪd ɪˈfekts",
+      "m": "副作用"
+    },
+    {
+      "w": "safari zoo",
+      "p": "səˈfɑːri zuː",
+      "m": "野生动物园"
+    },
+    {
+      "w": "safari park",
+      "p": "səˈfɑːri pɑːk",
+      "m": "野生动物园"
+    },
+    {
+      "w": "similar experiments",
+      "p": "ˈsɪmələr ɪkˈsperɪmənts",
+      "m": "相似实验"
+    },
+    {
+      "w": "single item",
+      "p": "ˈsɪŋɡl̩ ˈaɪtəm",
+      "m": "单件物品"
+    },
+    {
+      "w": "size of population",
+      "p": "saɪz əv ˌpɒpjʊˈleɪʃn̩",
+      "m": "人口规模"
+    },
+    {
+      "w": "size of sample",
+      "p": "saɪz əv ˈsɑːmpl̩",
+      "m": "样本的大小"
+    },
+    {
+      "w": "silver cloth",
+      "p": "ˈsɪlvə klɒθ",
+      "m": "银布"
+    }
+  ],
+  "5.3-10": [
+    {
+      "w": "sky dome",
+      "p": "skaɪ dəʊm",
+      "m": "穹顶"
+    },
+    {
+      "w": "sleeping pills",
+      "p": "ˈsliːpɪŋ pɪlz",
+      "m": "安眠药片"
+    },
+    {
+      "w": "sleeping sickness",
+      "p": "ˈsliːpɪŋ ˈsɪknəs",
+      "m": "嗜睡症"
+    },
+    {
+      "w": "slide presentation",
+      "p": "slaɪd ˌpreznˈteɪʃn̩",
+      "m": "幻灯演讲"
+    },
+    {
+      "w": "small scale",
+      "p": "smɔːl skeɪl",
+      "m": "小规模"
+    },
+    {
+      "w": "small scar on his chin",
+      "p": "smɔːl skɑːr ɒn ɪz tʃɪn",
+      "m": "他下巴上的小伤疤"
+    },
+    {
+      "w": "smoke alarms",
+      "p": "sməʊk əˈlɑːmz",
+      "m": "烟雾警报"
+    },
+    {
+      "w": "social activities",
+      "p": "ˈsəʊʃl̩ ækˈtɪvətiz",
+      "m": "社会活动"
+    },
+    {
+      "w": "social isolation",
+      "p": "ˈsəʊʃl̩ ˌaɪsəˈleɪʃn̩",
+      "m": "人之间的隔阂，没有交流"
+    },
+    {
+      "w": "social issues",
+      "p": "ˈsəʊʃl̩ ˈɪʃuːz",
+      "m": "社会问题"
+    },
+    {
+      "w": "social matter effects",
+      "p": "ˈsəʊʃl̩ ˈmætər ɪˈfekts",
+      "m": "社会问题影响"
+    },
+    {
+      "w": "social matters",
+      "p": "ˈsəʊʃl̩ ˈmætəz",
+      "m": "社会问题"
+    },
+    {
+      "w": "social problems",
+      "p": "ˈsəʊʃl̩ ˈprɒbləmz",
+      "m": "社会问题"
+    },
+    {
+      "w": "social status",
+      "p": "ˈsəʊʃl̩ ˈsteɪtəs",
+      "m": "社会地位"
+    },
+    {
+      "w": "social workers",
+      "p": "ˈsəʊʃl̩ ˈwɜːkəz",
+      "m": "社工"
+    },
+    {
+      "w": "soft drinks",
+      "p": "sɒft drɪŋks",
+      "m": "软饮料"
+    },
+    {
+      "w": "soft toys",
+      "p": "sɒft tɔɪz",
+      "m": "软软的玩具"
+    },
+    {
+      "w": "sound effect",
+      "p": "ˈsaʊnd ɪˈfekt",
+      "m": "音效"
+    },
+    {
+      "w": "solar system",
+      "p": "ˈsəʊlə ˈsɪstəm",
+      "m": "太阳系"
+    },
+    {
+      "w": "solar power",
+      "p": "ˈsəʊlə ˈpaʊə",
+      "m": "太阳能"
+    },
+    {
+      "w": "sore throat",
+      "p": "sɔː θrəʊt",
+      "m": "嗓子痛"
+    },
+    {
+      "w": "spare time",
+      "p": "speə ˈtaɪm",
+      "m": "业余时间"
+    },
+    {
+      "w": "spare parts",
+      "p": "speə pɑːts",
+      "m": "零件"
+    },
+    {
+      "w": "spare socks",
+      "p": "speə ˈsɒks",
+      "m": "备用袜子"
+    },
+    {
+      "w": "space shuttle",
+      "p": "speɪs ˈʃʌtl̩",
+      "m": "太空飞船"
+    },
+    {
+      "w": "special audio equipment",
+      "p": "ˈspeʃl̩ ˈɔːdiəʊ ɪˈkwɪpmənt",
+      "m": "特别听力设备"
+    },
+    {
+      "w": "special chemicals",
+      "p": "ˈspeʃl̩ ˈkemɪkl̩z",
+      "m": "特别的化学物质"
+    },
+    {
+      "w": "special mail",
+      "p": "ˈspeʃl̩ meɪl",
+      "m": "速递"
+    },
+    {
+      "w": "special offers",
+      "p": "ˈspeʃl̩ ˈɒfəz",
+      "m": "特别优惠"
+    },
+    {
+      "w": "special party hats",
+      "p": "ˈspeʃl̩ ˈpɑːti hæts",
+      "m": "晚会戴的帽子"
+    },
+    {
+      "w": "special rule",
+      "p": "ˈspeʃl̩ ruːl",
+      "m": "特别规则"
+    },
+    {
+      "w": "specialist engine design",
+      "p": "ˈspeʃəlɪst ˈendʒɪn dɪˈzaɪn",
+      "m": "专业发动机设计"
+    },
+    {
+      "w": "specialized course",
+      "p": "ˈspeʃəlaɪzd kɔːs",
+      "m": "专业课"
+    },
+    {
+      "w": "specialized museum",
+      "p": "ˈspeʃəlaɪzd mjuːˈzɪəm",
+      "m": "专业博物馆"
+    },
+    {
+      "w": "specialized sports facilities",
+      "p": "ˈspeʃəlaɪzd spɔːts fəˈsɪlɪtɪz",
+      "m": "专业体育设施"
+    },
+    {
+      "w": "species in rare animal area",
+      "p": "ˈspiːʃiːz ɪn reə ˈænɪml̩ ˈeəriə",
+      "m": "稀有动物的种类"
+    },
+    {
+      "w": "species of crocodiles",
+      "p": "ˈspiːʃiːz əv ˈkrɒkədaɪlz",
+      "m": "鳄鱼的种类"
+    },
+    {
+      "w": "spending plans",
+      "p": "ˈspendɪŋ plænz",
+      "m": "花销计划"
+    },
+    {
+      "w": "spiders",
+      "p": "ˈspaɪdəz",
+      "m": "蜘蛛"
+    },
+    {
+      "w": "spinose plants",
+      "p": "<spinose> plɑːnts",
+      "m": "有刺的植物"
+    },
+    {
+      "w": "spiral notebook",
+      "p": "ˈspaɪərəl ˈnəʊtbʊk",
+      "m": "旋转笔记本"
+    },
+    {
+      "w": "sports articles",
+      "p": "spɔːts ˈɑːtɪkl̩z",
+      "m": "运动文章"
+    },
+    {
+      "w": "sports suit",
+      "p": "spɔːts suːt",
+      "m": "运动服"
+    },
+    {
+      "w": "sports center",
+      "p": "spɔːts ˈsentə",
+      "m": "体育中心"
+    },
+    {
+      "w": "sports hall",
+      "p": "spɔːts hɔːl",
+      "m": "运动大厅"
+    },
+    {
+      "w": "sports shoes",
+      "p": "spɔːts ʃuːz",
+      "m": "运动鞋"
+    },
+    {
+      "w": "stack system",
+      "p": "stæk ˈsɪstəm",
+      "m": "书库体系"
+    },
+    {
+      "w": "stacks",
+      "p": "stæks",
+      "m": "书库"
+    },
+    {
+      "w": "standard of education",
+      "p": "ˈstændəd əv ˌedʒʊˈkeɪʃn̩",
+      "m": "教育标准"
+    },
+    {
+      "w": "standard suite",
+      "p": "ˈstændəd swiːt",
+      "m": "标准间"
+    },
+    {
+      "w": "stars",
+      "p": "stɑːz",
+      "m": "星"
+    },
+    {
+      "w": "starter project",
+      "p": "ˈstɑːtə prəˈdʒekt",
+      "m": "初始项目"
+    },
+    {
+      "w": "starting point",
+      "p": "ˈstɑːtɪŋ pɔɪnt",
+      "m": "起始点"
+    },
+    {
+      "w": "states",
+      "p": "steɪts",
+      "m": "州，状态"
+    },
+    {
+      "w": "steak set",
+      "p": "steɪk set",
+      "m": "一套牛排刀叉"
+    },
+    {
+      "w": "steam engine ship",
+      "p": "stiːm ˈendʒɪn ʃɪp",
+      "m": "蒸汽船"
+    },
+    {
+      "w": "steel and wood",
+      "p": "stiːl ənd wʊd",
+      "m": "钢材和木头"
+    },
+    {
+      "w": "stiff neck",
+      "p": "stɪf nek",
+      "m": "脖子僵硬"
+    },
+    {
+      "w": "still water",
+      "p": "stɪl ˈwɔːtə",
+      "m": "纯净水"
+    },
+    {
+      "w": "stock market",
+      "p": "stɒk ˈmɑːkɪt",
+      "m": "股票市场"
+    },
+    {
+      "w": "stomach and heart",
+      "p": "ˈstʌmək ənd hɑːt",
+      "m": "胃和心脏"
+    },
+    {
+      "w": "stomach muscles training",
+      "p": "ˈstʌmək ˈmʌsl̩z ˈtreɪnɪŋ",
+      "m": "腹肌练习"
+    },
+    {
+      "w": "stones",
+      "p": "stəʊnz",
+      "m": "石头"
+    },
+    {
+      "w": "storage space",
+      "p": "ˈstɔːrɪdʒ speɪs",
+      "m": "存储空间"
+    },
+    {
+      "w": "storehouse and temples",
+      "p": "ˈstɔːhaʊs ənd ˈtempl̩z",
+      "m": "仓库和寺庙"
+    },
+    {
+      "w": "stories",
+      "p": "ˈstɔːrɪz",
+      "m": "故事"
+    },
+    {
+      "w": "story conference",
+      "p": "ˈstɔːri ˈkɒnfərəns",
+      "m": "故事会"
+    },
+    {
+      "w": "stress levels",
+      "p": "stres ˈlevl̩z",
+      "m": "压力程度"
+    },
+    {
+      "w": "stress management",
+      "p": "stres ˈmænɪdʒmənt",
+      "m": "对压力的管理"
+    },
+    {
+      "w": "stressful",
+      "p": "ˈstresfl̩",
+      "m": "有压力的"
+    },
+    {
+      "w": "stretching",
+      "p": "ˈstretʃɪŋ",
+      "m": "伸展的"
+    },
+    {
+      "w": "stretching movements",
+      "p": "ˈstretʃɪŋ ˈmuːvmənts",
+      "m": "拉伸移动"
+    },
+    {
+      "w": "strict control",
+      "p": "strɪkt kənˈtrəʊl",
+      "m": "严格控制"
+    },
+    {
+      "w": "strong scent",
+      "p": "strɒŋ sent",
+      "m": "很重的味道"
+    },
+    {
+      "w": "strong wind",
+      "p": "strɒŋ wɪnd",
+      "m": "大风"
+    },
+    {
+      "w": "student account",
+      "p": "ˈstjuːdnt əˈkaʊnt",
+      "m": "学生账户"
+    },
+    {
+      "w": "student banking",
+      "p": "ˈstjuːdnt bæŋkɪŋ",
+      "m": "学生银行业务"
+    },
+    {
+      "w": "student debt",
+      "p": "ˈstjuːdnt det",
+      "m": "学生债务"
+    },
+    {
+      "w": "student hostel",
+      "p": "ˈstjuːdnt ˈhɒstl̩",
+      "m": "学生旅店"
+    },
+    {
+      "w": "student information desk",
+      "p": "ˈstjuːdnt ˌɪnfəˈmeɪʃn̩ desk",
+      "m": "学生信息处"
+    },
+    {
+      "w": "student representative",
+      "p": "ˈstjuːdnt ˌreprɪˈzentətɪv",
+      "m": "学生代表"
+    },
+    {
+      "w": "student service",
+      "p": "ˈstjuːdnt ˈsɜːvɪs",
+      "m": "学生服务"
+    },
+    {
+      "w": "student support service",
+      "p": "ˈstjuːdnt səˈpɔːt ˈsɜːvɪs",
+      "m": "对学生的帮助"
+    },
+    {
+      "w": "student union",
+      "p": "ˈstjuːdnt ˈjuːnɪən",
+      "m": "学生会"
+    },
+    {
+      "w": "studio apartment",
+      "p": "ˈstjuːdɪəʊ əˈpɑːtmənt",
+      "m": "筒子楼"
+    },
+    {
+      "w": "study aids",
+      "p": "ˈstʌdi eɪdz",
+      "m": "教具"
+    },
+    {
+      "w": "study circle",
+      "p": "ˈstʌdi ˈsɜːkl̩",
+      "m": "研究小组"
+    },
+    {
+      "w": "study club",
+      "p": "ˈstʌdi klʌb",
+      "m": "学习小组"
+    },
+    {
+      "w": "study techniques",
+      "p": "ˈstʌdi tekˈniːks",
+      "m": "学习技巧"
+    },
+    {
+      "w": "styles",
+      "p": "staɪlz",
+      "m": "风格"
+    },
+    {
+      "w": "stuffed nose",
+      "p": "stʌft nəʊz",
+      "m": "鼻子不通"
+    },
+    {
+      "w": "stuffed toys",
+      "p": "stʌft tɔɪz",
+      "m": "毛绒玩具"
+    },
+    {
+      "w": "stuff of purse",
+      "p": "stʌf əv pɜːs",
+      "m": "钱包的材料"
+    },
+    {
+      "w": "subject access guide",
+      "p": "sʌbˈdʒekt ˈækses ɡaɪd",
+      "m": "主题索引"
+    },
+    {
+      "w": "subject access",
+      "p": "sʌbˈdʒekt ˈækses",
+      "m": "主题索引"
+    },
+    {
+      "w": "submit the document",
+      "p": "səbˈmɪt ðə ˈdɒkjʊment",
+      "m": "上交文件"
+    },
+    {
+      "w": "sufficient details",
+      "p": "səˈfɪʃnt ˈdiːteɪlz",
+      "m": "足够多的细节"
+    },
+    {
+      "w": "supportive atmosphere",
+      "p": "səˈpɔːtɪv ˈætməsfɪə",
+      "m": "支持氛围"
+    },
+    {
+      "w": "support service",
+      "p": "səˈpɔːt ˈsɜːvɪs",
+      "m": "售后服务，辅助服务"
+    },
+    {
+      "w": "sun's position",
+      "p": "ˈsənz pəˈzɪʃn̩",
+      "m": "太阳的位置"
+    },
+    {
+      "w": "suntan block",
+      "p": "ˈsʌntæn ˈblɒk",
+      "m": "防晒"
+    },
+    {
+      "w": "sun cream",
+      "p": "sʌn kriːm",
+      "m": "防晒霜"
+    },
+    {
+      "w": "summary report",
+      "p": "ˈsʌməri rɪˈpɔːt",
+      "m": "摘要报告"
+    },
+    {
+      "w": "survey conducted",
+      "p": "səˈveɪ kənˈdʌktɪd",
+      "m": "已做的调查"
+    },
+    {
+      "w": "survey of reading",
+      "p": "səˈveɪ əv ˈriːdɪŋ",
+      "m": "阅读习惯调查"
+    },
+    {
+      "w": "survival course",
+      "p": "səˈvaɪvl̩ kɔːs",
+      "m": "生存课程"
+    },
+    {
+      "w": "swimming costume",
+      "p": "ˈswɪmɪŋ ˈkɒstjuːm",
+      "m": "游泳衣"
+    },
+    {
+      "w": "swimming in waterfall",
+      "p": "ˈswɪmɪŋ ɪn ˈwɔːtəfɔːl",
+      "m": "在瀑布里游泳"
+    },
+    {
+      "w": "swimming pool",
+      "p": "ˈswɪmɪŋ puːl",
+      "m": "游泳池"
+    },
+    {
+      "w": "swimming suit",
+      "p": "ˈswɪmɪŋ suːt",
+      "m": "游泳衣"
+    },
+    {
+      "w": "TA",
+      "p": "tɑː",
+      "m": "助教teaching assistant"
+    },
+    {
+      "w": "tablets",
+      "p": "ˈtæblɪts",
+      "m": "药片"
+    },
+    {
+      "w": "take notes",
+      "p": "ˈteɪk nəʊts",
+      "m": "记笔记"
+    },
+    {
+      "w": "take blood pressure",
+      "p": "ˈteɪk blʌd ˈpreʃə",
+      "m": "量血压"
+    },
+    {
+      "w": "take one's temperature",
+      "p": "ˈteɪk wʌnz ˈtemprətʃə",
+      "m": "量体温"
+    },
+    {
+      "w": "take regular exercise",
+      "p": "ˈteɪk ˈreɡjʊlər ˈeksəsaɪz",
+      "m": "定期运动"
+    },
+    {
+      "w": "take risks",
+      "p": "ˈteɪk rɪsks",
+      "m": "冒风险"
+    },
+    {
+      "w": "taxi stand",
+      "p": "ˈtæksi stænd",
+      "m": "出租车站"
+    },
+    {
+      "w": "technical vocabulary",
+      "p": "ˈteknɪkl̩ vəˈkæbjʊləri",
+      "m": "术语"
+    },
+    {
+      "w": "technical institution",
+      "p": "ˈteknɪkl̩ ˌɪnstɪˈtjuːʃn̩",
+      "m": "技校"
+    },
+    {
+      "w": "teaching club",
+      "p": "ˈtiːtʃɪŋ klʌb",
+      "m": "教师俱乐部"
+    },
+    {
+      "w": "teaching hours",
+      "p": "ˈtiːtʃɪŋ ˈaʊəz",
+      "m": "学时"
+    },
+    {
+      "w": "teaching method",
+      "p": "ˈtiːtʃɪŋ ˈmeθəd",
+      "m": "教学法"
+    },
+    {
+      "w": "teaching staff",
+      "p": "ˈtiːtʃɪŋ stɑːf",
+      "m": "教学人员"
+    },
+    {
+      "w": "teaching syllabus",
+      "p": "ˈtiːtʃɪŋ ˈsɪləbəs",
+      "m": "教学大纲"
+    },
+    {
+      "w": "teachers and faculty",
+      "p": "ˈtiːtʃəz ənd ˈfæklti",
+      "m": "老师和院系情况"
+    },
+    {
+      "w": "tape recorder",
+      "p": "teɪp rɪˈkɔːdə",
+      "m": "录音机"
+    },
+    {
+      "w": "telephone survey",
+      "p": "ˈtelɪfəʊn səˈveɪ",
+      "m": "电话调查"
+    },
+    {
+      "w": "television drama",
+      "p": "ˈtelɪˌvɪʒn̩ ˈdrɑːmə",
+      "m": "电视戏剧"
+    },
+    {
+      "w": "temple wall",
+      "p": "ˈtempl̩ wɔːl",
+      "m": "寺庙的墙"
+    },
+    {
+      "w": "temples",
+      "p": "ˈtempl̩z",
+      "m": "寺庙"
+    },
+    {
+      "w": "tennis club",
+      "p": "ˈtenɪs klʌb",
+      "m": "网球俱乐部"
+    },
+    {
+      "w": "terraced house",
+      "p": "ˈterəst ˈhaʊs",
+      "m": "联排房屋"
+    },
+    {
+      "w": "terrestrial heat",
+      "p": "tɪˈrestrɪəl hiːt",
+      "m": "地热"
+    },
+    {
+      "w": "tertiary education",
+      "p": "ˈtɜːʃəri ˌedʒʊˈkeɪʃn̩",
+      "m": "高等教育"
+    },
+    {
+      "w": "text structure",
+      "p": "tekst ˈstrʌktʃə",
+      "m": "文章的结构"
+    },
+    {
+      "w": "textbook allowance",
+      "p": "ˈteksbʊk əˈlaʊəns",
+      "m": "教材补贴"
+    },
+    {
+      "w": "the marketing department",
+      "p": "ðə ˈmɑːkɪtɪŋ dɪˈpɑːtmənt",
+      "m": "市场部"
+    },
+    {
+      "w": "the disabled",
+      "p": "ðə dɪsˈeɪbl̩d",
+      "m": "残疾人"
+    },
+    {
+      "w": "the old",
+      "p": "ði əʊld",
+      "m": "老人"
+    },
+    {
+      "w": "the poor",
+      "p": "ðə pʊə",
+      "m": "穷人"
+    },
+    {
+      "w": "the Milky Way",
+      "p": "ðə ˈmɪlki ˈweɪ",
+      "m": "银河"
+    }
+  ],
+  "5.3-11": [
+    {
+      "w": "theme garden",
+      "p": "θiːm ˈɡɑːdn̩",
+      "m": "主题公园"
+    },
+    {
+      "w": "theme of project",
+      "p": "θiːm əv prəˈdʒekt",
+      "m": "项目主题"
+    },
+    {
+      "w": "theme park",
+      "p": "θiːm pɑːk",
+      "m": "主题公园"
+    },
+    {
+      "w": "theoretical background",
+      "p": "θɪəˈretɪkl̩ ˈbækɡraʊnd",
+      "m": "理论背景"
+    },
+    {
+      "w": "theoretical framework",
+      "p": "θɪəˈretɪkl̩ ˈfreɪmwɜːk",
+      "m": "理论架构"
+    },
+    {
+      "w": "tiger shark",
+      "p": "ˈtaɪɡə ʃɑːk",
+      "m": "虎鲨"
+    },
+    {
+      "w": "theory chapters",
+      "p": "ˈθɪəri ˈtʃæptəz",
+      "m": "理论章节"
+    },
+    {
+      "w": "theory of application",
+      "p": "ˈθɪəri əv ˌæplɪˈkeɪʃn̩",
+      "m": "应用理论"
+    },
+    {
+      "w": "therapy method",
+      "p": "ˈθerəpi ˈmeθəd",
+      "m": "治疗方法"
+    },
+    {
+      "w": "tilled land",
+      "p": "tɪld lænd",
+      "m": "耕地"
+    },
+    {
+      "w": "third floor",
+      "p": "ˈθɜːd flɔː",
+      "m": "三楼"
+    },
+    {
+      "w": "third-year student",
+      "p": "<third-year> ˈstjuːdnt",
+      "m": "大三学生"
+    },
+    {
+      "w": "thinking pattern",
+      "p": "ˈθɪŋkɪŋ ˈpætn̩",
+      "m": "思维模式"
+    },
+    {
+      "w": "way of thinking",
+      "p": "ˈweɪ əv ˈθɪŋkɪŋ",
+      "m": "思考方式"
+    },
+    {
+      "w": "timetable",
+      "p": "ˈtaɪmˌteɪbl̩",
+      "m": "时间表"
+    },
+    {
+      "w": "time measurement",
+      "p": "ˈtaɪm ˈmeʒəmənt",
+      "m": "对时间进行测量"
+    },
+    {
+      "w": "time priority",
+      "p": "ˈtaɪm praɪˈɒrɪti",
+      "m": "时间先后顺序"
+    },
+    {
+      "w": "time management",
+      "p": "ˈtaɪm ˈmænɪdʒmənt",
+      "m": "时间管理课"
+    },
+    {
+      "w": "title of essay",
+      "p": "ˈtaɪtl̩ əv eˈseɪ",
+      "m": "论文标题"
+    },
+    {
+      "w": "to some degree",
+      "p": "tə səm dɪˈɡriː",
+      "m": "从某种程度上说"
+    },
+    {
+      "w": "to some extent",
+      "p": "tə səm ɪkˈstent",
+      "m": "在某种程度上"
+    },
+    {
+      "w": "toilet facilities",
+      "p": "ˈtɔɪlɪt fəˈsɪlɪtɪz",
+      "m": "卫生间设施"
+    },
+    {
+      "w": "too much work",
+      "p": "tuː ˈmʌtʃ ˈwɜːk",
+      "m": "工作负荷大"
+    },
+    {
+      "w": "tomatoes",
+      "p": "təˈmɑːtəʊz",
+      "m": "西红柿"
+    },
+    {
+      "w": "tones",
+      "p": "təʊnz",
+      "m": "语调"
+    },
+    {
+      "w": "top shelf",
+      "p": "tɒp ʃelf",
+      "m": "最高的架子"
+    },
+    {
+      "w": "top ten",
+      "p": "tɒp ten",
+      "m": "十大畅销品"
+    },
+    {
+      "w": "touching rocks",
+      "p": "ˈtʌtʃɪŋ rɒks",
+      "m": "接触岩石"
+    },
+    {
+      "w": "tour guide",
+      "p": "tʊə ɡaɪd",
+      "m": "导游"
+    },
+    {
+      "w": "tourism organization",
+      "p": "ˈtʊərɪzəm ˌɔːɡənaɪˈzeɪʃn̩",
+      "m": "旅游组织"
+    },
+    {
+      "w": "tourist brochures",
+      "p": "ˈtʊərɪst ˈbrəʊʃəz",
+      "m": "游客手册"
+    },
+    {
+      "w": "Town Hall",
+      "p": "taʊn hɔːl",
+      "m": "市政厅"
+    },
+    {
+      "w": "toy factory",
+      "p": "tɔɪ ˈfæktəri",
+      "m": "玩具工厂"
+    },
+    {
+      "w": "traffic flow",
+      "p": "ˈtræfɪk fləʊ",
+      "m": "车流，车流量"
+    },
+    {
+      "w": "traffic jam",
+      "p": "ˈtræfɪk dʒæm",
+      "m": "交通堵塞"
+    },
+    {
+      "w": "traffic lights",
+      "p": "ˈtræfɪk laɪts",
+      "m": "交通灯"
+    },
+    {
+      "w": "traffic rules",
+      "p": "ˈtræfɪk ruːlz",
+      "m": "交通规则"
+    },
+    {
+      "w": "traffic safety",
+      "p": "ˈtræfɪk ˈseɪfti",
+      "m": "交通安全"
+    },
+    {
+      "w": "transportation card",
+      "p": "ˌtrænspɔːˈteɪʃn̩ kɑːd",
+      "m": "公交卡"
+    },
+    {
+      "w": "travel agency",
+      "p": "ˈtrævl̩ ˈeɪdʒənsi",
+      "m": "旅行社"
+    },
+    {
+      "w": "travel package",
+      "p": "ˈtrævl̩ ˈpækɪdʒ",
+      "m": "旅行打包行程"
+    },
+    {
+      "w": "traveller's check",
+      "p": "ˈtrævləɪz tʃek",
+      "m": "旅行支票"
+    },
+    {
+      "w": "treatment method",
+      "p": "ˈtriːtmənt ˈmeθəd",
+      "m": "治疗方法"
+    },
+    {
+      "w": "Trinity College",
+      "p": "ˈtrɪnɪti ˈkɒlɪdʒ",
+      "m": "三一学院"
+    },
+    {
+      "w": "tropical diseases",
+      "p": "ˈtrɒpɪkl̩ dɪˈziːzɪz",
+      "m": "热带病"
+    },
+    {
+      "w": "tuition fee",
+      "p": "tjuːˈɪʃn̩ fiː",
+      "m": "学费"
+    },
+    {
+      "w": "tutorial system",
+      "p": "tjuːˈtɔːrɪəl ˈsɪstəm",
+      "m": "小组讨论系统"
+    },
+    {
+      "w": "twin room",
+      "p": "twɪn ruːm",
+      "m": "两张单人床的房间"
+    },
+    {
+      "w": "TV series",
+      "p": "ˌtiːˈviː ˈsɪəriːz",
+      "m": "电视连续剧"
+    },
+    {
+      "w": "TV chat show",
+      "p": "ˌtiːˈviː tʃæt ʃəʊ",
+      "m": "电视访谈"
+    },
+    {
+      "w": "under pressure",
+      "p": "ˈʌndə ˈpreʃə",
+      "m": "有压力"
+    },
+    {
+      "w": "undergo processing",
+      "p": "ˌʌndəˈɡəʊ ˈprəʊsesɪŋ",
+      "m": "进行处理"
+    },
+    {
+      "w": "underground car park",
+      "p": "ˈʌndəɡraʊnd kɑː pɑːk",
+      "m": "地下停车场"
+    },
+    {
+      "w": "underground railway",
+      "p": "ˈʌndəɡraʊnd ˈreɪlweɪ",
+      "m": "地铁"
+    },
+    {
+      "w": "unhealthy diet",
+      "p": "ʌnˈhelθi ˈdaɪət",
+      "m": "不健康饮食"
+    },
+    {
+      "w": "Union Bank",
+      "p": "ˈjuːnɪən bæŋk",
+      "m": "联合银行"
+    },
+    {
+      "w": "units of measurement",
+      "p": "ˈjuːnɪts əv ˈmeʒəmənt",
+      "m": "测量单位"
+    },
+    {
+      "w": "University Drive",
+      "p": "ˌjuːnɪˈvɜːsɪti draɪv",
+      "m": "大学路"
+    },
+    {
+      "w": "university facilities",
+      "p": "ˌjuːnɪˈvɜːsɪti fəˈsɪlɪtɪz",
+      "m": "大学设施"
+    },
+    {
+      "w": "university guide",
+      "p": "ˌjuːnɪˈvɜːsɪti ɡaɪd",
+      "m": "大学指南"
+    },
+    {
+      "w": "University of Wollongong",
+      "p": "ˌjuːnɪˈvɜːsɪti əv <wollongong>",
+      "m": "卧龙岗大学"
+    },
+    {
+      "w": "university resource",
+      "p": "ˌjuːnɪˈvɜːsɪti rɪˈzɔːs",
+      "m": "大学资源"
+    },
+    {
+      "w": "unsocial hours",
+      "p": "ʌnˈsəʊʃl̩ ˈaʊəz",
+      "m": "非正常生活的作息时间"
+    },
+    {
+      "w": "upward trend",
+      "p": "ˈʌpwəd trend",
+      "m": "上升趋势"
+    },
+    {
+      "w": "urban area",
+      "p": "ˈɜːbən ˈeəriə",
+      "m": "城市地区"
+    },
+    {
+      "w": "vacuum cleaner",
+      "p": "ˈvækjʊəm ˈkliːnə",
+      "m": "吸尘器"
+    },
+    {
+      "w": "vacuum the stairs",
+      "p": "ˈvækjʊəm ðə steəz",
+      "m": "用吸尘器来清洁楼梯"
+    },
+    {
+      "w": "vary according to the type,shape",
+      "p": "ˈveəri əˈkɔːdɪŋ tə ðə taɪp, ʃeɪp",
+      "m": "因为类别、形状而有差异"
+    },
+    {
+      "w": "vary one's diet",
+      "p": "ˈveəri wʌnz ˈdaɪət",
+      "m": "改变饮食"
+    },
+    {
+      "w": "vegetable burger",
+      "p": "ˈvedʒɪtəbl̩ ˈbɜːɡə",
+      "m": "蔬菜汉堡"
+    },
+    {
+      "w": "video project",
+      "p": "ˈvɪdɪəʊ prəˈdʒekt",
+      "m": "录像作业"
+    },
+    {
+      "w": "video recording",
+      "p": "ˈvɪdɪəʊ rɪˈkɔːdɪŋ",
+      "m": "录像"
+    },
+    {
+      "w": "video signal",
+      "p": "ˈvɪdɪəʊ ˈsɪɡnəl",
+      "m": "录像信号"
+    },
+    {
+      "w": "videotape editor",
+      "p": "ˈvɪdɪəʊteɪp ˈedɪtə",
+      "m": "录像编辑"
+    },
+    {
+      "w": "visual aids",
+      "p": "ˈvɪʒuəl eɪdz",
+      "m": "视觉辅助"
+    },
+    {
+      "w": "VIP class",
+      "p": "ˌvi:ˌaɪˈpiː klɑːs",
+      "m": "头等舱"
+    },
+    {
+      "w": "virtual learning",
+      "p": "ˈvɜːtʃʊəl ˈlɜːnɪŋ",
+      "m": "电脑学习"
+    },
+    {
+      "w": "VISA",
+      "p": "ˈviːzə",
+      "m": "维萨信用卡"
+    },
+    {
+      "w": "violent crimes",
+      "p": "ˈvaɪələnt kraɪmz",
+      "m": "暴力犯罪"
+    },
+    {
+      "w": "volcanic dust",
+      "p": "vɒlˈkænɪk dʌst",
+      "m": "火山灰"
+    },
+    {
+      "w": "warm bath",
+      "p": "wɔːm bɑːθ",
+      "m": "热水澡"
+    },
+    {
+      "w": "volume chart",
+      "p": "ˈvɒljuːm tʃɑːt",
+      "m": "体积图"
+    },
+    {
+      "w": "voting system",
+      "p": "ˈvəʊtɪŋ ˈsɪstəm",
+      "m": "选举系统"
+    },
+    {
+      "w": "waiting list",
+      "p": "ˈweɪtɪŋ lɪst",
+      "m": "后补清单"
+    },
+    {
+      "w": "walking boots",
+      "p": "ˈwɔːkɪŋ buːts",
+      "m": "登山靴"
+    },
+    {
+      "w": "walking club",
+      "p": "ˈwɔːkɪŋ klʌb",
+      "m": "徒步俱乐部"
+    },
+    {
+      "w": "weight training",
+      "p": "weɪt ˈtreɪnɪŋ",
+      "m": "力量训练"
+    },
+    {
+      "w": "washable shoes",
+      "p": "ˈwɒʃəbl̩ ʃuːz",
+      "m": "可洗的鞋子"
+    },
+    {
+      "w": "washing machine",
+      "p": "ˈwɒʃɪŋ məˈʃiːn",
+      "m": "洗衣机"
+    },
+    {
+      "w": "wedding photos",
+      "p": "ˈwedɪŋ ˈfəʊtəʊz",
+      "m": "婚礼照片"
+    },
+    {
+      "w": "waste handling",
+      "p": "weɪst ˈhændl̩ɪŋ",
+      "m": "垃圾处理"
+    },
+    {
+      "w": "waste disposal",
+      "p": "weɪst dɪˈspəʊzl̩",
+      "m": "废物处理，垃圾处理"
+    },
+    {
+      "w": "X-ray",
+      "p": "ˈeks reɪ",
+      "m": "X射线"
+    },
+    {
+      "w": "weaving blanket",
+      "p": "ˈwiːvɪŋ ˈblæŋkɪt",
+      "m": "编辑毯子"
+    },
+    {
+      "w": "water fee",
+      "p": "ˈwɔːtə fiː",
+      "m": "水费"
+    },
+    {
+      "w": "water heater",
+      "p": "ˈwɔːtə ˈhiːtə",
+      "m": "热水器"
+    },
+    {
+      "w": "water park",
+      "p": "ˈwɔːtə pɑːk",
+      "m": "水公园"
+    },
+    {
+      "w": "water resources",
+      "p": "ˈwɔːtə rɪˈzɔːsɪz",
+      "m": "水资源"
+    },
+    {
+      "w": "water skiing",
+      "p": "ˈwɔːtə ˈskiːɪŋ",
+      "m": "滑水"
+    },
+    {
+      "w": "weekly return",
+      "p": "ˈwiːkli rɪˈtɜːn",
+      "m": "一周往返"
+    },
+    {
+      "w": "welcome package",
+      "p": "ˈwelkəm ˈpækɪdʒ",
+      "m": "入学或旅行时收到的欢迎辞"
+    },
+    {
+      "w": "welcome party",
+      "p": "ˈwelkəm ˈpɑːti",
+      "m": "欢迎会"
+    },
+    {
+      "w": "welfare department",
+      "p": "ˈwelfeə dɪˈpɑːtmənt",
+      "m": "福利部门"
+    },
+    {
+      "w": "Western Europe",
+      "p": "ˈwestən ˈjʊərəp",
+      "m": "西欧"
+    },
+    {
+      "w": "wheelchair",
+      "p": "ˈwiːl̩tʃeə",
+      "m": "轮椅"
+    },
+    {
+      "w": "white meat",
+      "p": "waɪt miːt",
+      "m": "白肉"
+    },
+    {
+      "w": "wholesale",
+      "p": "ˈhəʊlseɪl",
+      "m": "批发"
+    },
+    {
+      "w": "wide reading",
+      "p": "waɪd ˈriːdɪŋ",
+      "m": "广泛阅读"
+    },
+    {
+      "w": "wide writing",
+      "p": "waɪd ˈraɪtɪŋ",
+      "m": "大量写作"
+    },
+    {
+      "w": "widen one's horizon",
+      "p": "ˈwaɪdn̩ wʌnz həˈraɪzn̩",
+      "m": "拓宽视野"
+    },
+    {
+      "w": "widen one's view",
+      "p": "ˈwaɪdn̩ wʌnz vjuː",
+      "m": "拓宽视野"
+    },
+    {
+      "w": "wind power",
+      "p": "wɪnd ˈpaʊə",
+      "m": "风能"
+    },
+    {
+      "w": "wind tunnels",
+      "p": "wɪnd ˈtʌnl̩z",
+      "m": "风洞"
+    },
+    {
+      "w": "window dressing",
+      "p": "ˈwɪndəʊ ˈdresɪŋ",
+      "m": "商店橱窗装饰"
+    },
+    {
+      "w": "wing design",
+      "p": "wɪŋ dɪˈzaɪn",
+      "m": "机翼设计"
+    },
+    {
+      "w": "withdraw cash",
+      "p": "wɪðˈdrɔː kæʃ",
+      "m": "取现金"
+    },
+    {
+      "w": "woman author",
+      "p": "ˈwʊmən ˈɔːθə",
+      "m": "女作家"
+    },
+    {
+      "w": "wood should be cut and seasoned",
+      "p": "wʊd ʃəd bi kʌt ənd ˈsiːzn̩d",
+      "m": "树木要砍下来风干"
+    },
+    {
+      "w": "work objective",
+      "p": "ˈwɜːk əbˈdʒektɪv",
+      "m": "工作目标"
+    },
+    {
+      "w": "work place",
+      "p": "ˈwɜːk ˈpleɪs",
+      "m": "工作地点"
+    },
+    {
+      "w": "work systematically",
+      "p": "ˈwɜːk ˌsɪstəˈmætɪkl̩i",
+      "m": "系统地工作"
+    },
+    {
+      "w": "World Expo",
+      "p": "wɜːld ˈekspəʊ",
+      "m": "世界博览会"
+    },
+    {
+      "w": "wretched boat",
+      "p": "ˈretʃɪd bəʊt",
+      "m": "废弃的船"
+    },
+    {
+      "w": "wild animals",
+      "p": "waɪld ˈænɪml̩z",
+      "m": "野生动物"
+    },
+    {
+      "w": "youth hostel",
+      "p": "juːθ ˈhɒstl̩",
+      "m": "青年旅店"
+    },
+    {
+      "w": "your own embassy",
+      "p": "jər əʊn ˈembəsi",
+      "m": "本国大使馆"
+    },
+    {
+      "w": "yellow fever",
+      "p": "ˈjeləʊ ˈfiːvə",
+      "m": "黄热病"
+    }
+  ],
+  "5.3-12": [
+    {
+      "w": "abbreviation",
+      "p": "əˌbriːviˈeɪʃn̩",
+      "m": "缩写"
+    },
+    {
+      "w": "access",
+      "p": "ˈækses",
+      "m": "接近"
+    },
+    {
+      "w": "accessible",
+      "p": "əkˈsesəbl̩",
+      "m": "易接近的"
+    },
+    {
+      "w": "accident",
+      "p": "ˈæksɪdənt",
+      "m": "事故"
+    },
+    {
+      "w": "affair",
+      "p": "əˈfeə",
+      "m": "事情"
+    },
+    {
+      "w": "announcement",
+      "p": "əˈnaʊnsmənt",
+      "m": "公告"
+    },
+    {
+      "w": "assume",
+      "p": "əˈsjuːm",
+      "m": "假设"
+    },
+    {
+      "w": "accommodation",
+      "p": "əˌkɒməˈdeɪʃn̩",
+      "m": "住宿"
+    },
+    {
+      "w": "recommendation",
+      "p": "ˌrekəmenˈdeɪʃn̩",
+      "m": "推荐"
+    },
+    {
+      "w": "annex",
+      "p": "ˈæneks",
+      "m": "配楼"
+    },
+    {
+      "w": "according",
+      "p": "əˈkɔːdɪŋ",
+      "m": "相符的"
+    },
+    {
+      "w": "breeding",
+      "p": "ˈbriːdɪŋ",
+      "m": "繁殖"
+    },
+    {
+      "w": "surrounding",
+      "p": "səˈraʊndɪŋ",
+      "m": "周围"
+    },
+    {
+      "w": "cooking",
+      "p": "ˈkʊkɪŋ",
+      "m": "做饭"
+    },
+    {
+      "w": "account",
+      "p": "əˈkaʊnt",
+      "m": "账户"
+    },
+    {
+      "w": "accountancy",
+      "p": "əˈkaʊntənsi",
+      "m": "会计学"
+    },
+    {
+      "w": "accounting",
+      "p": "əˈkaʊntɪŋ",
+      "m": "会计"
+    },
+    {
+      "w": "addition",
+      "p": "əˈdɪʃn̩",
+      "m": "附加"
+    },
+    {
+      "w": "additional",
+      "p": "əˈdɪʃn̩əl",
+      "m": "附加的"
+    },
+    {
+      "w": "address",
+      "p": "əˈdres",
+      "m": "地址"
+    },
+    {
+      "w": "dress",
+      "p": "dres",
+      "m": "连衣裙"
+    },
+    {
+      "w": "dressing",
+      "p": "ˈdresɪŋ",
+      "m": "穿衣，沙拉"
+    },
+    {
+      "w": "assessment",
+      "p": "əˈsesmənt",
+      "m": "评估"
+    },
+    {
+      "w": "admission",
+      "p": "ədˈmɪʃn̩",
+      "m": "入场费，承认"
+    },
+    {
+      "w": "commission",
+      "p": "kəˈmɪʃn̩",
+      "m": "佣金，委任"
+    },
+    {
+      "w": "depression",
+      "p": "dɪˈpreʃn̩",
+      "m": "沮丧，萧条"
+    },
+    {
+      "w": "affect",
+      "p": "əˈfekt",
+      "m": "影响，装作"
+    },
+    {
+      "w": "effect",
+      "p": "ɪˈfekt",
+      "m": "结果，作用"
+    },
+    {
+      "w": "effective",
+      "p": "ɪˈfektɪv",
+      "m": "有效的"
+    },
+    {
+      "w": "effectively",
+      "p": "ɪˈfektɪvli",
+      "m": "有效地"
+    },
+    {
+      "w": "appeal",
+      "p": "əˈpiːl",
+      "m": "呼吁，恳求，对。。。上诉"
+    },
+    {
+      "w": "annual",
+      "p": "ˈænjuəl",
+      "m": "一年的"
+    },
+    {
+      "w": "arrival",
+      "p": "əˈraɪvl̩",
+      "m": "到达"
+    },
+    {
+      "w": "applicant",
+      "p": "ˈæplɪkənt",
+      "m": "申请人"
+    },
+    {
+      "w": "application",
+      "p": "ˌæplɪˈkeɪʃn̩",
+      "m": "申请，应用"
+    },
+    {
+      "w": "applied",
+      "p": "əˈplaɪd",
+      "m": "应用的"
+    },
+    {
+      "w": "appliance",
+      "p": "əˈplaɪəns",
+      "m": "器具，装置"
+    },
+    {
+      "w": "approach",
+      "p": "əˈprəʊtʃ",
+      "m": "方法，接近，靠近，近乎"
+    },
+    {
+      "w": "appointment",
+      "p": "əˈpɔɪntmənt",
+      "m": "预约，任命"
+    },
+    {
+      "w": "approval",
+      "p": "əˈpruːvl̩",
+      "m": "同意"
+    },
+    {
+      "w": "approximate",
+      "p": "əˈprɒksɪmət",
+      "m": "近似的"
+    },
+    {
+      "w": "assistance",
+      "p": "əˈsɪstəns",
+      "m": "援助"
+    },
+    {
+      "w": "assistant",
+      "p": "əˈsɪstənt",
+      "m": "助手"
+    },
+    {
+      "w": "associate",
+      "p": "əˈsəʊsiət",
+      "m": "伙伴"
+    },
+    {
+      "w": "association",
+      "p": "əˌsəʊʃiˈeɪʃn̩",
+      "m": "协会"
+    },
+    {
+      "w": "attachment",
+      "p": "əˈtætʃmənt",
+      "m": "附件"
+    },
+    {
+      "w": "attack",
+      "p": "əˈtæk",
+      "m": "袭击"
+    },
+    {
+      "w": "attempt",
+      "p": "əˈtempt",
+      "m": "努力"
+    },
+    {
+      "w": "attitude",
+      "p": "ˈætɪtjuːd",
+      "m": "态度"
+    },
+    {
+      "w": "attend",
+      "p": "əˈtend",
+      "m": "出席，参加"
+    },
+    {
+      "w": "attendance",
+      "p": "əˈtendəns",
+      "m": "到场，出席"
+    },
+    {
+      "w": "attention",
+      "p": "əˈtenʃn̩",
+      "m": "注意"
+    },
+    {
+      "w": "attentive",
+      "p": "əˈtentɪv",
+      "m": "注意的"
+    },
+    {
+      "w": "business",
+      "p": "ˈbɪznəs",
+      "m": "商业，交易"
+    },
+    {
+      "w": "balloon",
+      "p": "bəˈluːn",
+      "m": "气球"
+    },
+    {
+      "w": "cartoon",
+      "p": "kɑːˈtuːn",
+      "m": "卡通片，动画片"
+    },
+    {
+      "w": "spoon",
+      "p": "spuːn",
+      "m": "汤匙"
+    },
+    {
+      "w": "billion",
+      "p": "ˈbɪlɪəŋ",
+      "m": "十亿"
+    },
+    {
+      "w": "ballroom",
+      "p": "ˈbɔːlruːm",
+      "m": "舞会"
+    },
+    {
+      "w": "bathroom",
+      "p": "ˈbɑːθruːm",
+      "m": "卫生间"
+    },
+    {
+      "w": "playroom",
+      "p": "ˈpleɪruːm",
+      "m": "娱乐室"
+    },
+    {
+      "w": "roommate",
+      "p": "ˈruːˌmet",
+      "m": "室友"
+    },
+    {
+      "w": "barren",
+      "p": "ˈbærən",
+      "m": "不生育的看，贫瘠的"
+    },
+    {
+      "w": "barrier",
+      "p": "ˈbæriə",
+      "m": "障碍物"
+    },
+    {
+      "w": "better",
+      "p": "ˈbetə",
+      "m": "更好的"
+    },
+    {
+      "w": "buffet",
+      "p": "ˈbʊfeɪ",
+      "m": "自助餐"
+    },
+    {
+      "w": "beginner",
+      "p": "bɪˈɡɪnə",
+      "m": "初始者"
+    },
+    {
+      "w": "beginning",
+      "p": "bɪˈɡɪnɪŋ",
+      "m": "开始，初级"
+    },
+    {
+      "w": "planner",
+      "p": "ˈplænə",
+      "m": "计划者"
+    },
+    {
+      "w": "planning",
+      "p": "ˈplænɪŋ",
+      "m": "制订计划"
+    },
+    {
+      "w": "blood",
+      "p": "blʌd",
+      "m": "血"
+    },
+    {
+      "w": "bloom",
+      "p": "bluːm",
+      "m": "花，开花"
+    },
+    {
+      "w": "boot",
+      "p": "buːt",
+      "m": "靴子"
+    },
+    {
+      "w": "book",
+      "p": "bʊk",
+      "m": "书"
+    },
+    {
+      "w": "booking",
+      "p": "ˈbʊkɪŋ",
+      "m": "预订"
+    },
+    {
+      "w": "booklet",
+      "p": "ˈbʊklɪt",
+      "m": "小册子"
+    },
+    {
+      "w": "cannibal",
+      "p": "ˈkænɪbəl",
+      "m": "食肉者"
+    },
+    {
+      "w": "connect",
+      "p": "kəˈnekt",
+      "m": "连接"
+    },
+    {
+      "w": "cassette",
+      "p": "kəˈset",
+      "m": "录音带"
+    },
+    {
+      "w": "cattle",
+      "p": "ˈkætl̩",
+      "m": "牲畜"
+    },
+    {
+      "w": "classical",
+      "p": "ˈkl̩æsɪkl",
+      "m": "古典的"
+    },
+    {
+      "w": "classification",
+      "p": "ˌklæsɪfɪˈkeɪʃn̩",
+      "m": "分类，类别"
+    },
+    {
+      "w": "classmate",
+      "p": "ˈklɑːsmeɪt",
+      "m": "同班同学"
+    },
+    {
+      "w": "comment",
+      "p": "ˈkɒment",
+      "m": "注释，评论"
+    },
+    {
+      "w": "commercial",
+      "p": "kəˈmɜːʃl̩",
+      "m": "电视广告"
+    },
+    {
+      "w": "communication",
+      "p": "kəˌmjuːnɪˈkeɪʃn̩",
+      "m": "交流"
+    },
+    {
+      "w": "community",
+      "p": "kəˈmjuːnɪti",
+      "m": "社区"
+    },
+    {
+      "w": "common",
+      "p": "ˈkɒmən",
+      "m": "普通的"
+    },
+    {
+      "w": "cotton",
+      "p": "ˈkɒtn̩",
+      "m": "棉花"
+    },
+    {
+      "w": "coffee",
+      "p": "ˈkɒfi",
+      "m": "咖啡"
+    },
+    {
+      "w": "cottage",
+      "p": "ˈkɒtɪdʒ",
+      "m": "小屋"
+    },
+    {
+      "w": "cramming",
+      "p": "ˈkræmɪŋ",
+      "m": "死记硬背"
+    },
+    {
+      "w": "running",
+      "p": "ˈrʌnɪŋ",
+      "m": "奔跑，运转，奔跑的"
+    },
+    {
+      "w": "wedding",
+      "p": "ˈwedɪŋ",
+      "m": "婚礼"
+    },
+    {
+      "w": "banned",
+      "p": "bænd",
+      "m": "禁止"
+    },
+    {
+      "w": "current",
+      "p": "ˈkʌrənt",
+      "m": "流动，趋势，当前的"
+    },
+    {
+      "w": "currency",
+      "p": "ˈkʌrənsi",
+      "m": "货币，流通"
+    },
+    {
+      "w": "cooperate",
+      "p": "kəʊˈɒpəreɪt",
+      "m": "合作，协作"
+    },
+    {
+      "w": "crossroads",
+      "p": "ˈkrɒsrəʊdz",
+      "m": "交叉路，转折点"
+    },
+    {
+      "w": "dessert",
+      "p": "dɪˈzɜːt",
+      "m": "甜点心"
+    },
+    {
+      "w": "dissertation",
+      "p": "ˌdɪsəˈteɪʃn̩",
+      "m": "论文"
+    },
+    {
+      "w": "different",
+      "p": "ˈdɪfrənt",
+      "m": "不同的"
+    },
+    {
+      "w": "difference",
+      "p": "ˈdɪfrəns",
+      "m": "差别"
+    },
+    {
+      "w": "dinner",
+      "p": "ˈdɪnə",
+      "m": "正餐"
+    },
+    {
+      "w": "dizzy",
+      "p": "ˈdɪzi",
+      "m": "头晕目眩的"
+    },
+    {
+      "w": "little",
+      "p": "ˈlɪtl̩",
+      "m": "小的"
+    },
+    {
+      "w": "pizza",
+      "p": "ˈpiːtsə",
+      "m": "比萨饼"
+    },
+    {
+      "w": "discuss",
+      "p": "dɪˈskʌs",
+      "m": "讨论"
+    },
+    {
+      "w": "discussion",
+      "p": "dɪˈskʌʃn̩",
+      "m": "讨论"
+    },
+    {
+      "w": "speech",
+      "p": "spiːtʃ",
+      "m": "演讲，演说"
+    },
+    {
+      "w": "suggestion",
+      "p": "səˈdʒestʃən",
+      "m": "建议"
+    },
+    {
+      "w": "door",
+      "p": "dɔː",
+      "m": "门"
+    },
+    {
+      "w": "dollar",
+      "p": "ˈdɒlə",
+      "m": "美元"
+    },
+    {
+      "w": "floor",
+      "p": "flɔː",
+      "m": "地板"
+    },
+    {
+      "w": "poor",
+      "p": "pʊə",
+      "m": "贫穷的"
+    },
+    {
+      "w": "efficient",
+      "p": "ɪˈfɪʃnt",
+      "m": "效率高的"
+    },
+    {
+      "w": "essential",
+      "p": "ɪˈsenʃl̩",
+      "m": "必要的"
+    },
+    {
+      "w": "exaggerate",
+      "p": "ɪɡˈzædʒəreɪt",
+      "m": "夸张"
+    },
+    {
+      "w": "essay",
+      "p": "eˈseɪ",
+      "m": "散文，随笔"
+    },
+    {
+      "w": "embassy",
+      "p": "ˈembəsi",
+      "m": "大使馆"
+    },
+    {
+      "w": "issue",
+      "p": "ˈɪʃuː",
+      "m": "问题"
+    },
+    {
+      "w": "curriculum",
+      "p": "kəˈrɪkjʊləm",
+      "m": "课程，课程表"
+    },
+    {
+      "w": "express",
+      "p": "ɪkˈspres",
+      "m": "快车，快递"
+    },
+    {
+      "w": "congress",
+      "p": "ˈkɒŋɡres",
+      "m": "会议，国会"
+    },
+    {
+      "w": "pressed",
+      "p": "prest",
+      "m": "紧的，困难的"
+    },
+    {
+      "w": "pressure",
+      "p": "ˈpreʃə",
+      "m": "压，压力"
+    },
+    {
+      "w": "fee",
+      "p": "fiː",
+      "m": "费"
+    },
+    {
+      "w": "feedback",
+      "p": "ˈfiːdbæk",
+      "m": "反馈，返回"
+    },
+    {
+      "w": "ferry",
+      "p": "ˈferi",
+      "m": "摆渡，渡轮"
+    },
+    {
+      "w": "fossil",
+      "p": "ˈfɒsl̩",
+      "m": "化石"
+    },
+    {
+      "w": "food",
+      "p": "fuːd",
+      "m": "食物"
+    },
+    {
+      "w": "foot",
+      "p": "fʊt",
+      "m": "脚"
+    },
+    {
+      "w": "football",
+      "p": "ˈfʊtbɔːl",
+      "m": "足球"
+    },
+    {
+      "w": "footprint",
+      "p": "ˈfʊtprɪnt",
+      "m": "脚印"
+    },
+    {
+      "w": "goods",
+      "p": "ɡʊdz",
+      "m": "商品"
+    },
+    {
+      "w": "gallon",
+      "p": "ˈɡælən",
+      "m": "加仑"
+    },
+    {
+      "w": "grammar",
+      "p": "ˈɡræmə",
+      "m": "语法"
+    },
+    {
+      "w": "handbook",
+      "p": "ˈhændbʊk",
+      "m": "手册"
+    },
+    {
+      "w": "textbook",
+      "p": "ˈteksbʊk",
+      "m": "教科书"
+    },
+    {
+      "w": "notebook",
+      "p": "ˈnəʊtbʊk",
+      "m": "笔记本"
+    },
+    {
+      "w": "newsletters",
+      "p": "ˈnjuːzletəz",
+      "m": "时事通讯"
+    },
+    {
+      "w": "hippo",
+      "p": "ˈhɪpəʊ",
+      "m": "河马"
+    },
+    {
+      "w": "hoover",
+      "p": "ˈhuːvə",
+      "m": "真空吸尘器"
+    },
+    {
+      "w": "horror",
+      "p": "ˈhɒrə",
+      "m": "恐怖，震惊"
+    },
+    {
+      "w": "hall",
+      "p": "hɔːl",
+      "m": "大厅，门厅"
+    },
+    {
+      "w": "immune",
+      "p": "ɪˈmjuːn",
+      "m": "免疫的"
+    },
+    {
+      "w": "irrigation",
+      "p": "ˌɪrɪˈɡeɪʃn̩",
+      "m": "灌溉"
+    },
+    {
+      "w": "irritation",
+      "p": "ˌɪrɪˈteɪʃn̩",
+      "m": "激怒"
+    },
+    {
+      "w": "useless",
+      "p": "ˈjuːsləs",
+      "m": "无用的"
+    },
+    {
+      "w": "impossible",
+      "p": "ɪmˈpɒsəbl̩",
+      "m": "不可能的"
+    },
+    {
+      "w": "incorrect",
+      "p": "ˌɪnkəˈrekt",
+      "m": "不正确的"
+    },
+    {
+      "w": "innovation",
+      "p": "ˌɪnəˈveɪʃn̩",
+      "m": "革新，改革"
+    },
+    {
+      "w": "interviewee",
+      "p": "ˌɪntəvjuːˈiː",
+      "m": "被采访人"
+    },
+    {
+      "w": "lessen",
+      "p": "ˈlesn̩",
+      "m": "变小，使变小"
+    },
+    {
+      "w": "degree",
+      "p": "dɪˈɡriː",
+      "m": "度"
+    },
+    {
+      "w": "likelihood",
+      "p": "ˈlaɪklɪhʊd",
+      "m": "可能"
+    },
+    {
+      "w": "firewood",
+      "p": "ˈfaɪəwʊd",
+      "m": "柴火"
+    },
+    {
+      "w": "matter",
+      "p": "ˈmætə",
+      "m": "问题，事件"
+    },
+    {
+      "w": "mammal",
+      "p": "ˈmæml̩",
+      "m": "哺乳动物"
+    },
+    {
+      "w": "mass",
+      "p": "mæs",
+      "m": "众多，大众"
+    },
+    {
+      "w": "massage",
+      "p": "ˈmæsɑːʒ",
+      "m": "按摩"
+    },
+    {
+      "w": "midday",
+      "p": "ˌmɪdˈdeɪ",
+      "m": "正午"
+    },
+    {
+      "w": "million",
+      "p": "ˈmɪlɪən",
+      "m": "百万"
+    },
+    {
+      "w": "narrator",
+      "p": "nəˈreɪtə",
+      "m": "解说员"
+    },
+    {
+      "w": "lookout",
+      "p": "ˈlʊkaʊt",
+      "m": "守望，监视"
+    },
+    {
+      "w": "occasion",
+      "p": "əˈkeɪʒn̩",
+      "m": "场合，时机"
+    },
+    {
+      "w": "occupant",
+      "p": "ˈɒkjʊpənt",
+      "m": "占有人，居住者"
+    },
+    {
+      "w": "occupation",
+      "p": "ˌɒkjʊˈpeɪʃn̩",
+      "m": "工作，职业"
+    },
+    {
+      "w": "occupational",
+      "p": "ˌɒkjʊˈpeɪʃnəl",
+      "m": "职业的"
+    },
+    {
+      "w": "offer",
+      "p": "ˈɒfə",
+      "m": "给予奉献，提议，出现"
+    },
+    {
+      "w": "office",
+      "p": "ˈɒfɪs",
+      "m": "办公室"
+    },
+    {
+      "w": "officer",
+      "p": "ˈɒfɪsə",
+      "m": "军官，官员"
+    },
+    {
+      "w": "passage",
+      "p": "ˈpæsɪdʒ",
+      "m": "文章，一节，一段"
+    },
+    {
+      "w": "passport",
+      "p": "ˈpɑːspɔːt",
+      "m": "护照，通行证"
+    },
+    {
+      "w": "password",
+      "p": "ˈpɑːswɜːd",
+      "m": "口令"
+    },
+    {
+      "w": "pattern",
+      "p": "ˈpætn̩",
+      "m": "花样，图案"
+    },
+    {
+      "w": "paddle",
+      "p": "ˈpædl̩",
+      "m": "划桨"
+    },
+    {
+      "w": "penny",
+      "p": "ˈpeni",
+      "m": "便士"
+    },
+    {
+      "w": "personnel",
+      "p": "ˌpɜːsəˈnel",
+      "m": "人事，职员"
+    },
+    {
+      "w": "pottery",
+      "p": "ˈpɒtəri",
+      "m": "陶器"
+    },
+    {
+      "w": "process",
+      "p": "ˈprəʊses",
+      "m": "过程"
+    },
+    {
+      "w": "processing",
+      "p": "ˈprəʊsesɪŋ",
+      "m": "加工，处理"
+    },
+    {
+      "w": "profession",
+      "p": "prəˈfeʃn̩",
+      "m": "职业"
+    },
+    {
+      "w": "professor",
+      "p": "prəˈfesə",
+      "m": "教授"
+    },
+    {
+      "w": "questionnaire",
+      "p": "ˌkwestʃəˈneə",
+      "m": "问卷"
+    },
+    {
+      "w": "possibility",
+      "p": "ˌpɒsəˈbɪlɪti",
+      "m": "可能性"
+    },
+    {
+      "w": "opportunities",
+      "p": "ˌɒpəˈtjuːnɪtɪz",
+      "m": "机会，机遇"
+    },
+    {
+      "w": "robber",
+      "p": "ˈrɒbə",
+      "m": "抢劫者"
+    },
+    {
+      "w": "otter",
+      "p": "ˈɒtə",
+      "m": "水獭"
+    },
+    {
+      "w": "rubbish",
+      "p": "ˈrʌbɪʃ",
+      "m": "垃圾"
+    },
+    {
+      "w": "Russia",
+      "p": "ˈrʌʃə",
+      "m": "俄罗斯"
+    },
+    {
+      "w": "school",
+      "p": "skuːl",
+      "m": "学校"
+    },
+    {
+      "w": "kangaroo",
+      "p": "ˌkæŋɡəˈruː",
+      "m": "袋鼠"
+    },
+    {
+      "w": "Scottish",
+      "p": "ˈskɒtɪʃ",
+      "m": "苏格兰人，苏格兰语"
+    },
+    {
+      "w": "screen",
+      "p": "skriːn",
+      "m": "屏幕"
+    },
+    {
+      "w": "seafood",
+      "p": "ˈsiːfuːd",
+      "m": "海鲜"
+    },
+    {
+      "w": "settlement",
+      "p": "ˈsetlmənt",
+      "m": "解决，结账"
+    },
+    {
+      "w": "shuttle",
+      "p": "ˈʃʌtl̩",
+      "m": "梭子"
+    },
+    {
+      "w": "shopping",
+      "p": "ˈʃɒpɪŋ",
+      "m": "购物"
+    },
+    {
+      "w": "swimming",
+      "p": "ˈswɪmɪŋ",
+      "m": "游泳"
+    },
+    {
+      "w": "skiing",
+      "p": "ˈskiːɪŋ",
+      "m": "滑雪"
+    },
+    {
+      "w": "setting",
+      "p": "ˈsetɪŋ",
+      "m": "安装，设置"
+    },
+    {
+      "w": "steel",
+      "p": "stiːl",
+      "m": "钢"
+    },
+    {
+      "w": "steering",
+      "p": "ˈstɪərɪŋ",
+      "m": "掌舵，操纵"
+    },
+    {
+      "w": "stress",
+      "p": "stres",
+      "m": "紧张，压力"
+    },
+    {
+      "w": "stressful",
+      "p": "ˈstresfl̩",
+      "m": "紧张的"
+    },
+    {
+      "w": "stiff",
+      "p": "stɪf",
+      "m": "硬的"
+    },
+    {
+      "w": "staff",
+      "p": "stɑːf",
+      "m": "职员"
+    },
+    {
+      "w": "stuff",
+      "p": "stʌf",
+      "m": "材料，原料"
+    },
+    {
+      "w": "cliff",
+      "p": "klɪf",
+      "m": "悬崖，峭壁"
+    },
+    {
+      "w": "success",
+      "p": "səkˈses",
+      "m": "成功"
+    },
+    {
+      "w": "successful",
+      "p": "səkˈsesfəl",
+      "m": "成功的"
+    },
+    {
+      "w": "session",
+      "p": "ˈseʃn̩",
+      "m": "开会，会议"
+    },
+    {
+      "w": "concession",
+      "p": "kənˈseʃn̩",
+      "m": "让步"
+    },
+    {
+      "w": "summary",
+      "p": "ˈsʌməri",
+      "m": "概括的"
+    },
+    {
+      "w": "summer",
+      "p": "ˈsʌmə",
+      "m": "夏天"
+    },
+    {
+      "w": "summit",
+      "p": "ˈsʌmɪt",
+      "m": "尖峰，顶峰"
+    },
+    {
+      "w": "supplementary",
+      "p": "ˌsʌplɪˈmentri",
+      "m": "增补的"
+    },
+    {
+      "w": "supply",
+      "p": "səˈplaɪ",
+      "m": "供给，供应"
+    },
+    {
+      "w": "support",
+      "p": "səˈpɔːt",
+      "m": "支撑，支柱"
+    },
+    {
+      "w": "supportive",
+      "p": "səˈpɔːtɪv",
+      "m": "赞助的"
+    },
+    {
+      "w": "tennis",
+      "p": "ˈtenɪs",
+      "m": "网球"
+    },
+    {
+      "w": "tunnel",
+      "p": "ˈtʌnl̩",
+      "m": "隧道，地道"
+    },
+    {
+      "w": "toothache",
+      "p": "ˈtuːθeɪk",
+      "m": "牙痛"
+    },
+    {
+      "w": "traffic",
+      "p": "ˈtræfɪk",
+      "m": "交通"
+    },
+    {
+      "w": "terraced",
+      "p": "ˈterəst",
+      "m": "有露台的"
+    },
+    {
+      "w": "terrestrial",
+      "p": "tɪˈrestrɪəl",
+      "m": "疆土的"
+    },
+    {
+      "w": "vaccine",
+      "p": "ˈvæksiːn",
+      "m": "疫苗"
+    },
+    {
+      "w": "vacuum",
+      "p": "ˈvækjʊəm",
+      "m": "真空"
+    },
+    {
+      "w": "waitress",
+      "p": "ˈweɪtrɪs",
+      "m": "女服务员"
+    },
+    {
+      "w": "willow",
+      "p": "ˈwɪləʊ",
+      "m": "柳树"
+    },
+    {
+      "w": "weed",
+      "p": "wiːd",
+      "m": "野草"
+    },
+    {
+      "w": "wood",
+      "p": "wʊd",
+      "m": "木材"
+    },
+    {
+      "w": "woods",
+      "p": "wʊdz",
+      "m": "森林"
+    },
+    {
+      "w": "zoo",
+      "p": "zuː",
+      "m": "动物园"
+    }
+  ],
+  "11.1": [
+    {
+      "w": "caravan",
+      "p": "ˈkærəvæn",
+      "m": "房车"
+    },
+    {
+      "w": "navigation",
+      "p": "ˌnævɪˈɡeɪʃn̩",
+      "m": "导航"
+    },
+    {
+      "w": "demonstration",
+      "p": "ˌdemənˈstreɪʃn̩",
+      "m": "演示"
+    },
+    {
+      "w": "candles",
+      "p": "ˈkændl̩z",
+      "m": "蜡烛"
+    },
+    {
+      "w": "canteen",
+      "p": "kænˈtiːn",
+      "m": "食堂"
+    },
+    {
+      "w": "intermediate",
+      "p": "ˌɪntəˈmiːdɪət",
+      "m": "中级的"
+    },
+    {
+      "w": "vegetarian",
+      "p": "ˌvedʒɪˈteərɪən",
+      "m": "素食主义者"
+    },
+    {
+      "w": "campsite",
+      "p": "ˈkæmpsaɪt",
+      "m": "野营点"
+    },
+    {
+      "w": "helicopter",
+      "p": "ˈhelɪkɒptə",
+      "m": "直升机"
+    },
+    {
+      "w": "donations",
+      "p": "dəʊˈneɪʃn̩z",
+      "m": "捐赠"
+    },
+    {
+      "w": "moonlight",
+      "p": "ˈmuːnlaɪt",
+      "m": "月光"
+    },
+    {
+      "w": "mid-range",
+      "p": "ˈmɪˌdrendʒ",
+      "m": "中等距离"
+    },
+    {
+      "w": "warehouse",
+      "p": "ˈweəhaʊs",
+      "m": "仓库"
+    },
+    {
+      "w": "double-grill",
+      "p": "<double-grill>",
+      "m": "双层烤架"
+    },
+    {
+      "w": "researcher",
+      "p": "rɪˈsɜːtʃə",
+      "m": "研究员"
+    },
+    {
+      "w": "website",
+      "p": "ˈwebsaɪt",
+      "m": "网站"
+    },
+    {
+      "w": "charge",
+      "p": "tʃɑːdʒ",
+      "m": "充电，冲锋，费用"
+    },
+    {
+      "w": "access",
+      "p": "ˈækses",
+      "m": "使用"
+    },
+    {
+      "w": "bills",
+      "p": "bɪlz",
+      "m": "账单"
+    },
+    {
+      "w": "waitress",
+      "p": "ˈweɪtrɪs",
+      "m": "女服务生"
+    },
+    {
+      "w": "excursion",
+      "p": "ɪkˈskɜːʃn̩",
+      "m": "远足"
+    },
+    {
+      "w": "duration",
+      "p": "djʊˈreɪʃn̩",
+      "m": "持续"
+    },
+    {
+      "w": "elevator",
+      "p": "ˈelɪveɪtə",
+      "m": "电梯"
+    },
+    {
+      "w": "postage",
+      "p": "ˈpəʊstɪdʒ",
+      "m": "邮费"
+    },
+    {
+      "w": "signature",
+      "p": "ˈsɪɡnətʃə",
+      "m": "签字"
+    },
+    {
+      "w": "liberty",
+      "p": "ˈlɪbəti",
+      "m": "自由"
+    },
+    {
+      "w": "adventure",
+      "p": "ədˈventʃə",
+      "m": "冒险"
+    },
+    {
+      "w": "automatic",
+      "p": "ˌɔːtəˈmætɪk",
+      "m": "自动的"
+    },
+    {
+      "w": "painkillers",
+      "p": "ˈpeɪnkɪləz",
+      "m": "止痛药"
+    },
+    {
+      "w": "sailing",
+      "p": "ˈseɪlɪŋ",
+      "m": "远航"
+    },
+    {
+      "w": "keyboard",
+      "p": "ˈkiːbɔːd",
+      "m": "键盘"
+    },
+    {
+      "w": "transit",
+      "p": "ˈtrænsɪt",
+      "m": "运输"
+    },
+    {
+      "w": "enjoyable",
+      "p": "ɪnˈdʒɔɪəbl̩",
+      "m": "令人愉快的，好玩的"
+    },
+    {
+      "w": "snowboarding",
+      "p": "<snowboarding>",
+      "m": "滑雪"
+    },
+    {
+      "w": "landscape",
+      "p": "ˈlændskeɪp",
+      "m": "风景"
+    },
+    {
+      "w": "helmet",
+      "p": "ˈhelmɪt",
+      "m": "头盔"
+    },
+    {
+      "w": "mask",
+      "p": "mɑːsk",
+      "m": "面具"
+    },
+    {
+      "w": "moderate",
+      "p": "ˈmɒdəreɪt",
+      "m": "温和的，中度的"
+    },
+    {
+      "w": "ladder",
+      "p": "ˈlædə",
+      "m": "梯子"
+    },
+    {
+      "w": "concentration",
+      "p": "ˌkɒnsənˈtreɪʃn̩",
+      "m": "注意力"
+    },
+    {
+      "w": "categories",
+      "p": "ˈkætɪɡərɪz",
+      "m": "分类，类别"
+    },
+    {
+      "w": "variable",
+      "p": "ˈveərɪəbl̩",
+      "m": "变化的"
+    },
+    {
+      "w": "sauna",
+      "p": "ˈsaʊnə",
+      "m": "桑拿"
+    },
+    {
+      "w": "child-minding",
+      "p": "<child-minding>",
+      "m": "育儿"
+    },
+    {
+      "w": "racket",
+      "p": "ˈrækɪt",
+      "m": "球拍"
+    },
+    {
+      "w": "coach",
+      "p": "kəʊtʃ",
+      "m": "车厢"
+    },
+    {
+      "w": "handles",
+      "p": "ˈhændl̩z",
+      "m": "把手"
+    },
+    {
+      "w": "nylon",
+      "p": "ˈnaɪlɒn",
+      "m": "尼龙"
+    },
+    {
+      "w": "package",
+      "p": "ˈpækɪdʒ",
+      "m": "(话费，旅游等)套餐"
+    },
+    {
+      "w": "receipt",
+      "p": "rɪˈsiːt",
+      "m": "收据"
+    },
+    {
+      "w": "waterfall",
+      "p": "ˈwɔːtəfɔːl",
+      "m": "瀑布"
+    },
+    {
+      "w": "partner",
+      "p": "ˈpɑːtnə",
+      "m": "伙伴"
+    },
+    {
+      "w": "voucher",
+      "p": "ˈvaʊtʃə",
+      "m": "代金券"
+    },
+    {
+      "w": "gym",
+      "p": "dʒɪm",
+      "m": "健身房"
+    },
+    {
+      "w": "laptop",
+      "p": "ˈlæptɒp",
+      "m": "笔记本电脑"
+    },
+    {
+      "w": "yoga",
+      "p": "ˈjəʊɡə",
+      "m": "瑜伽"
+    },
+    {
+      "w": "knife",
+      "p": "naɪf",
+      "m": "刀"
+    },
+    {
+      "w": "neck",
+      "p": "nek",
+      "m": "脖子"
+    },
+    {
+      "w": "mat",
+      "p": "mæt",
+      "m": "垫子"
+    },
+    {
+      "w": "container",
+      "p": "kənˈteɪnə",
+      "m": "容器"
+    },
+    {
+      "w": "buffet",
+      "p": "ˈbʊfeɪ",
+      "m": "自助餐"
+    },
+    {
+      "w": "enlargement",
+      "p": "ɪnˈlɑːdʒmənt",
+      "m": "扩大"
+    },
+    {
+      "w": "studio",
+      "p": "ˈstjuːdɪəʊ",
+      "m": "工作室"
+    },
+    {
+      "w": "critic",
+      "p": "ˈkrɪtɪk",
+      "m": "批评家"
+    },
+    {
+      "w": "zoom",
+      "p": "zuːm",
+      "m": "变焦"
+    },
+    {
+      "w": "lens",
+      "p": "lenz",
+      "m": "镜头"
+    },
+    {
+      "w": "infrastructure",
+      "p": "ˈɪnfrəstrʌktʃə",
+      "m": "基础设施"
+    },
+    {
+      "w": "electricity",
+      "p": "ɪˌlekˈtrɪsɪti",
+      "m": "电"
+    },
+    {
+      "w": "resort",
+      "p": "rɪˈzɔːt",
+      "m": "旅游胜地"
+    },
+    {
+      "w": "infection",
+      "p": "ɪnˈfekʃn̩",
+      "m": "传染，感染"
+    },
+    {
+      "w": "fountain",
+      "p": "ˈfaʊntɪn",
+      "m": "喷泉"
+    },
+    {
+      "w": "vest",
+      "p": "vest",
+      "m": "马甲"
+    },
+    {
+      "w": "qualification",
+      "p": "ˌkwɒlɪfɪˈkeɪʃn̩",
+      "m": "资格"
+    },
+    {
+      "w": "poverty",
+      "p": "ˈpɒvəti",
+      "m": "贫穷"
+    },
+    {
+      "w": "expectation",
+      "p": "ˌekspekˈteɪʃn̩",
+      "m": "期望"
+    },
+    {
+      "w": "glue",
+      "p": "ɡluː",
+      "m": "胶水"
+    },
+    {
+      "w": "font",
+      "p": "fɒnt",
+      "m": "字体"
+    },
+    {
+      "w": "reliable",
+      "p": "rɪˈlaɪəbl̩",
+      "m": "可靠的"
+    },
+    {
+      "w": "violin",
+      "p": "ˌvaɪəˈlɪn",
+      "m": "小提琴"
+    },
+    {
+      "w": "manufacturing",
+      "p": "ˌmænjʊˈfæktʃərɪŋ",
+      "m": "制造"
+    },
+    {
+      "w": "outfit",
+      "p": "ˈaʊtfɪt",
+      "m": "服装"
+    },
+    {
+      "w": "shade",
+      "p": "ʃeɪd",
+      "m": "阴影，树荫"
+    },
+    {
+      "w": "myth",
+      "p": "mɪθ",
+      "m": "神话"
+    },
+    {
+      "w": "harvested",
+      "p": "ˈhɑːvɪstɪd",
+      "m": "收获的"
+    },
+    {
+      "w": "opened",
+      "p": "ˈəʊpənd",
+      "m": "打开的"
+    },
+    {
+      "w": "cleaned",
+      "p": "kliːnd",
+      "m": "干净的，已清洁的"
+    },
+    {
+      "w": "expanded",
+      "p": "ɪkˈspændɪd",
+      "m": "扩大的"
+    },
+    {
+      "w": "cooled",
+      "p": "kuːld",
+      "m": "冷却的，冷却"
+    },
+    {
+      "w": "sealed",
+      "p": "siːld",
+      "m": "密封的，密封"
+    },
+    {
+      "w": "segment",
+      "p": "seɡˈment",
+      "m": "部分"
+    },
+    {
+      "w": "disability",
+      "p": "ˌdɪsəˈbɪlɪti",
+      "m": "残疾"
+    },
+    {
+      "w": "spine",
+      "p": "spaɪn",
+      "m": "脊柱"
+    },
+    {
+      "w": "pest",
+      "p": "pest",
+      "m": "害虫"
+    },
+    {
+      "w": "laundry",
+      "p": "ˈlɔːndri",
+      "m": "洗衣"
+    },
+    {
+      "w": "survey",
+      "p": "səˈveɪ",
+      "m": "调查"
+    },
+    {
+      "w": "rape",
+      "p": "reɪp",
+      "m": "强奸"
+    },
+    {
+      "w": "pegs",
+      "p": "peɡz",
+      "m": "钉桩，钉子"
+    },
+    {
+      "w": "scaffold",
+      "p": "ˈskæfəʊld",
+      "m": "脚手架"
+    },
+    {
+      "w": "hazel",
+      "p": "ˈheɪzl̩",
+      "m": "榛子"
+    },
+    {
+      "w": "portrait",
+      "p": "ˈpɔːtrɪt",
+      "m": "肖像"
+    },
+    {
+      "w": "symbolism",
+      "p": "ˈsɪmbəlɪzəm",
+      "m": "象征主义，象征意义"
+    },
+    {
+      "w": "mud",
+      "p": "mʌd",
+      "m": "泥土"
+    },
+    {
+      "w": "certificate",
+      "p": "səˈtɪfɪkeɪt",
+      "m": "证书"
+    },
+    {
+      "w": "liquids",
+      "p": "ˈlɪkwɪdz",
+      "m": "液体"
+    },
+    {
+      "w": "plastic",
+      "p": "ˈplæstɪk",
+      "m": "塑料"
+    },
+    {
+      "w": "storage",
+      "p": "ˈstɔːrɪdʒ",
+      "m": "存储"
+    },
+    {
+      "w": "Sweden",
+      "p": "ˈswiːdn̩",
+      "m": "瑞典"
+    },
+    {
+      "w": "grocery",
+      "p": "ˈɡrəʊsəri",
+      "m": "杂货店"
+    },
+    {
+      "w": "socialise",
+      "p": "<socialise>",
+      "m": "社交"
+    },
+    {
+      "w": "lemon",
+      "p": "ˈlemən",
+      "m": "柠檬"
+    },
+    {
+      "w": "congratulations",
+      "p": "kənˌɡrætʃʊˈleɪʃn̩z",
+      "m": "祝贺"
+    },
+    {
+      "w": "pump",
+      "p": "pʌmp",
+      "m": "泵"
+    },
+    {
+      "w": "mirror",
+      "p": "ˈmɪrə",
+      "m": "镜子"
+    },
+    {
+      "w": "map",
+      "p": "mæp",
+      "m": "地图"
+    },
+    {
+      "w": "birdwatching",
+      "p": "ˈbɜːdwɒtʃəɪŋ",
+      "m": "观鸟"
+    },
+    {
+      "w": "identification",
+      "p": "aɪˌdentɪfɪˈkeɪʃn̩",
+      "m": "识别"
+    },
+    {
+      "w": "judo",
+      "p": "ˈdʒuːdəʊ",
+      "m": "柔道"
+    },
+    {
+      "w": "orientation",
+      "p": "ˌɔːrɪenˈteɪʃn̩",
+      "m": "新生入学会"
+    },
+    {
+      "w": "instructor",
+      "p": "ɪnˈstrʌktə",
+      "m": "教练"
+    },
+    {
+      "w": "waterproof",
+      "p": "ˈwɔːtəpruːf",
+      "m": "防水的"
+    },
+    {
+      "w": "dirt",
+      "p": "dɜːt",
+      "m": "泥土，灰尘"
+    },
+    {
+      "w": "cracked",
+      "p": "krækt",
+      "m": "有裂缝的"
+    },
+    {
+      "w": "spa",
+      "p": "spɑː",
+      "m": "水疗，温泉疗养地"
+    },
+    {
+      "w": "calendar",
+      "p": "ˈkælɪndə",
+      "m": "日历"
+    },
+    {
+      "w": "napkin",
+      "p": "ˈnæpkɪn",
+      "m": "餐巾"
+    },
+    {
+      "w": "vacancy",
+      "p": "ˈveɪkənsi",
+      "m": "空缺"
+    },
+    {
+      "w": "clerical",
+      "p": "ˈkl̩erɪkl",
+      "m": "文书的"
+    },
+    {
+      "w": "sector",
+      "p": "ˈsektə",
+      "m": "部门"
+    },
+    {
+      "w": "complicated",
+      "p": "ˈkɒmplɪkeɪtɪd",
+      "m": "复杂的"
+    },
+    {
+      "w": "administrative",
+      "p": "ədˈmɪnɪstrətɪv",
+      "m": "行政的"
+    },
+    {
+      "w": "spreadsheet",
+      "p": "ˈspredʃiːt",
+      "m": "电子表格"
+    },
+    {
+      "w": "sink",
+      "p": "sɪŋk",
+      "m": "水槽"
+    },
+    {
+      "w": "stove",
+      "p": "stəʊv",
+      "m": "火炉"
+    },
+    {
+      "w": "frustrating",
+      "p": "frʌˈstreɪtɪŋ",
+      "m": "令人沮丧的"
+    },
+    {
+      "w": "orchestra",
+      "p": "ˈɔːkɪstrə",
+      "m": "管弦乐队"
+    },
+    {
+      "w": "ballet",
+      "p": "ˈbæleɪ",
+      "m": "芭蕾舞"
+    },
+    {
+      "w": "amateur",
+      "p": "ˈæmətə",
+      "m": "业余的"
+    },
+    {
+      "w": "composer",
+      "p": "kəmˈpəʊzə",
+      "m": "作曲家"
+    },
+    {
+      "w": "posters",
+      "p": "ˈpəʊstəz",
+      "m": "海报"
+    },
+    {
+      "w": "carpentry",
+      "p": "ˈkɑːpɪntri",
+      "m": "木工活"
+    },
+    {
+      "w": "lifeguard",
+      "p": "ˈlaɪfɡɑːd",
+      "m": "救生员"
+    },
+    {
+      "w": "monument",
+      "p": "ˈmɒnjʊmənt",
+      "m": "纪念碑"
+    },
+    {
+      "w": "locker",
+      "p": "ˈlɒkə",
+      "m": "有锁储物柜"
+    },
+    {
+      "w": "fireplace",
+      "p": "ˈfaɪəpleɪs",
+      "m": "壁炉"
+    },
+    {
+      "w": "occupancy",
+      "p": "ˈɒkjʊpənsi",
+      "m": "居住，占据"
+    },
+    {
+      "w": "date of birth",
+      "p": "deɪt əv bɜːθ",
+      "m": "生日"
+    },
+    {
+      "w": "internet cafe",
+      "p": "ˈɪntənet ˈkæfeɪ",
+      "m": "网吧"
+    },
+    {
+      "w": "type of insurance",
+      "p": "taɪp əv ɪnˈʃʊərəns",
+      "m": "保险类型"
+    },
+    {
+      "w": "fish tank",
+      "p": "fɪʃ tæŋk",
+      "m": "鱼缸"
+    },
+    {
+      "w": "snow boarding",
+      "p": "snəʊ ˈbɔːdɪŋ",
+      "m": "滑雪板"
+    },
+    {
+      "w": "membership limitation",
+      "p": "ˈmembəʃɪp ˌlɪmɪˈteɪʃn̩",
+      "m": "会员限制"
+    },
+    {
+      "w": "planning meeting",
+      "p": "ˈplænɪŋ ˈmiːtɪŋ",
+      "m": "计划会议"
+    },
+    {
+      "w": "drama workshop",
+      "p": "ˈdrɑːmə ˈwɜːkʃɒp",
+      "m": "戏剧社"
+    },
+    {
+      "w": "outdoor activities",
+      "p": "ˈaʊtdɔː ækˈtɪvətiz",
+      "m": "户外活动"
+    },
+    {
+      "w": "group deposit",
+      "p": "ɡruːp dɪˈpɒzɪt",
+      "m": "团体押金"
+    },
+    {
+      "w": "joining fee",
+      "p": "ˈdʒɔɪnɪŋ fiː",
+      "m": "加盟费"
+    },
+    {
+      "w": "dance classes",
+      "p": "dɑːns ˈklɑːsɪz",
+      "m": "舞蹈班"
+    },
+    {
+      "w": "leisure centre",
+      "p": "ˈleʒə ˈsentə",
+      "m": "休闲中心"
+    },
+    {
+      "w": "round tables",
+      "p": "ˈraʊnd ˈteɪbl̩z",
+      "m": "圆桌"
+    },
+    {
+      "w": "bunch of flowers",
+      "p": "bʌntʃ əv ˈflaʊəz",
+      "m": "花束"
+    },
+    {
+      "w": "total deposit",
+      "p": "ˈtəʊtl̩ dɪˈpɒzɪt",
+      "m": "整体押金"
+    },
+    {
+      "w": "delivery fee",
+      "p": "dɪˈlɪvəri fiː",
+      "m": "快递费用"
+    },
+    {
+      "w": "special items",
+      "p": "ˈspeʃl̩ ˈaɪtəmz",
+      "m": "特别项目"
+    },
+    {
+      "w": "high seasons",
+      "p": "haɪ ˈsiːzn̩z",
+      "m": "旺季"
+    },
+    {
+      "w": "country living",
+      "p": "ˈkʌntri ˈlɪvɪŋ",
+      "m": "乡村生活"
+    },
+    {
+      "w": "peaceful environment",
+      "p": "ˈpiːsfəl ɪnˈvaɪərənmənt",
+      "m": "和平环境"
+    },
+    {
+      "w": "eating out",
+      "p": "ˈiːtɪŋ ˈaʊt",
+      "m": "外出就餐"
+    },
+    {
+      "w": "existing skills",
+      "p": "ɪɡˈzɪstɪŋ skɪlz",
+      "m": "现有技能"
+    },
+    {
+      "w": "house agent",
+      "p": "ˈhaʊs ˈeɪdʒənt",
+      "m": "房屋中介"
+    },
+    {
+      "w": "investment schemes",
+      "p": "ɪnˈvestmənt skiːmz",
+      "m": "投资计划"
+    },
+    {
+      "w": "branch manager",
+      "p": "brɑːntʃ ˈmænɪdʒə",
+      "m": "部门经理"
+    },
+    {
+      "w": "house insurance",
+      "p": "ˈhaʊs ɪnˈʃʊərəns",
+      "m": "房屋保险"
+    },
+    {
+      "w": "side entrance",
+      "p": "saɪd ɪnˈtrɑːns",
+      "m": "侧门"
+    },
+    {
+      "w": "client engineer",
+      "p": "ˈklaɪənt ˌendʒɪˈnɪə",
+      "m": "客户维护工程师"
+    },
+    {
+      "w": "post office",
+      "p": "pəʊst ˈɒfɪs",
+      "m": "邮局"
+    },
+    {
+      "w": "horse riding",
+      "p": "hɔːs ˈraɪdɪŋ",
+      "m": "骑马"
+    },
+    {
+      "w": "office furniture",
+      "p": "ˈɒfɪs ˈfɜːnɪtʃə",
+      "m": "办公家具"
+    },
+    {
+      "w": "hot chocolate",
+      "p": "hɒt ˈtʃɒklət",
+      "m": "热巧克力"
+    },
+    {
+      "w": "advanced lessons",
+      "p": "ədˈvɑːnst ˈlesn̩z",
+      "m": "高级课程"
+    },
+    {
+      "w": "warm clothing",
+      "p": "wɔːm ˈkləʊðɪŋ",
+      "m": "保暖服"
+    },
+    {
+      "w": "free entry",
+      "p": "friː ˈentri",
+      "m": "免门票"
+    },
+    {
+      "w": "toy factory",
+      "p": "tɔɪ ˈfæktəri",
+      "m": "玩具厂"
+    },
+    {
+      "w": "large slide",
+      "p": "lɑːdʒ slaɪd",
+      "m": "大滑梯"
+    },
+    {
+      "w": "petrol station",
+      "p": "ˈpetrəl ˈsteɪʃn̩",
+      "m": "加油站"
+    },
+    {
+      "w": "evening appointment",
+      "p": "ˈiːvn̩ɪŋ əˈpɔɪntmənt",
+      "m": "晚间约会"
+    },
+    {
+      "w": "employment medical certificate",
+      "p": "ɪmˈploɪmənt ˈmedɪkl̩ səˈtɪfɪkeɪt",
+      "m": "就业医疗证明"
+    },
+    {
+      "w": "regular check",
+      "p": "ˈreɡjʊlə tʃek",
+      "m": "例行检查"
+    },
+    {
+      "w": "sports injury",
+      "p": "spɔːts ˈɪndʒəri",
+      "m": "运动伤害"
+    },
+    {
+      "w": "heart disease",
+      "p": "hɑːt dɪˈziːz",
+      "m": "心脏病"
+    },
+    {
+      "w": "space museum",
+      "p": "speɪs mjuːˈzɪəm",
+      "m": "太空博物馆"
+    },
+    {
+      "w": "sun cream",
+      "p": "sʌn kriːm",
+      "m": "防晒霜"
+    },
+    {
+      "w": "personal attention",
+      "p": "ˈpɜːsənl̩ əˈtenʃn̩",
+      "m": "个人注意力"
+    },
+    {
+      "w": "paddling pool",
+      "p": "ˈpædl̩ɪŋ puːl",
+      "m": "嬉水池"
+    },
+    {
+      "w": "central heating",
+      "p": "ˈsentrəl ˈhiːtɪŋ",
+      "m": "中央供暖"
+    },
+    {
+      "w": "bank statement",
+      "p": "bæŋk ˌsteɪtmənt",
+      "m": "银行账单"
+    },
+    {
+      "w": "book reservation",
+      "p": "bʊk ˌrezəˈveɪʃn̩",
+      "m": "典藏"
+    },
+    {
+      "w": "daytime temperature",
+      "p": "ˈdeɪtaɪm ˈtemprətʃə",
+      "m": "日间温度"
+    },
+    {
+      "w": "cable car",
+      "p": "ˈkeɪbl̩ kɑː",
+      "m": "缆车"
+    },
+    {
+      "w": "outdoor swimming pool",
+      "p": "ˈaʊtdɔː ˈswɪmɪŋ puːl",
+      "m": "露天泳池"
+    },
+    {
+      "w": "baseball coach",
+      "p": "ˈbeɪsbɔːl kəʊtʃ",
+      "m": "棒球教练"
+    },
+    {
+      "w": "coral reef",
+      "p": "ˈkɒrəl riːf",
+      "m": "珊瑚礁"
+    },
+    {
+      "w": "rock pool",
+      "p": "rɒk puːl",
+      "m": "潮汐潭"
+    },
+    {
+      "w": "maintenance of gardens",
+      "p": "ˈmeɪntənəns əv ˈɡɑːdn̩z",
+      "m": "维护家园"
+    },
+    {
+      "w": "town hall",
+      "p": "taʊn hɔːl",
+      "m": "市政大厅"
+    },
+    {
+      "w": "good value",
+      "p": "ɡʊd ˈvæljuː",
+      "m": "实惠"
+    },
+    {
+      "w": "ice pack",
+      "p": "aɪs pæk",
+      "m": "冰袋"
+    },
+    {
+      "w": "alarm system",
+      "p": "əˈlɑːm ˈsɪstəm",
+      "m": "警报系统"
+    },
+    {
+      "w": "order section",
+      "p": "ˈɔːdə ˈsekʃn̩",
+      "m": "订单管理部"
+    },
+    {
+      "w": "walking boots",
+      "p": "ˈwɔːkɪŋ buːts",
+      "m": "登山靴"
+    },
+    {
+      "w": "advanced level",
+      "p": "ədˈvɑːnst ˈlevl̩",
+      "m": "高级水平"
+    },
+    {
+      "w": "book keeper",
+      "p": "bʊk ˈkiːpə",
+      "m": "记账员"
+    },
+    {
+      "w": "washing staff",
+      "p": "ˈwɒʃɪŋ stɑːf",
+      "m": "裁员，洗衣工"
+    },
+    {
+      "w": "home welcome",
+      "p": "həʊm ˈwelkəm",
+      "m": "宾至如归，家庭欢迎"
+    },
+    {
+      "w": "evening meals",
+      "p": "ˈiːvn̩ɪŋ miːlz",
+      "m": "晚餐"
+    },
+    {
+      "w": "health service",
+      "p": "helθ ˈsɜːvɪs",
+      "m": "健康服务"
+    },
+    {
+      "w": "old-fashioned exterior",
+      "p": "əʊl ˈfæʃn̩d ɪkˈstɪərɪə",
+      "m": "过时的外表"
+    },
+    {
+      "w": "limited parking",
+      "p": "ˈlɪmɪtɪd ˈpɑːkɪŋ",
+      "m": "停车限制"
+    },
+    {
+      "w": "name cards",
+      "p": "ˈneɪm kɑːdz",
+      "m": "名片"
+    },
+    {
+      "w": "service manager",
+      "p": "ˈsɜːvɪs ˈmænɪdʒə",
+      "m": "服务部经理"
+    },
+    {
+      "w": "private company",
+      "p": "ˈpraɪvɪt ˈkʌmpəni",
+      "m": "私人企业"
+    },
+    {
+      "w": "silver package",
+      "p": "ˈsɪlvə ˈpækɪdʒ",
+      "m": "银色包裹"
+    },
+    {
+      "w": "family photo",
+      "p": "ˈfæmli ˈfəʊtəʊ",
+      "m": "家庭照片"
+    },
+    {
+      "w": "energy saving",
+      "p": "ˈenədʒi ˈseɪvɪŋ",
+      "m": "节能"
+    },
+    {
+      "w": "driving license",
+      "p": "ˈdraɪvɪŋ ˈlaɪsns",
+      "m": "驾照"
+    },
+    {
+      "w": "job title",
+      "p": "dʒɒb ˈtaɪtl̩",
+      "m": "职位名称"
+    },
+    {
+      "w": "type of magazine",
+      "p": "taɪp əv ˌmæɡəˈziːn",
+      "m": "杂志体裁"
+    },
+    {
+      "w": "starting salary",
+      "p": "ˈstɑːtɪŋ ˈsæləri",
+      "m": "起薪"
+    },
+    {
+      "w": "calling diversion",
+      "p": "ˈkɔːlɪŋ daɪˈvɜːʃn̩",
+      "m": "呼叫转移"
+    },
+    {
+      "w": "renew passport",
+      "p": "rɪˈnjuː ˈpɑːspɔːt",
+      "m": "更新护照"
+    },
+    {
+      "w": "current address",
+      "p": "ˈkʌrənt əˈdres",
+      "m": "当前住址"
+    },
+    {
+      "w": "flower shop",
+      "p": "ˈflaʊə ʃɒp",
+      "m": "花店"
+    },
+    {
+      "w": "nursery supervisor",
+      "p": "ˈnɜːsəri ˈsuːpəvaɪzə",
+      "m": "幼儿园管理员"
+    },
+    {
+      "w": "gold stars",
+      "p": "ɡəʊld stɑːz",
+      "m": "金星"
+    },
+    {
+      "w": "film festival",
+      "p": "fɪlm ˈfestɪvl̩",
+      "m": "电影节"
+    },
+    {
+      "w": "special requirement",
+      "p": "ˈspeʃl̩ rɪˈkwaɪəmənt",
+      "m": "特殊需求"
+    },
+    {
+      "w": "back row",
+      "p": "ˈbæk raʊ",
+      "m": "后排"
+    },
+    {
+      "w": "dark trousers",
+      "p": "dɑːk ˈtraʊzəz",
+      "m": "深色裤子"
+    },
+    {
+      "w": "furniture designers",
+      "p": "ˈfɜːnɪtʃə dɪˈzaɪnəz",
+      "m": "家具设计师"
+    },
+    {
+      "w": "monthly rent",
+      "p": "ˈmʌnθli rent",
+      "m": "月租金"
+    },
+    {
+      "w": "preferred occupation",
+      "p": "prɪˈfɜːd ˌɒkjʊˈpeɪʃn̩",
+      "m": "首选职业"
+    },
+    {
+      "w": "previous major",
+      "p": "ˈpriːvɪəs ˈmeɪdʒə",
+      "m": "原专业"
+    },
+    {
+      "w": "previous working experience",
+      "p": "ˈpriːvɪəs ˈwɜːkɪŋ ɪkˈspɪərɪəns",
+      "m": "先前工作经验"
+    },
+    {
+      "w": "decoration balloons",
+      "p": "ˌdekəˈreɪʃn̩ bəˈluːnz",
+      "m": "装饰气球"
+    },
+    {
+      "w": "vegetable burger",
+      "p": "ˈvedʒɪtəbl̩ ˈbɜːɡə",
+      "m": "蔬菜汉堡包"
+    },
+    {
+      "w": "safety regulations",
+      "p": "ˈseɪfti ˌreɡjʊˈleɪʃn̩z",
+      "m": "安全守则"
+    },
+    {
+      "w": "return tickets",
+      "p": "rɪˈtɜːn ˈtɪkɪts",
+      "m": "回程票"
+    },
+    {
+      "w": "error message",
+      "p": "ˈerə ˈmesɪdʒ",
+      "m": "错误信息"
+    },
+    {
+      "w": "customer service officer",
+      "p": "ˈkʌstəmə ˈsɜːvɪs ˈɒfɪsə",
+      "m": "客服经理"
+    },
+    {
+      "w": "garden room",
+      "p": "ˈɡɑːdn̩ ruːm",
+      "m": "花房"
+    },
+    {
+      "w": "sleeping bag",
+      "p": "ˈsliːpɪŋ bæɡ",
+      "m": "睡袋"
+    },
+    {
+      "w": "isolated spot",
+      "p": "ˈaɪsəleɪtɪd spɒt",
+      "m": "隔离点"
+    },
+    {
+      "w": "washing machine",
+      "p": "ˈwɒʃɪŋ məˈʃiːn",
+      "m": "洗衣机"
+    },
+    {
+      "w": "car number",
+      "p": "kɑː ˈnʌmbə",
+      "m": "车牌号"
+    },
+    {
+      "w": "group trip",
+      "p": "ɡruːp trɪp",
+      "m": "团队出游"
+    },
+    {
+      "w": "self drive",
+      "p": "self draɪv",
+      "m": "自驾"
+    },
+    {
+      "w": "non-smoking room",
+      "p": "ˈnɑːnˈsmokɪŋ ruːm",
+      "m": "禁烟室"
+    },
+    {
+      "w": "culture centre",
+      "p": "ˈkʌltʃə ˈsentə",
+      "m": "文化中心"
+    },
+    {
+      "w": "dreamtime under stars",
+      "p": "<dreamtime> ˈʌndə stɑːz",
+      "m": "夜晚畅想"
+    },
+    {
+      "w": "modern authors",
+      "p": "ˈmɒdn̩ ˈɔːθəz",
+      "m": "现代作家"
+    },
+    {
+      "w": "long stick",
+      "p": "ˈlɒŋ stɪk",
+      "m": "长棍子"
+    },
+    {
+      "w": "free parking",
+      "p": "friː ˈpɑːkɪŋ",
+      "m": "免费停车"
+    },
+    {
+      "w": "weekly return",
+      "p": "ˈwiːkli rɪˈtɜːn",
+      "m": "周回报"
+    },
+    {
+      "w": "extra room",
+      "p": "ˈekstrə ruːm",
+      "m": "额外房间"
+    },
+    {
+      "w": "bank transfer",
+      "p": "bæŋk ˈtrænsfɜː",
+      "m": "银行转账"
+    },
+    {
+      "w": "short time",
+      "p": "ʃɔːt ˈtaɪm",
+      "m": "短时间"
+    },
+    {
+      "w": "required date",
+      "p": "rɪˈkwaɪəd deɪt",
+      "m": "规定时间"
+    },
+    {
+      "w": "accommodation type",
+      "p": "əˌkɒməˈdeɪʃn̩ taɪp",
+      "m": "住宿类型"
+    },
+    {
+      "w": "bills and meals",
+      "p": "bɪlz ənd miːlz",
+      "m": "账单和餐"
+    },
+    {
+      "w": "sports centre",
+      "p": "spɔːts ˈsentə",
+      "m": "运动中心"
+    },
+    {
+      "w": "road runners",
+      "p": "rəʊd ˈrʌnəz",
+      "m": "走鹃"
+    },
+    {
+      "w": "job requirement",
+      "p": "dʒɒb rɪˈkwaɪəmənt",
+      "m": "工作需要"
+    },
+    {
+      "w": "current occupation",
+      "p": "ˈkʌrənt ˌɒkjʊˈpeɪʃn̩",
+      "m": "当前工作"
+    },
+    {
+      "w": "length of stay",
+      "p": "leŋθ əv steɪ",
+      "m": "逗留时间"
+    },
+    {
+      "w": "type of accommodation",
+      "p": "taɪp əv əˌkɒməˈdeɪʃn̩",
+      "m": "住宿类型"
+    },
+    {
+      "w": "spring park",
+      "p": "sprɪŋ pɑːk",
+      "m": "公园名称"
+    },
+    {
+      "w": "starting date",
+      "p": "ˈstɑːtɪŋ deɪt",
+      "m": "起始日期"
+    },
+    {
+      "w": "reference number",
+      "p": "ˈrefrəns ˈnʌmbə",
+      "m": "参考号码"
+    },
+    {
+      "w": "estimated value",
+      "p": "ˈestɪmeɪtɪd ˈvæljuː",
+      "m": "估价"
+    },
+    {
+      "w": "family use",
+      "p": "ˈfæmli ˈjuːs",
+      "m": "家用"
+    },
+    {
+      "w": "safety check",
+      "p": "ˈseɪfti tʃek",
+      "m": "安全检查"
+    },
+    {
+      "w": "preferred equipment",
+      "p": "prɪˈfɜːd ɪˈkwɪpmənt",
+      "m": "偏爱的装备"
+    },
+    {
+      "w": "flight service",
+      "p": "flaɪt ˈsɜːvɪs",
+      "m": "空中服务"
+    },
+    {
+      "w": "off-peak time",
+      "p": "ˈɒf piːk ˈtaɪm",
+      "m": "非高峰时间"
+    },
+    {
+      "w": "maximum price",
+      "p": "ˈmæksɪməm praɪs",
+      "m": "最高价格"
+    },
+    {
+      "w": "helicopter trip",
+      "p": "ˈhelɪkɒptə trɪp",
+      "m": "直升机游览"
+    },
+    {
+      "w": "membership number",
+      "p": "ˈmembəʃɪp ˈnʌmbə",
+      "m": "会员号码"
+    },
+    {
+      "w": "organic food",
+      "p": "ɔːˈɡænɪk fuːd",
+      "m": "有机食物"
+    },
+    {
+      "w": "sports equipment",
+      "p": "spɔːts ɪˈkwɪpmənt",
+      "m": "体育装备"
+    },
+    {
+      "w": "poor quality",
+      "p": "pʊə ˈkwɒlɪti",
+      "m": "低质量"
+    },
+    {
+      "w": "fresh products",
+      "p": "freʃ ˈprɒdʌkts",
+      "m": "新鲜产品"
+    },
+    {
+      "w": "organic farming",
+      "p": "ɔːˈɡænɪk ˈfɑːmɪŋ",
+      "m": "有机农业"
+    },
+    {
+      "w": "cycling route",
+      "p": "ˈsaɪkl̩ɪŋ ruːt",
+      "m": "骑行路线"
+    },
+    {
+      "w": "language skill",
+      "p": "ˈlæŋɡwɪdʒ skɪl",
+      "m": "语言技能"
+    },
+    {
+      "w": "group discount",
+      "p": "ɡruːp ˈdɪskaʊnt",
+      "m": "团购优惠"
+    },
+    {
+      "w": "night flight",
+      "p": "naɪt flaɪt",
+      "m": "夜航"
+    },
+    {
+      "w": "white mountain",
+      "p": "waɪt ˈmaʊntɪn",
+      "m": "白雪覆盖的山"
+    },
+    {
+      "w": "dust bag",
+      "p": "dʌst bæɡ",
+      "m": "垃圾袋"
+    },
+    {
+      "w": "golf court",
+      "p": "ɡɒlf kɔːt",
+      "m": "高尔夫球场"
+    },
+    {
+      "w": "rock climbing",
+      "p": "rɒk ˈklaɪmɪŋ",
+      "m": "攀岩"
+    },
+    {
+      "w": "friendly faces",
+      "p": "ˈfrendli ˈfeɪsɪz",
+      "m": "和善的面孔"
+    },
+    {
+      "w": "no nuts",
+      "p": "nəʊ nʌts",
+      "m": "不要坚果"
+    },
+    {
+      "w": "grocery stores",
+      "p": "ˈɡrəʊsəri stɔːz",
+      "m": "杂货铺"
+    },
+    {
+      "w": "egg cartons",
+      "p": "eɡ ˈkɑːtn̩z",
+      "m": "装蛋盒"
+    },
+    {
+      "w": "juice bottles",
+      "p": "dʒuːs ˈbɒtl̩z",
+      "m": "果汁瓶"
+    },
+    {
+      "w": "electricity supply",
+      "p": "ɪˌlekˈtrɪsɪti səˈplaɪ",
+      "m": "电力供应"
+    },
+    {
+      "w": "protection policy",
+      "p": "prəˈtekʃn̩ ˈpɒləsi",
+      "m": "保护政策"
+    },
+    {
+      "w": "group booking discount",
+      "p": "ɡruːp ˈbʊkɪŋ ˈdɪskaʊnt",
+      "m": "团购优惠"
+    },
+    {
+      "w": "sick pay",
+      "p": "sɪk peɪ",
+      "m": "病假工资"
+    },
+    {
+      "w": "van driver",
+      "p": "væn ˈdraɪvə",
+      "m": "厢式货车司机"
+    },
+    {
+      "w": "leather shoes",
+      "p": "ˈleðə ʃuːz",
+      "m": "皮鞋"
+    },
+    {
+      "w": "advertising company",
+      "p": "ˈædvətaɪzɪŋ ˈkʌmpəni",
+      "m": "广告公司"
+    },
+    {
+      "w": "teaching venue",
+      "p": "ˈtiːtʃɪŋ ˈvenjuː",
+      "m": "授课地点"
+    },
+    {
+      "w": "total payment",
+      "p": "ˈtəʊtl̩ ˈpeɪmənt",
+      "m": "总费用"
+    },
+    {
+      "w": "vegetarian food",
+      "p": "ˌvedʒɪˈteərɪən fuːd",
+      "m": "素食"
+    },
+    {
+      "w": "different performers",
+      "p": "ˈdɪfrənt pəˈfɔːməz",
+      "m": "不同的表演者"
+    },
+    {
+      "w": "new opera",
+      "p": "njuː ˈɒprə",
+      "m": "新戏剧"
+    },
+    {
+      "w": "fridge model",
+      "p": "frɪdʒ ˈmɒdl̩",
+      "m": "冰箱型号"
+    },
+    {
+      "w": "top mount",
+      "p": "tɒp maʊnt",
+      "m": "一种冰箱型号"
+    },
+    {
+      "w": "financial loss",
+      "p": "faɪˈnænʃl̩ lɒs",
+      "m": "金融损失"
+    },
+    {
+      "w": "on the rack",
+      "p": "ɒn ðə ræk",
+      "m": "在架子上"
+    },
+    {
+      "w": "long strap",
+      "p": "ˈlɒŋ stræp",
+      "m": "长带子"
+    },
+    {
+      "w": "leather jacket",
+      "p": "ˈleðə ˈdʒækɪt",
+      "m": "皮夹克"
+    },
+    {
+      "w": "total value",
+      "p": "ˈtəʊtl̩ ˈvæljuː",
+      "m": "总价值"
+    },
+    {
+      "w": "public outskirts",
+      "p": "ˈpʌblɪk ˈaʊtskɜːts",
+      "m": "公共郊区"
+    },
+    {
+      "w": "customer service",
+      "p": "ˈkʌstəmə ˈsɜːvɪs",
+      "m": "顾客服务"
+    },
+    {
+      "w": "international express",
+      "p": "ˌɪntəˈnæʃn̩əl ɪkˈspres",
+      "m": "公司名称"
+    },
+    {
+      "w": "postal fee",
+      "p": "ˈpəʊstl̩ fiː",
+      "m": "邮费"
+    },
+    {
+      "w": "lost mails",
+      "p": "lɒst meɪlz",
+      "m": "丢失的邮件"
+    },
+    {
+      "w": "ID code numbers",
+      "p": "ɪd kəʊd ˈnʌmbəz",
+      "m": "身份代码"
+    },
+    {
+      "w": "student discount",
+      "p": "ˈstjuːdnt ˈdɪskaʊnt",
+      "m": "学生折扣"
+    },
+    {
+      "w": "comfortable shoes",
+      "p": "ˈkʌmftəbl̩ ʃuːz",
+      "m": "舒服的鞋"
+    },
+    {
+      "w": "daytime class",
+      "p": "ˈdeɪtaɪm klɑːs",
+      "m": "白天课程"
+    },
+    {
+      "w": "value of money",
+      "p": "ˈvæljuː əv ˈmʌni",
+      "m": "钱的价值"
+    },
+    {
+      "w": "in transit",
+      "p": "ɪn ˈtrænsɪt",
+      "m": "转机中"
+    },
+    {
+      "w": "length of waiting",
+      "p": "leŋθ əv ˈweɪtɪŋ",
+      "m": "等待时间"
+    },
+    {
+      "w": "electronic game centre",
+      "p": "ˌɪlekˈtrɒnɪk ɡeɪm ˈsentə",
+      "m": "电玩中心"
+    },
+    {
+      "w": "free recipe",
+      "p": "friː ˈresəpi",
+      "m": "免费配方"
+    },
+    {
+      "w": "Asian cooking class",
+      "p": "ˈeɪdʒn̩ ˈkʊkɪŋ klɑːs",
+      "m": "亚洲厨师班"
+    },
+    {
+      "w": "conference centre",
+      "p": "ˈkɒnfərəns ˈsentə",
+      "m": "会议中心"
+    },
+    {
+      "w": "business companies",
+      "p": "ˈbɪznəs ˈkʌmpənɪz",
+      "m": "商业公司"
+    },
+    {
+      "w": "inconvenient location",
+      "p": "ˌɪnkənˈviːnɪənt ləʊˈkeɪʃn̩",
+      "m": "不方便的位置"
+    },
+    {
+      "w": "basic package",
+      "p": "ˈbeɪsɪk ˈpækɪdʒ",
+      "m": "基本套餐"
+    },
+    {
+      "w": "good performance",
+      "p": "ɡʊd pəˈfɔːməns",
+      "m": "好的表现"
+    },
+    {
+      "w": "public show",
+      "p": "ˈpʌblɪk ʃəʊ",
+      "m": "公开表演"
+    },
+    {
+      "w": "vocal class",
+      "p": "ˈvəʊkl̩ klɑːs",
+      "m": "声乐班"
+    },
+    {
+      "w": "course fee",
+      "p": "kɔːs fiː",
+      "m": "课程费用"
+    },
+    {
+      "w": "personal tutor",
+      "p": "ˈpɜːsənl̩ ˈtjuːtə",
+      "m": "私人老师，个人辅导老师"
+    },
+    {
+      "w": "ozone layer",
+      "p": "ˈəʊzəʊn ˈleɪə",
+      "m": "臭氧层"
+    },
+    {
+      "w": "coastal roads",
+      "p": "ˈkəʊstl̩ rəʊdz",
+      "m": "沿海公路"
+    },
+    {
+      "w": "changing room",
+      "p": "ˈtʃeɪndʒɪŋ ruːm",
+      "m": "更衣室"
+    },
+    {
+      "w": "extra transportation cost",
+      "p": "ˈekstrə ˌtrænspɔːˈteɪʃn̩ kɒst",
+      "m": "额外的运输成本"
+    },
+    {
+      "w": "personal use",
+      "p": "ˈpɜːsənl̩ ˈjuːs",
+      "m": "个人使用"
+    },
+    {
+      "w": "baseball coach",
+      "p": "ˈbeɪsbɔːl kəʊtʃ",
+      "m": "棒球教练"
+    },
+    {
+      "w": "side gate",
+      "p": "saɪd ɡeɪt",
+      "m": "侧门"
+    },
+    {
+      "w": "central heating",
+      "p": "ˈsentrəl ˈhiːtɪŋ",
+      "m": "中央供暖"
+    },
+    {
+      "w": "green ride",
+      "p": "ˈɡriːn raɪd",
+      "m": "绿色骑行"
+    },
+    {
+      "w": "child seat",
+      "p": "tʃaɪld siːt",
+      "m": "儿童座椅"
+    },
+    {
+      "w": "job agency",
+      "p": "dʒɒb ˈeɪdʒənsi",
+      "m": "职业介绍所"
+    },
+    {
+      "w": "temporary staff",
+      "p": "ˈtemprəri stɑːf",
+      "m": "临时雇员"
+    },
+    {
+      "w": "registration process",
+      "p": "ˌredʒɪˈstreɪʃn̩ ˈprəʊses",
+      "m": "注册过程"
+    },
+    {
+      "w": "agency representatives",
+      "p": "ˈeɪdʒənsi ˌreprɪˈzentətɪvz",
+      "m": "代理商代表"
+    },
+    {
+      "w": "interpersonal skills",
+      "p": "ˌɪntəˈpɜːsənl̩ skɪlz",
+      "m": "人际交往能力"
+    },
+    {
+      "w": "computer literate",
+      "p": "kəmˈpjuːtə ˈlɪtərət",
+      "m": "精通计算机"
+    },
+    {
+      "w": "customer service",
+      "p": "ˈkʌstəmə ˈsɜːvɪs",
+      "m": "客户服务"
+    },
+    {
+      "w": "season ticket",
+      "p": "ˈsiːzn̩ ˈtɪkɪt",
+      "m": "季票"
+    },
+    {
+      "w": "road runner",
+      "p": "rəʊd ˈrʌnə",
+      "m": "跑步者"
+    }
+  ],
+  "11.2": [
+    {
+      "w": "canoe",
+      "p": "kəˈnuː",
+      "m": "独木舟"
+    },
+    {
+      "w": "labels",
+      "p": "ˈleɪbl̩z",
+      "m": "标签"
+    },
+    {
+      "w": "luxury",
+      "p": "ˈlʌkʃəri",
+      "m": "奢华"
+    },
+    {
+      "w": "lock-up",
+      "p": "ˈlɒkʌp",
+      "m": "带锁的"
+    },
+    {
+      "w": "ferries",
+      "p": "ˈferɪz",
+      "m": "轮渡"
+    },
+    {
+      "w": "comfortable",
+      "p": "ˈkʌmftəbl̩",
+      "m": "舒适的"
+    },
+    {
+      "w": "preservation",
+      "p": "ˌprezəˈveɪʃn̩",
+      "m": "保留，保存"
+    },
+    {
+      "w": "authority",
+      "p": "ɔːˈθɒrəti",
+      "m": "权威"
+    },
+    {
+      "w": "flamingo",
+      "p": "fləˈmɪŋɡəʊ",
+      "m": "火烈鸟"
+    },
+    {
+      "w": "trails",
+      "p": "treɪlz",
+      "m": "踪迹"
+    },
+    {
+      "w": "altitude",
+      "p": "ˈæltɪtjuːd",
+      "m": "高度"
+    },
+    {
+      "w": "vegetation",
+      "p": "ˌvedʒɪˈteɪʃn̩",
+      "m": "植被"
+    },
+    {
+      "w": "calligraphy",
+      "p": "kəˈlɪɡrəfi",
+      "m": "书法"
+    },
+    {
+      "w": "layout",
+      "p": "ˈleɪaʊt",
+      "m": "布局"
+    },
+    {
+      "w": "format",
+      "p": "ˈfɔːmæt",
+      "m": "格式"
+    },
+    {
+      "w": "flooding",
+      "p": "ˈflʌdɪŋ",
+      "m": "泛滥"
+    },
+    {
+      "w": "rural",
+      "p": "ˈrʊərəl",
+      "m": "乡下的"
+    },
+    {
+      "w": "hard-working",
+      "p": "ˈhɑːdˌwɜːkɪŋ",
+      "m": "刻苦的"
+    },
+    {
+      "w": "torch",
+      "p": "tɔːtʃ",
+      "m": "火炬"
+    },
+    {
+      "w": "sack",
+      "p": "sæk",
+      "m": "解雇，麻袋"
+    },
+    {
+      "w": "souvenirs",
+      "p": "ˌsuːvəˈnɪəz",
+      "m": "纪念品"
+    },
+    {
+      "w": "funnel",
+      "p": "ˈfʌnl̩",
+      "m": "漏斗"
+    },
+    {
+      "w": "rendezvous",
+      "p": "ˈrɒndɪvuːz",
+      "m": "约定地点"
+    },
+    {
+      "w": "vetting",
+      "p": "ˈvetɪŋ",
+      "m": "审核"
+    },
+    {
+      "w": "acknowledgement",
+      "p": "əkˈnɒlɪdʒmənt",
+      "m": "鸣谢"
+    },
+    {
+      "w": "wildlife",
+      "p": "ˈwaɪldlaɪf",
+      "m": "野生动物"
+    },
+    {
+      "w": "hostel",
+      "p": "ˈhɒstl̩",
+      "m": "旅店"
+    },
+    {
+      "w": "water-ride",
+      "p": "<water-ride>",
+      "m": "激流勇进"
+    },
+    {
+      "w": "rollercoaster",
+      "p": "ˈrolərˌkostə",
+      "m": "过山车"
+    },
+    {
+      "w": "anniversary",
+      "p": "ˌænɪˈvɜːsəri",
+      "m": "周年"
+    },
+    {
+      "w": "committee",
+      "p": "kəˈmɪti",
+      "m": "委员会"
+    },
+    {
+      "w": "off-peak",
+      "p": "ˈɒf piːk",
+      "m": "非高峰的"
+    },
+    {
+      "w": "towel",
+      "p": "ˈtaʊəl",
+      "m": "毛巾"
+    },
+    {
+      "w": "all-in",
+      "p": "ˈɔːlˈɪn",
+      "m": "包括一切的"
+    },
+    {
+      "w": "hovercraft",
+      "p": "ˈhɒvəkrɑːft",
+      "m": "气垫船"
+    },
+    {
+      "w": "roadworthy",
+      "p": "ˈrəʊdwɜːði",
+      "m": "适合上路的"
+    },
+    {
+      "w": "overfill",
+      "p": "ˈəʊvəˌfɪl",
+      "m": "填满"
+    },
+    {
+      "w": "archaeology",
+      "p": "ˌɑːkiˈɒlədʒi",
+      "m": "考古学"
+    },
+    {
+      "w": "classification",
+      "p": "ˌklæsɪfɪˈkeɪʃn̩",
+      "m": "分类"
+    },
+    {
+      "w": "coursework",
+      "p": "ˈkɔːswɜːk",
+      "m": "课程"
+    },
+    {
+      "w": "cranberry",
+      "p": "ˈkrænbəri",
+      "m": "蔓越莓"
+    },
+    {
+      "w": "documentary",
+      "p": "ˌdɒkjʊˈmentəri",
+      "m": "纪录片"
+    },
+    {
+      "w": "dustbin",
+      "p": "ˈdʌstbɪn",
+      "m": "垃圾箱"
+    },
+    {
+      "w": "garbage",
+      "p": "ˈɡɑːbɪdʒ",
+      "m": "垃圾"
+    },
+    {
+      "w": "dirt",
+      "p": "dɜːt",
+      "m": "灰尘"
+    },
+    {
+      "w": "fernery",
+      "p": "ˈfɜːnəri",
+      "m": "蕨类植物"
+    },
+    {
+      "w": "corrections",
+      "p": "kəˈrekʃn̩z",
+      "m": "改正"
+    },
+    {
+      "w": "theoretical",
+      "p": "θɪəˈretɪkl̩",
+      "m": "理论的"
+    },
+    {
+      "w": "region",
+      "p": "ˈriːdʒən",
+      "m": "地区"
+    },
+    {
+      "w": "assignment",
+      "p": "əˈsaɪnmənt",
+      "m": "作业"
+    },
+    {
+      "w": "miniature",
+      "p": "ˈmɪnɪtʃə",
+      "m": "缩微景观"
+    },
+    {
+      "w": "biscuit",
+      "p": "ˈbɪskɪt",
+      "m": "饼干"
+    },
+    {
+      "w": "meadow",
+      "p": "ˈmedəʊ",
+      "m": "草地"
+    },
+    {
+      "w": "digestive",
+      "p": "dɪˈdʒestɪv",
+      "m": "消化的"
+    },
+    {
+      "w": "fertilizer",
+      "p": "ˈfɜːtəlaɪzə",
+      "m": "肥料"
+    },
+    {
+      "w": "rabbit",
+      "p": "ˈræbɪt",
+      "m": "兔子"
+    },
+    {
+      "w": "trash",
+      "p": "træʃ",
+      "m": "垃圾"
+    },
+    {
+      "w": "nutrition",
+      "p": "njuːˈtrɪʃn̩",
+      "m": "营养"
+    },
+    {
+      "w": "aging",
+      "p": "ˈeɪdʒɪŋ",
+      "m": "老化的"
+    },
+    {
+      "w": "hothouse",
+      "p": "ˈhɒthaʊs",
+      "m": "温室"
+    },
+    {
+      "w": "habitat",
+      "p": "ˈhæbɪtæt",
+      "m": "栖息地"
+    },
+    {
+      "w": "procedure",
+      "p": "prəˈsiːdʒə",
+      "m": "程序"
+    },
+    {
+      "w": "budget",
+      "p": "ˈbʌdʒət",
+      "m": "预算"
+    },
+    {
+      "w": "proposal",
+      "p": "prəˈpəʊzl̩",
+      "m": "提议"
+    },
+    {
+      "w": "pavement",
+      "p": "ˈpeɪvmənt",
+      "m": "路面，人行道"
+    },
+    {
+      "w": "restriction",
+      "p": "rɪˈstrɪkʃn̩",
+      "m": "限制"
+    },
+    {
+      "w": "cookery",
+      "p": "ˈkʊkəri",
+      "m": "烹饪"
+    },
+    {
+      "w": "calorie",
+      "p": "ˈkæləri",
+      "m": "卡路里"
+    },
+    {
+      "w": "noticeable",
+      "p": "ˈnəʊtɪsəbl̩",
+      "m": "显著的"
+    },
+    {
+      "w": "visibility",
+      "p": "ˌvɪzəˈbɪlɪti",
+      "m": "能见度"
+    },
+    {
+      "w": "congestion",
+      "p": "kənˈdʒestʃən",
+      "m": "拥塞"
+    },
+    {
+      "w": "fume",
+      "p": "fjuːm",
+      "m": "烟雾"
+    },
+    {
+      "w": "modify",
+      "p": "ˈmɒdɪfaɪ",
+      "m": "修改"
+    },
+    {
+      "w": "fortune",
+      "p": "ˈfɔːtʃuːn",
+      "m": "财富"
+    },
+    {
+      "w": "reptile",
+      "p": "ˈreptaɪl",
+      "m": "爬行动物"
+    },
+    {
+      "w": "territory",
+      "p": "ˈterɪtr̩i",
+      "m": "领土"
+    },
+    {
+      "w": "monogamous",
+      "p": "məˈnɒɡəməs",
+      "m": "一夫一妻制的"
+    },
+    {
+      "w": "avoidance",
+      "p": "əˈvɔɪdəns",
+      "m": "回避"
+    },
+    {
+      "w": "aspiration",
+      "p": "ˌæspəˈreɪʃn̩",
+      "m": "渴望"
+    },
+    {
+      "w": "aerobic",
+      "p": "eəˈrəʊbɪk",
+      "m": "有氧的"
+    },
+    {
+      "w": "expedition",
+      "p": "ˌekspɪˈdɪʃn̩",
+      "m": "远足"
+    },
+    {
+      "w": "maths",
+      "p": "mæθs",
+      "m": "数学"
+    },
+    {
+      "w": "phonebook",
+      "p": "<phonebook>",
+      "m": "电话簿"
+    },
+    {
+      "w": "nitrogen",
+      "p": "ˈnaɪtrədʒən",
+      "m": "氮气"
+    },
+    {
+      "w": "rack",
+      "p": "ræk",
+      "m": "支架"
+    },
+    {
+      "w": "eggplant",
+      "p": "ˈeɡplɑːnt",
+      "m": "茄子"
+    },
+    {
+      "w": "shellfish",
+      "p": "ˈʃelfɪʃ",
+      "m": "贝类"
+    },
+    {
+      "w": "bakery",
+      "p": "ˈbeɪkəri",
+      "m": "面包店"
+    },
+    {
+      "w": "advisor",
+      "p": "ædˈvaɪzə",
+      "m": "顾问"
+    },
+    {
+      "w": "vehicle",
+      "p": "ˈviːɪkl̩",
+      "m": "汽车"
+    },
+    {
+      "w": "lorry",
+      "p": "ˈlɒri",
+      "m": "卡车"
+    },
+    {
+      "w": "inconvenience",
+      "p": "ˌɪnkənˈviːnɪəns",
+      "m": "不方便"
+    },
+    {
+      "w": "module",
+      "p": "ˈmɒdjuːl",
+      "m": "模块"
+    },
+    {
+      "w": "newsagent's",
+      "p": "ˈnjuːzeɪdʒəntɪz",
+      "m": "报刊杂志店"
+    },
+    {
+      "w": "promotion",
+      "p": "prəˈməʊʃn̩",
+      "m": "促销活动"
+    },
+    {
+      "w": "transformation",
+      "p": "ˌtrænsfəˈmeɪʃn̩",
+      "m": "转型，转变"
+    },
+    {
+      "w": "petitions",
+      "p": "pɪˈtɪʃn̩z",
+      "m": "请愿书"
+    },
+    {
+      "w": "occasional",
+      "p": "əˈkeɪʒənl̩",
+      "m": "偶然的"
+    },
+    {
+      "w": "boundary",
+      "p": "ˈbaʊndri",
+      "m": "边界"
+    },
+    {
+      "w": "visible",
+      "p": "ˈvɪzəbl̩",
+      "m": "可见"
+    },
+    {
+      "w": "maze",
+      "p": "meɪz",
+      "m": "迷宫"
+    },
+    {
+      "w": "circular",
+      "p": "ˈsɜːkjʊlə",
+      "m": "圆的"
+    },
+    {
+      "w": "hedges",
+      "p": "ˈhedʒɪz",
+      "m": "树篱"
+    },
+    {
+      "w": "gardeners",
+      "p": "ˈɡɑːdnəz",
+      "m": "园丁"
+    },
+    {
+      "w": "scheme",
+      "p": "skiːm",
+      "m": "方案"
+    },
+    {
+      "w": "warden",
+      "p": "ˈwɔːdn̩",
+      "m": "看守"
+    },
+    {
+      "w": "minority",
+      "p": "maɪˈnɒrɪti",
+      "m": "少数"
+    },
+    {
+      "w": "supportive",
+      "p": "səˈpɔːtɪv",
+      "m": "支持的"
+    },
+    {
+      "w": "fantastic",
+      "p": "fænˈtæstɪk",
+      "m": "神奇的，极好的"
+    },
+    {
+      "w": "destinations",
+      "p": "ˌdestɪˈneɪʃn̩z",
+      "m": "目的地"
+    },
+    {
+      "w": "fascinating",
+      "p": "ˈfæsɪneɪtɪŋ",
+      "m": "迷人的"
+    },
+    {
+      "w": "option",
+      "p": "ˈɒpʃn̩",
+      "m": "选项"
+    },
+    {
+      "w": "supplement",
+      "p": "ˈsʌplɪment",
+      "m": "补充"
+    },
+    {
+      "w": "alternative",
+      "p": "ɔːlˈtɜːnətɪv",
+      "m": "替代的"
+    },
+    {
+      "w": "parliament",
+      "p": "ˈpɑːləmənt",
+      "m": "议会"
+    },
+    {
+      "w": "promenade",
+      "p": "ˌprɒməˈnɑːd",
+      "m": "沿海步道"
+    },
+    {
+      "w": "highlight",
+      "p": "ˈhaɪlaɪt",
+      "m": "突出"
+    },
+    {
+      "w": "medieval",
+      "p": "ˌmedɪˈiːvl̩",
+      "m": "中世纪的"
+    },
+    {
+      "w": "subcommittee",
+      "p": "ˈsʌbkəmɪti",
+      "m": "小组委员会"
+    },
+    {
+      "w": "overview",
+      "p": "ˈəʊvəvjuː",
+      "m": "概观"
+    },
+    {
+      "w": "assortment",
+      "p": "əˈsɔːtmənt",
+      "m": "品种"
+    },
+    {
+      "w": "ramp",
+      "p": "ræmp",
+      "m": "坡道，匝道"
+    },
+    {
+      "w": "constant",
+      "p": "ˈkɒnstənt",
+      "m": "不变的"
+    },
+    {
+      "w": "bend",
+      "p": "bend",
+      "m": "弯曲"
+    },
+    {
+      "w": "stream",
+      "p": "striːm",
+      "m": "流"
+    },
+    {
+      "w": "irrespective",
+      "p": "ˌɪrɪˈspektɪv",
+      "m": "不管的"
+    },
+    {
+      "w": "disastrous",
+      "p": "dɪˈzɑːstrəs",
+      "m": "惨重的"
+    },
+    {
+      "w": "tropical",
+      "p": "ˈtrɒpɪkl̩",
+      "m": "热带的"
+    },
+    {
+      "w": "grateful",
+      "p": "ˈɡreɪtfəl",
+      "m": "感激的"
+    },
+    {
+      "w": "solar pump",
+      "p": "ˈsəʊlə pʌmp",
+      "m": "太阳能泵"
+    },
+    {
+      "w": "urban garden",
+      "p": "ˈɜːbən ˈɡɑːdn̩",
+      "m": "城市公园"
+    },
+    {
+      "w": "visitor centre",
+      "p": "ˈvɪzɪtə ˈsentə",
+      "m": "访客中心"
+    },
+    {
+      "w": "special feature",
+      "p": "ˈspeʃl̩ ˈfiːtʃə",
+      "m": "特点"
+    },
+    {
+      "w": "unaccompanied children",
+      "p": "ˌʌnəˈkʌmpənɪd ˈtʃɪldrən",
+      "m": "无人陪伴儿童"
+    },
+    {
+      "w": "under-age children",
+      "p": "ˌʌndərˈeɪdʒ ˈtʃɪldrən",
+      "m": "未适龄儿童"
+    },
+    {
+      "w": "racing car",
+      "p": "ˈreɪsɪŋ kɑː",
+      "m": "赛车"
+    },
+    {
+      "w": "comment card",
+      "p": "ˈkɒment kɑːd",
+      "m": "意见卡"
+    },
+    {
+      "w": "booking form",
+      "p": "ˈbʊkɪŋ ˈfɔːm",
+      "m": "预订表格"
+    },
+    {
+      "w": "cabin keys",
+      "p": "ˈkæbɪn kiːz",
+      "m": "客舱钥匙"
+    },
+    {
+      "w": "room services",
+      "p": "ruːm ˈsɜːvɪsɪz",
+      "m": "客房服务"
+    },
+    {
+      "w": "after formality",
+      "p": "ˈɑːftə fɔːˈmæləti",
+      "m": "寒暄后"
+    },
+    {
+      "w": "music video",
+      "p": "ˈmjuːzɪk ˈvɪdɪəʊ",
+      "m": "音乐视频"
+    },
+    {
+      "w": "camera man",
+      "p": "ˈkæmərə mæn",
+      "m": "摄像师"
+    },
+    {
+      "w": "traffic noise",
+      "p": "ˈtræfɪk nɔɪz",
+      "m": "交通噪音"
+    },
+    {
+      "w": "sculpture garden",
+      "p": "ˈskʌlptʃə ˈɡɑːdn̩",
+      "m": "雕塑花园"
+    },
+    {
+      "w": "oil painting",
+      "p": "ɔɪl ˈpeɪntɪŋ",
+      "m": "油画"
+    },
+    {
+      "w": "quarantine service",
+      "p": "ˈkwɒrəntiːn ˈsɜːvɪs",
+      "m": "检疫服务"
+    },
+    {
+      "w": "postal items",
+      "p": "ˈpəʊstl̩ ˈaɪtəmz",
+      "m": "邮政物件"
+    },
+    {
+      "w": "plant seeds",
+      "p": "plɑːnt siːdz",
+      "m": "植物种子"
+    },
+    {
+      "w": "live music",
+      "p": "laɪv ˈmjuːzɪk",
+      "m": "现场音乐"
+    },
+    {
+      "w": "meeting point",
+      "p": "ˈmiːtɪŋ pɔɪnt",
+      "m": "碰头地点"
+    },
+    {
+      "w": "craft fair",
+      "p": "krɑːft feə",
+      "m": "手工艺品集市"
+    },
+    {
+      "w": "fringe stage",
+      "p": "frɪndʒ steɪdʒ",
+      "m": "额外展台"
+    },
+    {
+      "w": "exhibitor entrance",
+      "p": "ɪɡˈzɪbɪtər ɪnˈtrɑːns",
+      "m": "展览者入口"
+    },
+    {
+      "w": "arm badge",
+      "p": "ɑːm bædʒ",
+      "m": "袖标，手环"
+    },
+    {
+      "w": "academic record",
+      "p": "ˌækəˈdemɪk rɪˈkɔːd",
+      "m": "学术记录"
+    },
+    {
+      "w": "class representative",
+      "p": "klɑːs ˌreprɪˈzentətɪv",
+      "m": "班级代表"
+    },
+    {
+      "w": "local artists",
+      "p": "ˈləʊkl̩ ˈɑːtɪsts",
+      "m": "当地艺术家"
+    },
+    {
+      "w": "river taxi",
+      "p": "ˈrɪvə ˈtæksi",
+      "m": "摆渡船"
+    },
+    {
+      "w": "traffic jam",
+      "p": "ˈtræfɪk dʒæm",
+      "m": "堵车"
+    },
+    {
+      "w": "traffic lights",
+      "p": "ˈtræfɪk laɪts",
+      "m": "交通灯"
+    },
+    {
+      "w": "calling fee",
+      "p": "ˈkɔːlɪŋ fiː",
+      "m": "电话费"
+    },
+    {
+      "w": "computer breakdown",
+      "p": "kəmˈpjuːtə ˈbreɪkdaʊn",
+      "m": "电脑死机"
+    },
+    {
+      "w": "express trains",
+      "p": "ɪkˈspres treɪnz",
+      "m": "高速列车"
+    },
+    {
+      "w": "high winds",
+      "p": "haɪ wɪndz",
+      "m": "疾风"
+    },
+    {
+      "w": "self-cafeteria",
+      "p": "<self-cafeteria>",
+      "m": "自助餐厅"
+    },
+    {
+      "w": "local hero",
+      "p": "ˈləʊkl̩ ˈhɪərəʊ",
+      "m": "当地的英雄"
+    },
+    {
+      "w": "European painting",
+      "p": "ˌjʊərəˈpɪən ˈpeɪntɪŋ",
+      "m": "欧洲画作"
+    },
+    {
+      "w": "learning zone",
+      "p": "ˈlɜːnɪŋ zəʊn",
+      "m": "学习区"
+    },
+    {
+      "w": "historical photograph",
+      "p": "hɪˈstɒrɪkl̩ ˈfəʊtəɡrɑːf",
+      "m": "历史摄影"
+    },
+    {
+      "w": "cinema zone",
+      "p": "ˈsɪnəmə zəʊn",
+      "m": "电影区"
+    },
+    {
+      "w": "coffee shop",
+      "p": "ˈkɒfi ʃɒp",
+      "m": "咖啡店"
+    },
+    {
+      "w": "garden tools",
+      "p": "ˈɡɑːdn̩ tuːlz",
+      "m": "园艺工具"
+    },
+    {
+      "w": "garden pots",
+      "p": "ˈɡɑːdn̩ pɒts",
+      "m": "洒水壶，花园罐子"
+    },
+    {
+      "w": "tap water",
+      "p": "tæp ˈwɔːtə",
+      "m": "自来水"
+    },
+    {
+      "w": "professional knowledge",
+      "p": "prəˈfeʃnəl ˈnɒlɪdʒ",
+      "m": "专业知识"
+    },
+    {
+      "w": "special buses",
+      "p": "ˈspeʃl̩ ˈbʌsɪz",
+      "m": "特殊巴士"
+    },
+    {
+      "w": "education facilities",
+      "p": "ˌedʒʊˈkeɪʃn̩ fəˈsɪlɪtɪz",
+      "m": "教育设施"
+    },
+    {
+      "w": "order form",
+      "p": "ˈɔːdə ˈfɔːm",
+      "m": "预订表格"
+    },
+    {
+      "w": "check number",
+      "p": "tʃek ˈnʌmbə",
+      "m": "核对数目"
+    },
+    {
+      "w": "signed delivery note",
+      "p": "saɪnd dɪˈlɪvəri nəʊt",
+      "m": "签署过的交货通知"
+    },
+    {
+      "w": "unappealing appearance",
+      "p": "ˌʌnəˈpiːlɪŋ əˈpɪərəns",
+      "m": "无吸引力的外表"
+    },
+    {
+      "w": "black swans",
+      "p": "blæk swɒnz",
+      "m": "黑天鹅"
+    },
+    {
+      "w": "historical exhibition",
+      "p": "hɪˈstɒrɪkl̩ ˌeksɪˈbɪʃn̩",
+      "m": "历史展览"
+    },
+    {
+      "w": "hot meal",
+      "p": "hɒt miːl",
+      "m": "热食"
+    },
+    {
+      "w": "head office",
+      "p": "hed ˈɒfɪs",
+      "m": "总部"
+    },
+    {
+      "w": "music room",
+      "p": "ˈmjuːzɪk ruːm",
+      "m": "音乐室"
+    },
+    {
+      "w": "classroom tour",
+      "p": "ˈklæsruːm tʊə",
+      "m": "参观教室"
+    },
+    {
+      "w": "tea and coffee",
+      "p": "tiː ənd ˈkɒfi",
+      "m": "茶和咖啡"
+    },
+    {
+      "w": "chess club",
+      "p": "tʃes klʌb",
+      "m": "象棋俱乐部"
+    },
+    {
+      "w": "monthly magazines",
+      "p": "ˈmʌnθli ˌmæɡəˈziːnz",
+      "m": "月刊"
+    },
+    {
+      "w": "animal life",
+      "p": "ˈænɪml̩ laɪf",
+      "m": "动物生活"
+    },
+    {
+      "w": "social event",
+      "p": "ˈsəʊʃl̩ ɪˈvent",
+      "m": "社交活动"
+    },
+    {
+      "w": "annual report",
+      "p": "ˈænjuəl rɪˈpɔːt",
+      "m": "年度报告"
+    },
+    {
+      "w": "spare socks",
+      "p": "speə ˈsɒks",
+      "m": "备用袜子"
+    },
+    {
+      "w": "total block",
+      "p": "ˈtəʊtl̩ ˈblɒk",
+      "m": "防晒霜"
+    },
+    {
+      "w": "local museum",
+      "p": "ˈləʊkl̩ mjuːˈzɪəm",
+      "m": "当地博物馆"
+    },
+    {
+      "w": "secondary project",
+      "p": "ˈsekəndri prəˈdʒekt",
+      "m": "次要项目"
+    },
+    {
+      "w": "late afternoon",
+      "p": "leɪt ˌɑːftəˈnuːn",
+      "m": "傍晚"
+    },
+    {
+      "w": "back entrance",
+      "p": "ˈbæk ɪnˈtrɑːns",
+      "m": "后门"
+    },
+    {
+      "w": "storage space",
+      "p": "ˈstɔːrɪdʒ speɪs",
+      "m": "储物空间"
+    },
+    {
+      "w": "emergency button",
+      "p": "ɪˈmɜːdʒənsi ˈbʌtn̩",
+      "m": "紧急按钮"
+    },
+    {
+      "w": "hot spring",
+      "p": "hɒt sprɪŋ",
+      "m": "温泉"
+    },
+    {
+      "w": "disabled people",
+      "p": "dɪsˈeɪbl̩d ˈpiːpl̩",
+      "m": "残疾人"
+    },
+    {
+      "w": "specific period",
+      "p": "spəˈsɪfɪk ˈpɪərɪəd",
+      "m": "特定时期"
+    },
+    {
+      "w": "minimum period",
+      "p": "ˈmɪnɪməm ˈpɪərɪəd",
+      "m": "最小周期"
+    },
+    {
+      "w": "health check",
+      "p": "helθ tʃek",
+      "m": "健康检查"
+    },
+    {
+      "w": "sports equipment",
+      "p": "spɔːts ɪˈkwɪpmənt",
+      "m": "体育装备"
+    },
+    {
+      "w": "town hall",
+      "p": "taʊn hɔːl",
+      "m": "市政大厅"
+    },
+    {
+      "w": "baby kangaroo",
+      "p": "ˈbeɪbi ˌkæŋɡəˈruː",
+      "m": "小袋鼠"
+    },
+    {
+      "w": "part-time job",
+      "p": "ˈpɑːt taɪm dʒɒb",
+      "m": "业余工作"
+    },
+    {
+      "w": "business courses",
+      "p": "ˈbɪznəs ˈkɔːsɪz",
+      "m": "商科课程"
+    },
+    {
+      "w": "senior staff",
+      "p": "ˈsiːnɪə stɑːf",
+      "m": "高级员工"
+    },
+    {
+      "w": "English channel",
+      "p": "ˈɪŋɡlɪʃ ˈtʃænl̩",
+      "m": "英吉利海峡"
+    },
+    {
+      "w": "tropical zone",
+      "p": "ˈtrɒpɪkl̩ zəʊn",
+      "m": "热带地区"
+    },
+    {
+      "w": "tower view",
+      "p": "ˈtaʊə vjuː",
+      "m": "高塔视野"
+    },
+    {
+      "w": "elephant zone",
+      "p": "ˈelɪfənt zəʊn",
+      "m": "大象区域"
+    },
+    {
+      "w": "travel centre",
+      "p": "ˈtrævl̩ ˈsentə",
+      "m": "旅游信息中心"
+    },
+    {
+      "w": "travel package",
+      "p": "ˈtrævl̩ ˈpækɪdʒ",
+      "m": "旅行行李"
+    },
+    {
+      "w": "budget trip",
+      "p": "ˈbʌdʒət trɪp",
+      "m": "预订旅行"
+    },
+    {
+      "w": "long vacation",
+      "p": "ˈlɒŋ vəˈkeɪʃn̩",
+      "m": "长假期"
+    },
+    {
+      "w": "supportive atmosphere",
+      "p": "səˈpɔːtɪv ˈætməsfɪə",
+      "m": "声援气氛"
+    },
+    {
+      "w": "store room",
+      "p": "stɔː ruːm",
+      "m": "储藏室"
+    },
+    {
+      "w": "coffee machine",
+      "p": "ˈkɒfi məˈʃiːn",
+      "m": "咖啡机"
+    },
+    {
+      "w": "front desk",
+      "p": "frʌnt desk",
+      "m": "前台"
+    },
+    {
+      "w": "seating area",
+      "p": "ˈsiːtɪŋ ˈeəriə",
+      "m": "休息区"
+    },
+    {
+      "w": "local residents",
+      "p": "ˈləʊkl̩ ˈrezɪdənts",
+      "m": "当地居民"
+    },
+    {
+      "w": "board games",
+      "p": "bɔːd ɡeɪmz",
+      "m": "桌游"
+    },
+    {
+      "w": "massage room",
+      "p": "ˈmæsɑːʒ ruːm",
+      "m": "按摩室"
+    },
+    {
+      "w": "equal length",
+      "p": "ˈiːkwəl leŋθ",
+      "m": "同样长度"
+    },
+    {
+      "w": "training course",
+      "p": "ˈtreɪnɪŋ kɔːs",
+      "m": "训练课程"
+    },
+    {
+      "w": "tutorial fee",
+      "p": "tjuːˈtɔːrɪəl fiː",
+      "m": "辅导费用"
+    },
+    {
+      "w": "administration officer",
+      "p": "ədˌmɪnɪˈstreɪʃn̩ ˈɒfɪsə",
+      "m": "管理员"
+    },
+    {
+      "w": "security officer",
+      "p": "sɪˈkjʊərɪti ˈɒfɪsə",
+      "m": "安保人员"
+    },
+    {
+      "w": "fire drill",
+      "p": "ˈfaɪə drɪl",
+      "m": "火灾演练"
+    },
+    {
+      "w": "card making",
+      "p": "kɑːd ˈmeɪkɪŋ",
+      "m": "卡片制作"
+    },
+    {
+      "w": "interior design",
+      "p": "ɪnˈtɪərɪə dɪˈzaɪn",
+      "m": "内部设计"
+    },
+    {
+      "w": "water colour painting",
+      "p": "ˈwɔːtə ˈkʌlə ˈpeɪntɪŋ",
+      "m": "水彩画"
+    },
+    {
+      "w": "venue change",
+      "p": "ˈvenjuː tʃeɪndʒ",
+      "m": "地点转移"
+    },
+    {
+      "w": "minimum age",
+      "p": "ˈmɪnɪməm eɪdʒ",
+      "m": "最小年龄"
+    },
+    {
+      "w": "regional competition",
+      "p": "ˈriːdʒənl̩ ˌkɒmpəˈtɪʃn̩",
+      "m": "地区竞赛"
+    },
+    {
+      "w": "special price",
+      "p": "ˈspeʃl̩ praɪs",
+      "m": "特殊价格"
+    },
+    {
+      "w": "mixed age",
+      "p": "mɪkst eɪdʒ",
+      "m": "混合年龄"
+    },
+    {
+      "w": "government fund",
+      "p": "ˈɡʌvənmənt fʌnd",
+      "m": "政府资金"
+    },
+    {
+      "w": "local community",
+      "p": "ˈləʊkl̩ kəˈmjuːnɪti",
+      "m": "当地居民"
+    },
+    {
+      "w": "control room",
+      "p": "kənˈtrəʊl ruːm",
+      "m": "控制室"
+    },
+    {
+      "w": "waiting room",
+      "p": "ˈweɪtɪŋ ruːm",
+      "m": "等候室"
+    },
+    {
+      "w": "cup cleaning",
+      "p": "kʌp ˈkliːnɪŋ",
+      "m": "杯子清理"
+    },
+    {
+      "w": "animal protection",
+      "p": "ˈænɪml̩ prəˈtekʃn̩",
+      "m": "动物保护"
+    },
+    {
+      "w": "reset button",
+      "p": "ˌriːˈset ˈbʌtn̩",
+      "m": "重置按钮"
+    },
+    {
+      "w": "experience skills",
+      "p": "ɪkˈspɪərɪəns skɪlz",
+      "m": "经验技能"
+    },
+    {
+      "w": "contact number",
+      "p": "ˈkɒntækt ˈnʌmbə",
+      "m": "联系电话"
+    },
+    {
+      "w": "art museum",
+      "p": "ɑːt mjuːˈzɪəm",
+      "m": "艺术博物馆"
+    },
+    {
+      "w": "stunning view",
+      "p": "ˈstʌnɪŋ vjuː",
+      "m": "优美风景"
+    },
+    {
+      "w": "street art",
+      "p": "striːt ɑːt",
+      "m": "街头艺术"
+    },
+    {
+      "w": "horseback riding",
+      "p": "ˈhɔːsbæk ˈraɪdɪŋ",
+      "m": "骑马"
+    },
+    {
+      "w": "tent accommodation",
+      "p": "tent əˌkɒməˈdeɪʃn̩",
+      "m": "帐篷住宿"
+    },
+    {
+      "w": "wild animals",
+      "p": "waɪld ˈænɪml̩z",
+      "m": "野生动物"
+    },
+    {
+      "w": "stress level",
+      "p": "stres ˈlevl̩",
+      "m": "压力水平"
+    },
+    {
+      "w": "fancy dress",
+      "p": "ˈfænsi dres",
+      "m": "炫酷的衣服"
+    },
+    {
+      "w": "family ticket",
+      "p": "ˈfæmli ˈtɪkɪt",
+      "m": "家庭套票"
+    },
+    {
+      "w": "concert room",
+      "p": "kənˈsɜːt ruːm",
+      "m": "小音乐厅"
+    },
+    {
+      "w": "weather observing",
+      "p": "ˈweðər əbˈzɜːvɪŋ",
+      "m": "天气观察"
+    },
+    {
+      "w": "free transportation",
+      "p": "friː ˌtrænspɔːˈteɪʃn̩",
+      "m": "免费交通"
+    },
+    {
+      "w": "fitness centre",
+      "p": "ˈfɪtnəs ˈsentə",
+      "m": "健身中心"
+    },
+    {
+      "w": "thick trousers",
+      "p": "θɪk ˈtraʊzəz",
+      "m": "厚裤子"
+    },
+    {
+      "w": "shuttle bus",
+      "p": "ˈʃʌtl̩ bʌs",
+      "m": "班车"
+    },
+    {
+      "w": "virtual volunteer",
+      "p": "ˈvɜːtʃʊəl ˌvɒlənˈtɪə",
+      "m": "网络志愿者"
+    },
+    {
+      "w": "feed animals",
+      "p": "fiːd ˈænɪml̩z",
+      "m": "喂动物"
+    },
+    {
+      "w": "cake factory",
+      "p": "keɪk ˈfæktəri",
+      "m": "蛋糕厂"
+    },
+    {
+      "w": "smoke alarm",
+      "p": "sməʊk əˈlɑːm",
+      "m": "烟雾报警"
+    },
+    {
+      "w": "lookout point",
+      "p": "ˈlʊkaʊt pɔɪnt",
+      "m": "观景台"
+    },
+    {
+      "w": "face painting",
+      "p": "feɪs ˈpeɪntɪŋ",
+      "m": "脸谱"
+    },
+    {
+      "w": "member restaurant",
+      "p": "ˈmembə ˈrestrɒnt",
+      "m": "会员餐厅"
+    },
+    {
+      "w": "gallery shop",
+      "p": "ˈɡæləri ʃɒp",
+      "m": "画廊"
+    },
+    {
+      "w": "food containers",
+      "p": "fuːd kənˈteɪnəz",
+      "m": "食物容器"
+    },
+    {
+      "w": "good shoes",
+      "p": "ɡʊd ʃuːz",
+      "m": "好鞋"
+    },
+    {
+      "w": "formal clothes",
+      "p": "ˈfɔːml̩ kləʊðz",
+      "m": "正装"
+    },
+    {
+      "w": "dance show",
+      "p": "dɑːns ʃəʊ",
+      "m": "舞蹈表演"
+    },
+    {
+      "w": "delivery note",
+      "p": "dɪˈlɪvəri nəʊt",
+      "m": "交付单"
+    },
+    {
+      "w": "mountain climbing",
+      "p": "ˈmaʊntɪn ˈklaɪmɪŋ",
+      "m": "爬山"
+    },
+    {
+      "w": "coach trip",
+      "p": "kəʊtʃ trɪp",
+      "m": "训练旅程"
+    },
+    {
+      "w": "bush fire",
+      "p": "bʊʃ ˈfaɪə",
+      "m": "丛林火灾"
+    },
+    {
+      "w": "attraction zone",
+      "p": "əˈtrækʃn̩ zəʊn",
+      "m": "景区"
+    },
+    {
+      "w": "handle animals",
+      "p": "ˈhændl̩ ˈænɪml̩z",
+      "m": "驯养动物"
+    },
+    {
+      "w": "good washing facilities",
+      "p": "ɡʊd ˈwɒʃɪŋ fəˈsɪlɪtɪz",
+      "m": "高效清洁设备"
+    },
+    {
+      "w": "trial test",
+      "p": "ˈtraɪəl ˈtest",
+      "m": "模拟测试"
+    },
+    {
+      "w": "provisional license",
+      "p": "prəˈvɪʒənl̩ ˈlaɪsns",
+      "m": "临时证件"
+    },
+    {
+      "w": "practical theory",
+      "p": "ˈpræktɪkl̩ ˈθɪəri",
+      "m": "实际理论"
+    },
+    {
+      "w": "pretzel factory",
+      "p": "ˈpretsl̩ ˈfæktəri",
+      "m": "饼干厂"
+    },
+    {
+      "w": "train ride",
+      "p": "treɪn raɪd",
+      "m": "火车之旅"
+    },
+    {
+      "w": "prepare refreshments",
+      "p": "prɪˈpeə rɪˈfreʃmənts",
+      "m": "准备点心"
+    },
+    {
+      "w": "weather forecast",
+      "p": "ˈweðə ˈfɔːkɑːst",
+      "m": "天气预报"
+    },
+    {
+      "w": "hot balloon",
+      "p": "hɒt bəˈluːn",
+      "m": "热气球"
+    },
+    {
+      "w": "family-fast-line track ticket",
+      "p": "<family-fast-line> træk ˈtɪkɪt",
+      "m": "家庭快线票"
+    },
+    {
+      "w": "fast line ticket",
+      "p": "fɑːst laɪn ˈtɪkɪt",
+      "m": "快速通道票"
+    },
+    {
+      "w": "cowboy show ride",
+      "p": "ˈkaʊbɔɪ ʃəʊ raɪd",
+      "m": "牛仔表演之旅"
+    },
+    {
+      "w": "herbal treatment",
+      "p": "ˈhɜːbl̩ ˈtriːtmənt",
+      "m": "草药治疗"
+    },
+    {
+      "w": "skating rink",
+      "p": "ˈskeɪtɪŋ rɪŋk",
+      "m": "溜冰场"
+    },
+    {
+      "w": "one-to-one coach",
+      "p": "<one-to-one> kəʊtʃ",
+      "m": "一对一教练"
+    },
+    {
+      "w": "introductory price",
+      "p": "ˌɪntrəˈdʌktəri praɪs",
+      "m": "入门价格"
+    },
+    {
+      "w": "gym room",
+      "p": "dʒɪm ruːm",
+      "m": "健身房"
+    },
+    {
+      "w": "heart monitor",
+      "p": "hɑːt ˈmɒnɪtə",
+      "m": "心脏监视器"
+    },
+    {
+      "w": "free massage",
+      "p": "friː ˈmæsɑːʒ",
+      "m": "免费按摩"
+    },
+    {
+      "w": "water bottle",
+      "p": "ˈwɔːtə ˈbɒtl̩",
+      "m": "水瓶"
+    },
+    {
+      "w": "beach front view",
+      "p": "biːtʃ frʌnt vjuː",
+      "m": "沙滩前景"
+    },
+    {
+      "w": "bright fabric",
+      "p": "braɪt ˈfæbrɪk",
+      "m": "明亮织物"
+    },
+    {
+      "w": "well-known singer",
+      "p": "ˈwel nəʊn ˈsɪŋə",
+      "m": "知名歌手"
+    },
+    {
+      "w": "bottle collection",
+      "p": "ˈbɒtl̩ kəˈlekʃn̩",
+      "m": "瓶子收集"
+    },
+    {
+      "w": "ink cartridge",
+      "p": "ɪŋk ˈkɑːtrɪdʒ",
+      "m": "打印机墨盒"
+    },
+    {
+      "w": "picnic area",
+      "p": "ˈpɪknɪk ˈeəriə",
+      "m": "野餐区"
+    },
+    {
+      "w": "meal ticket",
+      "p": "miːl ˈtɪkɪt",
+      "m": "餐券"
+    },
+    {
+      "w": "fuel consumption",
+      "p": "ˈfjuːəl kənˈsʌmpʃn̩",
+      "m": "燃料消耗"
+    },
+    {
+      "w": "oil filter",
+      "p": "ɔɪl ˈfɪltə",
+      "m": "油滤器"
+    },
+    {
+      "w": "global travel",
+      "p": "ˈɡləʊbl̩ ˈtrævl̩",
+      "m": "全球旅行"
+    },
+    {
+      "w": "loss of instruments",
+      "p": "lɒs əv ˈɪnstrʊmənts",
+      "m": "仪器损失"
+    },
+    {
+      "w": "steer the boat",
+      "p": "stɪə ðə bəʊt",
+      "m": "掌船舵"
+    },
+    {
+      "w": "marine animals",
+      "p": "məˈriːn ˈænɪml̩z",
+      "m": "海洋动物"
+    },
+    {
+      "w": "marine history",
+      "p": "məˈriːn ˈhɪstr̩i",
+      "m": "海洋史"
+    },
+    {
+      "w": "meadow campsite",
+      "p": "ˈmedəʊ ˈkæmpsaɪt",
+      "m": "牧场野营地"
+    },
+    {
+      "w": "caravan park",
+      "p": "ˈkærəvæn pɑːk",
+      "m": "房车停车场"
+    },
+    {
+      "w": "green lounge",
+      "p": "ˈɡriːn laʊndʒ",
+      "m": "绿色躺椅"
+    },
+    {
+      "w": "cash point",
+      "p": "kæʃ pɔɪnt",
+      "m": "取款机，现金处"
+    },
+    {
+      "w": "unregistered taxi",
+      "p": "ʌnˈredʒɪstəd ˈtæksi",
+      "m": "黑车"
+    },
+    {
+      "w": "plastic bag",
+      "p": "ˈplæstɪk bæɡ",
+      "m": "塑料袋"
+    },
+    {
+      "w": "compulsory modules",
+      "p": "kəmˈpʌlsəri ˈmɒdjuːlz",
+      "m": "必修模块"
+    },
+    {
+      "w": "objective matters",
+      "p": "əbˈdʒektɪv ˈmætəz",
+      "m": "客观物质"
+    },
+    {
+      "w": "final score",
+      "p": "ˈfaɪnl̩ skɔː",
+      "m": "最后分数"
+    },
+    {
+      "w": "ancient history",
+      "p": "ˈeɪnʃənt ˈhɪstr̩i",
+      "m": "远古历史"
+    },
+    {
+      "w": "wooden peg",
+      "p": "ˈwʊdn̩ peɡ",
+      "m": "木头桩"
+    },
+    {
+      "w": "animal bones",
+      "p": "ˈænɪml̩ bəʊnz",
+      "m": "动物骨头"
+    },
+    {
+      "w": "roof scaffold",
+      "p": "ruːf ˈskæfəʊld",
+      "m": "房顶脚手架"
+    },
+    {
+      "w": "changing room",
+      "p": "ˈtʃeɪndʒɪŋ ruːm",
+      "m": "更衣室"
+    },
+    {
+      "w": "hospital comedy",
+      "p": "ˈhɒspɪtl̩ ˈkɒmədi",
+      "m": "医院喜剧"
+    },
+    {
+      "w": "family life",
+      "p": "ˈfæmli laɪf",
+      "m": "家庭生活"
+    },
+    {
+      "w": "science fiction",
+      "p": "ˈsaɪəns ˈfɪkʃn̩",
+      "m": "科幻片"
+    },
+    {
+      "w": "heavy stuff",
+      "p": "ˈhevi stʌf",
+      "m": "重物"
+    },
+    {
+      "w": "business district",
+      "p": "ˈbɪznəs ˈdɪstrɪkt",
+      "m": "商业区"
+    },
+    {
+      "w": "garden tools",
+      "p": "ˈɡɑːdn̩ tuːlz",
+      "m": "园艺工具"
+    },
+    {
+      "w": "exotic plants",
+      "p": "ɪɡˈzɒtɪk plɑːnts",
+      "m": "外国植物"
+    },
+    {
+      "w": "building materials",
+      "p": "ˈbɪldɪŋ məˈtɪərɪəlz",
+      "m": "建筑材料"
+    },
+    {
+      "w": "single session",
+      "p": "ˈsɪŋɡl̩ ˈseʃn̩",
+      "m": "单独课程"
+    },
+    {
+      "w": "English proficiency",
+      "p": "ˈɪŋɡlɪʃ prəˈfɪʃnsi",
+      "m": "英语熟练度"
+    },
+    {
+      "w": "police offence",
+      "p": "pəˈliːs əˈfens",
+      "m": "袭警"
+    },
+    {
+      "w": "traffic violation",
+      "p": "ˈtræfɪk ˌvaɪəˈleɪʃn̩",
+      "m": "违反交规"
+    },
+    {
+      "w": "practical elements",
+      "p": "ˈpræktɪkl̩ ˈelɪmənts",
+      "m": "实用元素"
+    },
+    {
+      "w": "tuition fees",
+      "p": "tjuːˈɪʃn̩ fiːz",
+      "m": "学费"
+    },
+    {
+      "w": "compulsory course",
+      "p": "kəmˈpʌlsəri kɔːs",
+      "m": "必修课"
+    },
+    {
+      "w": "agriculture fair",
+      "p": "ˈæɡrɪˌkʌltʃə feə",
+      "m": "农业集市"
+    },
+    {
+      "w": "annual report",
+      "p": "ˈænjuəl rɪˈpɔːt",
+      "m": "年报"
+    },
+    {
+      "w": "electric card",
+      "p": "ɪˈlektrɪk kɑːd",
+      "m": "电子卡"
+    },
+    {
+      "w": "solar panels",
+      "p": "ˈsəʊlə ˈpænl̩z",
+      "m": "太阳能板"
+    },
+    {
+      "w": "electric cooker",
+      "p": "ɪˈlektrɪk ˈkʊkə",
+      "m": "电子炊具"
+    },
+    {
+      "w": "gas cooker",
+      "p": "ɡæs ˈkʊkə",
+      "m": "煤气灶"
+    },
+    {
+      "w": "inquiry desk",
+      "p": "ɪnˈkwaɪəri desk",
+      "m": "问询台"
+    },
+    {
+      "w": "campus clinic",
+      "p": "ˈkæmpəs ˈklɪnɪk",
+      "m": "校医院"
+    },
+    {
+      "w": "local owners",
+      "p": "ˈləʊkl̩ ˈəʊnəz",
+      "m": "当地所有者"
+    },
+    {
+      "w": "clothes manufacturing",
+      "p": "kləʊðz ˌmænjʊˈfæktʃərɪŋ",
+      "m": "服装制作"
+    },
+    {
+      "w": "professional model",
+      "p": "prəˈfeʃnəl ˈmɒdl̩",
+      "m": "专业模特"
+    },
+    {
+      "w": "fashion exhibition",
+      "p": "ˈfæʃn̩ ˌeksɪˈbɪʃn̩",
+      "m": "时尚展览"
+    },
+    {
+      "w": "limited time",
+      "p": "ˈlɪmɪtɪd ˈtaɪm",
+      "m": "有限的时间"
+    },
+    {
+      "w": "toy train",
+      "p": "tɔɪ treɪn",
+      "m": "玩具火车"
+    },
+    {
+      "w": "gift shop",
+      "p": "ɡɪft ʃɒp",
+      "m": "礼品店"
+    },
+    {
+      "w": "free locker",
+      "p": "friː ˈlɒkə",
+      "m": "免费储物柜"
+    },
+    {
+      "w": "personal belongings",
+      "p": "ˈpɜːsənl̩ bɪˈlɒŋɪŋz",
+      "m": "个人物品"
+    },
+    {
+      "w": "curriculum vitae",
+      "p": "kəˈrɪkjʊləm ˈvaɪtiː",
+      "m": "简历"
+    },
+    {
+      "w": "volunteer list",
+      "p": "ˌvɒlənˈtɪə lɪst",
+      "m": "志愿者名单"
+    },
+    {
+      "w": "luggage lockers",
+      "p": "ˈlʌɡɪdʒ ˈlɒkəz",
+      "m": "行李柜"
+    },
+    {
+      "w": "bike racks",
+      "p": "baɪk ræks",
+      "m": "自行车架"
+    },
+    {
+      "w": "waiting room",
+      "p": "ˈweɪtɪŋ ruːm",
+      "m": "等候室"
+    },
+    {
+      "w": "test room",
+      "p": "ˈtest ruːm",
+      "m": "考场"
+    },
+    {
+      "w": "meadow campsite",
+      "p": "ˈmedəʊ ˈkæmpsaɪt",
+      "m": "草地露营地"
+    },
+    {
+      "w": "green lounge",
+      "p": "ˈɡriːn laʊndʒ",
+      "m": "绿色的休息室"
+    },
+    {
+      "w": "dinosaur bones",
+      "p": "ˈdaɪnəsɔː bəʊnz",
+      "m": "恐龙骨骼化石"
+    },
+    {
+      "w": "night tour trip",
+      "p": "naɪt tʊə trɪp",
+      "m": "夜游旅行"
+    },
+    {
+      "w": "artificial light",
+      "p": "ˌɑːtɪˈfɪʃl̩ laɪt",
+      "m": "人造光"
+    },
+    {
+      "w": "mineral resources",
+      "p": "ˈmɪnərəl rɪˈzɔːsɪz",
+      "m": "矿产资源"
+    },
+    {
+      "w": "racing car",
+      "p": "ˈreɪsɪŋ kɑː",
+      "m": "赛车"
+    },
+    {
+      "w": "face painting",
+      "p": "feɪs ˈpeɪntɪŋ",
+      "m": "面部彩绘"
+    },
+    {
+      "w": "wood of hazel",
+      "p": "wʊd əv ˈheɪzl̩",
+      "m": "榛树的木头"
+    },
+    {
+      "w": "building wood",
+      "p": "ˈbɪldɪŋ wʊd",
+      "m": "建筑木材"
+    },
+    {
+      "w": "heavy stuff",
+      "p": "ˈhevi stʌf",
+      "m": "重的东西"
+    },
+    {
+      "w": "annual report",
+      "p": "ˈænjuəl rɪˈpɔːt",
+      "m": "年度报告"
+    },
+    {
+      "w": "trade journals",
+      "p": "treɪd ˈdʒɜːnl̩z",
+      "m": "贸易期刊"
+    },
+    {
+      "w": "guest speaker",
+      "p": "ɡest ˈspiːkə",
+      "m": "特邀发言人"
+    },
+    {
+      "w": "residential area",
+      "p": "ˌrezɪˈdenʃl̩ ˈeəriə",
+      "m": "居住区"
+    },
+    {
+      "w": "troop exercises",
+      "p": "truːp ˈeksəsaɪzɪz",
+      "m": "军事演习"
+    },
+    {
+      "w": "wooden sculptures",
+      "p": "ˈwʊdn̩ ˈskʌlptʃəz",
+      "m": "木雕"
+    },
+    {
+      "w": "extended family",
+      "p": "ɪkˈstendɪd ˈfæmli",
+      "m": "大家庭"
+    },
+    {
+      "w": "related project",
+      "p": "rɪˈleɪtɪd prəˈdʒekt",
+      "m": "相关项目"
+    },
+    {
+      "w": "tour manager",
+      "p": "tʊə ˈmænɪdʒə",
+      "m": "旅游经理"
+    },
+    {
+      "w": "heritage sites",
+      "p": "ˈherɪtɪdʒ saɪts",
+      "m": "遗迹"
+    },
+    {
+      "w": "adventure playground",
+      "p": "ədˈventʃə ˈpleɪɡraʊnd",
+      "m": "冒险公园"
+    },
+    {
+      "w": "formal gardens",
+      "p": "ˈfɔːml̩ ˈɡɑːdn̩z",
+      "m": "正式花园"
+    },
+    {
+      "w": "wild flowers",
+      "p": "waɪld ˈflaʊəz",
+      "m": "野花"
+    },
+    {
+      "w": "palm trees",
+      "p": "pɑːm triːz",
+      "m": "棕榈树"
+    }
+  ],
+  "11.3": [
+    {
+      "w": "rangers",
+      "p": "ˈreɪndʒəz",
+      "m": "护林员"
+    },
+    {
+      "w": "measurement",
+      "p": "ˈmeʒəmənt",
+      "m": "度量，测量"
+    },
+    {
+      "w": "voluntary",
+      "p": "ˈvɒləntri",
+      "m": "志愿的"
+    },
+    {
+      "w": "darkroom",
+      "p": "ˈdɑːkruːm",
+      "m": "暗室"
+    },
+    {
+      "w": "reflective",
+      "p": "rɪˈflektɪv",
+      "m": "反馈的"
+    },
+    {
+      "w": "portfolio",
+      "p": "pɔːtˈfəʊlɪəʊ",
+      "m": "资料"
+    },
+    {
+      "w": "fireplaces",
+      "p": "ˈfaɪəpleɪsɪz",
+      "m": "壁炉"
+    },
+    {
+      "w": "priority",
+      "p": "praɪˈɒrɪti",
+      "m": "优先"
+    },
+    {
+      "w": "verbalization",
+      "p": "<verbalization>",
+      "m": "冗长"
+    },
+    {
+      "w": "nest",
+      "p": "nest",
+      "m": "巢穴"
+    },
+    {
+      "w": "evaporation",
+      "p": "ɪˌvæpəˈreɪʃn̩",
+      "m": "蒸发"
+    },
+    {
+      "w": "hive",
+      "p": "haɪv",
+      "m": "蜂房"
+    },
+    {
+      "w": "conservation",
+      "p": "ˌkɒnsəˈveɪʃn̩",
+      "m": "保护"
+    },
+    {
+      "w": "networkers",
+      "p": "<networkers>",
+      "m": "网络人员"
+    },
+    {
+      "w": "ecosystem",
+      "p": "ˈiːkəʊsɪstəm",
+      "m": "生态系统"
+    },
+    {
+      "w": "flexibility",
+      "p": "ˌfleksəˈbɪlɪti",
+      "m": "灵活性"
+    },
+    {
+      "w": "forestry",
+      "p": "ˈfɒrəstri",
+      "m": "林业"
+    },
+    {
+      "w": "literature",
+      "p": "ˈlɪtrətʃə",
+      "m": "文学"
+    },
+    {
+      "w": "regulator",
+      "p": "ˈreɡjʊleɪtə",
+      "m": "校准器"
+    },
+    {
+      "w": "hammer",
+      "p": "ˈhæmə",
+      "m": "锤子"
+    },
+    {
+      "w": "incubator",
+      "p": "ˈɪnkjʊbeɪtə",
+      "m": "孵化器"
+    },
+    {
+      "w": "workforce",
+      "p": "ˈwɜːkfɔːs",
+      "m": "工作力"
+    },
+    {
+      "w": "attachment",
+      "p": "əˈtætʃmənt",
+      "m": "附件"
+    },
+    {
+      "w": "stable",
+      "p": "ˈsteɪbl̩",
+      "m": "稳定的，马圈"
+    },
+    {
+      "w": "journal",
+      "p": "ˈdʒɜːnl̩",
+      "m": "杂志"
+    },
+    {
+      "w": "confidence",
+      "p": "ˈkɒnfɪdəns",
+      "m": "信心"
+    },
+    {
+      "w": "craftwork",
+      "p": "<craftwork>",
+      "m": "工艺品"
+    },
+    {
+      "w": "internship",
+      "p": "ˈɪntərnˌʃɪp",
+      "m": "实习"
+    },
+    {
+      "w": "workload",
+      "p": "ˈwɜːkləʊd",
+      "m": "工作量"
+    },
+    {
+      "w": "appendices",
+      "p": "əˈpendɪsiːz",
+      "m": "附件"
+    },
+    {
+      "w": "recreational",
+      "p": "ˌrekrɪˈeɪʃnəl",
+      "m": "休闲的"
+    },
+    {
+      "w": "mating",
+      "p": "ˈmeɪtɪŋ",
+      "m": "交配"
+    },
+    {
+      "w": "fabric",
+      "p": "ˈfæbrɪk",
+      "m": "织物"
+    },
+    {
+      "w": "cardiovascular",
+      "p": "ˌkɑːdiəʊˈvæskjələ",
+      "m": "心血管的"
+    },
+    {
+      "w": "feasibility",
+      "p": "ˌfiːzəˈbɪlɪti",
+      "m": "可行性"
+    },
+    {
+      "w": "evaluation",
+      "p": "ɪˌvæljʊˈeɪʃn̩",
+      "m": "预估"
+    },
+    {
+      "w": "collaborative",
+      "p": "kəˈlæbərətɪv",
+      "m": "合作的"
+    },
+    {
+      "w": "simulation",
+      "p": "ˌsɪmjʊˈleɪʃn̩",
+      "m": "仿真，模拟"
+    },
+    {
+      "w": "coverage-lettering",
+      "p": "<coverage-lettering>",
+      "m": "新闻报道字体"
+    },
+    {
+      "w": "precision",
+      "p": "prɪˈsɪʒn̩",
+      "m": "精密度"
+    },
+    {
+      "w": "originality",
+      "p": "əˌrɪdʒəˈnæləti",
+      "m": "创意，独创性"
+    },
+    {
+      "w": "objective",
+      "p": "əbˈdʒektɪv",
+      "m": "客观的"
+    },
+    {
+      "w": "pesticide",
+      "p": "ˈpestɪsaɪd",
+      "m": "杀虫剂"
+    },
+    {
+      "w": "fuels",
+      "p": "ˈfjuːəlz",
+      "m": "燃料"
+    },
+    {
+      "w": "weight",
+      "p": "weɪt",
+      "m": "重量"
+    },
+    {
+      "w": "respondents",
+      "p": "rɪˈspɒndənts",
+      "m": "回复者"
+    },
+    {
+      "w": "relevant",
+      "p": "ˈreləvənt",
+      "m": "相关的"
+    },
+    {
+      "w": "discipline",
+      "p": "ˈdɪsɪplɪn",
+      "m": "学科，纪律"
+    },
+    {
+      "w": "reliance",
+      "p": "rɪˈlaɪəns",
+      "m": "依赖"
+    },
+    {
+      "w": "ink",
+      "p": "ɪŋk",
+      "m": "墨水"
+    },
+    {
+      "w": "tourists",
+      "p": "ˈtʊərɪsts",
+      "m": "游客"
+    },
+    {
+      "w": "farming",
+      "p": "ˈfɑːmɪŋ",
+      "m": "耕作"
+    },
+    {
+      "w": "sample",
+      "p": "ˈsɑːmpl̩",
+      "m": "样本"
+    },
+    {
+      "w": "village",
+      "p": "ˈvɪlɪdʒ",
+      "m": "村子"
+    },
+    {
+      "w": "occupants",
+      "p": "ˈɒkjʊpənts",
+      "m": "居住者"
+    },
+    {
+      "w": "referee",
+      "p": "ˌrefəˈriː",
+      "m": "裁判"
+    },
+    {
+      "w": "limitations",
+      "p": "ˌlɪmɪˈteɪʃn̩z",
+      "m": "限制"
+    },
+    {
+      "w": "connectives",
+      "p": "kəˈnektɪvz",
+      "m": "连接词"
+    },
+    {
+      "w": "journalists",
+      "p": "ˈdʒɜːnəlɪsts",
+      "m": "记者"
+    },
+    {
+      "w": "publication",
+      "p": "ˌpʌblɪˈkeɪʃn̩",
+      "m": "出版物"
+    },
+    {
+      "w": "informality",
+      "p": "ˌɪnfɔːˈmælɪti",
+      "m": "非正式"
+    },
+    {
+      "w": "informative",
+      "p": "ɪnˈfɔːmətɪv",
+      "m": "告知的"
+    },
+    {
+      "w": "ideal",
+      "p": "aɪˈdɪəl",
+      "m": "理想的"
+    },
+    {
+      "w": "ascent",
+      "p": "əˈsent",
+      "m": "上升"
+    },
+    {
+      "w": "summit",
+      "p": "ˈsʌmɪt",
+      "m": "山峰，首脑会议"
+    },
+    {
+      "w": "firewood",
+      "p": "ˈfaɪəwʊd",
+      "m": "柴火"
+    },
+    {
+      "w": "stormy",
+      "p": "ˈstɔːmi",
+      "m": "暴风雨的"
+    },
+    {
+      "w": "proportion",
+      "p": "prəˈpɔːʃn̩",
+      "m": "比例"
+    },
+    {
+      "w": "dimension",
+      "p": "dɪˈmenʃn̩",
+      "m": "维度"
+    },
+    {
+      "w": "upheaval",
+      "p": "ˌʌpˈhiːvəl",
+      "m": "剧变"
+    },
+    {
+      "w": "adaptable",
+      "p": "əˈdæptəbl̩",
+      "m": "可适应的"
+    },
+    {
+      "w": "evolutionary",
+      "p": "ˌiːvəˈluːʃnri",
+      "m": "进化论的"
+    },
+    {
+      "w": "cognitive",
+      "p": "ˈkɒɡnətɪv",
+      "m": "认知"
+    },
+    {
+      "w": "commitment",
+      "p": "kəˈmɪtmənt",
+      "m": "承诺"
+    },
+    {
+      "w": "anatomy",
+      "p": "əˈnætəmi",
+      "m": "解剖"
+    },
+    {
+      "w": "counterpart",
+      "p": "ˈkaʊntəpɑːt",
+      "m": "对应部分"
+    },
+    {
+      "w": "sensitive",
+      "p": "ˈsensətɪv",
+      "m": "敏感的"
+    },
+    {
+      "w": "adaptation",
+      "p": "ˌædæpˈteɪʃn̩",
+      "m": "适应"
+    },
+    {
+      "w": "implication",
+      "p": "ˌɪmplɪˈkeɪʃn̩",
+      "m": "含义"
+    },
+    {
+      "w": "novice",
+      "p": "ˈnɒvɪs",
+      "m": "新手"
+    },
+    {
+      "w": "potential",
+      "p": "pəˈtenʃl̩",
+      "m": "潜在的"
+    },
+    {
+      "w": "annual",
+      "p": "ˈænjuəl",
+      "m": "每年的"
+    },
+    {
+      "w": "dismissive",
+      "p": "dɪsˈmɪsɪv",
+      "m": "轻蔑的"
+    },
+    {
+      "w": "adaptability",
+      "p": "əˌdæptəˈbɪləti",
+      "m": "适应性"
+    },
+    {
+      "w": "pigeon",
+      "p": "ˈpɪdʒən",
+      "m": "鸽子"
+    },
+    {
+      "w": "specimen",
+      "p": "ˈspesɪmɪn",
+      "m": "标本"
+    },
+    {
+      "w": "inclusion",
+      "p": "ɪnˈkluːʒn̩",
+      "m": "包含"
+    },
+    {
+      "w": "hibernation",
+      "p": "ˌhaɪbəˈneɪʃn̩",
+      "m": "冬眠"
+    },
+    {
+      "w": "hormone",
+      "p": "ˈhɔːməʊn",
+      "m": "荷尔蒙"
+    },
+    {
+      "w": "squirrel",
+      "p": "ˈskwɪrəl",
+      "m": "松鼠"
+    },
+    {
+      "w": "satisfaction",
+      "p": "ˌsætɪsˈfækʃn̩",
+      "m": "满意度"
+    },
+    {
+      "w": "chronological",
+      "p": "ˌkrɒnəˈlɒdʒɪkl̩",
+      "m": "按时间顺序的"
+    },
+    {
+      "w": "distracting",
+      "p": "dɪˈstræktɪŋ",
+      "m": "分散注意的"
+    },
+    {
+      "w": "semantic",
+      "p": "sɪˈmæntɪk",
+      "m": "语义的"
+    },
+    {
+      "w": "episodic",
+      "p": "ˌepɪˈsɒdɪk",
+      "m": "情节的"
+    },
+    {
+      "w": "strategy",
+      "p": "ˈstrætədʒi",
+      "m": "策略"
+    },
+    {
+      "w": "diploma",
+      "p": "dɪˈpləʊmə",
+      "m": "文凭"
+    },
+    {
+      "w": "profile",
+      "p": "ˈprəʊfaɪl",
+      "m": "个人简历"
+    },
+    {
+      "w": "awful",
+      "p": "ˈɔːfl̩",
+      "m": "可怕的"
+    },
+    {
+      "w": "syndrome",
+      "p": "ˈsɪndrəʊm",
+      "m": "综合征"
+    },
+    {
+      "w": "quotations",
+      "p": "kwəʊˈteɪʃn̩z",
+      "m": "报价单"
+    },
+    {
+      "w": "amusements",
+      "p": "əˈmjuːzmənts",
+      "m": "娱乐活动"
+    },
+    {
+      "w": "justice",
+      "p": "ˈdʒʌstɪs",
+      "m": "正义"
+    },
+    {
+      "w": "heroine",
+      "p": "ˈherəʊɪn",
+      "m": "女主角"
+    },
+    {
+      "w": "guardian",
+      "p": "ˈɡɑːdɪən",
+      "m": "监护人"
+    },
+    {
+      "w": "debtors",
+      "p": "ˈdetəz",
+      "m": "债务人"
+    },
+    {
+      "w": "traits",
+      "p": "treɪts",
+      "m": "特质"
+    },
+    {
+      "w": "stereotypes",
+      "p": "ˈsterɪətaɪps",
+      "m": "刻板印象"
+    },
+    {
+      "w": "robust",
+      "p": "rəʊˈbʌst",
+      "m": "强大的"
+    },
+    {
+      "w": "consensus",
+      "p": "kənˈsensəs",
+      "m": "共识"
+    },
+    {
+      "w": "sibling",
+      "p": "ˈsɪbl̩ɪŋ",
+      "m": "兄弟姐妹"
+    },
+    {
+      "w": "nightmare",
+      "p": "ˈnaɪtmeə",
+      "m": "噩梦"
+    },
+    {
+      "w": "envious",
+      "p": "ˈenvɪəs",
+      "m": "嫉妒的"
+    },
+    {
+      "w": "sociable",
+      "p": "ˈsəʊʃəbl̩",
+      "m": "善于交际的"
+    },
+    {
+      "w": "harsh",
+      "p": "hɑːʃ",
+      "m": "严厉的"
+    },
+    {
+      "w": "accurate",
+      "p": "ˈækjərət",
+      "m": "准确的"
+    },
+    {
+      "w": "status",
+      "p": "ˈsteɪtəs",
+      "m": "状态"
+    },
+    {
+      "w": "processes",
+      "p": "ˈprəʊsesɪz",
+      "m": "流程"
+    },
+    {
+      "w": "rivalry",
+      "p": "ˈraɪvəlri",
+      "m": "对抗"
+    },
+    {
+      "w": "annoying",
+      "p": "əˈnɔɪɪŋ",
+      "m": "烦人的"
+    },
+    {
+      "w": "refrigeration",
+      "p": "rɪˌfrɪdʒəˈreɪʃn̩",
+      "m": "冷藏"
+    },
+    {
+      "w": "straw",
+      "p": "strɔː",
+      "m": "稻草"
+    },
+    {
+      "w": "sawdust",
+      "p": "ˈsɔːdʌst",
+      "m": "锯末"
+    },
+    {
+      "w": "pits",
+      "p": "pɪts",
+      "m": "坑"
+    },
+    {
+      "w": "components",
+      "p": "kəmˈpəʊnənts",
+      "m": "组件"
+    },
+    {
+      "w": "manufacturers",
+      "p": "ˌmænjʊˈfæktʃərəz",
+      "m": "厂商"
+    },
+    {
+      "w": "chemicals",
+      "p": "ˈkemɪkl̩z",
+      "m": "化学药品"
+    },
+    {
+      "w": "competitors",
+      "p": "kəmˈpetɪtəz",
+      "m": "竞争者"
+    },
+    {
+      "w": "coverage",
+      "p": "ˈkʌvərɪdʒ",
+      "m": "覆盖范围"
+    },
+    {
+      "w": "graphics",
+      "p": "ˈɡræfɪks",
+      "m": "图形"
+    },
+    {
+      "w": "visual",
+      "p": "ˈvɪʒuəl",
+      "m": "视觉的"
+    },
+    {
+      "w": "misleading",
+      "p": "ˌmɪsˈliːdɪŋ",
+      "m": "误导的"
+    },
+    {
+      "w": "versions",
+      "p": "ˈvɜːʃn̩z",
+      "m": "版本"
+    },
+    {
+      "w": "controversy",
+      "p": "ˈkɒntrəvɜːsi",
+      "m": "争议"
+    },
+    {
+      "w": "ridiculous",
+      "p": "rɪˈdɪkjʊləs",
+      "m": "荒谬的"
+    },
+    {
+      "w": "assumptions",
+      "p": "əˈsʌmpʃn̩z",
+      "m": "假设"
+    },
+    {
+      "w": "editorials",
+      "p": "ˌedɪˈtɔːrɪəlz",
+      "m": "社论"
+    },
+    {
+      "w": "emotional",
+      "p": "ɪˈməʊʃn̩əl",
+      "m": "情感的"
+    },
+    {
+      "w": "funding",
+      "p": "ˈfʌndɪŋ",
+      "m": "资金"
+    },
+    {
+      "w": "group discussion marks",
+      "p": "ɡruːp dɪˈskʌʃn̩ mɑːks",
+      "m": "小组讨论分数"
+    },
+    {
+      "w": "middle term test",
+      "p": "ˈmɪdl̩ tɜːm ˈtest",
+      "m": "期中考试"
+    },
+    {
+      "w": "data analysis",
+      "p": "ˈdeɪtə əˈnæləsɪs",
+      "m": "数据分析"
+    },
+    {
+      "w": "photo statistics",
+      "p": "ˈfəʊtəʊ stəˈtɪstɪks",
+      "m": "照片统计"
+    },
+    {
+      "w": "extra time",
+      "p": "ˈekstrə ˈtaɪm",
+      "m": "额外时间"
+    },
+    {
+      "w": "communication system",
+      "p": "kəˌmjuːnɪˈkeɪʃn̩ ˈsɪstəm",
+      "m": "通信系统"
+    },
+    {
+      "w": "personal interest",
+      "p": "ˈpɜːsənl̩ ˈɪntrəst",
+      "m": "个人兴趣"
+    },
+    {
+      "w": "secretary of department",
+      "p": "ˈsekrətəri əv dɪˈpɑːtmənt",
+      "m": "部门秘书"
+    },
+    {
+      "w": "computer office",
+      "p": "kəmˈpjuːtər ˈɒfɪs",
+      "m": "电脑办公室"
+    },
+    {
+      "w": "past course materials",
+      "p": "pɑːst kɔːs məˈtɪərɪəlz",
+      "m": "之前课程材料"
+    },
+    {
+      "w": "international reputation",
+      "p": "ˌɪntəˈnæʃn̩əl ˌrepjʊˈteɪʃn̩",
+      "m": "国际声誉"
+    },
+    {
+      "w": "history research",
+      "p": "ˈhɪstr̩i rɪˈsɜːtʃ",
+      "m": "历史调查"
+    },
+    {
+      "w": "conference report",
+      "p": "ˈkɒnfərəns rɪˈpɔːt",
+      "m": "会议报告"
+    },
+    {
+      "w": "ground plan",
+      "p": "ɡraʊnd plæn",
+      "m": "平面图"
+    },
+    {
+      "w": "chat rooms",
+      "p": "tʃæt ruːmz",
+      "m": "聊天室"
+    },
+    {
+      "w": "computer skills",
+      "p": "kəmˈpjuːtə skɪlz",
+      "m": "电脑技能"
+    },
+    {
+      "w": "teaching staff",
+      "p": "ˈtiːtʃɪŋ stɑːf",
+      "m": "教职人员"
+    },
+    {
+      "w": "global listening",
+      "p": "ˈɡləʊbl̩ ˈlɪsn̩ɪŋ",
+      "m": "宏观听力"
+    },
+    {
+      "w": "eye contacts",
+      "p": "aɪ ˈkɒntækts",
+      "m": "眼神交流"
+    },
+    {
+      "w": "card catalog",
+      "p": "kɑːd ˈkætəlɒɡ",
+      "m": "卡片目录"
+    },
+    {
+      "w": "lack of soil",
+      "p": "læk əv sɔɪl",
+      "m": "缺土"
+    },
+    {
+      "w": "food pest",
+      "p": "fuːd pest",
+      "m": "食物害虫"
+    },
+    {
+      "w": "environmental damage",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈdæmɪdʒ",
+      "m": "环境危害"
+    },
+    {
+      "w": "food chain",
+      "p": "fuːd tʃeɪn",
+      "m": "食物链"
+    },
+    {
+      "w": "fill in worksheet",
+      "p": "fɪl ɪn ˈwɜːkʃiːt",
+      "m": "填工作单"
+    },
+    {
+      "w": "model guide",
+      "p": "ˈmɒdl̩ ɡaɪd",
+      "m": "模范导游"
+    },
+    {
+      "w": "video camera",
+      "p": "ˈvɪdɪəʊ ˈkæmərə",
+      "m": "摄像机"
+    },
+    {
+      "w": "measuring equipment",
+      "p": "ˈmeʒərɪŋ ɪˈkwɪpmənt",
+      "m": "测量设备"
+    },
+    {
+      "w": "natural ability",
+      "p": "ˈnætʃrəl əˈbɪləti",
+      "m": "自然能力"
+    },
+    {
+      "w": "good effort",
+      "p": "ɡʊd ˈefət",
+      "m": "努力"
+    },
+    {
+      "w": "leadership skill",
+      "p": "ˈliːdəʃɪp skɪl",
+      "m": "领导力"
+    },
+    {
+      "w": "accessible discussion",
+      "p": "əkˈsesəbl̩ dɪˈskʌʃn̩",
+      "m": "可参加的讨论"
+    },
+    {
+      "w": "braking system",
+      "p": "ˈbreɪkɪŋ ˈsɪstəm",
+      "m": "刹车系统"
+    },
+    {
+      "w": "environmental issues",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈɪʃuːz",
+      "m": "环境问题"
+    },
+    {
+      "w": "management of change",
+      "p": "ˈmænɪdʒmənt əv tʃeɪndʒ",
+      "m": "改变管理"
+    },
+    {
+      "w": "financial aids",
+      "p": "faɪˈnænʃl̩ eɪdz",
+      "m": "经济援助"
+    },
+    {
+      "w": "working style",
+      "p": "ˈwɜːkɪŋ staɪl",
+      "m": "工作类型"
+    },
+    {
+      "w": "late submission",
+      "p": "leɪt səbˈmɪʃn̩",
+      "m": "延迟提交"
+    },
+    {
+      "w": "lack of research",
+      "p": "læk əv rɪˈsɜːtʃ",
+      "m": "缺乏调查"
+    },
+    {
+      "w": "farming method",
+      "p": "ˈfɑːmɪŋ ˈmeθəd",
+      "m": "耕种方法"
+    },
+    {
+      "w": "knowledge sharing",
+      "p": "ˈnɒlɪdʒ ˈʃeərɪŋ",
+      "m": "知识共享"
+    },
+    {
+      "w": "uniform level",
+      "p": "ˈjuːnɪfɔːm ˈlevl̩",
+      "m": "同一水平"
+    },
+    {
+      "w": "seating capacity",
+      "p": "ˈsiːtɪŋ kəˈpæsɪti",
+      "m": "载客数"
+    },
+    {
+      "w": "picture framing",
+      "p": "ˈpɪktʃə ˈfreɪmɪŋ",
+      "m": "构图"
+    },
+    {
+      "w": "packing materials",
+      "p": "ˈpækɪŋ məˈtɪərɪəlz",
+      "m": "包装材料"
+    },
+    {
+      "w": "story conference",
+      "p": "ˈstɔːri ˈkɒnfərəns",
+      "m": "故事会议"
+    },
+    {
+      "w": "stage production",
+      "p": "steɪdʒ prəˈdʌkʃn̩",
+      "m": "舞台布置"
+    },
+    {
+      "w": "planning meeting",
+      "p": "ˈplænɪŋ ˈmiːtɪŋ",
+      "m": "计划会议"
+    },
+    {
+      "w": "videotape editor",
+      "p": "ˈvɪdɪəʊteɪp ˈedɪtə",
+      "m": "视频编辑"
+    },
+    {
+      "w": "population movement",
+      "p": "ˌpɒpjʊˈleɪʃn̩ ˈmuːvmənt",
+      "m": "人口流动"
+    },
+    {
+      "w": "interview method",
+      "p": "ˈɪntəvjuː ˈmeθəd",
+      "m": "面试方法"
+    },
+    {
+      "w": "exam preparation",
+      "p": "ɪɡˈzæm ˌprepəˈreɪʃn̩",
+      "m": "备考"
+    },
+    {
+      "w": "weaker students",
+      "p": "ˈwiːkə ˈstjuːdnts",
+      "m": "差生"
+    },
+    {
+      "w": "external organisation",
+      "p": "ɪkˈstɜːnl̩ ˌɔːɡənəˈzeɪʃən",
+      "m": "外部组织"
+    },
+    {
+      "w": "word limit",
+      "p": "ˈwɜːd ˈlɪmɪt",
+      "m": "字数限制"
+    },
+    {
+      "w": "internet connections",
+      "p": "ˈɪntənet kəˈnekʃn̩z",
+      "m": "网络连接"
+    },
+    {
+      "w": "professional learning",
+      "p": "prəˈfeʃnəl ˈlɜːnɪŋ",
+      "m": "专业学习"
+    },
+    {
+      "w": "in-class simulation",
+      "p": "<in-class> ˌsɪmjʊˈleɪʃn̩",
+      "m": "课内模拟"
+    },
+    {
+      "w": "video recording",
+      "p": "ˈvɪdɪəʊ rɪˈkɔːdɪŋ",
+      "m": "视频录制"
+    },
+    {
+      "w": "plastic bottle",
+      "p": "ˈplæstɪk ˈbɒtl̩",
+      "m": "塑料瓶"
+    },
+    {
+      "w": "residence hall",
+      "p": "ˈrezɪdəns hɔːl",
+      "m": "学生宿舍"
+    },
+    {
+      "w": "life science",
+      "p": "laɪf ˈsaɪəns",
+      "m": "生命科学"
+    },
+    {
+      "w": "financial planning",
+      "p": "faɪˈnænʃl̩ ˈplænɪŋ",
+      "m": "金融计划"
+    },
+    {
+      "w": "medical skills",
+      "p": "ˈmedɪkl̩ skɪlz",
+      "m": "医术"
+    },
+    {
+      "w": "customer relationship",
+      "p": "ˈkʌstəmə rɪˈleɪʃnʃɪp",
+      "m": "顾客关系"
+    },
+    {
+      "w": "department head",
+      "p": "dɪˈpɑːtmənt hed",
+      "m": "部门主管"
+    },
+    {
+      "w": "interview questions",
+      "p": "ˈɪntəvjuː ˈkwestʃənz",
+      "m": "面试问题"
+    },
+    {
+      "w": "identity card",
+      "p": "aɪˈdentɪti kɑːd",
+      "m": "识别卡"
+    },
+    {
+      "w": "dress code",
+      "p": "dres kəʊd",
+      "m": "着装要求"
+    },
+    {
+      "w": "preserve memories",
+      "p": "prɪˈzɜːv ˈmemərɪz",
+      "m": "保存记忆"
+    },
+    {
+      "w": "show off status",
+      "p": "ʃəʊ ɒf ˈsteɪtəs",
+      "m": "炫耀地位"
+    },
+    {
+      "w": "reflect tastes",
+      "p": "rɪˈflekt teɪsts",
+      "m": "体现品位"
+    },
+    {
+      "w": "personal identity",
+      "p": "ˈpɜːsənl̩ aɪˈdentɪti",
+      "m": "个人验证"
+    },
+    {
+      "w": "local community",
+      "p": "ˈləʊkl̩ kəˈmjuːnɪti",
+      "m": "当地社区"
+    },
+    {
+      "w": "storage warehouse",
+      "p": "ˈstɔːrɪdʒ ˈweəhaʊs",
+      "m": "仓库"
+    },
+    {
+      "w": "social information",
+      "p": "ˈsəʊʃl̩ ˌɪnfəˈmeɪʃn̩",
+      "m": "社会信息"
+    },
+    {
+      "w": "creative ideas",
+      "p": "kriːˈeɪtɪv aɪˈdɪəz",
+      "m": "创造性想法"
+    },
+    {
+      "w": "living expenses",
+      "p": "ˈlɪvɪŋ ɪkˈspensɪz",
+      "m": "生活花费"
+    },
+    {
+      "w": "survey methods",
+      "p": "səˈveɪ ˈmeθədz",
+      "m": "调查方式"
+    },
+    {
+      "w": "flour outlet",
+      "p": "ˈflaʊə ˈaʊtlet",
+      "m": "面粉出口"
+    },
+    {
+      "w": "permanent records",
+      "p": "ˈpɜːmənənt rɪˈkɔːdz",
+      "m": "永久记录"
+    },
+    {
+      "w": "optional course",
+      "p": "ˈɒpʃnəl kɔːs",
+      "m": "选修课"
+    },
+    {
+      "w": "drinking machines",
+      "p": "ˈdrɪŋkɪŋ məˈʃiːnz",
+      "m": "饮料机"
+    },
+    {
+      "w": "cash machine",
+      "p": "kæʃ məˈʃiːn",
+      "m": "验钞机"
+    },
+    {
+      "w": "laundry service",
+      "p": "ˈlɔːndri ˈsɜːvɪs",
+      "m": "洗衣服务"
+    },
+    {
+      "w": "photocopy office",
+      "p": "ˈfəʊtəʊkɒpi ˈɒfɪs",
+      "m": "影音室"
+    },
+    {
+      "w": "self-access lab",
+      "p": "<self-access> læb",
+      "m": "自主实验室"
+    },
+    {
+      "w": "electronic directory",
+      "p": "ˌɪlekˈtrɒnɪk dɪˈrektəri",
+      "m": "电子目录"
+    },
+    {
+      "w": "text structure",
+      "p": "tekst ˈstrʌktʃə",
+      "m": "文章结构"
+    },
+    {
+      "w": "digital history",
+      "p": "ˈdɪdʒɪtl̩ ˈhɪstr̩i",
+      "m": "数码史"
+    },
+    {
+      "w": "media studies",
+      "p": "ˈmiːdɪə ˈstʌdɪz",
+      "m": "媒体学习"
+    },
+    {
+      "w": "natural resources",
+      "p": "ˈnætʃrəl rɪˈzɔːsɪz",
+      "m": "自然资源"
+    },
+    {
+      "w": "environmental projects",
+      "p": "ɪnˌvaɪərənˈmentl̩ ˈprɒdʒekts",
+      "m": "环境项目"
+    },
+    {
+      "w": "global access",
+      "p": "ˈɡləʊbl̩ ˈækses",
+      "m": "全球通用"
+    },
+    {
+      "w": "listening task",
+      "p": "ˈlɪsn̩ɪŋ tɑːsk",
+      "m": "听力任务"
+    },
+    {
+      "w": "book loan",
+      "p": "bʊk ləʊn",
+      "m": "借书"
+    },
+    {
+      "w": "compulsory course",
+      "p": "kəmˈpʌlsəri kɔːs",
+      "m": "必修课"
+    },
+    {
+      "w": "full-time study",
+      "p": "fʊl ˈtaɪm ˈstʌdi",
+      "m": "全职学习"
+    },
+    {
+      "w": "flexible-time study",
+      "p": "<flexible-time> ˈstʌdi",
+      "m": "兼职学习"
+    },
+    {
+      "w": "active volcano",
+      "p": "ˈæktɪv vɒlˈkeɪnəʊ",
+      "m": "活火山"
+    },
+    {
+      "w": "extinct volcano",
+      "p": "ɪkˈstɪŋt vɒlˈkeɪnəʊ",
+      "m": "死火山"
+    },
+    {
+      "w": "cleaning products",
+      "p": "ˈkliːnɪŋ ˈprɒdʌkts",
+      "m": "清理产品"
+    },
+    {
+      "w": "placement test",
+      "p": "ˈpleɪsmənt ˈtest",
+      "m": "分班测试"
+    },
+    {
+      "w": "company premises",
+      "p": "ˈkʌmpəni ˈpremɪsɪz",
+      "m": "公司地址"
+    },
+    {
+      "w": "leisure activities",
+      "p": "ˈleʒə ækˈtɪvətiz",
+      "m": "休闲活动"
+    },
+    {
+      "w": "senior advisor",
+      "p": "ˈsiːnɪə ædˈvaɪzə",
+      "m": "高级顾问"
+    },
+    {
+      "w": "visual aids",
+      "p": "ˈvɪʒuəl eɪdz",
+      "m": "视觉辅助工具"
+    },
+    {
+      "w": "fossil remains",
+      "p": "ˈfɒsl̩ rɪˈmeɪnz",
+      "m": "残存化石"
+    },
+    {
+      "w": "human interference",
+      "p": "ˈhjuːmən ˌɪntəˈfɪərəns",
+      "m": "人为干扰"
+    },
+    {
+      "w": "natural routine work",
+      "p": "ˈnætʃrəl ruːˈtiːn ˈwɜːk",
+      "m": "日常工作"
+    },
+    {
+      "w": "coffee bar",
+      "p": "ˈkɒfi bɑː",
+      "m": "咖啡吧"
+    },
+    {
+      "w": "shop display",
+      "p": "ʃɒp dɪˈspleɪ",
+      "m": "商品展示"
+    },
+    {
+      "w": "personal service",
+      "p": "ˈpɜːsənl̩ ˈsɜːvɪs",
+      "m": "个人服务"
+    },
+    {
+      "w": "current study",
+      "p": "ˈkʌrənt ˈstʌdi",
+      "m": "当前研究"
+    },
+    {
+      "w": "video approach",
+      "p": "ˈvɪdɪəʊ əˈprəʊtʃ",
+      "m": "录像研究方法"
+    },
+    {
+      "w": "job opportunities",
+      "p": "dʒɒb ˌɒpəˈtjuːnɪtɪz",
+      "m": "工作机会"
+    },
+    {
+      "w": "higher fees",
+      "p": "ˈhaɪə fiːz",
+      "m": "更高价格"
+    },
+    {
+      "w": "borrowed language",
+      "p": "ˈbɒrəʊd ˈlæŋɡwɪdʒ",
+      "m": "外来语"
+    },
+    {
+      "w": "confidence building",
+      "p": "ˈkɒnfɪdəns ˈbɪldɪŋ",
+      "m": "建立自信"
+    },
+    {
+      "w": "numeracy skill",
+      "p": "ˈnjuːmərəsi skɪl",
+      "m": "计算能力"
+    },
+    {
+      "w": "networking opportunities",
+      "p": "ˈnetwɜːkɪŋ ˌɒpəˈtjuːnɪtɪz",
+      "m": "网络机遇"
+    },
+    {
+      "w": "research method",
+      "p": "rɪˈsɜːtʃ ˈmeθəd",
+      "m": "调查方式"
+    },
+    {
+      "w": "audio recording",
+      "p": "ˈɔːdiəʊ rɪˈkɔːdɪŋ",
+      "m": "音频录制"
+    },
+    {
+      "w": "lack of participation",
+      "p": "læk əv pɑ:ˌtɪsɪˈpeɪʃn̩",
+      "m": "缺乏参与"
+    },
+    {
+      "w": "community reference",
+      "p": "kəˈmjuːnɪti ˈrefrəns",
+      "m": "社区推荐信"
+    },
+    {
+      "w": "council meeting",
+      "p": "ˈkaʊnsl̩ ˈmiːtɪŋ",
+      "m": "议会会议"
+    },
+    {
+      "w": "renewable energy",
+      "p": "rɪˈnjuːəbl̩ ˈenədʒi",
+      "m": "再生资源"
+    },
+    {
+      "w": "nuclear plants",
+      "p": "ˈnjuːklɪə plɑːnts",
+      "m": "核电站"
+    },
+    {
+      "w": "traditional resource",
+      "p": "trəˈdɪʃn̩əl rɪˈzɔːs",
+      "m": "传统资源"
+    },
+    {
+      "w": "small electric equipment",
+      "p": "smɔːl ɪˈlektrɪk ɪˈkwɪpmənt",
+      "m": "小电子设备"
+    },
+    {
+      "w": "solar panel",
+      "p": "ˈsəʊlə ˈpænl̩",
+      "m": "太阳能电池板"
+    },
+    {
+      "w": "sports shoes",
+      "p": "spɔːts ʃuːz",
+      "m": "运动鞋"
+    },
+    {
+      "w": "poor paying",
+      "p": "pʊə ˈpeɪɪŋ",
+      "m": "报酬低的"
+    },
+    {
+      "w": "overseas training",
+      "p": "ˌəʊvəˈsiːz ˈtreɪnɪŋ",
+      "m": "海外训练"
+    },
+    {
+      "w": "no chemical reaction",
+      "p": "nəʊ ˈkemɪkl̩ rɪˈækʃn̩",
+      "m": "无化学反应"
+    },
+    {
+      "w": "current material",
+      "p": "ˈkʌrənt məˈtɪərɪəl",
+      "m": "现有材料"
+    },
+    {
+      "w": "brief notes",
+      "p": "briːf nəʊts",
+      "m": "简要记录"
+    },
+    {
+      "w": "supportive atmosphere",
+      "p": "səˈpɔːtɪv ˈætməsfɪə",
+      "m": "互助气氛"
+    },
+    {
+      "w": "essential training",
+      "p": "ɪˈsenʃl̩ ˈtreɪnɪŋ",
+      "m": "基本训练"
+    },
+    {
+      "w": "university support staff",
+      "p": "ˌjuːnɪˈvɜːsɪti səˈpɔːt stɑːf",
+      "m": "大学服务人员"
+    },
+    {
+      "w": "background reading",
+      "p": "ˈbækɡraʊnd ˈriːdɪŋ",
+      "m": "背景阅读"
+    },
+    {
+      "w": "online forum",
+      "p": "ˈɒnˌlaɪn ˈfɔːrəm",
+      "m": "在线论坛"
+    },
+    {
+      "w": "soil sample",
+      "p": "sɔɪl ˈsɑːmpl̩",
+      "m": "土壤样本"
+    },
+    {
+      "w": "blood pressure",
+      "p": "blʌd ˈpreʃə",
+      "m": "血压"
+    },
+    {
+      "w": "stress level",
+      "p": "stres ˈlevl̩",
+      "m": "压力级别"
+    },
+    {
+      "w": "school stadiums",
+      "p": "skuːl ˈsteɪdɪəmz",
+      "m": "校体育馆"
+    },
+    {
+      "w": "school gym",
+      "p": "skuːl dʒɪm",
+      "m": "校健身房"
+    },
+    {
+      "w": "less oxygen",
+      "p": "les ˈɒksɪdʒən",
+      "m": "缺氧"
+    },
+    {
+      "w": "accurate date",
+      "p": "ˈækjərət deɪt",
+      "m": "确切日期"
+    },
+    {
+      "w": "similar age",
+      "p": "ˈsɪmələr eɪdʒ",
+      "m": "相似年龄"
+    },
+    {
+      "w": "sports activities",
+      "p": "spɔːts ækˈtɪvətiz",
+      "m": "体育活动"
+    },
+    {
+      "w": "art institution",
+      "p": "ɑːt ˌɪnstɪˈtjuːʃn̩",
+      "m": "艺术机构"
+    },
+    {
+      "w": "abstract design",
+      "p": "ˈæbstrækt dɪˈzaɪn",
+      "m": "抽象设计"
+    },
+    {
+      "w": "largest proportion",
+      "p": "ˈlɑːdʒɪst prəˈpɔːʃn̩",
+      "m": "最大比例"
+    },
+    {
+      "w": "observation checklist",
+      "p": "ˌɒbzəˈveɪʃn̩ ˈtʃeklɪst",
+      "m": "观察清单"
+    },
+    {
+      "w": "non-observation method",
+      "p": "<non-observation> ˈmeθəd",
+      "m": "非观察手段"
+    },
+    {
+      "w": "test results",
+      "p": "ˈtest rɪˈzʌlts",
+      "m": "测试结果"
+    },
+    {
+      "w": "original jewellery",
+      "p": "əˈrɪdʒn̩əl ˈdʒuːəlri",
+      "m": "原样珠宝"
+    },
+    {
+      "w": "wood curve",
+      "p": "wʊd kɜːv",
+      "m": "木材弯曲"
+    },
+    {
+      "w": "crisis management",
+      "p": "ˈkraɪsɪs ˈmænɪdʒmənt",
+      "m": "危机管理"
+    },
+    {
+      "w": "monitoring progress",
+      "p": "ˈmɒnɪtərɪŋ prəˈɡres",
+      "m": "监管进程"
+    },
+    {
+      "w": "program assessment",
+      "p": "ˈprəʊɡræm əˈsesmənt",
+      "m": "程序评定"
+    },
+    {
+      "w": "team building",
+      "p": "tiːm ˈbɪldɪŋ",
+      "m": "团队建设"
+    },
+    {
+      "w": "budget management",
+      "p": "ˈbʌdʒət ˈmænɪdʒmənt",
+      "m": "预算管理"
+    },
+    {
+      "w": "finding investment",
+      "p": "ˈfaɪndɪŋ ɪnˈvestmənt",
+      "m": "寻找投资"
+    },
+    {
+      "w": "insufficient revenue",
+      "p": "ˌɪnsəˈfɪʃnt ˈrevənjuː",
+      "m": "财政收入不足"
+    },
+    {
+      "w": "food shortage",
+      "p": "fuːd ˈʃɔːtɪdʒ",
+      "m": "食物缺乏"
+    },
+    {
+      "w": "power cut",
+      "p": "ˈpaʊə kʌt",
+      "m": "停电"
+    },
+    {
+      "w": "visual guidance",
+      "p": "ˈvɪʒuəl ˈɡaɪdns",
+      "m": "视觉引导"
+    },
+    {
+      "w": "information resources",
+      "p": "ˌɪnfəˈmeɪʃn̩ rɪˈzɔːsɪz",
+      "m": "信息来源"
+    },
+    {
+      "w": "reference letter",
+      "p": "ˈrefrəns ˈletə",
+      "m": "推荐信"
+    },
+    {
+      "w": "flexible study time",
+      "p": "ˈfleksəbl̩ ˈstʌdi ˈtaɪm",
+      "m": "灵活的学习时间"
+    },
+    {
+      "w": "lab facilities",
+      "p": "læb fəˈsɪlɪtɪz",
+      "m": "实验室设备"
+    },
+    {
+      "w": "medicine science",
+      "p": "ˈmedsn̩ ˈsaɪəns",
+      "m": "医学"
+    },
+    {
+      "w": "engine capacity",
+      "p": "ˈendʒɪn kəˈpæsɪti",
+      "m": "发动机容量"
+    },
+    {
+      "w": "greater utility",
+      "p": "ˈɡreɪtə juːˈtɪlɪti",
+      "m": "更大的用处"
+    },
+    {
+      "w": "safe car",
+      "p": "seɪf kɑː",
+      "m": "安全车辆"
+    },
+    {
+      "w": "extra height",
+      "p": "ˈekstrə haɪt",
+      "m": "额外高度"
+    },
+    {
+      "w": "field of vision",
+      "p": "fiːld əv ˈvɪʒn̩",
+      "m": "视野"
+    },
+    {
+      "w": "commercial applications",
+      "p": "kəˈmɜːʃl̩ ˌæplɪˈkeɪʃn̩z",
+      "m": "商业应用"
+    },
+    {
+      "w": "economic purpose",
+      "p": "ˌiːkəˈnɒmɪk ˈpɜːpəs",
+      "m": "经济目的"
+    },
+    {
+      "w": "higher cost",
+      "p": "ˈhaɪə kɒst",
+      "m": "更高成本"
+    },
+    {
+      "w": "cost of insurance",
+      "p": "kɒst əv ɪnˈʃʊərəns",
+      "m": "保险费用"
+    },
+    {
+      "w": "destination desert",
+      "p": "ˌdestɪˈneɪʃn̩ ˈdezət",
+      "m": "目的地沙漠"
+    },
+    {
+      "w": "marine desert",
+      "p": "məˈriːn ˈdezət",
+      "m": "海洋沙漠"
+    },
+    {
+      "w": "social interactions",
+      "p": "ˈsəʊʃl̩ ˌɪntəˈrækʃn̩z",
+      "m": "社会交往"
+    },
+    {
+      "w": "unexpected noise",
+      "p": "ˌʌnɪkˈspektɪd nɔɪz",
+      "m": "未预料的噪声"
+    },
+    {
+      "w": "unbalanced skill improvements",
+      "p": "ʌnˈbælənst skɪl ɪmˈpruːvmənts",
+      "m": "不平衡的技能提高"
+    },
+    {
+      "w": "gradual way",
+      "p": "ˈɡrædʒʊəl ˈweɪ",
+      "m": "渐进的方式"
+    },
+    {
+      "w": "job responsibilities",
+      "p": "dʒɒb rɪˌspɒnsəˈbɪlɪtɪz",
+      "m": "工作责任"
+    },
+    {
+      "w": "local faculty",
+      "p": "ˈləʊkl̩ ˈfæklti",
+      "m": "当地部门"
+    },
+    {
+      "w": "material background",
+      "p": "məˈtɪərɪəl ˈbækɡraʊnd",
+      "m": "材料背景"
+    },
+    {
+      "w": "unanswered questions",
+      "p": "ˌʌnˈɑːnsəd ˈkwestʃənz",
+      "m": "未回答的问题"
+    },
+    {
+      "w": "standard format",
+      "p": "ˈstændəd ˈfɔːmæt",
+      "m": "标准格式"
+    },
+    {
+      "w": "practical knowledge",
+      "p": "ˈpræktɪkl̩ ˈnɒlɪdʒ",
+      "m": "实用知识"
+    },
+    {
+      "w": "business journalism",
+      "p": "ˈbɪznəs ˈdʒɜːnəlɪzəm",
+      "m": "商务新闻"
+    },
+    {
+      "w": "scientific term",
+      "p": "ˌsaɪənˈtɪfɪk tɜːm",
+      "m": "科学术语"
+    },
+    {
+      "w": "childish language",
+      "p": "ˈtʃaɪldɪʃ ˈlæŋɡwɪdʒ",
+      "m": "幼稚的语言"
+    },
+    {
+      "w": "seed germination",
+      "p": "siːd ˌdʒɜːmɪˈneɪʃn̩",
+      "m": "种子发芽"
+    },
+    {
+      "w": "objective matters",
+      "p": "əbˈdʒektɪv ˈmætəz",
+      "m": "客观的问题"
+    },
+    {
+      "w": "housing project",
+      "p": "ˈhaʊzɪŋ prəˈdʒekt",
+      "m": "住宅项目"
+    },
+    {
+      "w": "colors and fonts",
+      "p": "ˈkʌlərz ənd fɒnts",
+      "m": "颜色和字体"
+    },
+    {
+      "w": "book allowance",
+      "p": "bʊk əˈlaʊəns",
+      "m": "图书津贴"
+    },
+    {
+      "w": "greater utility",
+      "p": "ˈɡreɪtə juːˈtɪlɪti",
+      "m": "更大的效用"
+    },
+    {
+      "w": "unexpected noise",
+      "p": "ˌʌnɪkˈspektɪd nɔɪz",
+      "m": "意想不到的噪音"
+    },
+    {
+      "w": "open day",
+      "p": "ˈəʊpən ˈdeɪ",
+      "m": "开放日"
+    },
+    {
+      "w": "social reforms",
+      "p": "ˈsəʊʃl̩ rɪˈfɔːmz",
+      "m": "社会改革"
+    },
+    {
+      "w": "academic performance",
+      "p": "ˌækəˈdemɪk pəˈfɔːməns",
+      "m": "学业成绩"
+    },
+    {
+      "w": "household appliances",
+      "p": "ˈhaʊshəʊld əˈplaɪənsɪz",
+      "m": "家用设备"
+    },
+    {
+      "w": "conflicting opinions",
+      "p": "kənˈflɪktɪŋ əˈpɪnɪənz",
+      "m": "意见冲突"
+    }
+  ],
+  "11.4": [
+    {
+      "w": "code",
+      "p": "kəʊd",
+      "m": "密码"
+    },
+    {
+      "w": "maximum",
+      "p": "ˈmæksɪməm",
+      "m": "最大的，最多的"
+    },
+    {
+      "w": "coconut",
+      "p": "ˈkəʊkənʌt",
+      "m": "椰子"
+    },
+    {
+      "w": "mould",
+      "p": "məʊld",
+      "m": "模具"
+    },
+    {
+      "w": "elastic",
+      "p": "ɪˈlæstɪk",
+      "m": "有弹性的"
+    },
+    {
+      "w": "vertical",
+      "p": "ˈvɜːtɪkl̩",
+      "m": "垂直的"
+    },
+    {
+      "w": "accountable",
+      "p": "əˈkaʊntəbl̩",
+      "m": "有责任的"
+    },
+    {
+      "w": "decisions",
+      "p": "dɪˈsɪʒn̩z",
+      "m": "决定"
+    },
+    {
+      "w": "seasonal",
+      "p": "ˈsiːzənl̩",
+      "m": "季节的"
+    },
+    {
+      "w": "herds",
+      "p": "hɜːdz",
+      "m": "群"
+    },
+    {
+      "w": "clay",
+      "p": "kleɪ",
+      "m": "土"
+    },
+    {
+      "w": "eco-cement",
+      "p": "<eco-cement>",
+      "m": "生态水泥"
+    },
+    {
+      "w": "nuts",
+      "p": "nʌts",
+      "m": "坚果"
+    },
+    {
+      "w": "arrows",
+      "p": "ˈærəʊz",
+      "m": "箭头"
+    },
+    {
+      "w": "spears",
+      "p": "spɪəz",
+      "m": "矛"
+    },
+    {
+      "w": "concentrated",
+      "p": "ˈkɒnsəntreɪtɪd",
+      "m": "集中的"
+    },
+    {
+      "w": "shipping",
+      "p": "ˈʃɪpɪŋ",
+      "m": "运输"
+    },
+    {
+      "w": "germs",
+      "p": "dʒɜːmz",
+      "m": "细菌"
+    },
+    {
+      "w": "corn",
+      "p": "kɔːn",
+      "m": "玉米"
+    },
+    {
+      "w": "insects",
+      "p": "ˈɪnsekts",
+      "m": "昆虫"
+    },
+    {
+      "w": "coastline",
+      "p": "ˈkəʊstlaɪn",
+      "m": "海岸线"
+    },
+    {
+      "w": "critical",
+      "p": "ˈkrɪtɪkl̩",
+      "m": "批判的，至关重要的"
+    },
+    {
+      "w": "cognition",
+      "p": "kɒɡˈnɪʃn̩",
+      "m": "认识"
+    },
+    {
+      "w": "emotion",
+      "p": "ɪˈməʊʃn̩",
+      "m": "感情，情绪"
+    },
+    {
+      "w": "intelligence",
+      "p": "ɪnˈtelɪdʒəns",
+      "m": "情报，智力"
+    },
+    {
+      "w": "connected",
+      "p": "kəˈnektɪd",
+      "m": "连接的"
+    },
+    {
+      "w": "self-centred",
+      "p": "self ˈsentəd",
+      "m": "自我的"
+    },
+    {
+      "w": "passive",
+      "p": "ˈpæsɪv",
+      "m": "消极的，被动的"
+    },
+    {
+      "w": "stimulation",
+      "p": "ˌstɪmjʊˈleɪʃn̩",
+      "m": "剌激，鼓励"
+    },
+    {
+      "w": "lid",
+      "p": "lɪd",
+      "m": "盖子"
+    },
+    {
+      "w": "gravity",
+      "p": "ˈɡrævɪti",
+      "m": "重力"
+    },
+    {
+      "w": "stems",
+      "p": "stemz",
+      "m": "茎"
+    },
+    {
+      "w": "obstacles",
+      "p": "ˈɒbstəkl̩z",
+      "m": "障碍，障碍物"
+    },
+    {
+      "w": "seminar",
+      "p": "ˈsemɪnɑː",
+      "m": "研讨会"
+    },
+    {
+      "w": "drought",
+      "p": "ˈdraʊt",
+      "m": "干旱"
+    },
+    {
+      "w": "erosion",
+      "p": "ɪˈrəʊʒn̩",
+      "m": "腐蚀"
+    },
+    {
+      "w": "digestion",
+      "p": "dɪˈdʒestʃən",
+      "m": "消化"
+    },
+    {
+      "w": "furniture",
+      "p": "ˈfɜːnɪtʃə",
+      "m": "家具"
+    },
+    {
+      "w": "retail",
+      "p": "ˈriːteɪl",
+      "m": "零售"
+    },
+    {
+      "w": "maturity",
+      "p": "məˈtjʊərɪti",
+      "m": "成熟"
+    },
+    {
+      "w": "postal",
+      "p": "ˈpəʊstl̩",
+      "m": "邮政的"
+    },
+    {
+      "w": "self-evaluation",
+      "p": "<self-evaluation>",
+      "m": "自我评估"
+    },
+    {
+      "w": "random",
+      "p": "ˈrændəm",
+      "m": "随机的"
+    },
+    {
+      "w": "cost-effective",
+      "p": "<cost-effective>",
+      "m": "性价比高的"
+    },
+    {
+      "w": "navigate",
+      "p": "ˈnævɪɡeɪt",
+      "m": "导航，辨识方向"
+    },
+    {
+      "w": "genetic",
+      "p": "dʒɪˈnetɪk",
+      "m": "基因的"
+    },
+    {
+      "w": "density",
+      "p": "ˈdensɪti",
+      "m": "密度"
+    },
+    {
+      "w": "triangle",
+      "p": "ˈtraɪæŋɡl̩",
+      "m": "三角"
+    },
+    {
+      "w": "cliffs",
+      "p": "klɪfs",
+      "m": "悬崖"
+    },
+    {
+      "w": "comprehension",
+      "p": "ˌkɒmprɪˈhenʃn̩",
+      "m": "理解"
+    },
+    {
+      "w": "irrigation",
+      "p": "ˌɪrɪˈɡeɪʃn̩",
+      "m": "灌溉"
+    },
+    {
+      "w": "contaminants",
+      "p": "kənˈtæmɪnənts",
+      "m": "污染物"
+    },
+    {
+      "w": "soldiers",
+      "p": "ˈsəʊldʒəz",
+      "m": "士兵"
+    },
+    {
+      "w": "concrete",
+      "p": "ˈkɒŋkriːt",
+      "m": "混凝土"
+    },
+    {
+      "w": "lifespan",
+      "p": "ˈlaɪfspæn",
+      "m": "寿命"
+    },
+    {
+      "w": "therapy",
+      "p": "ˈθerəpi",
+      "m": "疗法理疗"
+    },
+    {
+      "w": "temperature",
+      "p": "ˈtemprətʃə",
+      "m": "温度"
+    },
+    {
+      "w": "fluids",
+      "p": "ˈfluːɪdz",
+      "m": "液体"
+    },
+    {
+      "w": "kidney",
+      "p": "ˈkɪdni",
+      "m": "肾"
+    },
+    {
+      "w": "portable",
+      "p": "ˈpɔːtəbl̩",
+      "m": "便携的"
+    },
+    {
+      "w": "excitement",
+      "p": "ɪkˈsaɪtmənt",
+      "m": "激动"
+    },
+    {
+      "w": "mammal",
+      "p": "ˈmæml̩",
+      "m": "哺乳动物"
+    },
+    {
+      "w": "breathe",
+      "p": "briːð",
+      "m": "呼吸"
+    },
+    {
+      "w": "pollutants",
+      "p": "pəˈluːtənts",
+      "m": "污染物"
+    },
+    {
+      "w": "guidelines",
+      "p": "ˈɡaɪdlaɪnz",
+      "m": "方针政策"
+    },
+    {
+      "w": "mapping",
+      "p": "ˈmæpɪŋ",
+      "m": "映射，制图"
+    },
+    {
+      "w": "calculator",
+      "p": "ˈkælkjʊleɪtə",
+      "m": "计算器"
+    },
+    {
+      "w": "perfumes",
+      "p": "pəˈfjuːmz",
+      "m": "香水"
+    },
+    {
+      "w": "exploration",
+      "p": "ˌekspləˈreɪʃn̩",
+      "m": "探索"
+    },
+    {
+      "w": "toothache",
+      "p": "ˈtuːθeɪk",
+      "m": "牙痛"
+    },
+    {
+      "w": "pirates",
+      "p": "ˈpaɪrəts",
+      "m": "海盗"
+    },
+    {
+      "w": "powder",
+      "p": "ˈpaʊdə",
+      "m": "粉"
+    },
+    {
+      "w": "cosmetics",
+      "p": "kɒzˈmetɪks",
+      "m": "化妆品"
+    },
+    {
+      "w": "carpets",
+      "p": "ˈkɑːpɪts",
+      "m": "地毯"
+    },
+    {
+      "w": "tunnel",
+      "p": "ˈtʌnl̩",
+      "m": "隧道"
+    },
+    {
+      "w": "packaging",
+      "p": "ˈpækɪdʒɪŋ",
+      "m": "打包"
+    },
+    {
+      "w": "worms",
+      "p": "wɜːmz",
+      "m": "虫子"
+    },
+    {
+      "w": "odor",
+      "p": "ˈəʊdə",
+      "m": "气味"
+    },
+    {
+      "w": "butterflies",
+      "p": "ˈbʌtəflaɪz",
+      "m": "蝴蝶"
+    },
+    {
+      "w": "bacteria",
+      "p": "bækˈtɪəriə",
+      "m": "细菌"
+    },
+    {
+      "w": "protein",
+      "p": "ˈprəʊtiːn",
+      "m": "蛋白质"
+    },
+    {
+      "w": "migration",
+      "p": "maɪˈɡreɪʃn̩",
+      "m": "迁徙"
+    },
+    {
+      "w": "morality",
+      "p": "məˈrælɪti",
+      "m": "道德"
+    },
+    {
+      "w": "situational",
+      "p": "ˌsɪtʃuːˈeɪʃənəl",
+      "m": "环境造成的"
+    },
+    {
+      "w": "amber",
+      "p": "ˈæmbə",
+      "m": "唬珀"
+    },
+    {
+      "w": "tolerance",
+      "p": "ˈtɒlərəns",
+      "m": "容忍"
+    },
+    {
+      "w": "contribution",
+      "p": "ˌkɒntrɪˈbjuːʃn̩",
+      "m": "贡献"
+    },
+    {
+      "w": "humidity",
+      "p": "hjuːˈmɪdɪti",
+      "m": "潮湿度"
+    },
+    {
+      "w": "tuna",
+      "p": "ˈtjuːnə",
+      "m": "金枪鱼"
+    },
+    {
+      "w": "gill",
+      "p": "ɡɪl",
+      "m": "鲤"
+    },
+    {
+      "w": "cables",
+      "p": "ˈkeɪbl̩z",
+      "m": "电缆"
+    },
+    {
+      "w": "oyster",
+      "p": "ˈɔɪstə",
+      "m": "牡蛎"
+    },
+    {
+      "w": "guessing",
+      "p": "ˈɡesɪŋ",
+      "m": "推测"
+    },
+    {
+      "w": "relaxation",
+      "p": "ˌriːlækˈseɪʃn̩",
+      "m": "放松"
+    },
+    {
+      "w": "literacy",
+      "p": "ˈlɪtərəsi",
+      "m": "读写能力"
+    },
+    {
+      "w": "predators",
+      "p": "ˈpredətəz",
+      "m": "捕食者"
+    },
+    {
+      "w": "molt",
+      "p": "məʊlt",
+      "m": "脱毛"
+    },
+    {
+      "w": "diversity",
+      "p": "daɪˈvɜːsɪti",
+      "m": "多样性"
+    },
+    {
+      "w": "cement",
+      "p": "sɪˈment",
+      "m": "水泥"
+    },
+    {
+      "w": "peers",
+      "p": "pɪəz",
+      "m": "同龄人"
+    },
+    {
+      "w": "rational",
+      "p": "ˈræʃn̩əl",
+      "m": "理性的"
+    },
+    {
+      "w": "willing",
+      "p": "ˈwɪlɪŋ",
+      "m": "意愿的"
+    },
+    {
+      "w": "instinct",
+      "p": "ˌɪnˈstɪŋkt",
+      "m": "天性，本能"
+    },
+    {
+      "w": "reward",
+      "p": "rɪˈwɔːd",
+      "m": "报酬"
+    },
+    {
+      "w": "boiler",
+      "p": "ˈbɔɪlə",
+      "m": "水壶"
+    },
+    {
+      "w": "drawback",
+      "p": "ˈdrɔːbæk",
+      "m": "缺点"
+    },
+    {
+      "w": "obligation",
+      "p": "ˌɒblɪˈɡeɪʃn̩",
+      "m": "义务"
+    },
+    {
+      "w": "responsibility",
+      "p": "rɪˌspɒnsəˈbɪlɪti",
+      "m": "责任"
+    },
+    {
+      "w": "rags",
+      "p": "ræɡz",
+      "m": "破布"
+    },
+    {
+      "w": "rainbow",
+      "p": "ˈreɪnbəʊ",
+      "m": "彩虹"
+    },
+    {
+      "w": "desert",
+      "p": "ˈdezət",
+      "m": "沙漠"
+    },
+    {
+      "w": "lizard",
+      "p": "ˈlɪzəd",
+      "m": "蜥蜴"
+    },
+    {
+      "w": "institution",
+      "p": "ˌɪnstɪˈtjuːʃn̩",
+      "m": "机构"
+    },
+    {
+      "w": "shrimps",
+      "p": "ʃrɪmps",
+      "m": "虾"
+    },
+    {
+      "w": "ultraviolet",
+      "p": "ˌʌltrəˈvaɪələt",
+      "m": "紫外线"
+    },
+    {
+      "w": "bubble",
+      "p": "ˈbʌbl̩",
+      "m": "气泡"
+    },
+    {
+      "w": "passion",
+      "p": "ˈpæʃn̩",
+      "m": "激情"
+    },
+    {
+      "w": "responsible",
+      "p": "rɪˈspɒnsəbl̩",
+      "m": "负责的"
+    },
+    {
+      "w": "landmarks",
+      "p": "ˈlændmɑːks",
+      "m": "路标"
+    },
+    {
+      "w": "robots",
+      "p": "ˈrəʊbɒts",
+      "m": "机器人"
+    },
+    {
+      "w": "psychology",
+      "p": "saɪˈkɒlədʒi",
+      "m": "心理学"
+    },
+    {
+      "w": "varied",
+      "p": "ˈveərɪd",
+      "m": "变化的，多种多样的"
+    },
+    {
+      "w": "planet",
+      "p": "ˈplænɪt",
+      "m": "星球"
+    },
+    {
+      "w": "ethnics",
+      "p": "ˈeθnɪks",
+      "m": "人种学，少数民族"
+    },
+    {
+      "w": "nomad",
+      "p": "ˈnəʊmæd",
+      "m": "游牧民族"
+    },
+    {
+      "w": "camel",
+      "p": "ˈkæməl",
+      "m": "骆驼"
+    },
+    {
+      "w": "slaves",
+      "p": "sleɪvz",
+      "m": "奴隶"
+    },
+    {
+      "w": "lighting",
+      "p": "ˈlaɪtɪŋ",
+      "m": "灯光"
+    },
+    {
+      "w": "fossil",
+      "p": "ˈfɒsl̩",
+      "m": "化石"
+    },
+    {
+      "w": "repellent",
+      "p": "rɪˈpelənt",
+      "m": "驱虫剂"
+    },
+    {
+      "w": "odd",
+      "p": "ɒd",
+      "m": "古怪的"
+    },
+    {
+      "w": "factual",
+      "p": "ˈfæktʃʊəl",
+      "m": "事实的"
+    },
+    {
+      "w": "purple",
+      "p": "ˈpɜːpl̩",
+      "m": "紫色"
+    },
+    {
+      "w": "consolidation",
+      "p": "kənˌsɒlɪˈdeɪʃn̩",
+      "m": "巩固"
+    },
+    {
+      "w": "conscious",
+      "p": "ˈkɒnʃəs",
+      "m": "有意识的"
+    },
+    {
+      "w": "auditory",
+      "p": "ˈɔːdɪtəri",
+      "m": "听觉的"
+    },
+    {
+      "w": "symptom",
+      "p": "ˈsɪmptəm",
+      "m": "症状"
+    },
+    {
+      "w": "medication",
+      "p": "ˌmedɪˈkeɪʃn̩",
+      "m": "药物，药品，药物治疗"
+    },
+    {
+      "w": "intimate",
+      "p": "ˈɪntɪmeɪt",
+      "m": "亲密的"
+    },
+    {
+      "w": "teaspoon",
+      "p": "ˈtiːspuːn",
+      "m": "茶匙"
+    },
+    {
+      "w": "beetroot",
+      "p": "ˈbiːtruːt",
+      "m": "甜菜根"
+    },
+    {
+      "w": "retrieval",
+      "p": "rɪˈtriːvəl",
+      "m": "检索"
+    },
+    {
+      "w": "prompt",
+      "p": "prɒmpt",
+      "m": "促使，激励；迅速的，敏捷的"
+    },
+    {
+      "w": "impairment",
+      "p": "ɪmˈpeəmənt",
+      "m": "损害"
+    },
+    {
+      "w": "autism",
+      "p": "ˈɔːtˌɪzəm",
+      "m": "自闭症"
+    },
+    {
+      "w": "autistic",
+      "p": "ɔːˈtɪstɪk",
+      "m": "患自闭症的"
+    },
+    {
+      "w": "textile",
+      "p": "ˈtekstaɪl",
+      "m": "纺织品，纺织"
+    },
+    {
+      "w": "long-lasting",
+      "p": "<long-lasting>",
+      "m": "持久的"
+    },
+    {
+      "w": "poisonous",
+      "p": "ˈpɔɪzənəs",
+      "m": "有毒的"
+    },
+    {
+      "w": "medal",
+      "p": "ˈmedl̩",
+      "m": "奖章"
+    },
+    {
+      "w": "additive",
+      "p": "ˈædətɪv",
+      "m": "添加剂"
+    },
+    {
+      "w": "ingredient",
+      "p": "ɪnˈɡriːdɪənt",
+      "m": "成分"
+    },
+    {
+      "w": "consumer",
+      "p": "kənˈsjuːmə",
+      "m": "消费者"
+    },
+    {
+      "w": "cultivation",
+      "p": "ˌkʌltɪˈveɪʃn̩",
+      "m": "栽培"
+    },
+    {
+      "w": "consumption",
+      "p": "kənˈsʌmpʃn̩",
+      "m": "消费"
+    },
+    {
+      "w": "accept",
+      "p": "əkˈsept",
+      "m": "接受"
+    },
+    {
+      "w": "purpose",
+      "p": "ˈpɜːpəs",
+      "m": "目的"
+    },
+    {
+      "w": "rivals",
+      "p": "ˈraɪvəlz",
+      "m": "竞争对手"
+    },
+    {
+      "w": "complex",
+      "p": "ˈkɒmpleks",
+      "m": "复杂的"
+    },
+    {
+      "w": "timber",
+      "p": "ˈtɪmbə",
+      "m": "木材"
+    },
+    {
+      "w": "sustainable",
+      "p": "səˈsteɪnəbl̩",
+      "m": "可持续发展的"
+    },
+    {
+      "w": "microscope",
+      "p": "ˈmaɪkrəskəʊp",
+      "m": "显微镜"
+    },
+    {
+      "w": "flavour",
+      "p": "ˈfleɪvə",
+      "m": "味道"
+    },
+    {
+      "w": "drugs",
+      "p": "ˈdrʌɡz",
+      "m": "药物"
+    },
+    {
+      "w": "whistle",
+      "p": "ˈwɪsl̩",
+      "m": "吹口哨；口哨"
+    },
+    {
+      "w": "instinctive",
+      "p": "ɪnˈstɪŋktɪv",
+      "m": "本能的"
+    },
+    {
+      "w": "preserved",
+      "p": "prɪˈzɜːvd",
+      "m": "保存的"
+    },
+    {
+      "w": "poet",
+      "p": "ˈpəʊɪt",
+      "m": "诗人"
+    },
+    {
+      "w": "antibiotic",
+      "p": "ˌæntibaɪˈɒtɪk",
+      "m": "抗生素"
+    },
+    {
+      "w": "moisture",
+      "p": "ˈmɔɪstʃə",
+      "m": "水分，潮湿"
+    },
+    {
+      "w": "restrained",
+      "p": "rɪˈstreɪnd",
+      "m": "克制的"
+    },
+    {
+      "w": "documentation",
+      "p": "ˌdɒkjʊmenˈteɪʃn̩",
+      "m": "文档"
+    },
+    {
+      "w": "tutorials",
+      "p": "tjuːˈtɔːrɪəlz",
+      "m": "教程"
+    },
+    {
+      "w": "journalism",
+      "p": "ˈdʒɜːnəlɪzəm",
+      "m": "新闻"
+    },
+    {
+      "w": "depth",
+      "p": "depθ",
+      "m": "深度"
+    },
+    {
+      "w": "remember",
+      "p": "rɪˈmembə",
+      "m": "记得"
+    },
+    {
+      "w": "navigational",
+      "p": "ˌnævɪˈɡeɪʃn̩",
+      "m": "航行的"
+    },
+    {
+      "w": "evolution",
+      "p": "ˌiːvəˈluːʃn̩",
+      "m": "进化"
+    },
+    {
+      "w": "commerce",
+      "p": "ˈkɒmɜːs",
+      "m": "商业"
+    },
+    {
+      "w": "standard",
+      "p": "ˈstændəd",
+      "m": "标准（的）"
+    },
+    {
+      "w": "Greek",
+      "p": "ˈɡriːk",
+      "m": "希腊人"
+    },
+    {
+      "w": "dominant",
+      "p": "ˈdɒmɪnənt",
+      "m": "占主导地位的"
+    },
+    {
+      "w": "mixture",
+      "p": "ˈmɪkstʃə",
+      "m": "混合物"
+    },
+    {
+      "w": "hospitality",
+      "p": "ˌhɒspɪˈtælɪti",
+      "m": "好客"
+    },
+    {
+      "w": "symbols",
+      "p": "ˈsɪmbl̩z",
+      "m": "符号"
+    },
+    {
+      "w": "critics",
+      "p": "ˈkrɪtɪks",
+      "m": "评论家"
+    },
+    {
+      "w": "protected",
+      "p": "prəˈtektɪd",
+      "m": "受保护的"
+    },
+    {
+      "w": "stimulate",
+      "p": "ˈstɪmjʊleɪt",
+      "m": "剌激"
+    },
+    {
+      "w": "description",
+      "p": "dɪˈskrɪpʃn̩",
+      "m": "描述"
+    },
+    {
+      "w": "lonely",
+      "p": "ˈləʊnli",
+      "m": "孤独的"
+    },
+    {
+      "w": "industrial",
+      "p": "ɪnˈdʌstrɪəl",
+      "m": "工业的"
+    },
+    {
+      "w": "trumpet",
+      "p": "ˈtrʌmpɪt",
+      "m": "小号"
+    },
+    {
+      "w": "receiver",
+      "p": "rɪˈsiːvə",
+      "m": "接收机"
+    },
+    {
+      "w": "magnet",
+      "p": "ˈmæɡnɪt",
+      "m": "磁铁"
+    },
+    {
+      "w": "pottery",
+      "p": "ˈpɒtəri",
+      "m": "陶器"
+    },
+    {
+      "w": "lions",
+      "p": "ˈlaɪənz",
+      "m": "狮子"
+    },
+    {
+      "w": "emperor",
+      "p": "ˈempərə",
+      "m": "皇帝"
+    },
+    {
+      "w": "feathers",
+      "p": "ˈfeðəz",
+      "m": "羽毛"
+    },
+    {
+      "w": "wealth",
+      "p": "welθ",
+      "m": "财富"
+    },
+    {
+      "w": "taxes",
+      "p": "ˈtæksɪz",
+      "m": "税"
+    },
+    {
+      "w": "saliva",
+      "p": "səˈlaɪvə",
+      "m": "唾液，口水"
+    },
+    {
+      "w": "cleanliness",
+      "p": "ˈklenlɪnəs",
+      "m": "清洁度"
+    },
+    {
+      "w": "excavation",
+      "p": "ˌekskəˈveɪʃn̩",
+      "m": "挖掘"
+    },
+    {
+      "w": "pumice",
+      "p": "ˈpʌmɪs",
+      "m": "浮石"
+    },
+    {
+      "w": "luxurious",
+      "p": "lʌɡˈʒʊərɪəs",
+      "m": "豪华的"
+    },
+    {
+      "w": "physician",
+      "p": "fɪˈzɪʃn̩",
+      "m": "医师"
+    },
+    {
+      "w": "unsanitary",
+      "p": "ʌnˈsænətri",
+      "m": "不卫生的"
+    },
+    {
+      "w": "outbreaks",
+      "p": "ˈaʊtbreɪks",
+      "m": "爆发"
+    },
+    {
+      "w": "craft",
+      "p": "krɑːft",
+      "m": "工艺"
+    },
+    {
+      "w": "associations",
+      "p": "əˌsəʊʃiˈeɪʃn̩z",
+      "m": "协会"
+    },
+    {
+      "w": "commercial",
+      "p": "kəˈmɜːʃl̩",
+      "m": "商业的"
+    },
+    {
+      "w": "chemist",
+      "p": "ˈkemɪst",
+      "m": "化学家"
+    },
+    {
+      "w": "acid",
+      "p": "ˈæsɪd",
+      "m": "酸"
+    },
+    {
+      "w": "shelter",
+      "p": "ˈʃeltə",
+      "m": "避难所"
+    },
+    {
+      "w": "nectar",
+      "p": "ˈnektə",
+      "m": "花蜜"
+    },
+    {
+      "w": "disinfectant",
+      "p": "ˌdɪsɪnˈfektənt",
+      "m": "消毒剂"
+    },
+    {
+      "w": "ecologist",
+      "p": "iːˈkɒlədʒɪst",
+      "m": "生态学家"
+    },
+    {
+      "w": "composition",
+      "p": "ˌkɒmpəˈzɪʃn̩",
+      "m": "组成"
+    },
+    {
+      "w": "tropical",
+      "p": "ˈtrɒpɪkl̩",
+      "m": "热带的"
+    },
+    {
+      "w": "dense",
+      "p": "dens",
+      "m": "浓的，茂密的"
+    },
+    {
+      "w": "session",
+      "p": "ˈseʃn̩",
+      "m": "会议"
+    },
+    {
+      "w": "quantity",
+      "p": "ˈkwɒntɪti",
+      "m": "数量"
+    },
+    {
+      "w": "indication",
+      "p": "ˌɪndɪˈkeɪʃn̩",
+      "m": "指示"
+    },
+    {
+      "w": "watermills",
+      "p": "ˈwɔːtəmɪlz",
+      "m": "水车"
+    },
+    {
+      "w": "windmills",
+      "p": "ˈwɪndmɪlz",
+      "m": "风车"
+    },
+    {
+      "w": "lace",
+      "p": "leɪs",
+      "m": "花边"
+    },
+    {
+      "w": "ribbons",
+      "p": "ˈrɪbənz",
+      "m": "色带，缎带"
+    },
+    {
+      "w": "enormous",
+      "p": "ɪˈnɔːməs",
+      "m": "巨大的，极大的"
+    },
+    {
+      "w": "carts",
+      "p": "kɑːts",
+      "m": "购物车"
+    },
+    {
+      "w": "numerous",
+      "p": "ˈnjuːmərəs",
+      "m": "众多的"
+    },
+    {
+      "w": "canals",
+      "p": "kəˈnælz",
+      "m": "运河"
+    },
+    {
+      "w": "knowledgeable",
+      "p": "ˈnɒlɪdʒəbl̩",
+      "m": "知识渊博的"
+    },
+    {
+      "w": "retailing",
+      "p": "ˈriːteɪlɪŋ",
+      "m": "零售业"
+    },
+    {
+      "w": "entrepreneurs",
+      "p": "ˌɒntrəprəˈnɜːz",
+      "m": "企业家"
+    },
+    {
+      "w": "explosion",
+      "p": "ɪkˈspləʊʒn̩",
+      "m": "爆炸"
+    },
+    {
+      "w": "necessities",
+      "p": "nɪˈsesɪtɪz",
+      "m": "必需品"
+    },
+    {
+      "w": "unimaginable",
+      "p": "ˌʌnɪˈmædʒɪnəbl̩",
+      "m": "难以想象的"
+    },
+    {
+      "w": "arid",
+      "p": "ˈærɪd",
+      "m": "干旱"
+    },
+    {
+      "w": "charcoal",
+      "p": "ˈtʃɑːkəʊl",
+      "m": "木炭"
+    },
+    {
+      "w": "dependable",
+      "p": "dɪˈpendəbl̩",
+      "m": "可靠的"
+    },
+    {
+      "w": "livestock",
+      "p": "ˈlaɪvstɒk",
+      "m": "家畜"
+    },
+    {
+      "w": "notable",
+      "p": "ˈnəʊtəbl̩",
+      "m": "值得注意的"
+    },
+    {
+      "w": "cereals",
+      "p": "ˈsɪərɪəlz",
+      "m": "谷物"
+    },
+    {
+      "w": "additional",
+      "p": "əˈdɪʃn̩əl",
+      "m": "额外的"
+    },
+    {
+      "w": "initiative",
+      "p": "ɪˈnɪʃətɪv",
+      "m": "主动权；主动的"
+    },
+    {
+      "w": "original",
+      "p": "əˈrɪdʒn̩əl",
+      "m": "起初的，原创的"
+    },
+    {
+      "w": "colony",
+      "p": "ˈkɒləni",
+      "m": "群落，殖民地"
+    },
+    {
+      "w": "phase",
+      "p": "feɪz",
+      "m": "（电的）相，阶段"
+    },
+    {
+      "w": "companionship",
+      "p": "kəmˈpænɪənʃɪp",
+      "m": "情谊，友谊"
+    },
+    {
+      "w": "spray",
+      "p": "spreɪ",
+      "m": "喷剂"
+    },
+    {
+      "w": "stability",
+      "p": "stəˈbɪlɪti",
+      "m": "稳定"
+    },
+    {
+      "w": "calculation",
+      "p": "ˌkælkjʊˈleɪʃn̩",
+      "m": "计算"
+    },
+    {
+      "w": "eclipse",
+      "p": "ɪˈklɪps",
+      "m": "日食，月食"
+    },
+    {
+      "w": "rumor",
+      "p": "ˈruːmə",
+      "m": "谣言"
+    },
+    {
+      "w": "frustration",
+      "p": "frʌˈstreɪʃn̩",
+      "m": "挫折"
+    },
+    {
+      "w": "claw",
+      "p": "klɔː",
+      "m": "爪子"
+    },
+    {
+      "w": "cushion",
+      "p": "ˈkʊʃn̩",
+      "m": "靠垫"
+    },
+    {
+      "w": "damp",
+      "p": "dæmp",
+      "m": "潮湿阴暗的"
+    },
+    {
+      "w": "mobility",
+      "p": "məʊˈbɪlɪti",
+      "m": "活动性"
+    },
+    {
+      "w": "durable",
+      "p": "ˈdjʊərəbl̩",
+      "m": "持久的，耐用的"
+    },
+    {
+      "w": "mechanism",
+      "p": "ˈmekənɪzəm",
+      "m": "机械装置，机制"
+    },
+    {
+      "w": "pharmacy",
+      "p": "ˈfɑːməsi",
+      "m": "药房"
+    },
+    {
+      "w": "inscription",
+      "p": "ɪnˈskrɪpʃn̩",
+      "m": "刻字，铭文"
+    },
+    {
+      "w": "apron",
+      "p": "ˈeɪprən",
+      "m": "围裙"
+    },
+    {
+      "w": "automotive",
+      "p": "ˌɔːtəʊˈməʊtɪv",
+      "m": "汽车的"
+    },
+    {
+      "w": "courtyard",
+      "p": "ˈkɔːtjɑːd",
+      "m": "庭院"
+    },
+    {
+      "w": "introductory",
+      "p": "ˌɪntrəˈdʌktəri",
+      "m": "介绍的"
+    },
+    {
+      "w": "rationale",
+      "p": "ˌræʃəˈnɑːl",
+      "m": "基本原理，根本原因"
+    },
+    {
+      "w": "evaluative",
+      "p": "ɪˈvæljʊətɪv",
+      "m": "评价的，估值的"
+    },
+    {
+      "w": "hawk",
+      "p": "hɔːk",
+      "m": "鹰"
+    },
+    {
+      "w": "virtuous",
+      "p": "ˈvɜːtʃʊəs",
+      "m": "道德高尚的"
+    },
+    {
+      "w": "relevance",
+      "p": "ˈreləvəns",
+      "m": "相关性"
+    },
+    {
+      "w": "album",
+      "p": "ˈælbəm",
+      "m": "相册"
+    },
+    {
+      "w": "fragile",
+      "p": "ˈfrædʒaɪl",
+      "m": "脆弱的，易碎的"
+    },
+    {
+      "w": "catering",
+      "p": "ˈkeɪtərɪŋ",
+      "m": "餐饮"
+    },
+    {
+      "w": "dissatisfaction",
+      "p": "ˌdɪsˌsætɪsˈfækʃn̩",
+      "m": "不满意"
+    },
+    {
+      "w": "controversial",
+      "p": "ˌkɒntrəˈvɜːʃl̩",
+      "m": "有争议的"
+    },
+    {
+      "w": "faulty",
+      "p": "ˈfɔːlti",
+      "m": "错误的"
+    },
+    {
+      "w": "ethical",
+      "p": "ˈeθɪkl̩",
+      "m": "伦理的，道德的"
+    },
+    {
+      "w": "correlation",
+      "p": "ˌkɒrəˈleɪʃn̩",
+      "m": "联系，相关"
+    },
+    {
+      "w": "accessible",
+      "p": "əkˈsesəbl̩",
+      "m": "可接近的"
+    },
+    {
+      "w": "sandal",
+      "p": "ˈsændl̩",
+      "m": "凉鞋"
+    },
+    {
+      "w": "horticulture",
+      "p": "ˈhɔːtɪkʌltʃə",
+      "m": "园艺学，园艺"
+    },
+    {
+      "w": "artificial",
+      "p": "ˌɑːtɪˈfɪʃl̩",
+      "m": "人工的"
+    },
+    {
+      "w": "sweetener",
+      "p": "ˈswiːtnə",
+      "m": "甜味剂"
+    },
+    {
+      "w": "obesity",
+      "p": "əʊˈbiːsɪti",
+      "m": "肥胖"
+    },
+    {
+      "w": "knitting",
+      "p": "ˈnɪtɪŋ",
+      "m": "编织"
+    },
+    {
+      "w": "maintenance",
+      "p": "ˈmeɪntənəns",
+      "m": "维持，维修"
+    },
+    {
+      "w": "pedestrian",
+      "p": "pɪˈdestrɪən",
+      "m": "行人"
+    },
+    {
+      "w": "pavilion",
+      "p": "pəˈvɪlɪən",
+      "m": "亭子"
+    },
+    {
+      "w": "affordable",
+      "p": "əˈfɔːdəbl̩",
+      "m": "支付得起的"
+    },
+    {
+      "w": "skeleton",
+      "p": "ˈskelɪtn̩",
+      "m": "骨架"
+    },
+    {
+      "w": "animation",
+      "p": "ˌænɪˈmeɪʃn̩",
+      "m": "动画，动画片"
+    },
+    {
+      "w": "apprenticeship",
+      "p": "əˈprentɪʃɪp",
+      "m": "学徒期"
+    },
+    {
+      "w": "machinery",
+      "p": "məˈʃiːnəri",
+      "m": "机器，机械"
+    },
+    {
+      "w": "refurbishment",
+      "p": "ˌriːˈfɜːbɪʃmənt",
+      "m": "翻新，整修"
+    },
+    {
+      "w": "texture",
+      "p": "ˈtekstʃə",
+      "m": "质地，质感"
+    },
+    {
+      "w": "kingfisher",
+      "p": "ˈkɪŋfɪʃə",
+      "m": "翠鸟"
+    },
+    {
+      "w": "scary",
+      "p": "ˈskeəri",
+      "m": "吓人的"
+    },
+    {
+      "w": "meditation",
+      "p": "ˌmedɪˈteɪʃn̩",
+      "m": "冥想"
+    },
+    {
+      "w": "jealousy",
+      "p": "ˈdʒeləsi",
+      "m": "妒忌"
+    },
+    {
+      "w": "initiation",
+      "p": "ɪˌnɪʃɪˈeɪʃn̩",
+      "m": "入门，初学"
+    },
+    {
+      "w": "ardent",
+      "p": "ˈɑːdnt",
+      "m": "热烈的，激情的"
+    },
+    {
+      "w": "capitalism",
+      "p": "ˈkæpɪtəlɪzəm",
+      "m": "资本主义"
+    },
+    {
+      "w": "inspiration",
+      "p": "ˌɪnspəˈreɪʃn̩",
+      "m": "灵感"
+    },
+    {
+      "w": "profound",
+      "p": "prəˈfaʊnd",
+      "m": "强烈的，极度的，深刻的"
+    },
+    {
+      "w": "depression",
+      "p": "dɪˈpreʃn̩",
+      "m": "忧郁，沮丧"
+    },
+    {
+      "w": "resilience",
+      "p": "rɪˈzɪlɪəns",
+      "m": "弹性，复原能力"
+    },
+    {
+      "w": "attic",
+      "p": "ˈætɪk",
+      "m": "阁楼"
+    },
+    {
+      "w": "cardboard",
+      "p": "ˈkɑːdbɔːd",
+      "m": "纸板"
+    },
+    {
+      "w": "nucleus",
+      "p": "ˈnjuːkliəs",
+      "m": "核"
+    },
+    {
+      "w": "cuisine",
+      "p": "kwɪˈziːn",
+      "m": "饮食"
+    },
+    {
+      "w": "coincidence",
+      "p": "kəʊˈɪnsɪdəns",
+      "m": "巧合"
+    },
+    {
+      "w": "methodology",
+      "p": "ˌmeθəˈdɒlədʒi",
+      "m": "方法论"
+    },
+    {
+      "w": "adolescent",
+      "p": "ˌædəˈlesnt",
+      "m": "青少年（的）"
+    },
+    {
+      "w": "barrier",
+      "p": "ˈbæriə",
+      "m": "障碍"
+    },
+    {
+      "w": "intense",
+      "p": "ɪnˈtens",
+      "m": "强烈的"
+    },
+    {
+      "w": "collaboration",
+      "p": "kəˌlæbəˈreɪʃn̩",
+      "m": "合作"
+    },
+    {
+      "w": "maternity",
+      "p": "məˈtɜːnɪti",
+      "m": "母亲身份"
+    },
+    {
+      "w": "tractor",
+      "p": "ˈtræktə",
+      "m": "拖拉机"
+    },
+    {
+      "w": "packet",
+      "p": "ˈpækɪt",
+      "m": "包装"
+    },
+    {
+      "w": "modification",
+      "p": "ˌmɒdɪfɪˈkeɪʃn̩",
+      "m": "修改"
+    },
+    {
+      "w": "garment",
+      "p": "ˈɡɑːmənt",
+      "m": "服装"
+    },
+    {
+      "w": "hardship",
+      "p": "ˈhɑːdʃɪp",
+      "m": "艰难"
+    },
+    {
+      "w": "linen",
+      "p": "ˈlɪnɪn",
+      "m": "亚麻，床单"
+    },
+    {
+      "w": "hemp",
+      "p": "hemp",
+      "m": "麻类植物"
+    },
+    {
+      "w": "dominance",
+      "p": "ˈdɒmɪnəns",
+      "m": "主导，占优势"
+    },
+    {
+      "w": "herb",
+      "p": "hɜːb",
+      "m": "草药"
+    },
+    {
+      "w": "patio",
+      "p": "ˈpætɪəʊ",
+      "m": "院子，天井，平台"
+    },
+    {
+      "w": "agenda",
+      "p": "əˈdʒendə",
+      "m": "议事日程"
+    },
+    {
+      "w": "railing",
+      "p": "ˈreɪlɪŋ",
+      "m": "栏杆"
+    },
+    {
+      "w": "emission",
+      "p": "ɪˈmɪʃn̩",
+      "m": "排放，散发"
+    },
+    {
+      "w": "extinction",
+      "p": "ɪkˈstɪŋkʃn̩",
+      "m": "灭绝"
+    },
+    {
+      "w": "spice",
+      "p": "spaɪs",
+      "m": "香料"
+    },
+    {
+      "w": "voyage",
+      "p": "ˈvɔɪɪdʒ",
+      "m": "航海，航行"
+    },
+    {
+      "w": "beach",
+      "p": "biːtʃ",
+      "m": "沙滩"
+    },
+    {
+      "w": "identify",
+      "p": "aɪˈdentɪfaɪ",
+      "m": "辨认，认同"
+    },
+    {
+      "w": "forthcoming",
+      "p": "ˌfɔːθˈkʌmɪŋ",
+      "m": "即将到来的"
+    },
+    {
+      "w": "woodwork",
+      "p": "ˈwʊdwɜːk",
+      "m": "木工活"
+    },
+    {
+      "w": "lunchbox",
+      "p": "<lunchbox>",
+      "m": "午餐盒"
+    },
+    {
+      "w": "litter",
+      "p": "ˈlɪtə",
+      "m": "垃圾"
+    },
+    {
+      "w": "staff",
+      "p": "stɑːf",
+      "m": "员工"
+    },
+    {
+      "w": "bins",
+      "p": "bɪnz",
+      "m": "垃圾箱，垃圾桶"
+    },
+    {
+      "w": "lighthouse",
+      "p": "ˈlaɪthaʊs",
+      "m": "灯塔"
+    },
+    {
+      "w": "cave",
+      "p": "keɪv",
+      "m": "洞穴"
+    },
+    {
+      "w": "entrance",
+      "p": "ɪnˈtrɑːns",
+      "m": "入口"
+    },
+    {
+      "w": "individuals",
+      "p": "ˌɪndɪˈvɪdʒʊəlz",
+      "m": "个人"
+    },
+    {
+      "w": "veterinary",
+      "p": "ˈvetrɪnri",
+      "m": "兽医"
+    },
+    {
+      "w": "initial",
+      "p": "ɪˈnɪʃl̩",
+      "m": "最初的"
+    },
+    {
+      "w": "placement",
+      "p": "ˈpleɪsmənt",
+      "m": "安置地，住所"
+    },
+    {
+      "w": "lamb",
+      "p": "læm",
+      "m": "恙羊"
+    },
+    {
+      "w": "rear",
+      "p": "rɪə",
+      "m": "饲养，培养"
+    },
+    {
+      "w": "wool",
+      "p": "wʊl",
+      "m": "羊毛"
+    },
+    {
+      "w": "labyrinths",
+      "p": "ˈlæbərɪnθs",
+      "m": "迷宫"
+    },
+    {
+      "w": "prayer",
+      "p": "preə",
+      "m": "祷告"
+    },
+    {
+      "w": "carvings",
+      "p": "ˈkɑːvɪŋz",
+      "m": "雕刻品"
+    },
+    {
+      "w": "tribe",
+      "p": "traɪb",
+      "m": "部落"
+    },
+    {
+      "w": "turf",
+      "p": "tɜːf",
+      "m": "草皮，草地"
+    },
+    {
+      "w": "mental",
+      "p": "ˈmentl̩",
+      "m": "心智的，心理的"
+    },
+    {
+      "w": "setting",
+      "p": "ˈsetɪŋ",
+      "m": "环境，背景"
+    },
+    {
+      "w": "prison",
+      "p": "ˈprɪzn̩",
+      "m": "监狱"
+    },
+    {
+      "w": "patients",
+      "p": "ˈpeɪʃnts",
+      "m": "病人，患者"
+    },
+    {
+      "w": "sufferers",
+      "p": "ˈsʌfərəz",
+      "m": "患者，受难者"
+    },
+    {
+      "w": "arrange",
+      "p": "əˈreɪndʒ",
+      "m": "安排"
+    },
+    {
+      "w": "hobbies",
+      "p": "ˈhɒbɪz",
+      "m": "爱好"
+    },
+    {
+      "w": "refreshments",
+      "p": "rɪˈfreʃmənts",
+      "m": "茶点"
+    },
+    {
+      "w": "design",
+      "p": "dɪˈzaɪn",
+      "m": "设计"
+    },
+    {
+      "w": "owners",
+      "p": "ˈəʊnəz",
+      "m": "业主，拥有者"
+    },
+    {
+      "w": "politics",
+      "p": "ˈpɒlɪtɪks",
+      "m": "政治"
+    },
+    {
+      "w": "servants",
+      "p": "ˈsɜːvənts",
+      "m": "仆人"
+    },
+    {
+      "w": "milk",
+      "p": "mɪlk",
+      "m": "挤奶"
+    },
+    {
+      "w": "dairy",
+      "p": "ˈdeəri",
+      "m": "乳制品"
+    },
+    {
+      "w": "barn",
+      "p": "bɑːn",
+      "m": "谷仓"
+    },
+    {
+      "w": "shed",
+      "p": "ʃed",
+      "m": "棚屋"
+    },
+    {
+      "w": "parkland",
+      "p": "ˈpɑːklænd",
+      "m": "园地"
+    },
+    {
+      "w": "reviews",
+      "p": "rɪˈvjuːz",
+      "m": "书评，剧评"
+    },
+    {
+      "w": "analysis",
+      "p": "əˈnæləsɪs",
+      "m": "分析"
+    },
+    {
+      "w": "plot",
+      "p": "plɒt",
+      "m": "情节"
+    },
+    {
+      "w": "set",
+      "p": "set",
+      "m": "布景"
+    },
+    {
+      "w": "costume",
+      "p": "ˈkɒstjuːm",
+      "m": "戏服，演出服装"
+    },
+    {
+      "w": "illustrate",
+      "p": "ˈɪləstreɪt",
+      "m": "解释，阐明"
+    },
+    {
+      "w": "conflict",
+      "p": "kənˈflɪkt",
+      "m": "冲突，争端"
+    },
+    {
+      "w": "plays",
+      "p": "ˈpleɪz",
+      "m": "戏剧，剧作"
+    },
+    {
+      "w": "appeal",
+      "p": "əˈpiːl",
+      "m": "吸引力；吸引人的"
+    },
+    {
+      "w": "interpret",
+      "p": "ɪnˈtɜːprɪt",
+      "m": "理解"
+    },
+    {
+      "w": "approximately",
+      "p": "əˈprɒksɪmətli",
+      "m": "大约"
+    },
+    {
+      "w": "content",
+      "p": "kənˈtent",
+      "m": "内容，主题"
+    },
+    {
+      "w": "fund",
+      "p": "fʌnd",
+      "m": "基金"
+    },
+    {
+      "w": "secure",
+      "p": "sɪˈkjʊə",
+      "m": "牢固的，稳固的"
+    },
+    {
+      "w": "consequences",
+      "p": "ˈkɒnsɪkwənsɪz",
+      "m": "结果"
+    },
+    {
+      "w": "expert",
+      "p": "ˈekspɜːt",
+      "m": "专家"
+    },
+    {
+      "w": "kayak",
+      "p": "ˈkaɪæk",
+      "m": "单人独木舟（有顶棚的），皮划艇"
+    },
+    {
+      "w": "wetsuit",
+      "p": "ˈwetsuːt",
+      "m": "橡胶潜水服"
+    },
+    {
+      "w": "invaluable",
+      "p": "ɪnˈvæljʊəbl̩",
+      "m": "宝贵的"
+    },
+    {
+      "w": "substantial",
+      "p": "səbˈstænʃl̩",
+      "m": "丰盛的，可观的"
+    },
+    {
+      "w": "pasta",
+      "p": "ˈpæstə",
+      "m": "意大利面食"
+    },
+    {
+      "w": "casserole",
+      "p": "ˈkæsərəʊl",
+      "m": "砂锅"
+    },
+    {
+      "w": "percussion",
+      "p": "pəˈkʌʃn̩",
+      "m": "打击乐器"
+    },
+    {
+      "w": "parental",
+      "p": "pəˈrentl̩",
+      "m": "父母的"
+    },
+    {
+      "w": "mess",
+      "p": "mes",
+      "m": "杂乱"
+    },
+    {
+      "w": "spectator",
+      "p": "spekˈteɪtə",
+      "m": "观众"
+    },
+    {
+      "w": "sponsor",
+      "p": "ˈspɒnsə",
+      "m": "资助（者），赞助（者）"
+    },
+    {
+      "w": "panic",
+      "p": "ˈpænɪk",
+      "m": "恐慌"
+    },
+    {
+      "w": "gap",
+      "p": "ɡæp",
+      "m": "缝隙，沟"
+    },
+    {
+      "w": "ultimate",
+      "p": "ˈʌltɪmət",
+      "m": "最终的，极端的"
+    },
+    {
+      "w": "democratic",
+      "p": "ˌdeməˈkrætɪk",
+      "m": "民主的"
+    },
+    {
+      "w": "naturalist",
+      "p": "ˈnætʃrəlɪst",
+      "m": "博物学家"
+    },
+    {
+      "w": "philosopher",
+      "p": "fɪˈlɒsəfə",
+      "m": "哲学家"
+    },
+    {
+      "w": "bizarre",
+      "p": "bɪˈzɑː",
+      "m": "罕见的，异乎寻常的"
+    },
+    {
+      "w": "stork",
+      "p": "stɔːk",
+      "m": "鹤（一种鸟）"
+    },
+    {
+      "w": "zoological",
+      "p": "ˌzuːəˈlɒdʒɪkl̩",
+      "m": "动物学的"
+    },
+    {
+      "w": "gram",
+      "p": "ɡræm",
+      "m": "（质量单位）克"
+    },
+    {
+      "w": "possibility",
+      "p": "ˌpɒsəˈbɪlɪti",
+      "m": "可能性"
+    },
+    {
+      "w": "plumber",
+      "p": "ˈplʌmə",
+      "m": "管道工，水暖工"
+    },
+    {
+      "w": "electrician",
+      "p": "ɪˌlekˈtrɪʃn̩",
+      "m": "电工，电器技师"
+    },
+    {
+      "w": "vacuum",
+      "p": "ˈvækjʊəm",
+      "m": "真空"
+    },
+    {
+      "w": "dust",
+      "p": "dʌst",
+      "m": "灰尘"
+    },
+    {
+      "w": "turnover",
+      "p": "ˈtɜːnəʊvə",
+      "m": "人员流动率"
+    },
+    {
+      "w": "preferential",
+      "p": "ˌprefəˈrenʃl̩",
+      "m": "优待的，优惠的"
+    },
+    {
+      "w": "tangible",
+      "p": "ˈtændʒəbl̩",
+      "m": "可触摸的，可感知的"
+    },
+    {
+      "w": "retention",
+      "p": "rɪˈtenʃn̩",
+      "m": "保留，维持"
+    },
+    {
+      "w": "brewery",
+      "p": "ˈbrʊəri",
+      "m": "啤酒厂，啤酒公司"
+    },
+    {
+      "w": "worthwhile",
+      "p": "ˈwɜːθwaɪl",
+      "m": "值得的"
+    },
+    {
+      "w": "rewarding",
+      "p": "rɪˈwɔːdɪŋ",
+      "m": "有回报的"
+    },
+    {
+      "w": "prospect",
+      "p": "prəˈspekt",
+      "m": "前景"
+    },
+    {
+      "w": "innovative",
+      "p": "ˈɪnəveɪtɪv",
+      "m": "创新的，革新的"
+    },
+    {
+      "w": "cricket",
+      "p": "ˈkrɪkɪt",
+      "m": "蟋蟀，板球"
+    },
+    {
+      "w": "vent",
+      "p": "vent",
+      "m": "通风口"
+    },
+    {
+      "w": "hockey",
+      "p": "ˈhɒki",
+      "m": "曲棍球"
+    },
+    {
+      "w": "leather",
+      "p": "ˈleðə",
+      "m": "皮革"
+    },
+    {
+      "w": "maple",
+      "p": "ˈmeɪpl̩",
+      "m": "枫树"
+    },
+    {
+      "w": "syrup",
+      "p": "ˈsɪrəp",
+      "m": "糖浆"
+    },
+    {
+      "w": "jar",
+      "p": "dʒɑː",
+      "m": "坛子，罐"
+    },
+    {
+      "w": "waffle",
+      "p": "ˈwɒfl̩",
+      "m": "威化饼"
+    },
+    {
+      "w": "pastry",
+      "p": "ˈpeɪstri",
+      "m": "糕点，茶点"
+    },
+    {
+      "w": "preservative",
+      "p": "prɪˈzɜːvətɪv",
+      "m": "防腐剂"
+    },
+    {
+      "w": "criterion",
+      "p": "kraɪˈtɪərɪən",
+      "m": "标准，准则"
+    },
+    {
+      "w": "partial",
+      "p": "ˈpɑːʃl̩",
+      "m": "不完全的，部分的"
+    },
+    {
+      "w": "exposure",
+      "p": "ɪkˈspəʊʒə",
+      "m": "曝光"
+    },
+    {
+      "w": "indigenous",
+      "p": "ɪnˈdɪdʒɪnəs",
+      "m": "本土的，土生土长的"
+    },
+    {
+      "w": "diameter",
+      "p": "daɪˈæmɪtə",
+      "m": "直径"
+    },
+    {
+      "w": "formation",
+      "p": "fɔːˈmeɪʃn̩",
+      "m": "形成"
+    },
+    {
+      "w": "trunk",
+      "p": "trʌŋk",
+      "m": "树干"
+    },
+    {
+      "w": "tube",
+      "p": "tjuːb",
+      "m": "管道"
+    },
+    {
+      "w": "bucket",
+      "p": "ˈbʌkɪt",
+      "m": "水桶"
+    },
+    {
+      "w": "nutrient",
+      "p": "ˈnjuːtrɪənt",
+      "m": "营养物质"
+    },
+    {
+      "w": "pan",
+      "p": "pæn",
+      "m": "平底锅，烤盘"
+    },
+    {
+      "w": "steam",
+      "p": "stiːm",
+      "m": "蒸汽"
+    },
+    {
+      "w": "complaint",
+      "p": "kəmˈpleɪnt",
+      "m": "n抱怨"
+    },
+    {
+      "w": "comment",
+      "p": "ˈkɒment",
+      "m": "n评论，意见：注释"
+    },
+    {
+      "w": "consideration",
+      "p": "kənˌsɪdəˈreɪʃn̩",
+      "m": "n.考虑"
+    },
+    {
+      "w": "reliability",
+      "p": "rɪˌlaɪəˈbɪlɪti",
+      "m": "n.可靠性"
+    },
+    {
+      "w": "crucial",
+      "p": "ˈkruːʃl̩",
+      "m": "adj. 至关重要的，关键的"
+    },
+    {
+      "w": "dedication",
+      "p": "ˌdedɪˈkeɪʃn̩",
+      "m": "n奉献"
+    },
+    {
+      "w": "creativity",
+      "p": "ˌkriːeɪˈtɪvəti",
+      "m": "n创造力"
+    },
+    {
+      "w": "imaginative",
+      "p": "ɪˈmædʒɪnətɪv",
+      "m": "adj.有想象力的"
+    },
+    {
+      "w": "fundraising",
+      "p": "ˈfənˌdresɪŋ",
+      "m": "n 筹集资金"
+    },
+    {
+      "w": "theatrical",
+      "p": "θɪˈætrɪkl̩",
+      "m": "adj.戏剧的"
+    },
+    {
+      "w": "vulnerable",
+      "p": "ˈvʌlnərəbl̩",
+      "m": "ad.脆弱的"
+    },
+    {
+      "w": "competitive",
+      "p": "kəmˈpetətɪv",
+      "m": "ad.竞争的"
+    },
+    {
+      "w": "inspiring",
+      "p": "ɪnˈspaɪərɪŋ",
+      "m": "adj.鼓舞人心的"
+    },
+    {
+      "w": "poacher",
+      "p": "ˈpəʊtʃə",
+      "m": "n偷猎者"
+    },
+    {
+      "w": "Ivory",
+      "p": "ˈaɪvəri",
+      "m": "n.象牙"
+    },
+    {
+      "w": "enforcement",
+      "p": "ɪnˈfɔːsmənt",
+      "m": "n实行，强加"
+    },
+    {
+      "w": "vet",
+      "p": "vet",
+      "m": "n兽医"
+    },
+    {
+      "w": "manoeuvre",
+      "p": "məˈnuːvə",
+      "m": "n.策略，聪明之举"
+    },
+    {
+      "w": "tranquiliser",
+      "p": "<tranquiliser>",
+      "m": "n镇静剂"
+    },
+    {
+      "w": "suffocation",
+      "p": "ˌsʌfəˈkeɪʃn̩",
+      "m": "n. 窒息而死，闷死"
+    },
+    {
+      "w": "matriarch",
+      "p": "ˈmeɪtrɪɑːk",
+      "m": "n.女族长，女家长"
+    },
+    {
+      "w": "tusk",
+      "p": "tʌsk",
+      "m": "n.象牙"
+    },
+    {
+      "w": "recovery",
+      "p": "rɪˈkʌvəri",
+      "m": "n恢复"
+    },
+    {
+      "w": "chef",
+      "p": "ʃef",
+      "m": "厨师，主厨"
+    },
+    {
+      "w": "steep",
+      "p": "stiːp",
+      "m": "陡峭的"
+    },
+    {
+      "w": "slope",
+      "p": "sləʊp",
+      "m": "斜坡"
+    },
+    {
+      "w": "provision",
+      "p": "prəˈvɪʒn̩",
+      "m": "供给，补给"
+    },
+    {
+      "w": "resident",
+      "p": "ˈrezɪdənt",
+      "m": "居民"
+    },
+    {
+      "w": "clinic",
+      "p": "ˈklɪnɪk",
+      "m": "诊所"
+    },
+    {
+      "w": "curve",
+      "p": "kɜːv",
+      "m": "（使)弯曲"
+    },
+    {
+      "w": "eruption",
+      "p": "ɪˈrʌpʃn̩",
+      "m": "迸发，喷发"
+    },
+    {
+      "w": "catastrophic",
+      "p": "ˌkætəˈstrɒfɪk",
+      "m": "灾难的"
+    },
+    {
+      "w": "consistent",
+      "p": "kənˈsɪstənt",
+      "m": "一致的，符合的"
+    },
+    {
+      "w": "terminology",
+      "p": "ˌtɜːmɪˈnɒlədʒi",
+      "m": "术语"
+    },
+    {
+      "w": "haze",
+      "p": "heɪz",
+      "m": "雾霾"
+    },
+    {
+      "w": "fog",
+      "p": "fɒɡ",
+      "m": "雾"
+    },
+    {
+      "w": "respiratory",
+      "p": "rɪˈspɪrətr̩i",
+      "m": "呼吸的"
+    },
+    {
+      "w": "weird",
+      "p": "wɪəd",
+      "m": "奇怪的"
+    },
+    {
+      "w": "ambassador",
+      "p": "æmˈbæsədə",
+      "m": "大使"
+    },
+    {
+      "w": "impact",
+      "p": "ɪmˈpækt",
+      "m": "影响"
+    },
+    {
+      "w": "dramatic",
+      "p": "drəˈmætɪk",
+      "m": "戏剧的"
+    },
+    {
+      "w": "fallout",
+      "p": "ˈfɔːlaʊt",
+      "m": "沉降物，恶果，不良影响"
+    },
+    {
+      "w": "famine",
+      "p": "ˈfæmɪn",
+      "m": "饥荒"
+    },
+    {
+      "w": "mortality",
+      "p": "mɔːˈtælɪti",
+      "m": "死亡人数，死亡率"
+    },
+    {
+      "w": "diary",
+      "p": "ˈdaɪəri",
+      "m": "日记"
+    },
+    {
+      "w": "briefcase",
+      "p": "ˈbriːfkeɪs",
+      "m": "公文包"
+    },
+    {
+      "w": "item",
+      "p": "ˈaɪtəm",
+      "m": "物品，东西"
+    },
+    {
+      "w": "waistcoat",
+      "p": "ˈweɪskəʊt",
+      "m": "马甲"
+    },
+    {
+      "w": "decorative",
+      "p": "ˈdekərətɪv",
+      "m": "装饰的"
+    },
+    {
+      "w": "stylish",
+      "p": "ˈstaɪlɪʃ",
+      "m": "优雅的，有格调的"
+    },
+    {
+      "w": "profession",
+      "p": "prəˈfeʃn̩",
+      "m": "工作，职业"
+    },
+    {
+      "w": "possession",
+      "p": "pəˈzeʃn̩",
+      "m": "所有物，财产"
+    },
+    {
+      "w": "pickpocket",
+      "p": "ˈpɪkpɒkɪt",
+      "m": "扒手"
+    },
+    {
+      "w": "string",
+      "p": "strɪŋ",
+      "m": "绳子"
+    },
+    {
+      "w": "embroidery",
+      "p": "ɪmˈbroɪdəri",
+      "m": "刺绣"
+    },
+    {
+      "w": "photographer",
+      "p": "fəˈtɒɡrəfə",
+      "m": "摄影师"
+    },
+    {
+      "w": "associate",
+      "p": "əˈsəʊsiət",
+      "m": "准会员：朋友，伙伴"
+    },
+    {
+      "w": "pale",
+      "p": "peɪl",
+      "m": "浅色的：苍白的"
+    },
+    {
+      "w": "signal",
+      "p": "ˈsɪɡnəl",
+      "m": "信号，显示"
+    },
+    {
+      "w": "reservoir",
+      "p": "ˈrezəvwɑː",
+      "m": "水库"
+    },
+    {
+      "w": "adventurous",
+      "p": "ədˈventʃərəs",
+      "m": "冒险的"
+    },
+    {
+      "w": "automation",
+      "p": "ˌɔːtəˈmeɪʃn̩",
+      "m": "自动化"
+    },
+    {
+      "w": "optimistic",
+      "p": "ˌɒptɪˈmɪstɪk",
+      "m": "乐观的"
+    },
+    {
+      "w": "repetitive",
+      "p": "rɪˈpetətɪv",
+      "m": "重复的"
+    },
+    {
+      "w": "incredible",
+      "p": "ɪnˈkredəbl̩",
+      "m": "难以置信的"
+    },
+    {
+      "w": "innovation",
+      "p": "ˌɪnəˈveɪʃn̩",
+      "m": "革新，创新"
+    },
+    {
+      "w": "efficient",
+      "p": "ɪˈfɪʃnt",
+      "m": "好用的：效率高的"
+    },
+    {
+      "w": "foreseeable",
+      "p": "fɔːˈsiːəbl̩",
+      "m": "可预见的，可预料的"
+    },
+    {
+      "w": "hairdressing",
+      "p": "ˈheədresɪŋ",
+      "m": "理发"
+    },
+    {
+      "w": "hairdryer",
+      "p": "<hairdryer>",
+      "m": "吹风机"
+    },
+    {
+      "w": "dictation",
+      "p": "dɪkˈteɪʃn̩",
+      "m": "口述，听写"
+    },
+    {
+      "w": "census",
+      "p": "ˈsensəs",
+      "m": "人口普查，调查"
+    },
+    {
+      "w": "redundant",
+      "p": "rɪˈdʌndənt",
+      "m": "多余的，累赘的"
+    },
+    {
+      "w": "collision",
+      "p": "kəˈlɪʒn̩",
+      "m": "碰撞"
+    },
+    {
+      "w": "orbit",
+      "p": "ˈɔːbɪt",
+      "m": "轨道"
+    },
+    {
+      "w": "constellation",
+      "p": "ˌkɒnstəˈleɪʃn̩",
+      "m": "星座"
+    },
+    {
+      "w": "debris",
+      "p": "ˈdeɪbriː",
+      "m": "碎片，残片"
+    },
+    {
+      "w": "operator",
+      "p": "ˈɒpəreɪtə",
+      "m": "操作员；运营商；专业公司"
+    },
+    {
+      "w": "prediction",
+      "p": "prɪˈdɪkʃn̩",
+      "m": "预测"
+    },
+    {
+      "w": "receptionist",
+      "p": "rɪˈsepʃənɪst",
+      "m": "前台，接待员"
+    },
+    {
+      "w": "CV",
+      "p": "wʌn ˈhʌndrəd faɪv",
+      "m": "个人简历"
+    },
+    {
+      "w": "entry",
+      "p": "ˈentri",
+      "m": "进入：参赛"
+    },
+    {
+      "w": "gallery",
+      "p": "ˈɡæləri",
+      "m": "画廊"
+    },
+    {
+      "w": "interior",
+      "p": "ɪnˈtɪərɪə",
+      "m": "内部的 内部"
+    },
+    {
+      "w": "cloakroom",
+      "p": "ˈkləʊkruːm",
+      "m": "衣帽间，衣帽奇存处"
+    },
+    {
+      "w": "rucksack",
+      "p": "ˈrʌksæk",
+      "m": "背包"
+    },
+    {
+      "w": "shepherd",
+      "p": "ˈʃepəd",
+      "m": "牧羊人"
+    },
+    {
+      "w": "staircase",
+      "p": "ˈsteəkeɪs",
+      "m": "楼梯，台阶"
+    },
+    {
+      "w": "variation",
+      "p": "ˌveərɪˈeɪʃn̩",
+      "m": "变化，变体"
+    },
+    {
+      "w": "origami",
+      "p": "ˌɒrɪˈɡɑːmi",
+      "m": "折纸艺术"
+    },
+    {
+      "w": "verbal",
+      "p": "ˈvɜːbl̩",
+      "m": "言语的"
+    },
+    {
+      "w": "clumsy",
+      "p": "ˈklʌmzi",
+      "m": "笨拙的"
+    },
+    {
+      "w": "fraction",
+      "p": "ˈfrækʃn̩",
+      "m": "分数，小部分"
+    },
+    {
+      "w": "symmetry",
+      "p": "ˈsɪmətri",
+      "m": "对称"
+    },
+    {
+      "w": "literary",
+      "p": "ˈlɪtərəri",
+      "m": "文学的，与文学相关的"
+    },
+    {
+      "w": "genius",
+      "p": "ˈdʒiːnɪəs",
+      "m": "天才：天赋"
+    },
+    {
+      "w": "criticism",
+      "p": "ˈkrɪtɪsɪzəm",
+      "m": "批评"
+    },
+    {
+      "w": "portrait",
+      "p": "ˈpɔːtrɪt",
+      "m": "画像，肖像"
+    },
+    {
+      "w": "intricate",
+      "p": "ˈɪntrɪkət",
+      "m": "错综的，复杂的"
+    },
+    {
+      "w": "shadowy",
+      "p": "ˈʃædəʊɪ",
+      "m": "阴暗的，不为人知的"
+    },
+    {
+      "w": "solemn",
+      "p": "ˈsɒləm",
+      "m": "庄严的"
+    },
+    {
+      "w": "lounge",
+      "p": "laʊndʒ",
+      "m": "大厅"
+    },
+    {
+      "w": "acre",
+      "p": "ˈeɪkə",
+      "m": "英亩"
+    },
+    {
+      "w": "hectare",
+      "p": "ˈhekteə",
+      "m": "公顷"
+    },
+    {
+      "w": "oak",
+      "p": "əʊk",
+      "m": "橡树"
+    },
+    {
+      "w": "plantation",
+      "p": "plænˈteɪʃn̩",
+      "m": "种植园"
+    },
+    {
+      "w": "gravel",
+      "p": "ˈɡrævl̩",
+      "m": "沙砾"
+    },
+    {
+      "w": "rhythm",
+      "p": "ˈrɪðəm",
+      "m": "节奏"
+    },
+    {
+      "w": "tempo",
+      "p": "ˈtempəʊ",
+      "m": "速度，节奏"
+    },
+    {
+      "w": "self-confidence",
+      "p": "self ˈkɒnfɪdəns",
+      "m": "自信"
+    },
+    {
+      "w": "practical",
+      "p": "ˈpræktɪkl̩",
+      "m": "实际的"
+    },
+    {
+      "w": "sickness",
+      "p": "ˈsɪknəs",
+      "m": "生病"
+    },
+    {
+      "w": "coordinator",
+      "p": "kəʊˈɔːdɪneɪtə",
+      "m": "协调者"
+    },
+    {
+      "w": "chord",
+      "p": "kɔːd",
+      "m": "和弦"
+    },
+    {
+      "w": "hopeless",
+      "p": "ˈhəʊplɪs",
+      "m": "无助的"
+    },
+    {
+      "w": "reassuring",
+      "p": "ˌriːəˈʃʊərɪŋ",
+      "m": "使人安心的"
+    },
+    {
+      "w": "thumb",
+      "p": "ˈθʌm",
+      "m": "大拇指"
+    },
+    {
+      "w": "clap",
+      "p": "klæp",
+      "m": "鼓掌"
+    },
+    {
+      "w": "impressive",
+      "p": "ɪmˈpresɪv",
+      "m": "有感染力的"
+    },
+    {
+      "w": "stuff",
+      "p": "stʌf",
+      "m": "东西，物品"
+    },
+    {
+      "w": "salmon",
+      "p": "ˈsæmən",
+      "m": "三文鱼"
+    },
+    {
+      "w": "shellfish",
+      "p": "ˈʃelfɪʃ",
+      "m": "贝类"
+    },
+    {
+      "w": "curry",
+      "p": "ˈkʌri",
+      "m": "咖喱"
+    },
+    {
+      "w": "prawn",
+      "p": "prɔːn",
+      "m": "对虾"
+    },
+    {
+      "w": "seaweed",
+      "p": "ˈsiːwiːd",
+      "m": "海草"
+    },
+    {
+      "w": "mango",
+      "p": "ˈmæŋɡəʊ",
+      "m": "芒果"
+    },
+    {
+      "w": "melon",
+      "p": "ˈmelən",
+      "m": "瓜"
+    },
+    {
+      "w": "tart",
+      "p": "tɑːt",
+      "m": "果馅饼"
+    },
+    {
+      "w": "strawberry",
+      "p": "ˈstrɔːbri",
+      "m": "草莓"
+    },
+    {
+      "w": "sushi",
+      "p": "ˈsuːʃi",
+      "m": "寿司"
+    },
+    {
+      "w": "cold-room",
+      "p": "<cold-room>",
+      "m": "冷库"
+    },
+    {
+      "w": "frostbite",
+      "p": "ˈfrɒstbaɪt",
+      "m": "冻伤，冻疮"
+    },
+    {
+      "w": "footbridge",
+      "p": "ˈfʊtbrɪdʒ",
+      "m": "小桥"
+    },
+    {
+      "w": "municipal",
+      "p": "mjuːˈnɪsɪpl̩",
+      "m": "城市的"
+    },
+    {
+      "w": "poplar",
+      "p": "ˈpɒplə",
+      "m": "杨树，白杨"
+    },
+    {
+      "w": "pancake",
+      "p": "ˈpænkeɪk",
+      "m": "薄煎饼"
+    },
+    {
+      "w": "barbecue",
+      "p": "ˈbɑːbɪkjuː",
+      "m": "烧烤"
+    },
+    {
+      "w": "northern",
+      "p": "ˈnɔːðən",
+      "m": "北方的"
+    },
+    {
+      "w": "rectangular",
+      "p": "rekˈtæŋɡjʊlə",
+      "m": "长方形的"
+    },
+    {
+      "w": "generous",
+      "p": "ˈdʒenərəs",
+      "m": "慷慨的"
+    },
+    {
+      "w": "vision",
+      "p": "ˈvɪʒn̩",
+      "m": "视野"
+    },
+    {
+      "w": "short-sighted",
+      "p": "ʃɔːt ˈsaɪtɪd",
+      "m": "近视的"
+    },
+    {
+      "w": "surgery",
+      "p": "ˈsɜːdʒəri",
+      "m": "外科手术"
+    },
+    {
+      "w": "coastguard",
+      "p": "ˈkəʊstɡɑːd",
+      "m": "海上警卫队"
+    },
+    {
+      "w": "sailor",
+      "p": "ˈseɪlə",
+      "m": "水手"
+    },
+    {
+      "w": "swimmer",
+      "p": "ˈswɪmə",
+      "m": "游泳者"
+    },
+    {
+      "w": "technique",
+      "p": "tekˈniːk",
+      "m": "技巧"
+    },
+    {
+      "w": "knot",
+      "p": "nɒt",
+      "m": "绳结"
+    },
+    {
+      "w": "expertise",
+      "p": "ˌekspɜːˈtiːz",
+      "m": "专长"
+    },
+    {
+      "w": "incident",
+      "p": "ˈɪnsɪdənt",
+      "m": "事件"
+    },
+    {
+      "w": "illustrator",
+      "p": "ˈɪləstreɪtə",
+      "m": "插画家"
+    },
+    {
+      "w": "magical",
+      "p": "ˈmædʒɪkl̩",
+      "m": "魔法的"
+    },
+    {
+      "w": "medal",
+      "p": "ˈmedl̩",
+      "m": "奖章"
+    },
+    {
+      "w": "poem",
+      "p": "ˈpəʊɪm",
+      "m": "诗歌"
+    },
+    {
+      "w": "hilarious",
+      "p": "hɪˈleərɪəs",
+      "m": "可笑的"
+    },
+    {
+      "w": "distraction",
+      "p": "dɪˈstrækʃn̩",
+      "m": "使人分心的事物"
+    },
+    {
+      "w": "genre",
+      "p": "ˈʒɑːnrə",
+      "m": "体裁，类型"
+    },
+    {
+      "w": "podcast",
+      "p": "<podcast>",
+      "m": "播客"
+    },
+    {
+      "w": "asthma",
+      "p": "ˈæsmə",
+      "m": "哮喘"
+    },
+    {
+      "w": "chickpea",
+      "p": "ˈtʃɪkpiː",
+      "m": "鹰嘴豆"
+    },
+    {
+      "w": "stale",
+      "p": "steɪl",
+      "m": "不新鲜的"
+    },
+    {
+      "w": "appetising",
+      "p": "ˈæpɪtaɪzɪŋ",
+      "m": "开胃的"
+    },
+    {
+      "w": "sensitive",
+      "p": "ˈsensətɪv",
+      "m": "敏感的"
+    },
+    {
+      "w": "sensor",
+      "p": "ˈsensə",
+      "m": "传感器"
+    },
+    {
+      "w": "bump",
+      "p": "bʌmp",
+      "m": "隆起"
+    },
+    {
+      "w": "solid",
+      "p": "ˈsɒlɪd",
+      "m": "坚硬的，实心的"
+    },
+    {
+      "w": "proactive",
+      "p": "ˌprəʊˈæktɪv",
+      "m": "主动的，积极的"
+    },
+    {
+      "w": "gluten",
+      "p": "ˈɡluːtən",
+      "m": "麸质"
+    },
+    {
+      "w": "lactose-free",
+      "p": "<lactose-free>",
+      "m": "不含乳糖的"
+    },
+    {
+      "w": "intolerance",
+      "p": "ɪnˈtɒlərəns",
+      "m": "难以忍受"
+    },
+    {
+      "w": "celebrity",
+      "p": "sɪˈlebrɪti",
+      "m": "名人"
+    },
+    {
+      "w": "takeaway",
+      "p": "ˈteɪkəˌweɪ",
+      "m": "外卖"
+    },
+    {
+      "w": "footwear",
+      "p": "ˈfʊtweə",
+      "m": "鞋"
+    },
+    {
+      "w": "trainers",
+      "p": "ˈtreɪnəz",
+      "m": "运动鞋，训练鞋"
+    },
+    {
+      "w": "hard-wearing",
+      "p": "<hard-wearing>",
+      "m": "耐磨的"
+    },
+    {
+      "w": "scruffy",
+      "p": "ˈskrʌfi",
+      "m": "邋遢的，不整洁的"
+    },
+    {
+      "w": "suede",
+      "p": "sweɪd",
+      "m": "绒面革，仿麂皮"
+    },
+    {
+      "w": "beige",
+      "p": "beɪʒ",
+      "m": "米色 ,米色的"
+    },
+    {
+      "w": "marathon",
+      "p": "ˈmærəθən",
+      "m": "马拉松"
+    },
+    {
+      "w": "identical",
+      "p": "aɪˈdentɪkl̩",
+      "m": "相似的，相同的"
+    },
+    {
+      "w": "perspective",
+      "p": "pəˈspektɪv",
+      "m": "角度，问题，观点"
+    },
+    {
+      "w": "depressing",
+      "p": "dɪˈpresɪŋ",
+      "m": "令人沮丧的"
+    },
+    {
+      "w": "permission",
+      "p": "pəˈmɪʃn̩",
+      "m": "许可"
+    },
+    {
+      "w": "tag",
+      "p": "tæɡ",
+      "m": "标签"
+    },
+    {
+      "w": "pellet",
+      "p": "ˈpelɪt",
+      "m": "团粒，小硬球，丸"
+    },
+    {
+      "w": "paperback",
+      "p": "ˈpeɪpəbæk",
+      "m": "平装书,平装的"
+    },
+    {
+      "w": "hardback",
+      "p": "ˈhɑːdbæk",
+      "m": "精装书,精装的"
+    },
+    {
+      "w": "eye-catching",
+      "p": "ˈaɪ kætʃɪŋ",
+      "m": "吸引眼球的"
+    },
+    {
+      "w": "attic",
+      "p": "ˈætɪk",
+      "m": "阁楼"
+    },
+    {
+      "w": "toddler",
+      "p": "ˈtɒdlə",
+      "m": "刚学走路的小孩"
+    },
+    {
+      "w": "pushchair",
+      "p": "ˈpʊʃtʃeə",
+      "m": "折叠式幼儿小推车"
+    },
+    {
+      "w": "archaeologist=archeologist",
+      "p": "<archaeologist=archeologist>",
+      "m": "考古学家"
+    },
+    {
+      "w": "row",
+      "p": "raʊ",
+      "m": "排"
+    },
+    {
+      "w": "probe",
+      "p": "prəʊb",
+      "m": "探针;探测器"
+    },
+    {
+      "w": "bog",
+      "p": "bɒɡ",
+      "m": "沼泽地，泥塘"
+    },
+    {
+      "w": "acidity",
+      "p": "əˈsɪdəti",
+      "m": "酸度，酸的含量"
+    },
+    {
+      "w": "peat",
+      "p": "piːt",
+      "m": "泥炭，泥煤"
+    },
+    {
+      "w": "deficiency",
+      "p": "dɪˈfɪʃnsi",
+      "m": "缺乏"
+    },
+    {
+      "w": "predecessor",
+      "p": "ˈpriːdɪsesə",
+      "m": "前辈，前任，先驱"
+    },
+    {
+      "w": "fragment",
+      "p": "fræɡˈment",
+      "m": "碎片，小片"
+    },
+    {
+      "w": "paddock",
+      "p": "ˈpædək",
+      "m": "农田，农场地"
+    },
+    {
+      "w": "circumstance",
+      "p": "ˈsɜːkəmstəns",
+      "m": "情况"
+    },
+    {
+      "w": "abandonment",
+      "p": "əˈbændənmənt",
+      "m": "放弃，抛弃"
+    },
+    {
+      "w": "rotation",
+      "p": "rəʊˈteɪʃn̩",
+      "m": "旋转，转动;轮作，轮耕"
+    },
+    {
+      "w": "intensive",
+      "p": "ɪnˈtensɪv",
+      "m": "强化的;精耕细作的，集约的"
+    },
+    {
+      "w": "microscopic",
+      "p": "ˌmaɪkrəˈskɒpɪk",
+      "m": "微小的，极小的"
+    },
+    {
+      "w": "precise",
+      "p": "prɪˈsaɪs",
+      "m": "精确的"
+    },
+    {
+      "w": "suction",
+      "p": "ˈsʌkʃn̩",
+      "m": "吸，抽吸"
+    },
+    {
+      "w": "organ",
+      "p": "ˈɔːɡən",
+      "m": "器官"
+    },
+    {
+      "w": "cavity",
+      "p": "ˈkævɪti",
+      "m": "洞，腔"
+    },
+    {
+      "w": "radiation",
+      "p": "ˌreɪdɪˈeɪʃn̩",
+      "m": "辐射"
+    },
+    {
+      "w": "metabolism",
+      "p": "məˈtæbəˌlɪzəm",
+      "m": "新陈代谢"
+    },
+    {
+      "w": "gel",
+      "p": "dʒel",
+      "m": "啫喱"
+    },
+    {
+      "w": "thread",
+      "p": "θred",
+      "m": "线"
+    },
+    {
+      "w": "synthetic",
+      "p": "sɪnˈθetɪk",
+      "m": "合成的，人造的"
+    },
+    {
+      "w": "lorry",
+      "p": "ˈlɒri",
+      "m": "卡车"
+    },
+    {
+      "w": "conclusive",
+      "p": "kənˈkluːsɪv",
+      "m": "结论性的，确凿的"
+    },
+    {
+      "w": "legislation",
+      "p": "ˌledʒɪsˈleɪʃn̩",
+      "m": "法规，法律;立法"
+    },
+    {
+      "w": "toothpaste",
+      "p": "ˈtuːθpeɪst",
+      "m": "牙膏"
+    },
+    {
+      "w": "fertiliser=fertilizer",
+      "p": "<fertiliser=fertilizer>",
+      "m": "肥料，化肥"
+    },
+    {
+      "w": "earthworm",
+      "p": "ˈɜːθwɜːm",
+      "m": "蚯蚓"
+    },
+    {
+      "w": "subsequent",
+      "p": "ˈsʌbsɪkwənt",
+      "m": "随后的"
+    },
+    {
+      "w": "ingestion",
+      "p": "ɪnˈdʒest",
+      "m": "摄取"
+    },
+    {
+      "w": "conventional",
+      "p": "kənˈvenʃn̩əl",
+      "m": "会议的;传统的"
+    },
+    {
+      "w": "rye",
+      "p": "raɪ",
+      "m": "黑麦"
+    },
+    {
+      "w": "particle",
+      "p": "ˈpɑːtɪkl̩",
+      "m": "粒子，微粒"
+    },
+    {
+      "w": "reforestation",
+      "p": "ri:ˌfɒrɪˈsteɪʃn̩",
+      "m": "再造林"
+    },
+    {
+      "w": "invasive",
+      "p": "ɪnˈveɪsɪv",
+      "m": "侵略的"
+    },
+    {
+      "w": "capture",
+      "p": "ˈkæptʃə",
+      "m": "捕捉"
+    },
+    {
+      "w": "intervention",
+      "p": "ˌɪntəˈvenʃn̩",
+      "m": "干预，干涉"
+    },
+    {
+      "w": "disperser",
+      "p": "<disperser>",
+      "m": "分发装置，分配器"
+    },
+    {
+      "w": "low impact",
+      "p": "ləʊ ɪmˈpækt",
+      "m": "小冲击"
+    },
+    {
+      "w": "alternative energy",
+      "p": "ɔːlˈtɜːnətɪv ˈenədʒi",
+      "m": "新能源"
+    },
+    {
+      "w": "roads and bridges",
+      "p": "rəʊdz ənd ˈbrɪdʒɪz",
+      "m": "路和桥"
+    },
+    {
+      "w": "high absence rate",
+      "p": "haɪ ˈæbsəns reɪt",
+      "m": "高缺席率"
+    },
+    {
+      "w": "persuasive writing",
+      "p": "pəˈsweɪsɪv ˈraɪtɪŋ",
+      "m": "说服性文章"
+    },
+    {
+      "w": "academic essays",
+      "p": "ˌækəˈdemɪk eˈseɪz",
+      "m": "学术论文"
+    },
+    {
+      "w": "ocean conditions",
+      "p": "ˈəʊʃn̩ kənˈdɪʃn̩z",
+      "m": "海洋条件"
+    },
+    {
+      "w": "study ability",
+      "p": "ˈstʌdi əˈbɪləti",
+      "m": "学习能力"
+    },
+    {
+      "w": "simple memories",
+      "p": "ˈsɪmpl̩ ˈmemərɪz",
+      "m": "简单回忆"
+    },
+    {
+      "w": "information sector",
+      "p": "ˌɪnfəˈmeɪʃn̩ ˈsektə",
+      "m": "信息部门"
+    },
+    {
+      "w": "digital store",
+      "p": "ˈdɪdʒɪtl̩ stɔː",
+      "m": "数码商店"
+    },
+    {
+      "w": "volcanic dust",
+      "p": "vɒlˈkænɪk dʌst",
+      "m": "火山灰"
+    },
+    {
+      "w": "bar code",
+      "p": "bɑː kəʊd",
+      "m": "条形码"
+    },
+    {
+      "w": "climate change",
+      "p": "ˈklaɪmət tʃeɪndʒ",
+      "m": "气候变化"
+    },
+    {
+      "w": "learning difficulty",
+      "p": "ˈlɜːnɪŋ ˈdɪfɪkəlti",
+      "m": "学习障碍"
+    },
+    {
+      "w": "reading difficulty",
+      "p": "ˈriːdɪŋ ˈdɪfɪkəlti",
+      "m": "阅读障碍"
+    },
+    {
+      "w": "low nutrition",
+      "p": "ləʊ njuːˈtrɪʃn̩",
+      "m": "缺乏营养"
+    },
+    {
+      "w": "desert habitat",
+      "p": "ˈdezət ˈhæbɪtæt",
+      "m": "沙漠栖息地"
+    },
+    {
+      "w": "no change",
+      "p": "nəʊ tʃeɪndʒ",
+      "m": "无变化"
+    },
+    {
+      "w": "extra resources",
+      "p": "ˈekstrə rɪˈzɔːsɪz",
+      "m": "额外资源"
+    },
+    {
+      "w": "private property",
+      "p": "ˈpraɪvɪt ˈprɒpəti",
+      "m": "私人财产"
+    },
+    {
+      "w": "fruit growing",
+      "p": "fruːt ˈɡrəʊɪŋ",
+      "m": "果树栽培"
+    },
+    {
+      "w": "specialised software",
+      "p": "<specialised> ˈsɒftweə",
+      "m": "专业软件"
+    },
+    {
+      "w": "chewing gum",
+      "p": "ˈtʃuːɪŋ ɡʌm",
+      "m": "口香糖"
+    },
+    {
+      "w": "water pipes",
+      "p": "ˈwɔːtə paɪps",
+      "m": "水管"
+    },
+    {
+      "w": "big company",
+      "p": "bɪɡ ˈkʌmpəni",
+      "m": "大公司"
+    },
+    {
+      "w": "action plan",
+      "p": "ˈækʃn̩ plæn",
+      "m": "行动计划"
+    },
+    {
+      "w": "window glass",
+      "p": "ˈwɪndəʊ ˈɡlɑːs",
+      "m": "窗玻璃"
+    },
+    {
+      "w": "road building",
+      "p": "rəʊd ˈbɪldɪŋ",
+      "m": "道路建设"
+    },
+    {
+      "w": "knife handle",
+      "p": "naɪf ˈhændl̩",
+      "m": "刀柄"
+    },
+    {
+      "w": "olive oil",
+      "p": "ˈɒlɪv ɔɪl",
+      "m": "橄榄油"
+    },
+    {
+      "w": "goat skin",
+      "p": "ɡəʊt skɪn",
+      "m": "山羊皮"
+    },
+    {
+      "w": "high temperatures",
+      "p": "haɪ ˈtemprətʃəz",
+      "m": "高温度"
+    },
+    {
+      "w": "land bridge",
+      "p": "lænd brɪdʒ",
+      "m": "陆桥"
+    },
+    {
+      "w": "fresh meat",
+      "p": "freʃ miːt",
+      "m": "鲜肉"
+    },
+    {
+      "w": "food intake",
+      "p": "fuːd ˈɪnteɪk",
+      "m": "食物摄入"
+    },
+    {
+      "w": "eating pattern",
+      "p": "ˈiːtɪŋ ˈpætn̩",
+      "m": "吃饭习惯"
+    },
+    {
+      "w": "transport museum",
+      "p": "trænsˈpɔːt mjuːˈzɪəm",
+      "m": "交通博物馆"
+    },
+    {
+      "w": "water tanks",
+      "p": "ˈwɔːtə tæŋks",
+      "m": "水箱"
+    },
+    {
+      "w": "government election",
+      "p": "ˈɡʌvənmənt ɪˈlekʃn̩",
+      "m": "政府选举"
+    },
+    {
+      "w": "car tax",
+      "p": "kɑː tæks",
+      "m": "购车税"
+    },
+    {
+      "w": "food chain",
+      "p": "fuːd tʃeɪn",
+      "m": "食物链"
+    },
+    {
+      "w": "textile factory",
+      "p": "ˈtekstaɪl ˈfæktəri",
+      "m": "纺织厂"
+    },
+    {
+      "w": "tea tree oil",
+      "p": "tiː triː ɔɪl",
+      "m": "茶树油"
+    },
+    {
+      "w": "video cameras",
+      "p": "ˈvɪdɪəʊ ˈkæmərəz",
+      "m": "摄像机"
+    },
+    {
+      "w": "carbon dioxide",
+      "p": "ˈkɑːbən daɪˈɒksaɪd",
+      "m": "二氧化碳"
+    },
+    {
+      "w": "global warming",
+      "p": "ˈɡləʊbl̩ ˈwɔːmɪŋ",
+      "m": "全球变暖"
+    },
+    {
+      "w": "online service",
+      "p": "ˈɒnˌlaɪn ˈsɜːvɪs",
+      "m": "在线服务"
+    },
+    {
+      "w": "social activities",
+      "p": "ˈsəʊʃl̩ ækˈtɪvətiz",
+      "m": "社会活动"
+    },
+    {
+      "w": "further training",
+      "p": "ˈfɜːðə ˈtreɪnɪŋ",
+      "m": "进阶训练"
+    },
+    {
+      "w": "internal flight",
+      "p": "ɪnˈtɜːnl̩ flaɪt",
+      "m": "国内航线"
+    },
+    {
+      "w": "traffic flow",
+      "p": "ˈtræfɪk fləʊ",
+      "m": "车流量"
+    },
+    {
+      "w": "short stroke",
+      "p": "ʃɔːt strəʊk",
+      "m": "短笔画"
+    },
+    {
+      "w": "large-scale housing",
+      "p": "ˈlɑːdʒ skeɪl ˈhaʊzɪŋ",
+      "m": "大面积住房区域"
+    },
+    {
+      "w": "group meeting",
+      "p": "ɡruːp ˈmiːtɪŋ",
+      "m": "团队会议"
+    },
+    {
+      "w": "standard feedback",
+      "p": "ˈstændəd ˈfiːdbæk",
+      "m": "标准反馈"
+    },
+    {
+      "w": "mission statement",
+      "p": "ˈmɪʃn̩ ˈsteɪtmənt",
+      "m": "任务清单"
+    },
+    {
+      "w": "training session",
+      "p": "ˈtreɪnɪŋ ˈseʃn̩",
+      "m": "训练阶段"
+    },
+    {
+      "w": "soil damage",
+      "p": "sɔɪl ˈdæmɪdʒ",
+      "m": "土壤损害"
+    },
+    {
+      "w": "broken axe",
+      "p": "ˈbrəʊkən æks",
+      "m": "损坏的斧子"
+    },
+    {
+      "w": "fish bones",
+      "p": "fɪʃ bəʊnz",
+      "m": "鱼骨"
+    },
+    {
+      "w": "triangle-shaped",
+      "p": "<triangle-shaped>",
+      "m": "三角形的"
+    },
+    {
+      "w": "absence rate",
+      "p": "ˈæbsəns reɪt",
+      "m": "缺席率"
+    },
+    {
+      "w": "green tax",
+      "p": "ˈɡriːn tæks",
+      "m": "环保税"
+    },
+    {
+      "w": "transport service",
+      "p": "trænsˈpɔːt ˈsɜːvɪs",
+      "m": "运输服务"
+    },
+    {
+      "w": "sleeping disturbance",
+      "p": "ˈsliːpɪŋ dɪˈstɜːbəns",
+      "m": "睡眠障碍"
+    },
+    {
+      "w": "public square",
+      "p": "ˈpʌblɪk skweə",
+      "m": "广场"
+    },
+    {
+      "w": "feeding time",
+      "p": "ˈfiːdɪŋ ˈtaɪm",
+      "m": "喂食时间"
+    },
+    {
+      "w": "vertical cabin",
+      "p": "ˈvɜːtɪkl̩ ˈkæbɪn",
+      "m": "垂直座舱"
+    },
+    {
+      "w": "ask for apology",
+      "p": "ɑːsk fər əˈpɒlədʒi",
+      "m": "寻求道歉"
+    },
+    {
+      "w": "voices and faces",
+      "p": "ˈvɔɪsɪz ənd ˈfeɪsɪz",
+      "m": "声音和脸"
+    },
+    {
+      "w": "heart rate",
+      "p": "hɑːt reɪt",
+      "m": "心率"
+    },
+    {
+      "w": "red blood cell",
+      "p": "red blʌd sel",
+      "m": "红细胞"
+    },
+    {
+      "w": "Indian tribes",
+      "p": "ˈɪndɪən traɪbz",
+      "m": "印第安部落"
+    },
+    {
+      "w": "grain pattern",
+      "p": "ɡreɪn ˈpætn̩",
+      "m": "谷物图案"
+    },
+    {
+      "w": "prime motivation",
+      "p": "praɪm ˌməʊtɪˈveɪʃn̩",
+      "m": "主要动机"
+    },
+    {
+      "w": "streets and roads",
+      "p": "striːts ənd rəʊdz",
+      "m": "街道和公路"
+    },
+    {
+      "w": "forest planet",
+      "p": "ˈfɒrɪst ˈplænɪt",
+      "m": "森林星球"
+    },
+    {
+      "w": "extra resources",
+      "p": "ˈekstrə rɪˈzɔːsɪz",
+      "m": "额外资源"
+    },
+    {
+      "w": "ship building",
+      "p": "ʃɪp ˈbɪldɪŋ",
+      "m": "造船"
+    },
+    {
+      "w": "natural fiber",
+      "p": "ˈnætʃrəl ˈfaɪbə",
+      "m": "天然纤维"
+    },
+    {
+      "w": "melting pot",
+      "p": "ˈmeltɪŋ ˈpɒt",
+      "m": "熔炉"
+    },
+    {
+      "w": "carbon mining",
+      "p": "ˈkɑːbən ˈmaɪnɪŋ",
+      "m": "碳矿"
+    },
+    {
+      "w": "fishing lesson",
+      "p": "ˈfɪʃɪŋ ˈlesn̩",
+      "m": "钓鱼课程"
+    },
+    {
+      "w": "known world",
+      "p": "nəʊn wɜːld",
+      "m": "熟悉的世界"
+    },
+    {
+      "w": "silver coins",
+      "p": "ˈsɪlvə kɔɪnz",
+      "m": "银币"
+    },
+    {
+      "w": "Roman emperor",
+      "p": "ˈrəʊmən ˈempərə",
+      "m": "罗马皇帝"
+    },
+    {
+      "w": "social conformity",
+      "p": "ˈsəʊʃl̩ kənˈfɔːmɪti",
+      "m": "社会从众性"
+    },
+    {
+      "w": "law firm",
+      "p": "lɔː fɜːm",
+      "m": "律师事务所"
+    },
+    {
+      "w": "protective clothing",
+      "p": "prəˈtektɪv ˈkləʊðɪŋ",
+      "m": "防护衣物"
+    },
+    {
+      "w": "market share",
+      "p": "ˈmɑːkɪt ʃeə",
+      "m": "市场 占有率"
+    },
+    {
+      "w": "reflective practice",
+      "p": "rɪˈflektɪv ˈpræktɪs",
+      "m": "应激训练"
+    },
+    {
+      "w": "habitat loss",
+      "p": "ˈhæbɪtæt lɒs",
+      "m": "栖息地丧失"
+    },
+    {
+      "w": "rich experiences",
+      "p": "rɪtʃ ɪkˈspɪərɪənsɪz",
+      "m": "丰富经历"
+    },
+    {
+      "w": "zero noisy",
+      "p": "ˈzɪərəʊ ˈnɔɪzi",
+      "m": "无噪声的"
+    },
+    {
+      "w": "durable contracture",
+      "p": "ˈdjʊərəbl̩ <contracture>",
+      "m": "持久性痉挛"
+    },
+    {
+      "w": "land resources",
+      "p": "lænd rɪˈzɔːsɪz",
+      "m": "陆地资源"
+    },
+    {
+      "w": "fish farming",
+      "p": "fɪʃ ˈfɑːmɪŋ",
+      "m": "鱼类养殖"
+    },
+    {
+      "w": "hospitality industry",
+      "p": "ˌhɒspɪˈtælɪti ˈɪndəstri",
+      "m": "酒店管理"
+    },
+    {
+      "w": "time and sequence",
+      "p": "ˈtaɪm ənd ˈsiːkwəns",
+      "m": "时间和顺序"
+    },
+    {
+      "w": "language barrier",
+      "p": "ˈlæŋɡwɪdʒ ˈbæriə",
+      "m": "语言障碍"
+    },
+    {
+      "w": "wealthy people",
+      "p": "ˈwelθi ˈpiːpl̩",
+      "m": "富有的人"
+    },
+    {
+      "w": "food prices",
+      "p": "fuːd ˈpraɪsɪz",
+      "m": "食物价格"
+    },
+    {
+      "w": "presence rate",
+      "p": "ˈprezns reɪt",
+      "m": "出勤率"
+    },
+    {
+      "w": "direct route",
+      "p": "dɪˈrekt ruːt",
+      "m": "直达路线"
+    },
+    {
+      "w": "tracking devices",
+      "p": "ˈtrækɪŋ dɪˈvaɪsɪz",
+      "m": "跟踪设备"
+    },
+    {
+      "w": "operation manager",
+      "p": "ˌɒpəˈreɪʃn̩ ˈmænɪdʒə",
+      "m": "执行经理"
+    },
+    {
+      "w": "fish hooks",
+      "p": "fɪʃ hʊks",
+      "m": "鱼钩"
+    },
+    {
+      "w": "rare glass",
+      "p": "reə ˈɡlɑːs",
+      "m": "稀有玻璃"
+    },
+    {
+      "w": "cooperation process",
+      "p": "kəʊˌɒpəˈreɪʃn̩ ˈprəʊses",
+      "m": "合作过程"
+    },
+    {
+      "w": "social glue",
+      "p": "ˈsəʊʃl̩ ɡluː",
+      "m": "社会黏性"
+    },
+    {
+      "w": "carpet case",
+      "p": "ˈkɑːpɪt keɪs",
+      "m": "地毯箱"
+    },
+    {
+      "w": "transport system",
+      "p": "ˈtrænspɔːt ˈsɪstəm",
+      "m": "交通系统"
+    },
+    {
+      "w": "hand torch",
+      "p": "hænd tɔːtʃ",
+      "m": "手电筒"
+    },
+    {
+      "w": "boring content",
+      "p": "ˈbɔːrɪŋ kənˈtent",
+      "m": "乏味的内容"
+    },
+    {
+      "w": "traditional lecture",
+      "p": "trəˈdɪʃn̩əl ˈlektʃə",
+      "m": "传统课程"
+    },
+    {
+      "w": "regular basis",
+      "p": "ˈreɡjʊlə ˈbeɪsɪs",
+      "m": "常规基础"
+    },
+    {
+      "w": "extreme sports",
+      "p": "ɪkˈstriːm spɔːts",
+      "m": "极限运动"
+    },
+    {
+      "w": "lifestyle sports",
+      "p": "ˈlaɪfstaɪl spɔːts",
+      "m": "生活方式运动"
+    },
+    {
+      "w": "better equipment",
+      "p": "ˈbetər ɪˈkwɪpmənt",
+      "m": "更好的设备"
+    },
+    {
+      "w": "traditional sports",
+      "p": "trəˈdɪʃn̩əl spɔːts",
+      "m": "传统运动"
+    },
+    {
+      "w": "restricted regulations",
+      "p": "rɪˈstrɪktɪd ˌreɡjʊˈleɪʃn̩z",
+      "m": "限制规定"
+    },
+    {
+      "w": "regular training",
+      "p": "ˈreɡjʊlə ˈtreɪnɪŋ",
+      "m": "常规训练"
+    },
+    {
+      "w": "individual competition",
+      "p": "ˌɪndɪˈvɪdʒʊəl ˌkɒmpəˈtɪʃn̩",
+      "m": "个人竞争"
+    },
+    {
+      "w": "sense of community",
+      "p": "sens əv kəˈmjuːnɪti",
+      "m": "社区意识"
+    },
+    {
+      "w": "salt content",
+      "p": "sɔːlt kənˈtent",
+      "m": "盐分含量"
+    },
+    {
+      "w": "rice cultivation",
+      "p": "raɪs ˌkʌltɪˈveɪʃn̩",
+      "m": "稻株栽培"
+    },
+    {
+      "w": "skin of frog",
+      "p": "skɪn əv frɒɡ",
+      "m": "青蛙的皮肤"
+    },
+    {
+      "w": "glass bottle",
+      "p": "ˈɡlɑːs ˈbɒtl̩",
+      "m": "玻璃瓶"
+    },
+    {
+      "w": "open roof",
+      "p": "ˈəʊpən ruːf",
+      "m": "开放式房顶"
+    },
+    {
+      "w": "sand base",
+      "p": "sænd beɪs",
+      "m": "沙基"
+    },
+    {
+      "w": "high protein",
+      "p": "haɪ ˈprəʊtiːn",
+      "m": "高蛋白"
+    },
+    {
+      "w": "fiber diet",
+      "p": "ˈfaɪbə ˈdaɪət",
+      "m": "纤维食物"
+    },
+    {
+      "w": "constant temperature",
+      "p": "ˈkɒnstənt ˈtemprətʃə",
+      "m": "恒温"
+    },
+    {
+      "w": "average size",
+      "p": "ˈævərɪdʒ saɪz",
+      "m": "平均尺寸"
+    },
+    {
+      "w": "good eyesight",
+      "p": "ɡʊd ˈaɪsaɪt",
+      "m": "好视力"
+    },
+    {
+      "w": "major illness",
+      "p": "ˈmeɪdʒər ˈɪlnəs",
+      "m": "主要的疾病"
+    },
+    {
+      "w": "quality of life",
+      "p": "ˈkwɒlɪti əv laɪf",
+      "m": "生活质量"
+    },
+    {
+      "w": "physical changes",
+      "p": "ˈfɪzɪkl̩ ˈtʃeɪndʒɪz",
+      "m": "物理变化"
+    },
+    {
+      "w": "particular disease",
+      "p": "pəˈtɪkjʊlə dɪˈziːz",
+      "m": "特殊疾病"
+    },
+    {
+      "w": "dark blue veil",
+      "p": "dɑːk bluː veɪl",
+      "m": "深蓝色面纱"
+    },
+    {
+      "w": "scientific backup",
+      "p": "ˌsaɪənˈtɪfɪk ˈbækʌp",
+      "m": "科学支持"
+    },
+    {
+      "w": "migration patterns",
+      "p": "maɪˈɡreɪʃn̩ ˈpætn̩z",
+      "m": "迁徙类型"
+    },
+    {
+      "w": "preserved remains",
+      "p": "prɪˈzɜːvd rɪˈmeɪnz",
+      "m": "保留的遗迹"
+    },
+    {
+      "w": "mineral soil",
+      "p": "ˈmɪnərəl sɔɪl",
+      "m": "矿物质土壤"
+    },
+    {
+      "w": "tape measure",
+      "p": "teɪp ˈmeʒə",
+      "m": "卷尺"
+    },
+    {
+      "w": "soft sediment",
+      "p": "sɒft ˈsedɪmənt",
+      "m": "松软沉积物"
+    },
+    {
+      "w": "plant pot",
+      "p": "plɑːnt ˈpɒt",
+      "m": "植物盆栽"
+    },
+    {
+      "w": "estate agent",
+      "p": "ɪˈsteɪt ˈeɪdʒənt",
+      "m": "房产经纪人"
+    },
+    {
+      "w": "botanic garden",
+      "p": "bəˈtænɪk ˈɡɑːdn̩",
+      "m": "植物园"
+    },
+    {
+      "w": "emergency locator beacon",
+      "p": "ɪˈmɜːdʒənsi ləʊˈkeɪtə ˈbiːkən",
+      "m": "应急定位器信标"
+    },
+    {
+      "w": "digestive problem",
+      "p": "dɪˈdʒestɪv ˈprɒbləm",
+      "m": "消化问题"
+    },
+    {
+      "w": "red blood cells",
+      "p": "red blʌd selz",
+      "m": "红细胞"
+    },
+    {
+      "w": "weight loss",
+      "p": "weɪt lɒs",
+      "m": "减肥"
+    },
+    {
+      "w": "fishing net",
+      "p": "ˈfɪʃɪŋ net",
+      "m": "渔网"
+    },
+    {
+      "w": "pigeons and rats",
+      "p": "ˈpɪdʒənz ənd ræts",
+      "m": "鸽子和老鼠"
+    },
+    {
+      "w": "mineral soil",
+      "p": "ˈmɪnərəl sɔɪl",
+      "m": "矿物土壤"
+    },
+    {
+      "w": "still water",
+      "p": "stɪl ˈwɔːtə",
+      "m": "静止的水"
+    },
+    {
+      "w": "stored temperature",
+      "p": "stɔːd ˈtemprətʃə",
+      "m": "储存温度"
+    },
+    {
+      "w": "frozen food",
+      "p": "ˈfrəʊzən fuːd",
+      "m": "冷冻食品"
+    },
+    {
+      "w": "migration patterns",
+      "p": "maɪˈɡreɪʃn̩ ˈpætn̩z",
+      "m": "迁移模式"
+    },
+    {
+      "w": "particular disease",
+      "p": "pəˈtɪkjʊlə dɪˈziːz",
+      "m": "特殊疾病"
+    },
+    {
+      "w": "mission statement",
+      "p": "ˈmɪʃn̩ ˈsteɪtmənt",
+      "m": "使命宣言"
+    },
+    {
+      "w": "administration officer",
+      "p": "ədˌmɪnɪˈstreɪʃn̩ ˈɒfɪsə",
+      "m": "行政官员"
+    },
+    {
+      "w": "machines and robots",
+      "p": "məˈʃiːnz ənd ˈrəʊbɒts",
+      "m": "机器或机器人"
+    },
+    {
+      "w": "smooth ride",
+      "p": "smuːð raɪd",
+      "m": "平稳的骑"
+    },
+    {
+      "w": "rubber tyre",
+      "p": "ˈrʌbə ˈtaɪə",
+      "m": "橡胶轮胎"
+    },
+    {
+      "w": "desert locations",
+      "p": "ˈdezət ləʊˈkeɪʃn̩z",
+      "m": "沙漠地区"
+    },
+    {
+      "w": "southern Scotland",
+      "p": "ˈsʌðən ˈskɒtlənd",
+      "m": "南苏格兰"
+    },
+    {
+      "w": "head offices",
+      "p": "hed ˈɒfɪsɪz",
+      "m": "总部办公室"
+    },
+    {
+      "w": "global market",
+      "p": "ˈɡləʊbl̩ ˈmɑːkɪt",
+      "m": "全球市场"
+    },
+    {
+      "w": "safe environment",
+      "p": "seɪf ɪnˈvaɪərənmənt",
+      "m": "安全的环境"
+    },
+    {
+      "w": "feeding time",
+      "p": "ˈfiːdɪŋ ˈtaɪm",
+      "m": "喂食的时候"
+    },
+    {
+      "w": "hearing loss",
+      "p": "ˈhɪərɪŋ lɒs",
+      "m": "听力损失"
+    },
+    {
+      "w": "silver coins",
+      "p": "ˈsɪlvə kɔɪnz",
+      "m": "银币"
+    },
+    {
+      "w": "maintain the gene diversity",
+      "p": "meɪnˈteɪn ðə dʒiːn daɪˈvɜːsɪti",
+      "m": "保持基因多样性"
+    },
+    {
+      "w": "hinder domestic smells",
+      "p": "ˈhɪndə dəˈmestɪk smelz",
+      "m": "阻碍内部的气味"
+    },
+    {
+      "w": "transport costs",
+      "p": "ˈtrænspɔːt kɒsts",
+      "m": "运输成本"
+    },
+    {
+      "w": "ship building",
+      "p": "ʃɪp ˈbɪldɪŋ",
+      "m": "造船业"
+    },
+    {
+      "w": "cleansing properties",
+      "p": "ˈklenzɪŋ ˈprɒpətɪz",
+      "m": "清洁特性"
+    },
+    {
+      "w": "gum tree",
+      "p": "ɡʌm triː",
+      "m": "胶树"
+    },
+    {
+      "w": "gene diversity",
+      "p": "dʒiːn daɪˈvɜːsɪti",
+      "m": "基因多样性"
+    },
+    {
+      "w": "multiple tasks",
+      "p": "ˈmʌltɪpl̩ tɑːsks",
+      "m": "多种工作"
+    },
+    {
+      "w": "nature reserve",
+      "p": "ˈneɪtʃə rɪˈzɜːv",
+      "m": "自然保护区"
+    },
+    {
+      "w": "nesting boxes",
+      "p": "ˈnestɪŋ ˈbɒksɪz",
+      "m": "鸟巢箱"
+    },
+    {
+      "w": "car park",
+      "p": "kɑː pɑːk",
+      "m": "停车场"
+    },
+    {
+      "w": "participate in",
+      "p": "pɑːˈtɪsɪpeɪt ɪn",
+      "m": "参加"
+    },
+    {
+      "w": "jet black",
+      "p": "ˈdʒet blæk",
+      "m": "乌黑"
+    },
+    {
+      "w": "sea eagles",
+      "p": "siː ˈiːɡl̩z",
+      "m": "海雕"
+    },
+    {
+      "w": "fur seals",
+      "p": "fɜː siːlz",
+      "m": "海狗，海獭"
+    },
+    {
+      "w": "dairy cows",
+      "p": "ˈdeəri kaʊz",
+      "m": "奶牛"
+    },
+    {
+      "w": "fundamental change",
+      "p": "ˌfʌndəˈmentl̩ tʃeɪndʒ",
+      "m": "本质的改变"
+    },
+    {
+      "w": "medical terminology",
+      "p": "ˈmedɪkl̩ ˌtɜːmɪˈnɒlədʒi",
+      "m": "医学术语"
+    },
+    {
+      "w": "up to date",
+      "p": "ʌp tə deɪt",
+      "m": "最新的"
+    },
+    {
+      "w": "New Year's Eve party",
+      "p": "njuː ˈjiəz iːv ˈpɑːti",
+      "m": "跨年夜聚会"
+    },
+    {
+      "w": "audio guides",
+      "p": "ˈɔːdiəʊ ɡaɪdz",
+      "m": "语音导览"
+    },
+    {
+      "w": "mini tractors",
+      "p": "mini ˈtræktəz",
+      "m": "迷你拖拉机"
+    },
+    {
+      "w": "adventure playground",
+      "p": "ədˈventʃə ˈpleɪɡraʊnd",
+      "m": "冒险乐园"
+    },
+    {
+      "w": "rare breeds",
+      "p": "reə briːdz",
+      "m": "稀有物种"
+    },
+    {
+      "w": "particular scene",
+      "p": "pəˈtɪkjʊlə siːn",
+      "m": "特定场景"
+    },
+    {
+      "w": "actor's delivery",
+      "p": "ˈæktərz dɪˈlɪvəri",
+      "m": "演员表演"
+    },
+    {
+      "w": "recognisable characters",
+      "p": "<recognisable> ˈkærəktəz",
+      "m": "有辨识度的角色"
+    },
+    {
+      "w": "digital technology",
+      "p": "ˈdɪdʒɪtl̩ tekˈnɒlədʒi",
+      "m": "数码科技"
+    },
+    {
+      "w": "Icelandic language",
+      "p": "aɪsˈləndɪk ˈlæŋɡwɪdʒ",
+      "m": "冰岛语"
+    },
+    {
+      "w": "computer-based concepts",
+      "p": "<computer-based> ˈkɒnsepts",
+      "m": "基于计算机的概念"
+    },
+    {
+      "w": "web browser",
+      "p": "web ˈbraʊzə",
+      "m": "网页浏览器"
+    },
+    {
+      "w": "surfing holiday",
+      "p": "ˈsɜːfɪŋ ˈhɒlədeɪ",
+      "m": "冲浪假期"
+    },
+    {
+      "w": "specialist teacher",
+      "p": "ˈspeʃəlɪst ˈtiːtʃə",
+      "m": "专家老师"
+    },
+    {
+      "w": "southern pole",
+      "p": "ˈsʌðən pəʊl",
+      "m": "南极"
+    },
+    {
+      "w": "hibernation instinct",
+      "p": "ˌhaɪbəˈneɪʃn̩ ˌɪnˈstɪŋkt",
+      "m": "冬眠本能"
+    },
+    {
+      "w": "pressure washer",
+      "p": "ˈpreʃə ˈwɒʃə",
+      "m": "压力清洗装置"
+    },
+    {
+      "w": "security check",
+      "p": "sɪˈkjʊərɪti tʃek",
+      "m": "安全检查"
+    },
+    {
+      "w": "professional athlete",
+      "p": "prəˈfeʃnəl ˈæθliːt",
+      "m": "专业运动员"
+    },
+    {
+      "w": "table tennis bats",
+      "p": "ˈteɪbl̩ ˈtenɪs bæts",
+      "m": "乒乓球拍"
+    },
+    {
+      "w": "horse harnesses",
+      "p": "hɔːs ˈhɑːnəsɪz",
+      "m": "马具"
+    },
+    {
+      "w": "secondary school",
+      "p": "ˈsekəndri skuːl",
+      "m": "中学"
+    },
+    {
+      "w": "bread slicer",
+      "p": "bred sˈlaɪsə",
+      "m": "面包切片刀"
+    },
+    {
+      "w": "thermal gloves",
+      "p": "ˈθɜːml̩ ɡlʌvz",
+      "m": "隔热手套"
+    },
+    {
+      "w": "organic shop",
+      "p": "ɔːˈɡænɪk ʃɒp",
+      "m": "有机商店"
+    },
+    {
+      "w": "taster session",
+      "p": "ˈteɪstə ˈseʃn̩",
+      "m": "试听课"
+    },
+    {
+      "w": "sporty person",
+      "p": "ˈspɔːti ˈpɜːsn̩",
+      "m": "爱运动的人"
+    },
+    {
+      "w": "sense of achievement",
+      "p": "sens əv əˈtʃiːvmənt",
+      "m": "成就感"
+    },
+    {
+      "w": "life jacket",
+      "p": "laɪf ˈdʒækɪt",
+      "m": "救生衣"
+    },
+    {
+      "w": "sailing club",
+      "p": "ˈseɪlɪŋ klʌb",
+      "m": "航海俱乐部"
+    },
+    {
+      "w": "continuous process",
+      "p": "kənˈtɪnjʊəs ˈprəʊses",
+      "m": "持续的过程"
+    },
+    {
+      "w": "technical competence",
+      "p": "ˈteknɪkl̩ ˈkɒmpɪtəns",
+      "m": "技术能力"
+    },
+    {
+      "w": "emergency situations",
+      "p": "ɪˈmɜːdʒənsi ˌsɪtʃʊˈeɪʃn̩z",
+      "m": "紧急情况"
+    },
+    {
+      "w": "rewarding time",
+      "p": "rɪˈwɔːdɪŋ ˈtaɪm",
+      "m": "回报时间，收获时间"
+    },
+    {
+      "w": "vegan alternative",
+      "p": "ˈviːɡən ɔːlˈtɜːnətɪv",
+      "m": "素食替代品"
+    },
+    {
+      "w": "recycling bins",
+      "p": "ˌriːˈsaɪkl̩ɪŋ bɪnz",
+      "m": "回收箱"
+    },
+    {
+      "w": "charity shops",
+      "p": "ˈtʃærɪti ʃɒps",
+      "m": "慈善商店"
+    },
+    {
+      "w": "experimental mice",
+      "p": "ɪkˌsperɪˈmentl̩ maɪs",
+      "m": "实验小鼠"
+    },
+    {
+      "w": "physical traits",
+      "p": "ˈfɪzɪkl̩ treɪts",
+      "m": "身体特征，物理特征"
+    },
+    {
+      "w": "conservation status",
+      "p": "ˌkɒnsəˈveɪʃn̩ ˈsteɪtəs",
+      "m": "保护状态"
+    },
+    {
+      "w": "shower gel",
+      "p": "ˈʃaʊə dʒel",
+      "m": "沐浴露"
+    },
+    {
+      "w": "facial cleanser",
+      "p": "ˈfeɪʃl̩ ˈklenzə",
+      "m": "洗面奶"
+    },
+    {
+      "w": "business corporation",
+      "p": "ˈbɪznəs ˌkɔːpəˈreɪʃn̩",
+      "m": "商业公司"
+    }
+  ]
+};
+
+  const api = { VOCAB: VOCAB, CHAPTER_GROUPS: CHAPTER_GROUPS };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.VOCAB = VOCAB;
+  root.CHAPTER_GROUPS = CHAPTER_GROUPS;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

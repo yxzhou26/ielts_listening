@@ -1,0 +1,242 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { VOCAB, CHAPTER_GROUPS } = require('../data/vocab.js');
+const FSRS = require('../js/fsrs.js');
+const Sync = require('../js/sync.js');
+const AudioEngine = require('../js/audio.js');
+
+test('Corpus integrity: 32 chapters and 5873 words loaded', () => {
+  const chs = Object.keys(VOCAB);
+  assert.equal(chs.length, 32);
+  const total = chs.reduce((sum, ch) => sum + VOCAB[ch].length, 0);
+  assert.equal(total, 5873);
+  assert.equal(CHAPTER_GROUPS.length, 4);
+});
+
+test('FSRS retrievability and interval math invariants', () => {
+  // At elapsedDays === stability, R should equal 0.90
+  const rAtS = FSRS.retrievability(10, 10);
+  assert.ok(Math.abs(rAtS - 0.9) < 1e-6, `Expected 0.9, got ${rAtS}`);
+  assert.equal(FSRS.retrievability(0, 10), 1);
+  assert.equal(FSRS.retrievability(5, 0), 0);
+
+  // Higher desired retention produces shorter or equal intervals
+  const ivl90 = FSRS.nextInterval(20, 0.90);
+  const ivl95 = FSRS.nextInterval(20, 0.95);
+  assert.ok(ivl95 < ivl90, `Expected ivl95 (${ivl95}) < ivl90 (${ivl90})`);
+});
+
+test('FSRS review transitions: Easy > Good > Hard stability, Again increments lapses', () => {
+  const now = new Date('2026-12-08T10:00:00+08:00').getTime();
+  const base = FSRS.createCard({ w: 'accommodation' }, '3.2');
+
+  const rHard = FSRS.reviewCard(base, 2, now, 0.92);
+  const rGood = FSRS.reviewCard(base, 3, now, 0.92);
+  const rEasy = FSRS.reviewCard(base, 4, now, 0.92);
+  assert.ok(rEasy.card.s > rGood.card.s && rGood.card.s > rHard.card.s);
+
+  // Subsequent review after 4 days
+  const later = now + 4 * FSRS.DAY_MS;
+  const rAgain = FSRS.reviewCard(rGood.card, 1, later, 0.92);
+  assert.equal(rAgain.card.st, 3);
+  assert.equal(rAgain.card.lapses, 1);
+  assert.ok(rAgain.card.due <= later + 11 * 60 * 1000);
+  assert.ok(rAgain.card.s < rGood.card.s);
+});
+
+test('Exam-day retrievability forecast and latency grade recommendation', () => {
+  const now = new Date('2026-12-08T10:00:00+08:00').getTime();
+  const card = FSRS.reviewCard(FSRS.createCard({ w: 'monotonous' }, '4.2'), 4, now, 0.92).card;
+  const er = FSRS.examRetrievability(card, now, FSRS.EXAM_DATE_MS);
+  assert.ok(er > 0 && er < 1);
+
+  assert.equal(FSRS.recommendGrade({ ok: false, durationMs: 1000, replays: 0, hintUsed: false, wordLen: 5 }), 1);
+  assert.equal(FSRS.recommendGrade({ ok: true, durationMs: 1400, replays: 0, hintUsed: false, wordLen: 6 }), 4);
+  assert.equal(FSRS.recommendGrade({ ok: true, durationMs: 8000, replays: 0, hintUsed: false, wordLen: 6 }), 2);
+  assert.equal(FSRS.recommendGrade({ ok: true, durationMs: 2200, replays: 0, hintUsed: true, wordLen: 6 }), 2);
+  assert.equal(FSRS.recommendGrade({ ok: true, durationMs: 2800, replays: 1, hintUsed: false, wordLen: 6 }), 3);
+});
+
+test('Spelling match handles UK/US variants, special corpus entries, and error diagnosis', () => {
+  assert.equal(FSRS.isSpellingMatch('organisation', 'organization'), true);
+  assert.equal(FSRS.isSpellingMatch('archeologist', 'archaeologist=archeologist'), true);
+  assert.equal(FSRS.isSpellingMatch('RA', 'RA(research assistant)'), true);
+  assert.equal(FSRS.isSpellingMatch('research assistant', 'RA(research assistant)'), true);
+
+  const dPlural = FSRS.diagnoseSpelling('banana', 'bananas', '3.2');
+  assert.equal(dPlural.ok, false);
+  assert.ok(dPlural.tags.includes('单复数漏错'));
+
+  const dDouble = FSRS.diagnoseSpelling('accomodation', 'accommodation', '3.2');
+  assert.equal(dDouble.ok, false);
+  assert.ok(dDouble.tags.includes('双写字母'));
+
+  const dPhrase = FSRS.diagnoseSpelling('a great variety', 'a great variety of', '5.3-1');
+  assert.equal(dPhrase.ok, false);
+  assert.ok(dPhrase.tags.includes('吞音/连读短语'));
+});
+
+test('SyncManager mergeProgress keeps latest card state, preserves mnemonic notes, and merges multi-device daily logs', () => {
+  const local = Sync.createEmptyStore();
+  local.cards['accommodation'] = {
+    w: 'accommodation', ch: '3.2', st: 2, d: 5.5, s: 4.0, due: 2000, last: 1000,
+    reps: 2, lapses: 1, lastTyped: 'accomodation', errTags: ['双写字母'],
+    note: '双c双m', noteUpdatedAt: 1500
+  };
+  local.dailyLogs['2026-12-08'] = {
+    reviewed: 10, correct: 8, newLearned: 5,
+    devices: { dev_pc: { reviewed: 10, correct: 8, newLearned: 5 } }
+  };
+
+  const remote = Sync.createEmptyStore();
+  remote.cards['accommodation'] = {
+    w: 'accommodation', ch: '3.2', st: 2, d: 5.1, s: 9.5, due: 5000, last: 3000,
+    reps: 3, lapses: 1, lastTyped: '', errTags: [],
+    note: '', noteUpdatedAt: 0
+  };
+  remote.cards['hostel'] = {
+    w: 'hostel', ch: '3.2', st: 4, d: 1.5, s: 180, due: 9000, last: 3500,
+    reps: 1, lapses: 0, lastTyped: '', errTags: [], note: '', noteUpdatedAt: 0
+  };
+  remote.dailyLogs['2026-12-08'] = {
+    reviewed: 6, correct: 6, newLearned: 3,
+    devices: { dev_ipad: { reviewed: 6, correct: 6, newLearned: 3 } }
+  };
+
+  const merged = Sync.mergeProgress(local, remote);
+  assert.equal(merged.cards['accommodation'].s, 9.5); // newer last=3000 wins
+  assert.equal(merged.cards['accommodation'].note, '双c双m'); // non-empty note preserved
+  assert.ok(merged.cards['accommodation'].errTags.includes('双写字母')); // tags unioned
+  assert.equal(merged.cards['hostel'].st, 4); // remote-only card preserved
+  assert.equal(merged.dailyLogs['2026-12-08'].reviewed, 16); // multi-device counts summed cleanly
+  assert.equal(merged.dailyLogs['2026-12-08'].newLearned, 8);
+});
+
+test('SyncManager Gist connectOrInitGist discovers existing gist and merges via mocked fetch', async () => {
+  const local = Sync.createEmptyStore();
+  local.cards['bananas'] = FSRS.archiveCard(FSRS.createCard({ w: 'bananas' }, '3.2'), 2000);
+
+  const remote = Sync.createEmptyStore();
+  remote.cards['rubbish'] = FSRS.archiveCard(FSRS.createCard({ w: 'rubbish' }, '3.2'), 2500);
+
+  const calls = [];
+  const mockFetch = async (url, opts) => {
+    calls.push({ url, method: opts.method });
+    if (url.endsWith('/user')) {
+      return { ok: true, json: async () => ({ login: 'talentstream' }) };
+    }
+    if (url.includes('/gists?per_page=100')) {
+      return { ok: true, json: async () => ([{ id: 'gist_123', files: { [Sync.GIST_FILENAME]: {} } }]) };
+    }
+    if (url.endsWith('/gists/gist_123') && opts.method === 'GET') {
+      return { ok: true, json: async () => ({ id: 'gist_123', files: { [Sync.GIST_FILENAME]: { content: JSON.stringify(remote) } } }) };
+    }
+    if (url.endsWith('/gists/gist_123') && opts.method === 'PATCH') {
+      return { ok: true, json: async () => ({ id: 'gist_123' }) };
+    }
+    throw new Error('Unexpected URL ' + url);
+  };
+
+  const res = await Sync.connectOrInitGist('ghp_test_token', local, mockFetch);
+  assert.equal(res.action, 'merged');
+  assert.equal(res.username, 'talentstream');
+  assert.equal(res.gistId, 'gist_123');
+  assert.ok(res.store.cards['bananas']);
+  assert.ok(res.store.cards['rubbish']);
+  assert.equal(calls.filter(c => c.method === 'PATCH').length, 1);
+});
+
+test('AudioEngine pcmToWavBuffer builds valid 44-byte RIFF/WAVE header', () => {
+  const pcm = new Uint8Array([0x01, 0x02, 0x03, 0x04]);
+  const wav = AudioEngine.pcmToWavBuffer(pcm, 24000);
+  assert.equal(wav.byteLength, 48);
+
+  const view = new DataView(wav);
+  const tag = (off) => String.fromCharCode(
+    view.getUint8(off), view.getUint8(off + 1), view.getUint8(off + 2), view.getUint8(off + 3)
+  );
+  assert.equal(tag(0), 'RIFF');
+  assert.equal(view.getUint32(4, true), 40);
+  assert.equal(tag(8), 'WAVE');
+  assert.equal(tag(12), 'fmt ');
+  assert.equal(view.getUint16(20, true), 1); // PCM
+  assert.equal(view.getUint16(22, true), 1); // Mono
+  assert.equal(view.getUint32(24, true), 24000);
+  assert.equal(view.getUint16(34, true), 16); // 16-bit
+  assert.equal(tag(36), 'data');
+  assert.equal(view.getUint32(40, true), 4);
+  assert.equal(view.getUint8(44), 0x01);
+  assert.equal(view.getUint8(47), 0x04);
+});
+
+test('AudioEngine buildGeminiTtsPrompt formats IELTS accent prompts cleanly', () => {
+  assert.equal(
+    AudioEngine.buildGeminiTtsPrompt('accommodation', 'uk'),
+    'Say clearly in a British accent: accommodation'
+  );
+  assert.equal(
+    AudioEngine.buildGeminiTtsPrompt('a great variety of', 'uk'),
+    'Say naturally in a conversational British accent: a great variety of'
+  );
+  assert.equal(
+    AudioEngine.buildGeminiTtsPrompt('hostel', 'au'),
+    'Say naturally in an Australian accent: hostel'
+  );
+  assert.equal(
+    AudioEngine.buildGeminiTtsPrompt('rubbish', 'us'),
+    'Say naturally in an American accent: rubbish'
+  );
+});
+
+test('AudioEngine synthesizeAiStudioAudio calls Gemini TTS REST API, converts PCM to WAV, and caches', async () => {
+  await AudioEngine.clearAudioCache();
+  const pcmB64 = Buffer.from([0x10, 0x20, 0x30, 0x40]).toString('base64');
+  let fetchCount = 0;
+  let capturedReq = null;
+
+  const mockFetch = async (url, opts) => {
+    fetchCount++;
+    capturedReq = { url, headers: opts.headers, body: JSON.parse(opts.body) };
+    return {
+      ok: true,
+      json: async () => ({
+        candidates: [{
+          content: {
+            parts: [{
+              inlineData: {
+                mimeType: 'audio/L16;codec=pcm;rate=24000',
+                data: pcmB64
+              }
+            }]
+          }
+        }]
+      })
+    };
+  };
+
+  const cfg = {
+    apiKey: 'AIzaTestKey',
+    model: 'gemini-2.5-flash-preview-tts',
+    voiceName: 'Kore',
+    accent: 'uk'
+  };
+
+  const first = await AudioEngine.synthesizeAiStudioAudio('a great variety of', cfg, mockFetch);
+  assert.equal(fetchCount, 1);
+  assert.equal(first.fromCache, false);
+  assert.equal(first.mimeType, 'audio/wav');
+  assert.equal(first.buffer.byteLength, 48);
+  assert.ok(capturedReq.url.includes('gemini-2.5-flash-preview-tts:generateContent'));
+  assert.equal(capturedReq.headers['x-goog-api-key'], 'AIzaTestKey');
+  assert.deepEqual(capturedReq.body.generationConfig.responseModalities, ['AUDIO']);
+  assert.equal(capturedReq.body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Kore');
+
+  // Second call for same phrase must hit cache without calling fetch
+  const second = await AudioEngine.synthesizeAiStudioAudio('a great variety of', cfg, mockFetch);
+  assert.equal(fetchCount, 1);
+  assert.equal(second.fromCache, true);
+  assert.equal(second.buffer.byteLength, 48);
+});

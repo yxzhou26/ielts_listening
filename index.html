@@ -28,6 +28,17 @@
   <main class="main">
     <!-- TAB 1: FSRS TODAY REVIEW -->
     <section class="screen on" id="sc-review">
+      <div class="init-banner" id="ai-init-banner">
+        <div class="init-banner-top">
+          <span class="init-title" id="banner-init-title">🎙️ AI Studio 全库音源就绪度：0 / 5208 词 (0%)</span>
+          <span class="init-meta" id="banner-init-sub">可后台边听写边初始化，或导出 .icpack 离线包</span>
+          <div class="init-actions">
+            <button class="btn btn-primary btn-sm" id="btn-banner-init" type="button">⚡ 一键初始化全库音源</button>
+            <button class="btn btn-ghost btn-sm" id="btn-banner-cfg" type="button">⚙️ 音源与离线包</button>
+          </div>
+        </div>
+        <div class="init-rail"><div class="init-fill" id="banner-init-fill" style="width:0%"></div></div>
+      </div>
       <div class="metrics-grid" id="review-metrics"></div>
 
       <div class="ctrl-panel">
@@ -241,6 +252,37 @@
         </div>
         <div class="status-msg" id="ai-cache-info" style="color:var(--dim);"></div>
         <div class="status-msg" id="ai-test-status"></div>
+      </div>
+
+      <div class="modal-sec">
+        <h4>第三步：一次性初始化全库音源 &amp; .icpack 离线缓存包</h4>
+        <p style="margin-bottom:8px;">支持后台断点续传、智能批量合成 + 静音切分（节省 90% 请求次数），生成后可打包为 <code>.icpack</code> 直接导入 iPad / 手机浏览器秒开。</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-init-scope">初始化范围</label>
+            <select class="ctrl-select" id="ai-init-scope" style="min-width:260px;">
+              <option value="all" selected>全词库 5,208 去重词 (Ch5→Ch3→Ch4→Ch11)</option>
+              <option value="core">冲8核心章节 (Ch5吞音 + Ch3名词)</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-init-mode">合成模式</label>
+            <select class="ctrl-select" id="ai-init-mode" style="min-width:260px;">
+              <option value="batch" selected>极速批量合成 + 智能静音切分 (1次请求10词)</option>
+              <option value="single">逐词单独合成 (1次请求1词 · 更稳)</option>
+            </select>
+          </div>
+        </div>
+        <div class="init-rail" style="margin-bottom:8px;"><div class="init-fill" id="modal-init-fill" style="width:0%"></div></div>
+        <div class="status-msg" id="ai-init-progress-txt" style="color:var(--dim);margin-bottom:10px;">尚未开始初始化</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-primary btn-sm" id="btn-start-init" type="button">⚡ 开始 / 继续初始化</button>
+          <button class="btn btn-ghost btn-sm" id="btn-pause-init" type="button" disabled>⏸ 暂停</button>
+          <button class="btn btn-ghost btn-sm" id="btn-export-icpack" type="button">📦 导出音源包 (.icpack)</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            📥 导入音源包 (.icpack)<input type="file" id="inp-import-icpack" accept=".icpack" style="display:none;">
+          </label>
+        </div>
       </div>
     </div>
   </div>

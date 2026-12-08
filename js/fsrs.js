@@ -1,0 +1,341 @@
+(function (root) {
+  'use strict';
+
+  const DAY_MS = 86400000;
+  const EXAM_DATE_ISO = '2027-01-10T09:00:00+08:00';
+  const EXAM_DATE_MS = new Date(EXAM_DATE_ISO).getTime();
+
+  // FSRS-4.5 default parameters
+  const DEFAULT_W = [
+    0.4872, 1.4003, 3.7145, 13.8206,
+    5.1618, 1.2298, 0.8975, 0.031,
+    1.6474, 0.1367, 1.0461,
+    2.1072, 0.0793, 0.3246, 1.587,
+    0.2272, 2.8755
+  ];
+  const FACTOR = 19 / 81;
+  const DECAY = -0.5;
+
+  const VARIANTS = [
+    ['organise', 'organize'], ['organisation', 'organization'], ['colour', 'color'],
+    ['licence', 'license'], ['practise', 'practice'], ['defence', 'defense'], ['offence', 'offense'],
+    ['labour', 'labor'], ['behaviour', 'behavior'], ['favourite', 'favorite'], ['neighbour', 'neighbor'],
+    ['honour', 'honor'], ['recognise', 'recognize'], ['specialise', 'specialize'], ['analyse', 'analyze'],
+    ['travelled', 'traveled'], ['travelling', 'traveling'], ['catalogue', 'catalog'], ['programme', 'program'],
+    ['archaeologist', 'archeologist'], ['fertiliser', 'fertilizer'], ['centre', 'center'],
+    ['theatre', 'theater'], ['metre', 'meter'], ['kilometre', 'kilometer'], ['cancelled', 'canceled']
+  ];
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function startOfLocalDay(ts) {
+    const d = new Date(ts);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+
+  function norm(s) {
+    return String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function wordKey(w) {
+    return norm(w);
+  }
+
+  function expandAcceptedForms(answer) {
+    const raw = String(answer || '').trim();
+    const forms = new Set();
+    const parts = raw.split('=').map(function (p) { return norm(p); }).filter(Boolean);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      forms.add(p);
+      const parenMatch = p.match(/^([^(]+)\(([^)]+)\)$/);
+      if (parenMatch) {
+        forms.add(norm(parenMatch[1]));
+        forms.add(norm(parenMatch[2]));
+      }
+    }
+    if (!forms.size) forms.add(norm(raw));
+    return Array.from(forms);
+  }
+
+  function isVariantEqual(a, b) {
+    if (a === b) return true;
+    for (let i = 0; i < VARIANTS.length; i++) {
+      const uk = VARIANTS[i][0];
+      const us = VARIANTS[i][1];
+      if ((a === uk && b === us) || (a === us && b === uk)) return true;
+    }
+    return false;
+  }
+
+  function isSpellingMatch(typed, answer) {
+    const a = norm(typed);
+    if (!a) return false;
+    const forms = expandAcceptedForms(answer);
+    for (let i = 0; i < forms.length; i++) {
+      if (isVariantEqual(a, forms[i])) return true;
+    }
+    return false;
+  }
+
+  function primaryAnswerForm(answer) {
+    const forms = expandAcceptedForms(answer);
+    return forms[0] || norm(answer);
+  }
+
+  function diffChars(typed, target) {
+    const a = norm(typed);
+    const b = primaryAnswerForm(target);
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, function () { return new Array(n + 1).fill(0); });
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (a[i] === b[j]) dp[i][j] = 1 + dp[i + 1][j + 1];
+        else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const typedSegs = [];
+    const targetSegs = [];
+    let i = 0;
+    let j = 0;
+    while (i < m || j < n) {
+      if (i < m && j < n && a[i] === b[j]) {
+        typedSegs.push({ ch: a[i], cls: 'ok' });
+        targetSegs.push({ ch: b[j], cls: 'ok' });
+        i++;
+        j++;
+      } else if (j < n && (i === m || dp[i][j + 1] >= dp[i + 1][j])) {
+        targetSegs.push({ ch: b[j], cls: 'miss' });
+        j++;
+      } else {
+        typedSegs.push({ ch: a[i], cls: 'extra' });
+        i++;
+      }
+    }
+    return { typedSegs: typedSegs, targetSegs: targetSegs, cleanTarget: b };
+  }
+
+  function hasDoubleLetterIssue(a, b) {
+    const targetDoubles = b.match(/([a-z])\1/g) || [];
+    const typedDoubles = a.match(/([a-z])\1/g) || [];
+    if (targetDoubles.length && targetDoubles.join(',') !== typedDoubles.join(',')) return true;
+    if (typedDoubles.length && !targetDoubles.length) return true;
+    return false;
+  }
+
+  function isPluralDiff(a, b) {
+    if (!a) return false;
+    if (a + 's' === b || b + 's' === a) return true;
+    if (a + 'es' === b || b + 'es' === a) return true;
+    if (a.replace(/y$/, 'ies') === b || b.replace(/y$/, 'ies') === a) return true;
+    const wa = a.split(' ');
+    const wb = b.split(' ');
+    if (wa.length === wb.length && wa.length > 1) {
+      let diffCount = 0;
+      let pluralFound = false;
+      for (let i = 0; i < wa.length; i++) {
+        if (wa[i] !== wb[i]) {
+          diffCount++;
+          if (wa[i] + 's' === wb[i] || wb[i] + 's' === wa[i] || wa[i] + 'es' === wb[i] || wb[i] + 'es' === wa[i]) {
+            pluralFound = true;
+          }
+        }
+      }
+      if (diffCount === 1 && pluralFound) return true;
+    }
+    return false;
+  }
+
+  function diagnoseSpelling(typed, answer, chapter) {
+    const ok = isSpellingMatch(typed, answer);
+    const a = norm(typed);
+    const b = primaryAnswerForm(answer);
+    const diff = diffChars(a, answer);
+    const tags = [];
+    if (!ok) {
+      if (isPluralDiff(a, b)) tags.push('单复数漏错');
+      if (/\s/.test(b) || String(chapter || '').indexOf('5.') === 0) tags.push('吞音/连读短语');
+      if (a && hasDoubleLetterIssue(a, b)) tags.push('双写字母');
+      if (!tags.length) tags.push(a ? '拼写混淆' : '未听出留空');
+    }
+    return { ok: ok, diff: diff, tags: tags };
+  }
+
+  function retrievability(elapsedDays, stability) {
+    if (!stability || stability <= 0) return 0;
+    if (elapsedDays <= 0) return 1;
+    return Math.pow(1 + FACTOR * (elapsedDays / stability), DECAY);
+  }
+
+  function nextInterval(stability, requestRetention, maxDays) {
+    const r = clamp(Number(requestRetention) || 0.92, 0.70, 0.99);
+    const cap = maxDays || 365;
+    const raw = (stability / FACTOR) * (Math.pow(r, 1 / DECAY) - 1);
+    return clamp(Math.round(raw), 1, cap);
+  }
+
+  function examRetrievability(card, nowMs, examDateMs) {
+    if (!card || !card.st || !card.s || card.s <= 0) return 0;
+    const targetMs = examDateMs || EXAM_DATE_MS;
+    const refMs = Math.max(card.last || nowMs || Date.now(), targetMs);
+    const elapsedDays = Math.max(0, (refMs - (card.last || nowMs || Date.now())) / DAY_MS);
+    return retrievability(elapsedDays, card.s);
+  }
+
+  function createCard(wordObj, chapter) {
+    return {
+      w: wordObj.w,
+      ch: chapter || '',
+      st: 0, // 0=New, 1=Learning, 2=Review, 3=Relearning, 4=Archived(Sieved)
+      d: 0,
+      s: 0,
+      due: 0,
+      last: 0,
+      reps: 0,
+      lapses: 0,
+      lastTyped: '',
+      errTags: [],
+      note: '',
+      noteUpdatedAt: 0
+    };
+  }
+
+  function initDifficulty(grade) {
+    return clamp(DEFAULT_W[4] - DEFAULT_W[5] * (grade - 3), 1, 10);
+  }
+
+  function nextDifficulty(d, grade) {
+    const d0_3 = DEFAULT_W[4];
+    const nextD = DEFAULT_W[7] * d0_3 + (1 - DEFAULT_W[7]) * (d - DEFAULT_W[6] * (grade - 3));
+    return clamp(nextD, 1, 10);
+  }
+
+  function nextRecallStability(d, s, r, grade) {
+    const hardPenalty = grade === 2 ? DEFAULT_W[15] : 1;
+    const easyBonus = grade === 4 ? DEFAULT_W[16] : 1;
+    const gain = Math.exp(DEFAULT_W[8]) *
+      (11 - d) *
+      Math.pow(s, -DEFAULT_W[9]) *
+      (Math.exp(DEFAULT_W[10] * (1 - r)) - 1) *
+      hardPenalty *
+      easyBonus;
+    return Math.max(0.1, s * (1 + gain));
+  }
+
+  function nextForgetStability(d, s, r) {
+    const sf = DEFAULT_W[11] *
+      Math.pow(d, -DEFAULT_W[12]) *
+      (Math.pow(s + 1, DEFAULT_W[13]) - 1) *
+      Math.exp(DEFAULT_W[14] * (1 - r));
+    return clamp(sf, 0.2, Math.max(0.2, s));
+  }
+
+  function reviewCard(card, grade, nowMs, requestRetention) {
+    const now = nowMs || Date.now();
+    const g = clamp(parseInt(grade, 10) || 3, 1, 4);
+    const reqR = clamp(Number(requestRetention) || 0.92, 0.70, 0.99);
+    const next = Object.assign({}, card, {
+      errTags: Array.isArray(card.errTags) ? card.errTags.slice() : []
+    });
+
+    const isFirst = !next.reps || !next.s || next.s <= 0 || next.st === 0;
+    let newS = 0;
+    let newD = 0;
+
+    if (isFirst) {
+      newS = DEFAULT_W[g - 1];
+      newD = initDifficulty(g);
+    } else {
+      const elapsed = Math.max(0, (now - (next.last || now)) / DAY_MS);
+      const r = retrievability(elapsed, next.s);
+      newD = nextDifficulty(next.d || DEFAULT_W[4], g);
+      if (g === 1) {
+        newS = nextForgetStability(newD, next.s, r);
+      } else {
+        newS = nextRecallStability(newD, next.s, r, g);
+      }
+    }
+
+    next.d = Number(newD.toFixed(4));
+    next.s = Number(newS.toFixed(4));
+    next.last = now;
+    next.reps = (next.reps || 0) + 1;
+
+    if (g === 1) {
+      next.st = isFirst ? 1 : 3;
+      next.lapses = (next.lapses || 0) + 1;
+      next.due = now + 10 * 60 * 1000;
+      return { card: next, intervalDays: 0, label: '10分钟' };
+    }
+
+    const ivl = nextInterval(next.s, reqR);
+    next.st = 2;
+    next.due = startOfLocalDay(now) + ivl * DAY_MS;
+    return { card: next, intervalDays: ivl, label: ivl + '天' };
+  }
+
+  function archiveCard(card, nowMs) {
+    const now = nowMs || Date.now();
+    return Object.assign({}, card, {
+      st: 4,
+      d: 1.5,
+      s: 180,
+      last: now,
+      due: now + 180 * DAY_MS,
+      reps: (card.reps || 0) + 1,
+      errTags: Array.isArray(card.errTags) ? card.errTags.slice() : []
+    });
+  }
+
+  function previewGrades(card, nowMs, requestRetention) {
+    const out = {};
+    for (let g = 1; g <= 4; g++) {
+      out[g] = reviewCard(card, g, nowMs, requestRetention);
+    }
+    return out;
+  }
+
+  function recommendGrade(params) {
+    const p = params || {};
+    if (!p.ok) return 1;
+    const len = Math.max(2, Number(p.wordLen) || 6);
+    const fastBudget = 1600 + len * 130;
+    const slowBudget = 4500 + len * 250;
+    const duration = Number(p.durationMs) || 0;
+    const replays = Number(p.replays) || 0;
+    if (p.hintUsed || replays >= 2 || duration > slowBudget) return 2;
+    if (replays === 0 && duration <= fastBudget) return 4;
+    return 3;
+  }
+
+  const api = {
+    DAY_MS: DAY_MS,
+    EXAM_DATE_ISO: EXAM_DATE_ISO,
+    EXAM_DATE_MS: EXAM_DATE_MS,
+    DEFAULT_W: DEFAULT_W,
+    norm: norm,
+    wordKey: wordKey,
+    startOfLocalDay: startOfLocalDay,
+    isSpellingMatch: isSpellingMatch,
+    primaryAnswerForm: primaryAnswerForm,
+    diffChars: diffChars,
+    diagnoseSpelling: diagnoseSpelling,
+    retrievability: retrievability,
+    nextInterval: nextInterval,
+    examRetrievability: examRetrievability,
+    createCard: createCard,
+    reviewCard: reviewCard,
+    archiveCard: archiveCard,
+    previewGrades: previewGrades,
+    recommendGrade: recommendGrade
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.FSRS = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);

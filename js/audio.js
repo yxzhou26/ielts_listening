@@ -30,12 +30,45 @@
   let statusHandler = null;
   let dbPromise = null;
 
+  // Full-corpus initializer state
+  let initListeners = [];
+  let initAbortFlag = false;
+  let initState = {
+    running: false,
+    status: 'idle', // 'idle' | 'running' | 'waiting' | 'paused' | 'quota_daily' | 'done' | 'error'
+    total: 0,
+    cached: 0,
+    sessionAdded: 0,
+    currentWord: '',
+    currentChap: '',
+    waitSeconds: 0,
+    errorMsg: ''
+  };
+
   function setStatusHandler(fn) {
     statusHandler = typeof fn === 'function' ? fn : null;
   }
 
   function notifyStatus(msg, isError) {
     if (statusHandler) statusHandler(msg, !!isError);
+  }
+
+  function onCorpusInitProgress(fn) {
+    if (typeof fn === 'function') initListeners.push(fn);
+    return function () {
+      initListeners = initListeners.filter(function (x) { return x !== fn; });
+    };
+  }
+
+  function emitInitProgress() {
+    const snap = Object.assign({}, initState);
+    initListeners.forEach(function (fn) {
+      try { fn(snap); } catch (e) {}
+    });
+  }
+
+  function getCorpusInitState() {
+    return Object.assign({}, initState);
   }
 
   function defaultAiStudioConfig() {
@@ -107,6 +140,12 @@
     return t.replace(/\ba\b/gi, function (m) { return m === 'A' ? 'A' : 'uh'; }).trim();
   }
 
+  function accentEnglishName(accent) {
+    if (accent === 'au') return 'Australian';
+    if (accent === 'us') return 'American';
+    return 'British';
+  }
+
   function buildGeminiTtsPrompt(cleanedText, accent) {
     const t = String(cleanedText || '').trim();
     const isPhrase = /\s/.test(t);
@@ -117,6 +156,15 @@
       return 'Say naturally in an American accent: ' + t;
     }
     return (isPhrase ? 'Say naturally in a conversational British accent: ' : 'Say clearly in a British accent: ') + t;
+  }
+
+  function buildGeminiBatchPrompt(cleanedItems, accent) {
+    const accName = accentEnglishName(accent);
+    return 'Say each of the following ' + cleanedItems.length +
+      ' English items clearly in a natural ' + accName +
+      ' accent, pausing for one full second of complete silence between items. ' +
+      'Say only the items themselves without numbers or extra words:\n\n' +
+      cleanedItems.join('\n\n...\n\n');
   }
 
   function base64ToBytes(b64) {
@@ -156,13 +204,13 @@
     view.setUint32(4, 36 + dataLen, true);
     writeAscii(view, 8, 'WAVE');
     writeAscii(view, 12, 'fmt ');
-    view.setUint32(16, 16, true); // PCM chunk size
-    view.setUint16(20, 1, true);  // AudioFormat = 1 (PCM)
-    view.setUint16(22, 1, true);  // NumChannels = 1 (Mono)
-    view.setUint32(24, sr, true); // SampleRate
-    view.setUint32(28, sr * 2, true); // ByteRate = SampleRate * 1 * 16/8
-    view.setUint16(32, 2, true);  // BlockAlign = 2
-    view.setUint16(34, 16, true); // BitsPerSample = 16
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
     writeAscii(view, 36, 'data');
     view.setUint32(40, dataLen, true);
 
@@ -175,6 +223,113 @@
       bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
   }
 
+  function computeFrameRms(pcmBytes, sampleRate) {
+    const evenLen = pcmBytes.byteLength & ~1;
+    const totalSamples = evenLen / 2;
+    const frameSamples = Math.max(1, Math.floor((sampleRate || 24000) * 0.02)); // 20ms
+    const numFrames = Math.floor(totalSamples / frameSamples);
+    const view = new DataView(pcmBytes.buffer, pcmBytes.byteOffset, evenLen);
+    const rms = new Float64Array(numFrames);
+    for (let f = 0; f < numFrames; f++) {
+      let sumSq = 0;
+      const base = f * frameSamples * 2;
+      for (let s = 0; s < frameSamples; s++) {
+        const val = view.getInt16(base + s * 2, true);
+        sumSq += val * val;
+      }
+      rms[f] = Math.sqrt(sumSq / frameSamples);
+    }
+    const sorted = Array.from(rms).sort(function (a, b) { return a - b; });
+    const p10 = sorted.length ? sorted[Math.floor(sorted.length * 0.1)] : 0;
+    const p90 = sorted.length ? sorted[Math.floor(sorted.length * 0.9)] : 0;
+    const thresh = Math.max(120, p10 + 0.045 * (p90 - p10));
+    return { rms: rms, frameSamples: frameSamples, numFrames: numFrames, thresh: thresh, evenLen: evenLen };
+  }
+
+  function trimPcmSilence(pcmBytes, sampleRate) {
+    const bytes = pcmBytes instanceof Uint8Array ? pcmBytes : new Uint8Array(pcmBytes || 0);
+    const sr = Number(sampleRate) || 24000;
+    const info = computeFrameRms(bytes, sr);
+    if (!info.numFrames) return bytes.subarray(0, info.evenLen);
+
+    let firstActive = -1;
+    let lastActive = -1;
+    for (let f = 0; f < info.numFrames; f++) {
+      if (info.rms[f] >= info.thresh) {
+        if (firstActive < 0) firstActive = f;
+        lastActive = f;
+      }
+    }
+    if (firstActive < 0) return bytes.subarray(0, info.evenLen);
+
+    const preBytes = Math.floor(sr * 0.045) * 2;
+    const postBytes = Math.floor(sr * 0.075) * 2;
+    const startByte = Math.max(0, (firstActive * info.frameSamples * 2) - preBytes) & ~1;
+    const endByte = Math.min(info.evenLen, ((lastActive + 1) * info.frameSamples * 2) + postBytes) & ~1;
+    return bytes.slice(startByte, Math.max(startByte, endByte));
+  }
+
+  function splitBatchPcm(pcmBytes, sampleRate, expectedCount) {
+    const bytes = pcmBytes instanceof Uint8Array ? pcmBytes : new Uint8Array(pcmBytes || 0);
+    const sr = Number(sampleRate) || 24000;
+    if (expectedCount <= 1) return [trimPcmSilence(bytes, sr)];
+
+    const info = computeFrameRms(bytes, sr);
+    if (!info.numFrames) return null;
+
+    let firstActive = -1;
+    let lastActive = -1;
+    for (let f = 0; f < info.numFrames; f++) {
+      if (info.rms[f] >= info.thresh) {
+        if (firstActive < 0) firstActive = f;
+        lastActive = f;
+      }
+    }
+    if (firstActive < 0 || lastActive <= firstActive) return null;
+
+    const runs = [];
+    let runStart = -1;
+    for (let f = firstActive; f <= lastActive; f++) {
+      if (info.rms[f] < info.thresh) {
+        if (runStart < 0) runStart = f;
+      } else if (runStart >= 0) {
+        const len = f - runStart;
+        if (len * 20 >= 220) runs.push({ start: runStart, end: f, len: len });
+        runStart = -1;
+      }
+    }
+
+    const neededGaps = expectedCount - 1;
+    if (runs.length < neededGaps) return null;
+
+    runs.sort(function (a, b) { return b.len - a.len; });
+    const topGaps = runs.slice(0, neededGaps);
+    const smallestTop = topGaps[neededGaps - 1];
+    if (smallestTop.len * 20 < 260) return null;
+    if (runs.length >= expectedCount) {
+      const nextGap = runs[neededGaps];
+      if (smallestTop.len < 1.45 * nextGap.len) return null;
+    }
+
+    topGaps.sort(function (a, b) { return a.start - b.start; });
+    const boundaries = [0];
+    for (let i = 0; i < topGaps.length; i++) {
+      const midFrame = Math.floor((topGaps[i].start + topGaps[i].end) / 2);
+      boundaries.push((midFrame * info.frameSamples * 2) & ~1);
+    }
+    boundaries.push(info.evenLen);
+
+    const slices = [];
+    for (let i = 0; i < expectedCount; i++) {
+      const seg = bytes.subarray(boundaries[i], boundaries[i + 1]);
+      const trimmed = trimPcmSilence(seg, sr);
+      const durMs = ((trimmed.byteLength / 2) / sr) * 1000;
+      if (durMs < 160 || durMs > 6000) return null;
+      slices.push(trimmed);
+    }
+    return slices;
+  }
+
   function toPlayableAudio(base64Data, mimeType) {
     const bytes = base64ToBytes(base64Data);
     const mt = String(mimeType || '').toLowerCase();
@@ -183,7 +338,8 @@
       return { buffer: exact, mimeType: isRiffWav(bytes) ? 'audio/wav' : mt };
     }
     const sr = parseSampleRate(mimeType);
-    return { buffer: pcmToWavBuffer(bytes, sr), mimeType: 'audio/wav' };
+    const trimmed = trimPcmSilence(bytes, sr);
+    return { buffer: pcmToWavBuffer(trimmed, sr), mimeType: 'audio/wav' };
   }
 
   function openAudioDb() {
@@ -243,6 +399,43 @@
     });
   }
 
+  async function getCachedKeysSet() {
+    const keys = new Set(memAudioCache.keys());
+    const db = await openAudioDb();
+    if (!db) return keys;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAllKeys();
+        req.onsuccess = function () {
+          (req.result || []).forEach(function (k) { keys.add(k); });
+          resolve(keys);
+        };
+        req.onerror = function () { resolve(keys); };
+      } catch (e) {
+        resolve(keys);
+      }
+    });
+  }
+
+  async function getAllCachedRecords() {
+    const db = await openAudioDb();
+    if (!db) return Array.from(memAudioCache.values());
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = function () {
+          const arr = req.result || [];
+          resolve(arr.length ? arr : Array.from(memAudioCache.values()));
+        };
+        req.onerror = function () { resolve(Array.from(memAudioCache.values())); };
+      } catch (e) {
+        resolve(Array.from(memAudioCache.values()));
+      }
+    });
+  }
+
   async function getCachedClipCount() {
     const db = await openAudioDb();
     if (!db) return memAudioCache.size;
@@ -274,8 +467,168 @@
     });
   }
 
+  // Binary .icpack format: "ICPK" (4B) + headerLen Uint32LE (4B) + JSON index + raw WAV payloads
+  function packClipsToParts(records) {
+    const encoder = new TextEncoder();
+    const index = [];
+    const payloadBuffers = [];
+    let offset = 0;
+
+    for (let i = 0; i < records.length; i++) {
+      const r = records[i];
+      if (!r || !r.key || !r.buffer) continue;
+      const buf = r.buffer instanceof ArrayBuffer
+        ? r.buffer
+        : r.buffer.buffer.slice(r.buffer.byteOffset, r.buffer.byteOffset + r.buffer.byteLength);
+      index.push({ key: r.key, mimeType: r.mimeType || 'audio/wav', offset: offset, length: buf.byteLength });
+      payloadBuffers.push(buf);
+      offset += buf.byteLength;
+    }
+
+    const headerBytes = encoder.encode(JSON.stringify(index));
+    const preamble = new ArrayBuffer(8 + headerBytes.byteLength);
+    const view = new DataView(preamble);
+    writeAscii(view, 0, 'ICPK');
+    view.setUint32(4, headerBytes.byteLength, true);
+    new Uint8Array(preamble, 8).set(headerBytes);
+    return { parts: [preamble].concat(payloadBuffers), count: index.length, totalBytes: preamble.byteLength + offset };
+  }
+
+  function packClipsToBuffer(records) {
+    const packed = packClipsToParts(records);
+    const out = new Uint8Array(packed.totalBytes);
+    let pos = 0;
+    for (let i = 0; i < packed.parts.length; i++) {
+      const u8 = new Uint8Array(packed.parts[i]);
+      out.set(u8, pos);
+      pos += u8.byteLength;
+    }
+    return out.buffer;
+  }
+
+  function unpackClipsFromBuffer(arrayBuffer) {
+    const buf = arrayBuffer instanceof ArrayBuffer
+      ? arrayBuffer
+      : arrayBuffer.buffer.slice(arrayBuffer.byteOffset, arrayBuffer.byteOffset + arrayBuffer.byteLength);
+    if (buf.byteLength < 8) throw new Error('无效的 .icpack 文件');
+    const view = new DataView(buf);
+    const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+    if (magic !== 'ICPK') throw new Error('文件格式不匹配（非 ICPK 音源包）');
+
+    const headerLen = view.getUint32(4, true);
+    const dataStart = 8 + headerLen;
+    if (dataStart > buf.byteLength) throw new Error('音源包头长度损坏');
+
+    const headerJson = new TextDecoder().decode(new Uint8Array(buf, 8, headerLen));
+    const index = JSON.parse(headerJson);
+    if (!Array.isArray(index)) throw new Error('音源包索引损坏');
+
+    const now = Date.now();
+    const out = [];
+    for (let i = 0; i < index.length; i++) {
+      const entry = index[i];
+      const start = dataStart + entry.offset;
+      const end = start + entry.length;
+      if (end > buf.byteLength) throw new Error('音源包载荷截断');
+      out.push({
+        key: entry.key,
+        mimeType: entry.mimeType || 'audio/wav',
+        buffer: buf.slice(start, end),
+        createdAt: now
+      });
+    }
+    return out;
+  }
+
+  async function exportAudioCachePack() {
+    const records = await getAllCachedRecords();
+    if (!records.length) throw new Error('当前本地缓存为空，无需导出');
+    const packed = packClipsToParts(records);
+    return {
+      blob: new Blob(packed.parts, { type: 'application/octet-stream' }),
+      count: packed.count
+    };
+  }
+
+  async function importAudioCachePack(arrayBuffer) {
+    const records = unpackClipsFromBuffer(arrayBuffer);
+    const db = await openAudioDb();
+    if (!db) {
+      records.forEach(function (r) { memAudioCache.set(r.key, r); });
+      return { importedCount: records.length };
+    }
+
+    const chunkSize = 150;
+    for (let i = 0; i < records.length; i += chunkSize) {
+      const chunk = records.slice(i, i + chunkSize);
+      await new Promise(function (resolve, reject) {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const st = tx.objectStore(IDB_STORE);
+        chunk.forEach(function (r) {
+          memAudioCache.set(r.key, r);
+          st.put(r);
+        });
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(new Error('写入 IndexedDB 失败')); };
+      });
+    }
+    return { importedCount: records.length };
+  }
+
   function makeCacheKey(cleanedText, cfg) {
-    return [cfg.model, cfg.voiceName, cfg.accent, cleanedText.toLowerCase()].join('|');
+    return [cfg.model, cfg.voiceName, cfg.accent, String(cleanedText || '').toLowerCase()].join('|');
+  }
+
+  async function callGeminiTtsApi(promptText, cfg, fetchImpl) {
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) throw new Error('FETCH_UNAVAILABLE');
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+      encodeURIComponent(cfg.model) + ':generateContent';
+    const body = {
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: cfg.voiceName }
+          }
+        }
+      }
+    };
+
+    const res = await f(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': cfg.apiKey
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      let detail = 'HTTP ' + res.status;
+      try {
+        const errJson = await res.json();
+        if (errJson && errJson.error && errJson.error.message) detail += ': ' + errJson.error.message;
+      } catch (e) {}
+      const err = new Error(detail);
+      err.status = res.status;
+      throw err;
+    }
+
+    const data = await res.json();
+    const parts = (data && data.candidates && data.candidates[0] &&
+      data.candidates[0].content && data.candidates[0].content.parts) || [];
+    let audioPart = null;
+    for (let i = 0; i < parts.length; i++) {
+      const inline = parts[i].inlineData || parts[i].inline_data;
+      if (inline && inline.data) {
+        audioPart = inline;
+        break;
+      }
+    }
+    if (!audioPart) throw new Error('NO_AUDIO_IN_RESPONSE');
+    return audioPart;
   }
 
   async function synthesizeAiStudioAudio(cleanedText, cfgOverride, fetchImpl) {
@@ -292,58 +645,9 @@
       return inflightMap.get(cacheKey);
     }
 
-    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-    if (!f) throw new Error('FETCH_UNAVAILABLE');
-
     const promise = (async function () {
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(cfg.model) + ':generateContent';
       const promptText = buildGeminiTtsPrompt(cleanedText, cfg.accent);
-      const body = {
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: cfg.voiceName }
-            }
-          }
-        }
-      };
-
-      const res = await f(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': cfg.apiKey
-        },
-        body: JSON.stringify(body)
-      });
-
-      if (!res.ok) {
-        let detail = 'HTTP ' + res.status;
-        try {
-          const errJson = await res.json();
-          if (errJson && errJson.error && errJson.error.message) detail += ': ' + errJson.error.message;
-        } catch (e) {}
-        const err = new Error(detail);
-        err.status = res.status;
-        throw err;
-      }
-
-      const data = await res.json();
-      const parts = (data && data.candidates && data.candidates[0] &&
-        data.candidates[0].content && data.candidates[0].content.parts) || [];
-      let audioPart = null;
-      for (let i = 0; i < parts.length; i++) {
-        const inline = parts[i].inlineData || parts[i].inline_data;
-        if (inline && inline.data) {
-          audioPart = inline;
-          break;
-        }
-      }
-      if (!audioPart) throw new Error('NO_AUDIO_IN_RESPONSE');
-
+      const audioPart = await callGeminiTtsApi(promptText, cfg, fetchImpl);
       const playable = toPlayableAudio(audioPart.data, audioPart.mimeType || audioPart.mime_type);
       await cachePut({
         key: cacheKey,
@@ -360,6 +664,205 @@
     } finally {
       inflightMap.delete(cacheKey);
     }
+  }
+
+  async function synthesizeAiStudioBatch(cleanedItems, cfgOverride, fetchImpl) {
+    const cfg = cfgOverride || loadAiStudioConfig();
+    if (!cfg.apiKey) throw new Error('MISSING_API_KEY');
+    if (!cleanedItems || !cleanedItems.length) return [];
+    if (cleanedItems.length === 1) {
+      const one = await synthesizeAiStudioAudio(cleanedItems[0], cfg, fetchImpl);
+      return [one];
+    }
+
+    const promptText = buildGeminiBatchPrompt(cleanedItems, cfg.accent);
+    const audioPart = await callGeminiTtsApi(promptText, cfg, fetchImpl);
+    const mime = audioPart.mimeType || audioPart.mime_type || '';
+    const sr = parseSampleRate(mime);
+    let bytes = base64ToBytes(audioPart.data);
+    if (isRiffWav(bytes) && bytes.byteLength > 44) {
+      bytes = bytes.subarray(44);
+    }
+
+    const slices = splitBatchPcm(bytes, sr, cleanedItems.length);
+    if (!slices) throw new Error('BATCH_SPLIT_AMBIGUOUS');
+
+    const saved = [];
+    const now = Date.now();
+    for (let i = 0; i < cleanedItems.length; i++) {
+      const wavBuf = pcmToWavBuffer(slices[i], sr);
+      const key = makeCacheKey(cleanedItems[i], cfg);
+      const rec = { key: key, buffer: wavBuf, mimeType: 'audio/wav', createdAt: now };
+      await cachePut(rec);
+      saved.push(rec);
+    }
+    return saved;
+  }
+
+  function sleepMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  function isDailyQuotaError(err) {
+    const msg = String((err && err.message) || '');
+    return /PerDay|requests per day|daily/i.test(msg);
+  }
+
+  function parseRetrySeconds(err) {
+    const msg = String((err && err.message) || '');
+    const m = msg.match(/retry(?:\s+in|\s+after)?\s+(\d+(?:\.\d+)?)s/i);
+    return m ? Math.max(10, Math.ceil(parseFloat(m[1]))) : 25;
+  }
+
+  function pauseCorpusInit() {
+    initAbortFlag = true;
+    if (initState.running) {
+      initState.running = false;
+      initState.status = 'paused';
+      initState.waitSeconds = 0;
+      emitInitProgress();
+    }
+  }
+
+  async function startCorpusInit(opts) {
+    if (initState.running) return;
+    const o = opts || {};
+    const cfg = o.cfg || loadAiStudioConfig();
+    if (!cfg.apiKey) throw new Error('请先填写并保存 Google AI Studio API Key');
+
+    const mode = o.mode === 'single' ? 'single' : 'batch';
+    const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
+    const wordsList = Array.isArray(o.wordsList) ? o.wordsList : [];
+
+    // Deduplicate normalized texts while preserving order
+    const seen = new Set();
+    const allItems = [];
+    for (let i = 0; i < wordsList.length; i++) {
+      const raw = wordsList[i];
+      const text = normalizeTtsText(raw.w || raw.text || raw);
+      if (!text) continue;
+      const lower = text.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      allItems.push({ text: text, ch: raw.ch || '' });
+    }
+
+    const existingKeys = await getCachedKeysSet();
+    const pending = [];
+    let cachedCount = 0;
+    for (let i = 0; i < allItems.length; i++) {
+      const k = makeCacheKey(allItems[i].text, cfg);
+      if (existingKeys.has(k)) cachedCount++;
+      else pending.push(allItems[i]);
+    }
+
+    initAbortFlag = false;
+    initState = {
+      running: true,
+      status: pending.length ? 'running' : 'done',
+      total: allItems.length,
+      cached: cachedCount,
+      sessionAdded: 0,
+      currentWord: pending.length ? pending[0].text : '',
+      currentChap: pending.length ? pending[0].ch : '',
+      waitSeconds: 0,
+      errorMsg: ''
+    };
+    emitInitProgress();
+
+    if (!pending.length) {
+      initState.running = false;
+      emitInitProgress();
+      return;
+    }
+
+    let idx = 0;
+    while (idx < pending.length && !initAbortFlag) {
+      const cur = pending[idx];
+      initState.currentWord = cur.text;
+      initState.currentChap = cur.ch;
+      initState.status = 'running';
+      initState.errorMsg = '';
+      emitInitProgress();
+
+      const useSolo = mode === 'single' || /,/.test(cur.text);
+      try {
+        if (useSolo) {
+          const res = await synthesizeAiStudioAudio(cur.text, cfg, o.fetchImpl);
+          if (!res.fromCache) {
+            initState.cached += 1;
+            initState.sessionAdded += 1;
+          }
+          idx += 1;
+        } else {
+          const group = [];
+          for (let j = idx; j < pending.length && group.length < batchSize; j++) {
+            if (/,/.test(pending[j].text)) break;
+            group.push(pending[j]);
+          }
+          try {
+            await synthesizeAiStudioBatch(group.map(function (x) { return x.text; }), cfg, o.fetchImpl);
+            initState.cached += group.length;
+            initState.sessionAdded += group.length;
+            idx += group.length;
+          } catch (batchErr) {
+            if (batchErr && batchErr.message === 'BATCH_SPLIT_AMBIGUOUS') {
+              // Fallback cleanly to single-item synthesis for this group
+              for (let k = 0; k < group.length && !initAbortFlag; k++) {
+                initState.currentWord = group[k].text;
+                initState.currentChap = group[k].ch;
+                emitInitProgress();
+                const res = await synthesizeAiStudioAudio(group[k].text, cfg, o.fetchImpl);
+                if (!res.fromCache) {
+                  initState.cached += 1;
+                  initState.sessionAdded += 1;
+                }
+                idx += 1;
+                if (k < group.length - 1 && !initAbortFlag) await sleepMs(900);
+              }
+            } else {
+              throw batchErr;
+            }
+          }
+        }
+        emitInitProgress();
+        if (idx < pending.length && !initAbortFlag) await sleepMs(1200);
+      } catch (err) {
+        if (initAbortFlag) break;
+        if (err && err.status === 429) {
+          if (isDailyQuotaError(err)) {
+            initState.running = false;
+            initState.status = 'quota_daily';
+            initState.errorMsg = '已达当前 API Key 今日免费配额上限，进度已保存，明日或切换付费 Key 可从断点继续。';
+            emitInitProgress();
+            return;
+          }
+          const waitSec = parseRetrySeconds(err);
+          initState.status = 'waiting';
+          for (let s = waitSec; s > 0 && !initAbortFlag; s--) {
+            initState.waitSeconds = s;
+            emitInitProgress();
+            await sleepMs(1000);
+          }
+          initState.waitSeconds = 0;
+        } else {
+          initState.running = false;
+          initState.status = 'error';
+          initState.errorMsg = (err && err.message) || '请求失败';
+          emitInitProgress();
+          return;
+        }
+      }
+    }
+
+    initState.running = false;
+    if (initAbortFlag) {
+      initState.status = 'paused';
+    } else if (idx >= pending.length) {
+      initState.status = 'done';
+      initState.currentWord = '';
+    }
+    emitInitProgress();
   }
 
   function voiceScore(v) {
@@ -582,9 +1085,7 @@
     if (!cleaned) return;
     try {
       await synthesizeAiStudioAudio(cleaned, cfg);
-    } catch (e) {
-      // Quietly ignore prefetch errors
-    }
+    } catch (e) {}
   }
 
   async function speak(word, opts) {
@@ -676,12 +1177,26 @@
     normalizeTtsText: normalizeTtsText,
     loadAiStudioConfig: loadAiStudioConfig,
     saveAiStudioConfig: saveAiStudioConfig,
+    makeCacheKey: makeCacheKey,
     buildGeminiTtsPrompt: buildGeminiTtsPrompt,
+    buildGeminiBatchPrompt: buildGeminiBatchPrompt,
     pcmToWavBuffer: pcmToWavBuffer,
+    trimPcmSilence: trimPcmSilence,
+    splitBatchPcm: splitBatchPcm,
     toPlayableAudio: toPlayableAudio,
     synthesizeAiStudioAudio: synthesizeAiStudioAudio,
+    synthesizeAiStudioBatch: synthesizeAiStudioBatch,
+    getCachedKeysSet: getCachedKeysSet,
     getCachedClipCount: getCachedClipCount,
-    clearAudioCache: clearAudioCache
+    clearAudioCache: clearAudioCache,
+    packClipsToBuffer: packClipsToBuffer,
+    unpackClipsFromBuffer: unpackClipsFromBuffer,
+    exportAudioCachePack: exportAudioCachePack,
+    importAudioCachePack: importAudioCachePack,
+    startCorpusInit: startCorpusInit,
+    pauseCorpusInit: pauseCorpusInit,
+    getCorpusInitState: getCorpusInitState,
+    onCorpusInitProgress: onCorpusInitProgress
   };
 
   if (typeof module !== 'undefined' && module.exports) {

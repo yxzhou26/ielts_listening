@@ -1293,6 +1293,134 @@
     if (modal) modal.classList.remove('on');
   }
 
+  function getInitWordsList(scope) {
+    const list = [];
+    const seen = new Set();
+    ORDERED_KEYS.forEach(function (k) {
+      const meta = WORD_INDEX.get(k);
+      if (!meta) return;
+      if (scope === 'core') {
+        const isCore = meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0; });
+        if (!isCore) return;
+      }
+      const normText = AudioEng.normalizeTtsText(meta.w);
+      if (!normText) return;
+      const lower = normText.toLowerCase();
+      if (seen.has(lower)) return;
+      seen.add(lower);
+      list.push({ w: meta.w, text: normText, ch: meta.ch });
+    });
+    return list;
+  }
+
+  async function refreshAiInitBanner() {
+    const banner = qs('#ai-init-banner');
+    if (!banner) return;
+    const isAi = store.settings.audioVoice === 'aistudio';
+    banner.classList.toggle('on', isAi);
+    if (!isAi) return;
+
+    const st = AudioEng.getCorpusInitState();
+    if (st.running || st.status === 'waiting' || st.status === 'paused' || st.status === 'quota_daily' || st.status === 'error') {
+      updateInitProgressUI(st);
+      return;
+    }
+
+    const cfg = AudioEng.loadAiStudioConfig();
+    const scopeSel = qs('#ai-init-scope');
+    const scope = scopeSel ? scopeSel.value : 'all';
+    const wordsList = getInitWordsList(scope);
+    const keys = await AudioEng.getCachedKeysSet();
+    let cached = 0;
+    for (let i = 0; i < wordsList.length; i++) {
+      if (keys.has(AudioEng.makeCacheKey(wordsList[i].text, cfg))) cached++;
+    }
+    const total = wordsList.length || 1;
+    const pct = Math.round((cached / total) * 100);
+
+    qs('#banner-init-title').textContent = '🎙️ AI Studio 全库音源就绪度：' + cached + ' / ' + total + ' 词 (' + pct + '%)';
+    qs('#banner-init-fill').style.width = pct + '%';
+    qs('#modal-init-fill').style.width = pct + '%';
+    qs('#banner-init-sub').textContent = cfg.apiKey
+      ? (cached >= total ? '✓ 当前音色全库已就绪，离线可秒播' : '支持后台边听写边初始化，或导出 .icpack 离线包')
+      : '请先点右侧「音源与离线包」填入 Gemini API Key';
+    const btn = qs('#btn-banner-init');
+    if (btn) {
+      btn.textContent = cached >= total ? '✓ 全库已就绪' : '⚡ 一键初始化全库音源';
+      btn.disabled = cached >= total;
+    }
+    const mTxt = qs('#ai-init-progress-txt');
+    if (mTxt) mTxt.textContent = '当前范围内已缓存 ' + cached + ' / ' + total + ' 词 (' + pct + '%)';
+  }
+
+  function updateInitProgressUI(st) {
+    const total = st.total || 1;
+    const pct = Math.min(100, Math.round((st.cached / total) * 100));
+    const bFill = qs('#banner-init-fill');
+    const mFill = qs('#modal-init-fill');
+    if (bFill) bFill.style.width = pct + '%';
+    if (mFill) mFill.style.width = pct + '%';
+
+    const bTitle = qs('#banner-init-title');
+    if (bTitle) bTitle.textContent = '🎙️ AI Studio 全库音源就绪度：' + st.cached + ' / ' + total + ' 词 (' + pct + '%)';
+
+    let statusLine = '';
+    if (st.status === 'running') {
+      statusLine = '⏳ 正在生成: ' + st.currentWord + (st.currentChap ? ' (Ch ' + st.currentChap + ')' : '') + ' · 本轮新增 ' + st.sessionAdded + ' 词';
+    } else if (st.status === 'waiting') {
+      statusLine = '⏱️ 触发每分钟频率限制，自动倒计时 ' + st.waitSeconds + 's 后继续…';
+    } else if (st.status === 'paused') {
+      statusLine = '⏸ 已暂停（已缓存 ' + st.cached + ' / ' + total + ' 词，下次点击可从断点继续）';
+    } else if (st.status === 'quota_daily' || st.status === 'error') {
+      statusLine = '⚠️ ' + (st.errorMsg || '已中断');
+    } else if (st.status === 'done') {
+      statusLine = '🎉 所选范围全库音源已全部生成并缓存完毕！';
+    } else {
+      statusLine = '已缓存 ' + st.cached + ' / ' + total + ' 词';
+    }
+
+    const bSub = qs('#banner-init-sub');
+    const mTxt = qs('#ai-init-progress-txt');
+    if (bSub) bSub.textContent = statusLine;
+    if (mTxt) {
+      mTxt.textContent = statusLine;
+      mTxt.style.color = (st.status === 'error' || st.status === 'quota_daily') ? 'var(--yellow)' : (st.status === 'done' ? 'var(--green)' : 'var(--dim)');
+    }
+
+    const bBtn = qs('#btn-banner-init');
+    if (bBtn) {
+      bBtn.disabled = st.status === 'done';
+      bBtn.textContent = st.running ? '⏸ 暂停初始化' : (st.status === 'done' ? '✓ 全库已就绪' : '▶ 继续初始化');
+    }
+    const startBtn = qs('#btn-start-init');
+    const pauseBtn = qs('#btn-pause-init');
+    if (startBtn) startBtn.disabled = !!st.running;
+    if (pauseBtn) pauseBtn.disabled = !st.running;
+    refreshAiCacheInfo();
+  }
+
+  function triggerCorpusInitFromUI() {
+    const cfg = AudioEng.loadAiStudioConfig();
+    if (!cfg.apiKey) {
+      openAiStudioModal();
+      const st = qs('#ai-test-status');
+      if (st) { st.style.color = 'var(--yellow)'; st.textContent = '请先粘贴并保存 API Key，再开始全库初始化'; }
+      return;
+    }
+    const scope = (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'all';
+    const mode = (qs('#ai-init-mode') && qs('#ai-init-mode').value) || 'batch';
+    const wordsList = getInitWordsList(scope);
+    AudioEng.startCorpusInit({
+      cfg: cfg,
+      wordsList: wordsList,
+      batchSize: 10,
+      mode: mode
+    }).catch(function (err) {
+      const mTxt = qs('#ai-init-progress-txt');
+      if (mTxt) { mTxt.style.color = 'var(--red)'; mTxt.textContent = '✗ ' + err.message; }
+    });
+  }
+
   function bindGlobalEvents() {
     qsa('.nav-tab').forEach(function (tab) {
       tab.onclick = function () { switchScreen(tab.dataset.screen); };
@@ -1325,9 +1453,65 @@
       store.settings.audioVoice = e.target.value;
       store.settings.updatedAt = Date.now();
       persistStore(false);
+      refreshAiInitBanner();
       if (e.target.value === 'aistudio' && !AudioEng.loadAiStudioConfig().apiKey) {
         openAiStudioModal();
       }
+    };
+
+    qs('#btn-banner-cfg').onclick = openAiStudioModal;
+    qs('#btn-banner-init').onclick = function () {
+      const st = AudioEng.getCorpusInitState();
+      if (st.running) AudioEng.pauseCorpusInit();
+      else triggerCorpusInitFromUI();
+    };
+    qs('#btn-start-init').onclick = function () {
+      AudioEng.saveAiStudioConfig(readAiForm());
+      triggerCorpusInitFromUI();
+    };
+    qs('#btn-pause-init').onclick = function () { AudioEng.pauseCorpusInit(); };
+    if (qs('#ai-init-scope')) qs('#ai-init-scope').onchange = refreshAiInitBanner;
+
+    qs('#btn-export-icpack').onclick = async function () {
+      const mTxt = qs('#ai-init-progress-txt');
+      try {
+        mTxt.style.color = 'var(--dim)';
+        mTxt.textContent = '⏳ 正在打包本地音频为 .icpack…';
+        const res = await AudioEng.exportAudioCachePack();
+        const url = URL.createObjectURL(res.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ielts-corpus-audio-' + res.count + 'words-' + todayKey() + '.icpack';
+        a.click();
+        URL.revokeObjectURL(url);
+        mTxt.style.color = 'var(--green)';
+        mTxt.textContent = '✓ 已导出 ' + res.count + ' 条音频的离线包 (.icpack)';
+      } catch (err) {
+        mTxt.style.color = 'var(--red)';
+        mTxt.textContent = '✗ 导出失败: ' + err.message;
+      }
+    };
+
+    qs('#inp-import-icpack').onchange = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const mTxt = qs('#ai-init-progress-txt');
+      mTxt.style.color = 'var(--dim)';
+      mTxt.textContent = '⏳ 正在解压并导入 .icpack 离线音源包…';
+      const reader = new FileReader();
+      reader.onload = async function () {
+        try {
+          const res = await AudioEng.importAudioCachePack(reader.result);
+          await refreshAiCacheInfo();
+          await refreshAiInitBanner();
+          mTxt.style.color = 'var(--green)';
+          mTxt.textContent = '✓ 成功导入 ' + res.importedCount + ' 条离线音频！';
+        } catch (err) {
+          mTxt.style.color = 'var(--red)';
+          mTxt.textContent = '✗ 导入失败: ' + err.message;
+        }
+      };
+      reader.readAsArrayBuffer(file);
     };
 
     qs('#btn-open-aistudio').onclick = openAiStudioModal;
@@ -1363,6 +1547,7 @@
       persistStore(false);
       st.style.color = 'var(--green)';
       st.textContent = '✓ 已保存并切换为 AI Studio 音源 (' + cfg.voiceName + ' · ' + cfg.accent.toUpperCase() + ')';
+      refreshAiInitBanner();
       if (currentItem) playCurrentCardAudio(false);
     };
 
@@ -1567,8 +1752,10 @@
     updateExamCountdown();
     syncSettingsUI();
     refreshSyncPillFromCfg();
+    AudioEng.onCorpusInitProgress(updateInitProgressUI);
     bindGlobalEvents();
     buildTodayQueue();
+    refreshAiInitBanner();
 
     // Auto pull & merge on startup if cloud sync is configured
     if (ghCfg.token && ghCfg.autoSync) {

@@ -240,3 +240,79 @@ test('AudioEngine synthesizeAiStudioAudio calls Gemini TTS REST API, converts PC
   assert.equal(second.fromCache, true);
   assert.equal(second.buffer.byteLength, 48);
 });
+
+function makeSyntheticTonePcm(sampleRate, durationMs, amp = 8000) {
+  const samples = Math.floor(sampleRate * (durationMs / 1000));
+  const buf = new ArrayBuffer(samples * 2);
+  const view = new DataView(buf);
+  for (let i = 0; i < samples; i++) {
+    const val = Math.round(amp * Math.sin(2 * Math.PI * 400 * (i / sampleRate)));
+    view.setInt16(i * 2, val, true);
+  }
+  return new Uint8Array(buf);
+}
+
+function concatUint8(chunks) {
+  const total = chunks.reduce((s, c) => s + c.byteLength, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) {
+    out.set(c, pos);
+    pos += c.byteLength;
+  }
+  return out;
+}
+
+test('AudioEngine trimPcmSilence trims leading and trailing silence cleanly', () => {
+  const sr = 24000;
+  const lead = new Uint8Array(Math.floor(sr * 0.5) * 2); // 500ms silence
+  const tone = makeSyntheticTonePcm(sr, 400);              // 400ms tone
+  const tail = new Uint8Array(Math.floor(sr * 0.5) * 2); // 500ms silence
+  const combined = concatUint8([lead, tone, tail]);
+
+  const trimmed = AudioEngine.trimPcmSilence(combined, sr);
+  const trimmedMs = ((trimmed.byteLength / 2) / sr) * 1000;
+  // 400ms tone + 45ms pre-pad + 75ms post-pad ≈ 520ms (well under original 1400ms)
+  assert.ok(trimmedMs >= 420 && trimmedMs <= 620, `Expected ~520ms, got ${trimmedMs}ms`);
+});
+
+test('AudioEngine splitBatchPcm splits 3 words by silence and rejects mismatched count', () => {
+  const sr = 24000;
+  const t1 = makeSyntheticTonePcm(sr, 350);
+  const g1 = new Uint8Array(Math.floor(sr * 0.6) * 2);
+  const t2 = makeSyntheticTonePcm(sr, 380);
+  const g2 = new Uint8Array(Math.floor(sr * 0.6) * 2);
+  const t3 = makeSyntheticTonePcm(sr, 360);
+  const batchPcm = concatUint8([g1, t1, g1, t2, g2, t3, g1]);
+
+  const slices = AudioEngine.splitBatchPcm(batchPcm, sr, 3);
+  assert.ok(Array.isArray(slices));
+  assert.equal(slices.length, 3);
+  slices.forEach((s) => {
+    const ms = ((s.byteLength / 2) / sr) * 1000;
+    assert.ok(ms >= 350 && ms <= 560, `Slice duration out of range: ${ms}ms`);
+  });
+
+  // Verification gate must return null if expectedCount does not match actual pauses
+  const rejected = AudioEngine.splitBatchPcm(batchPcm, sr, 4);
+  assert.equal(rejected, null);
+});
+
+test('AudioEngine .icpack packClipsToBuffer and unpackClipsFromBuffer round-trip cleanly', () => {
+  const wav1 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 100), 24000);
+  const wav2 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 120), 24000);
+  const input = [
+    { key: 'gemini-2.5-flash-preview-tts|Kore|uk|accommodation', mimeType: 'audio/wav', buffer: wav1 },
+    { key: 'gemini-2.5-flash-preview-tts|Kore|uk|a great variety of', mimeType: 'audio/wav', buffer: wav2 }
+  ];
+
+  const packed = AudioEngine.packClipsToBuffer(input);
+  const unpacked = AudioEngine.unpackClipsFromBuffer(packed);
+  assert.equal(unpacked.length, 2);
+  assert.equal(unpacked[0].key, input[0].key);
+  assert.equal(unpacked[1].key, input[1].key);
+  assert.equal(unpacked[0].buffer.byteLength, wav1.byteLength);
+  assert.equal(unpacked[1].buffer.byteLength, wav2.byteLength);
+  assert.deepEqual(new Uint8Array(unpacked[0].buffer), new Uint8Array(wav1));
+  assert.deepEqual(new Uint8Array(unpacked[1].buffer), new Uint8Array(wav2));
+});

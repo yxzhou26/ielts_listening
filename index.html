@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thoughts Memo · 雅思听力 FSRS 语料库</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">THOUGHTS MEMO · FSRS</span>
+        <span class="countdown-pill" id="exam-countdown">距 1.10 考试计算中…</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab on" id="tab-review" data-screen="review">🧠 今日智能复习</button>
+        <button class="nav-tab" id="tab-chapters" data-screen="chapters">📚 语料库章节</button>
+        <button class="nav-tab" id="tab-leech" data-screen="leech">🩸 顽固盲区池</button>
+        <button class="nav-tab" id="tab-stats" data-screen="stats">📊 记忆看板 &amp; 方法</button>
+      </nav>
+      <button class="sync-pill" id="sync-pill" title="GitHub Gist 云端进度同步">☁️ 未连接云端</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: FSRS TODAY REVIEW -->
+    <section class="screen on" id="sc-review">
+      <div class="metrics-grid" id="review-metrics"></div>
+
+      <div class="ctrl-panel">
+        <div class="ctrl-item">
+          <label for="cfg-retention">目标保留率</label>
+          <select class="ctrl-select" id="cfg-retention">
+            <option value="0.90">90% (常规)</option>
+            <option value="0.92" selected>92% (32天冲8推荐)</option>
+            <option value="0.95">95% (极限高频)</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label for="cfg-quota">每日新词</label>
+          <select class="ctrl-select" id="cfg-quota">
+            <option value="50">50 词</option>
+            <option value="100" selected>100 词</option>
+            <option value="150">150 词</option>
+            <option value="200">200 词</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label for="cfg-priority">冲刺抽词策略</label>
+          <select class="ctrl-select" id="cfg-priority">
+            <option value="ch5_ch3" selected>冲8优先 (Ch5吞音 + Ch3名词)</option>
+            <option value="all">全库顺序 (Ch5→Ch3→Ch4→Ch11)</option>
+            <option value="ch5">仅攻第 5 章 (吞音连读)</option>
+            <option value="ch3">仅攻第 3 章 (特别名词)</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label for="cfg-rate">听写倍速</label>
+          <select class="ctrl-select" id="cfg-rate">
+            <option value="0.8">0.8x 慢速</option>
+            <option value="1">1.0x 原速</option>
+            <option value="1.25" selected>1.25x 冲8推荐</option>
+            <option value="1.5">1.5x 极限</option>
+          </select>
+        </div>
+        <div class="ctrl-item">
+          <label for="cfg-voice">音源</label>
+          <select class="ctrl-select" id="cfg-voice">
+            <option value="tts" selected>英音合成/有道</option>
+            <option value="real">词典真人</option>
+            <option value="aistudio">✨ AI Studio 真人级 (Gemini)</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="btn-open-aistudio" type="button" title="配置 Google AI Studio API Key、音色与英/澳/美口音">🎙️ AI音源配置</button>
+        </div>
+        <div class="ctrl-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-rebuild-queue">↻ 刷新今日队列</button>
+          <button class="btn btn-primary btn-sm" id="btn-extra-new">+ 再抽 20 新词</button>
+        </div>
+      </div>
+
+      <div class="stage-wrap" id="fsrs-stage"></div>
+    </section>
+
+    <!-- TAB 2: CHAPTERS & BATCH DICTATION -->
+    <section class="screen" id="sc-chapters">
+      <div id="chapters-home"></div>
+      <div id="batch-view" style="display:none;"></div>
+    </section>
+
+    <!-- TAB 3: LEECH LAB -->
+    <section class="screen" id="sc-leech">
+      <div class="filter-bar" id="leech-filters"></div>
+      <div class="leech-list" id="leech-list"></div>
+    </section>
+
+    <!-- TAB 4: STATS & THOUGHTS MEMO GUIDE -->
+    <section class="screen" id="sc-stats">
+      <div class="metrics-grid" id="stats-metrics"></div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>📅 1.10 考场预测提取率分布 (DSR 模型)</h3>
+          <canvas id="chart-exam-r"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>🔥 近 14 天复习与新词负荷</h3>
+          <canvas id="chart-activity"></canvas>
+        </div>
+      </div>
+      <div class="method-grid">
+        <div class="method-card">
+          <h4>1. DSR 记忆三参数（核心思想）</h4>
+          <p>每个单词不再用死板的「1·2·4·7天」固定复习，而是动态维护 <b>D（难度 1–10）</b>、<b>S（稳定度：记忆保持 90% 的天数）</b> 与 <b>R（当前可提取率）</b>。每次听写都会实时刷新你的遗忘曲线，并把离考前最容易忘的词排到最前面。</p>
+        </div>
+        <div class="method-card">
+          <h4>2. 反应速度 = 记忆提取强度</h4>
+          <p>雅思听力录音不会等你思考拼写。系统会自动统计你从听音到完成拼写的耗时与重播次数：<b>1.6秒内一枪过</b> 判定为「秒杀 (Easy)」快速拉长间隔；<b>犹豫或重听多次</b> 判定为「吃力 (Hard)」，考前多加密复习。</p>
+        </div>
+        <div class="method-card">
+          <h4>3. 先筛后背（Quick Sieve）</h4>
+          <p>5873 词里有很多你已经形成肌肉反射的基础词（如 bananas, hotel）。遇到一眼秒会的词直接按 <code>Alt+S</code> 或点「太熟·秒过归档」，把 32 天宝贵的注意力全部集中到真正丢分的 600–1200 个盲区词上。</p>
+        </div>
+        <div class="method-card">
+          <h4>4. 水蛭词（Leech）+ 最小信息助记</h4>
+          <p>遗忘 ≥ 2 次的词会自动进入「顽固盲区池」，并标出错误类型（单复数 / 双写 / 吞音短语）。写错后必须<b>盲听纠错重打 1 遍</b>，同时写一句极简助记（如 <code>accommodation: 双c双m</code>），用最小信息原则彻底消灭反复错。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- CLOUD SYNC & MIGRATION MODAL -->
+<div class="modal-bg" id="modal-sync">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>☁️ GitHub Gist 云端进度同步 &amp; 数据迁移</h3>
+      <button class="modal-close" id="btn-close-sync">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-sec">
+        <h4>第一步：30 秒获取免费云端凭证（仅需勾选 gist 权限）</h4>
+        <ol>
+          <li>点击 <a href="https://github.com/settings/tokens/new?scopes=gist&description=IELTS-FSRS-Cloud-Sync" target="_blank" rel="noopener">一键打开 GitHub Token 创建页 ↗</a></li>
+          <li>确认只勾选了 <b>gist</b> 权限（Create gists），页面拉到底部生成并复制 <code>ghp_...</code> Token。</li>
+          <li>粘贴到下方并点击「连接并同步」：你的所有 FSRS 记忆曲线、助记笔记与刷题记录会自动加密保存到你自己的 <b>私有 Secret Gist</b> 中（换手机/平板只需粘贴同一 Token 即可自动找回合并）。</li>
+        </ol>
+        <div class="token-row">
+          <input class="token-inp" id="gh-token-inp" type="password" placeholder="粘贴 GitHub Token (ghp_...)">
+          <button class="btn btn-ghost btn-sm" id="btn-toggle-token" type="button">显示</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+          <button class="btn btn-primary btn-sm" id="btn-gh-connect">连接并双向合并同步</button>
+          <button class="btn btn-ghost btn-sm" id="btn-gh-sync-now">立即同步</button>
+          <button class="btn btn-danger btn-sm" id="btn-gh-disconnect">断开连接</button>
+        </div>
+        <div class="status-msg" id="gh-sync-info"></div>
+      </div>
+
+      <div class="modal-sec">
+        <h4>本地 JSON 备份与恢复</h4>
+        <p style="margin-bottom:8px;">任何时候都可以把当前学习进度导出为本地文件，或从备份恢复。</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" id="btn-export-json">⬇ 导出进度 JSON</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            ⬆ 从 JSON 恢复<input type="file" id="inp-import-json" accept=".json" style="display:none;">
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-sec">
+        <h4>迁移旧版「王陆语料库」进度</h4>
+        <p style="margin-bottom:8px;">如果你之前在同域名下使用过旧版 <code>wanglu-dictation-app</code>，可一键迁移错词与记忆阶段：</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <button class="btn btn-ghost btn-sm" id="btn-detect-legacy">🔍 检测本机旧版记录并迁移</button>
+        </div>
+        <textarea class="token-inp" id="legacy-json-inp" rows="3" style="width:100%;" placeholder="或者粘贴从旧版 localStorage 导出的 JSON（包含 wl3_srs / wl3_wb / wl3_hist）"></textarea>
+        <button class="btn btn-ghost btn-sm" id="btn-import-legacy" style="margin-top:6px;">导入粘贴的旧版数据</button>
+        <div class="status-msg" id="legacy-import-info"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI STUDIO TTS CONFIG MODAL -->
+<div class="modal-bg" id="modal-aistudio">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>✨ Google AI Studio 真人级音源配置</h3>
+      <button class="modal-close" id="btn-close-aistudio">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-sec">
+        <h4>第一步：填入 AI Studio API Key（仅存本机浏览器）</h4>
+        <ol>
+          <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 登录并免费创建一个 Key。</li>
+          <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>。</li>
+          <li>所有生成的语音会自动缓存在浏览器的 <code>IndexedDB</code> 中，复习同一个词时 <b>0 额度消耗、毫秒级播放</b>，并会自动预加载下一题。</li>
+        </ol>
+        <div class="token-row">
+          <input class="token-inp" id="ai-key-inp" type="password" placeholder="粘贴 Gemini API Key (AIza...)">
+          <button class="btn btn-ghost btn-sm" id="btn-toggle-ai-key" type="button">显示</button>
+        </div>
+      </div>
+
+      <div class="modal-sec">
+        <h4>第二步：选择雅思口音、音色与模型</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-accent-sel">考场口音</label>
+            <select class="ctrl-select" id="ai-accent-sel" style="min-width:260px;">
+              <option value="uk">🇬🇧 英音 British (雅思听力主流 / Ch5连读推荐)</option>
+              <option value="au">🇦🇺 澳音 Australian (Part 1/2 高频口音)</option>
+              <option value="us">🇺🇸 美音 North American</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-voice-sel">人声音色</label>
+            <select class="ctrl-select" id="ai-voice-sel" style="min-width:260px;">
+              <option value="Kore">Kore (清晰知性女声 · 推荐)</option>
+              <option value="Puck">Puck (自然轻快男声)</option>
+              <option value="Aoede">Aoede (英伦柔和女声)</option>
+              <option value="Charon">Charon (沉稳学术男声 · Part 4 讲座感)</option>
+              <option value="Zephyr">Zephyr (明亮女声)</option>
+              <option value="Fenrir">Fenrir (浑厚男声)</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-model-sel">TTS 模型</label>
+            <select class="ctrl-select" id="ai-model-sel" style="min-width:260px;">
+              <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (极速·额度高)</option>
+              <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts (高表现力)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+          <button class="btn btn-primary btn-sm" id="btn-save-ai" type="button">保存并启用 AI Studio 音源</button>
+          <button class="btn btn-ghost btn-sm" id="btn-test-ai" type="button">🔊 试听吞音短语 ("a great variety of")</button>
+          <button class="btn btn-danger btn-sm" id="btn-clear-ai-cache" type="button">清空音频缓存</button>
+        </div>
+        <div class="status-msg" id="ai-cache-info" style="color:var(--dim);"></div>
+        <div class="status-msg" id="ai-test-status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data/vocab.js"></script>
+<script src="js/fsrs.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

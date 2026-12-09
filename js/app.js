@@ -34,8 +34,12 @@
   let store = Sync.loadLocalStore();
   let ghCfg = Sync.loadGhConfig();
   let syncTimer = null;
+  let audioSyncTimer = null;
   let prefetchTimer = null;
   let isSyncing = false;
+  let isAudioSyncing = false;
+  let lastAudioSyncAdded = 0;
+  let lastCloudAudioCount = 0;
   let activeScreen = 'review';
 
   // Review queue state
@@ -133,14 +137,19 @@
       return;
     }
     if (isSyncing) {
-      updateSyncPill('⏳ 云端同步中…', '');
+      updateSyncPill('⏳ 同步进度中…', '');
+      return;
+    }
+    if (isAudioSyncing) {
+      updateSyncPill('⏳ 同步语音中…', '');
       return;
     }
     if (ghCfg.lastSyncAt) {
       const d = new Date(ghCfg.lastSyncAt);
       const hh = String(d.getHours()).padStart(2, '0');
       const mm = String(d.getMinutes()).padStart(2, '0');
-      updateSyncPill('☁️ 已同步 ' + hh + ':' + mm, 'ok');
+      const audioSuffix = lastCloudAudioCount > 0 ? (' · 🔊' + lastCloudAudioCount) : '';
+      updateSyncPill('☁️ 已同步 ' + hh + ':' + mm + audioSuffix, 'ok');
     } else {
       updateSyncPill('☁️ 已连接 · 待同步', 'ok');
     }
@@ -152,6 +161,59 @@
     syncTimer = setTimeout(function () {
       runCloudSync(false);
     }, immediate ? 200 : 4000);
+  }
+
+  function scheduleAudioCloudSync(delayMs) {
+    if (!ghCfg.token || !ghCfg.syncAudio) return;
+    if (audioSyncTimer) clearTimeout(audioSyncTimer);
+    audioSyncTimer = setTimeout(function () {
+      runAudioCloudSync(false);
+    }, delayMs || 5000);
+  }
+
+  async function runAudioCloudSync(showInfo) {
+    if (!ghCfg.token || !ghCfg.syncAudio || isAudioSyncing) return;
+    isAudioSyncing = true;
+    refreshSyncPillFromCfg();
+    const audioInfo = qs('#gh-audio-sync-info');
+    try {
+      const res = await Sync.syncAudioWithGist(ghCfg, store, AudioEng, {
+        onProgress: function (msg) {
+          if (showInfo && audioInfo) {
+            audioInfo.style.color = 'var(--dim)';
+            audioInfo.textContent = '⏳ ' + msg;
+          }
+        }
+      });
+      const prevIds = (store.audioCloud && store.audioCloud.gistIds) || [];
+      const newIds = (res.gistIds || []);
+      const idsChanged = prevIds.length !== newIds.length || newIds.some(function (id, idx) { return prevIds[idx] !== id; });
+      store = res.store;
+      Sync.saveLocalStore(store);
+      if (idsChanged && ghCfg.gistId) {
+        await Sync.syncWithGist(ghCfg, store, 'bidirectional');
+      }
+      lastCloudAudioCount = res.totalCloudClips || 0;
+      ghCfg.lastSyncAt = Date.now();
+      Sync.saveGhConfig(ghCfg);
+      isAudioSyncing = false;
+      refreshSyncPillFromCfg();
+      if (res.downloaded > 0) {
+        await refreshAiCacheInfo();
+        await refreshAiInitBanner();
+      }
+      if (showInfo && audioInfo) {
+        audioInfo.style.color = 'var(--green)';
+        audioInfo.textContent = '✓ 云端语音已同步：上传 ' + res.uploaded + ' 条 · 拉取 ' + res.downloaded + ' 条 · 云端共 ' + res.totalCloudClips + ' 条（' + res.gistIds.length + ' 个分片库）';
+      }
+    } catch (err) {
+      isAudioSyncing = false;
+      refreshSyncPillFromCfg();
+      if (showInfo && audioInfo) {
+        audioInfo.style.color = 'var(--red)';
+        audioInfo.textContent = '✗ 云端语音同步失败: ' + err.message;
+      }
+    }
   }
 
   async function runCloudSync(showInfo) {
@@ -176,6 +238,9 @@
         }
       }
       renderActiveScreen();
+      if (ghCfg.syncAudio) {
+        runAudioCloudSync(showInfo);
+      }
     } catch (err) {
       isSyncing = false;
       updateSyncPill('⚠️ 同步异常', 'err');
@@ -425,6 +490,10 @@
     AudioEng.speak(currentItem.w, {
       rate: store.settings.audioRate || 1.25,
       voice: store.settings.audioVoice || 'tts'
+    }).then(function (ok) {
+      if (ok && store.settings.audioVoice === 'aistudio' && ghCfg.token && ghCfg.syncAudio) {
+        scheduleAudioCloudSync(6000);
+      }
     });
   }
 
@@ -1252,6 +1321,8 @@
     const modal = qs('#modal-sync');
     if (!modal) return;
     qs('#gh-token-inp').value = ghCfg.token || '';
+    const chk = qs('#gh-sync-audio-chk');
+    if (chk) chk.checked = ghCfg.syncAudio !== false;
     const info = qs('#gh-sync-info');
     if (ghCfg.token && ghCfg.gistId) {
       info.style.color = 'var(--green)';
@@ -1259,6 +1330,14 @@
     } else {
       info.style.color = 'var(--dim)';
       info.textContent = '尚未连接 GitHub Gist，当前仅存储在本地浏览器。';
+    }
+    const audioInfo = qs('#gh-audio-sync-info');
+    if (audioInfo) {
+      const shards = (store.audioCloud && store.audioCloud.gistIds) ? store.audioCloud.gistIds.length : 0;
+      audioInfo.style.color = 'var(--dim)';
+      audioInfo.textContent = shards > 0
+        ? ('已关联 ' + shards + ' 个云端语音分片 Gist' + (lastCloudAudioCount ? (' · 云端共 ' + lastCloudAudioCount + ' 条') : ''))
+        : '开启后，生成的 AI Studio 语音会自动压缩分片上传到私有 Gist。';
     }
     modal.classList.add('on');
   }
@@ -1397,6 +1476,14 @@
     if (startBtn) startBtn.disabled = !!st.running;
     if (pauseBtn) pauseBtn.disabled = !st.running;
     refreshAiCacheInfo();
+
+    if (ghCfg.token && ghCfg.syncAudio && st.sessionAdded > lastAudioSyncAdded) {
+      const isFinalStop = st.status === 'paused' || st.status === 'done' || st.status === 'quota_daily' || st.status === 'error';
+      if (st.sessionAdded - lastAudioSyncAdded >= 30 || isFinalStop) {
+        lastAudioSyncAdded = st.sessionAdded;
+        runAudioCloudSync(false);
+      }
+    }
   }
 
   function triggerCorpusInitFromUI() {
@@ -1407,6 +1494,7 @@
       if (st) { st.style.color = 'var(--yellow)'; st.textContent = '请先粘贴并保存 API Key，再开始全库初始化'; }
       return;
     }
+    lastAudioSyncAdded = 0;
     const scope = (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'all';
     const mode = (qs('#ai-init-mode') && qs('#ai-init-mode').value) || 'batch';
     const wordsList = getInitWordsList(scope);
@@ -1609,13 +1697,15 @@
         const res = await Sync.connectOrInitGist(token, store);
         store = res.store;
         Sync.saveLocalStore(store);
-        ghCfg = { token: token, gistId: res.gistId, autoSync: true, lastSyncAt: Date.now(), username: res.username };
+        const keepAudioSync = qs('#gh-sync-audio-chk') ? qs('#gh-sync-audio-chk').checked : (ghCfg.syncAudio !== false);
+        ghCfg = { token: token, gistId: res.gistId, autoSync: true, syncAudio: keepAudioSync, lastSyncAt: Date.now(), username: res.username };
         Sync.saveGhConfig(ghCfg);
         refreshSyncPillFromCfg();
         info.style.color = 'var(--green)';
         info.textContent = (res.action === 'created' ? '✓ 已创建私有云端 Gist！' : '✓ 已发现历史云端备份并完成合并！') +
           ' 账号: ' + res.username + ' · Gist: ' + res.gistId;
         buildTodayQueue();
+        if (ghCfg.syncAudio) runAudioCloudSync(true);
       } catch (err) {
         info.style.color = 'var(--red)';
         info.textContent = '✗ 连接失败: ' + err.message;
@@ -1623,13 +1713,22 @@
     };
 
     qs('#btn-gh-sync-now').onclick = function () { runCloudSync(true); };
-    qs('#btn-gh-disconnect').onclick = function () {
-      ghCfg = { token: '', gistId: '', autoSync: true, lastSyncAt: 0, username: '' };
+    qs('#btn-gh-sync-audio').onclick = function () { runAudioCloudSync(true); };
+    qs('#gh-sync-audio-chk').onchange = function (e) {
+      ghCfg.syncAudio = !!e.target.checked;
       Sync.saveGhConfig(ghCfg);
+      if (ghCfg.syncAudio && ghCfg.token) runAudioCloudSync(true);
+    };
+    qs('#btn-gh-disconnect').onclick = function () {
+      ghCfg = { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
+      Sync.saveGhConfig(ghCfg);
+      lastCloudAudioCount = 0;
       qs('#gh-token-inp').value = '';
       refreshSyncPillFromCfg();
       qs('#gh-sync-info').style.color = 'var(--dim)';
       qs('#gh-sync-info').textContent = '已断开云端连接（本地数据保留，云端 Gist 不会被删除）。';
+      const audioInfo = qs('#gh-audio-sync-info');
+      if (audioInfo) audioInfo.textContent = '';
     };
 
     // JSON export / import

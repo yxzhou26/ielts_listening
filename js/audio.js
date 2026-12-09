@@ -552,10 +552,16 @@
 
   async function importAudioCachePack(arrayBuffer) {
     const records = unpackClipsFromBuffer(arrayBuffer);
+    await putCachedRecordsBatch(records);
+    return { importedCount: records.length };
+  }
+
+  async function putCachedRecordsBatch(records) {
+    if (!records || !records.length) return 0;
     const db = await openAudioDb();
     if (!db) {
-      records.forEach(function (r) { memAudioCache.set(r.key, r); });
-      return { importedCount: records.length };
+      records.forEach(function (r) { if (r && r.key) memAudioCache.set(r.key, r); });
+      return records.length;
     }
 
     const chunkSize = 150;
@@ -565,14 +571,234 @@
         const tx = db.transaction(IDB_STORE, 'readwrite');
         const st = tx.objectStore(IDB_STORE);
         chunk.forEach(function (r) {
-          memAudioCache.set(r.key, r);
-          st.put(r);
+          if (r && r.key) {
+            memAudioCache.set(r.key, r);
+            st.put(r);
+          }
         });
         tx.oncomplete = function () { resolve(); };
         tx.onerror = function () { reject(new Error('写入 IndexedDB 失败')); };
       });
     }
-    return { importedCount: records.length };
+    return records.length;
+  }
+
+  function bytesToBase64(bytes) {
+    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0);
+    if (typeof Buffer !== 'undefined' && typeof btoa === 'undefined') {
+      return Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength).toString('base64');
+    }
+    const chunk = 0x8000;
+    let bin = '';
+    for (let i = 0; i < u8.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  const IMA_INDEX_TABLE = [
+    -1, -1, -1, -1, 2, 4, 6, 8,
+    -1, -1, -1, -1, 2, 4, 6, 8
+  ];
+  const IMA_STEP_TABLE = [
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31,
+    34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143,
+    157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544,
+    598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878,
+    2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894,
+    6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818,
+    18500, 20350, 22385, 24623, 27086, 29794, 32767
+  ];
+
+  function extractPcmFromWav(wavBuffer) {
+    const buf = wavBuffer instanceof ArrayBuffer
+      ? wavBuffer
+      : wavBuffer.buffer.slice(wavBuffer.byteOffset, wavBuffer.byteOffset + wavBuffer.byteLength);
+    if (buf.byteLength < 44) throw new Error('WAV 数据过短');
+    const view = new DataView(buf);
+    const sr = view.getUint32(24, true) || 24000;
+
+    let pos = 12;
+    let dataOffset = 44;
+    let dataSize = buf.byteLength - 44;
+    while (pos + 8 <= buf.byteLength) {
+      const id = String.fromCharCode(
+        view.getUint8(pos), view.getUint8(pos + 1), view.getUint8(pos + 2), view.getUint8(pos + 3)
+      );
+      const sz = view.getUint32(pos + 4, true);
+      if (id === 'data') {
+        dataOffset = pos + 8;
+        dataSize = Math.min(sz, buf.byteLength - dataOffset);
+        break;
+      }
+      pos += 8 + sz + (sz & 1);
+    }
+
+    const nSamples = Math.floor(dataSize / 2);
+    const samples = new Int16Array(nSamples);
+    for (let i = 0; i < nSamples; i++) {
+      samples[i] = view.getInt16(dataOffset + i * 2, true);
+    }
+    return { sampleRate: sr, samples: samples };
+  }
+
+  function resampleInt16(samples, srcRate, dstRate) {
+    if (!samples || !samples.length || srcRate === dstRate) return samples;
+    const outLen = Math.max(1, Math.round((samples.length * dstRate) / srcRate));
+    const out = new Int16Array(outLen);
+    if (outLen === 1) {
+      out[0] = samples[0];
+      return out;
+    }
+    const ratio = (samples.length - 1) / (outLen - 1);
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const idx = Math.floor(pos);
+      const frac = pos - idx;
+      const s0 = samples[idx];
+      const s1 = idx + 1 < samples.length ? samples[idx + 1] : s0;
+      out[i] = Math.round(s0 + (s1 - s0) * frac);
+    }
+    return out;
+  }
+
+  function encodeImaAdpcm(samples) {
+    if (!samples || !samples.length) return new Uint8Array(4);
+    const nibbleCount = Math.max(0, samples.length - 1);
+    const byteLen = 4 + Math.ceil(nibbleCount / 2);
+    const out = new Uint8Array(byteLen);
+    const view = new DataView(out.buffer);
+
+    let predictor = samples[0];
+    let stepIndex = 0;
+    view.setInt16(0, predictor, true);
+    view.setUint8(2, stepIndex);
+    view.setUint8(3, 0);
+
+    let bytePos = 4;
+    let lowNibble = true;
+    let curByte = 0;
+
+    for (let i = 1; i < samples.length; i++) {
+      const sample = samples[i];
+      const step = IMA_STEP_TABLE[stepIndex];
+      let diff = sample - predictor;
+      let code = 0;
+      if (diff < 0) {
+        code = 8;
+        diff = -diff;
+      }
+      let vpdiff = step >> 3;
+      if (diff >= step) {
+        code |= 4;
+        diff -= step;
+        vpdiff += step;
+      }
+      if (diff >= (step >> 1)) {
+        code |= 2;
+        diff -= (step >> 1);
+        vpdiff += (step >> 1);
+      }
+      if (diff >= (step >> 2)) {
+        code |= 1;
+        vpdiff += (step >> 2);
+      }
+
+      if (code & 8) predictor -= vpdiff;
+      else predictor += vpdiff;
+      if (predictor > 32767) predictor = 32767;
+      else if (predictor < -32768) predictor = -32768;
+
+      stepIndex += IMA_INDEX_TABLE[code];
+      if (stepIndex < 0) stepIndex = 0;
+      else if (stepIndex > 88) stepIndex = 88;
+
+      if (lowNibble) {
+        curByte = code & 0x0f;
+        lowNibble = false;
+      } else {
+        out[bytePos++] = curByte | ((code & 0x0f) << 4);
+        lowNibble = true;
+      }
+    }
+    if (!lowNibble) {
+      out[bytePos] = curByte;
+    }
+    return out;
+  }
+
+  function decodeImaAdpcm(adpcmBytes, sampleCount) {
+    const bytes = adpcmBytes instanceof Uint8Array ? adpcmBytes : new Uint8Array(adpcmBytes || 0);
+    if (bytes.byteLength < 4 || !sampleCount) return new Int16Array(0);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let predictor = view.getInt16(0, true);
+    let stepIndex = Math.max(0, Math.min(88, view.getUint8(2)));
+
+    const out = new Int16Array(sampleCount);
+    out[0] = predictor;
+
+    let outIdx = 1;
+    for (let bytePos = 4; bytePos < bytes.byteLength && outIdx < sampleCount; bytePos++) {
+      const b = bytes[bytePos];
+      for (let shift = 0; shift <= 4 && outIdx < sampleCount; shift += 4) {
+        const code = (b >> shift) & 0x0f;
+        const step = IMA_STEP_TABLE[stepIndex];
+        let vpdiff = step >> 3;
+        if (code & 4) vpdiff += step;
+        if (code & 2) vpdiff += (step >> 1);
+        if (code & 1) vpdiff += (step >> 2);
+
+        if (code & 8) predictor -= vpdiff;
+        else predictor += vpdiff;
+        if (predictor > 32767) predictor = 32767;
+        else if (predictor < -32768) predictor = -32768;
+
+        stepIndex += IMA_INDEX_TABLE[code];
+        if (stepIndex < 0) stepIndex = 0;
+        else if (stepIndex > 88) stepIndex = 88;
+
+        out[outIdx++] = predictor;
+      }
+    }
+    return out;
+  }
+
+  function int16ToLeBytes(samples) {
+    const bytes = new Uint8Array(samples.length * 2);
+    const view = new DataView(bytes.buffer);
+    for (let i = 0; i < samples.length; i++) {
+      view.setInt16(i * 2, samples[i], true);
+    }
+    return bytes;
+  }
+
+  function encodeClipForCloud(record) {
+    if (!record || !record.key || !record.buffer) throw new Error('无效音频记录');
+    const extracted = extractPcmFromWav(record.buffer);
+    const dstRate = extracted.sampleRate > 16000 ? 16000 : extracted.sampleRate;
+    const resampled = resampleInt16(extracted.samples, extracted.sampleRate, dstRate);
+    const adpcm = encodeImaAdpcm(resampled);
+    return {
+      k: record.key,
+      sr: dstRate,
+      n: resampled.length,
+      d: bytesToBase64(adpcm)
+    };
+  }
+
+  function decodeClipFromCloud(wireObj) {
+    if (!wireObj || !wireObj.k || !wireObj.d) throw new Error('无效云端音频条目');
+    const adpcm = base64ToBytes(wireObj.d);
+    const sr = Number(wireObj.sr) || 16000;
+    const n = Number(wireObj.n) || Math.max(1, (adpcm.byteLength - 4) * 2 + 1);
+    const samples = decodeImaAdpcm(adpcm, n);
+    const wavBuf = pcmToWavBuffer(int16ToLeBytes(samples), sr);
+    return {
+      key: wireObj.k,
+      mimeType: 'audio/wav',
+      buffer: wavBuf,
+      createdAt: Date.now()
+    };
   }
 
   function makeCacheKey(cleanedText, cfg) {
@@ -1187,8 +1413,16 @@
     synthesizeAiStudioAudio: synthesizeAiStudioAudio,
     synthesizeAiStudioBatch: synthesizeAiStudioBatch,
     getCachedKeysSet: getCachedKeysSet,
+    getAllCachedRecords: getAllCachedRecords,
+    putCachedRecordsBatch: putCachedRecordsBatch,
     getCachedClipCount: getCachedClipCount,
     clearAudioCache: clearAudioCache,
+    bytesToBase64: bytesToBase64,
+    resampleInt16: resampleInt16,
+    encodeImaAdpcm: encodeImaAdpcm,
+    decodeImaAdpcm: decodeImaAdpcm,
+    encodeClipForCloud: encodeClipForCloud,
+    decodeClipFromCloud: decodeClipFromCloud,
     packClipsToBuffer: packClipsToBuffer,
     unpackClipsFromBuffer: unpackClipsFromBuffer,
     exportAudioCachePack: exportAudioCachePack,

@@ -6,6 +6,11 @@
   const DEVICE_ID_KEY = 'ielts_fsrs_device_id_v1';
   const GIST_FILENAME = 'ielts-fsrs-progress.json';
   const GIST_DESCRIPTION = 'IELTS Listening FSRS Progress (Thoughts Memo)';
+  const AUDIO_INDEX_FILE = 'ielts-fsrs-audio-index.json';
+  const AUDIO_GIST_DESC = 'IELTS Listening FSRS Audio Shards';
+  const MAX_SHARD_CLIPS = 50;
+  const MAX_SHARD_CHARS = 600000;
+  const MAX_SHARDS_PER_GIST = 6;
 
   function getDeviceId() {
     try {
@@ -40,6 +45,7 @@
       cards: {},
       dailyLogs: {},
       sessions: [],
+      audioCloud: { gistIds: [] },
       settings: defaultSettings()
     };
   }
@@ -52,6 +58,10 @@
     base.cards = (raw.cards && typeof raw.cards === 'object') ? raw.cards : {};
     base.dailyLogs = (raw.dailyLogs && typeof raw.dailyLogs === 'object') ? raw.dailyLogs : {};
     base.sessions = Array.isArray(raw.sessions) ? raw.sessions : [];
+    const rawGistIds = raw.audioCloud && Array.isArray(raw.audioCloud.gistIds) ? raw.audioCloud.gistIds : [];
+    base.audioCloud = {
+      gistIds: Array.from(new Set(rawGistIds.filter(Boolean)))
+    };
     base.settings = Object.assign(defaultSettings(), raw.settings || {});
     return base;
   }
@@ -78,17 +88,18 @@
 
   function loadGhConfig() {
     try {
-      if (typeof localStorage === 'undefined') return { token: '', gistId: '', autoSync: true, lastSyncAt: 0, username: '' };
+      if (typeof localStorage === 'undefined') return { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
       const raw = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
       return {
         token: raw.token || '',
         gistId: raw.gistId || '',
         autoSync: raw.autoSync !== false,
+        syncAudio: raw.syncAudio !== false,
         lastSyncAt: Number(raw.lastSyncAt) || 0,
         username: raw.username || ''
       };
     } catch (e) {
-      return { token: '', gistId: '', autoSync: true, lastSyncAt: 0, username: '' };
+      return { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
     }
   }
 
@@ -191,12 +202,18 @@
       ? Object.assign(defaultSettings(), b.settings)
       : Object.assign(defaultSettings(), a.settings);
 
+    const mergedAudioIds = Array.from(new Set([
+      ...((a.audioCloud && a.audioCloud.gistIds) || []),
+      ...((b.audioCloud && b.audioCloud.gistIds) || [])
+    ].filter(Boolean)));
+
     return {
       version: 1,
       updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0, Date.now()),
       cards: mergedCards,
       dailyLogs: mergeDailyLogs(a.dailyLogs, b.dailyLogs),
       sessions: mergeSessions(a.sessions, b.sessions),
+      audioCloud: { gistIds: mergedAudioIds },
       settings: settings
     };
   }
@@ -314,6 +331,221 @@
     };
   }
 
+  async function readGistFileContent(fileObj, fetchImpl) {
+    if (!fileObj) return '';
+    if (!fileObj.truncated && typeof fileObj.content === 'string') {
+      return fileObj.content;
+    }
+    if (fileObj.raw_url) {
+      const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+      if (!f) throw new Error('Fetch API 不可用');
+      const res = await f(fileObj.raw_url);
+      if (!res.ok) throw new Error('拉取大文件失败 HTTP ' + res.status);
+      return res.text();
+    }
+    return fileObj.content || '';
+  }
+
+  function nextShardName(existingShardsMap) {
+    let idx = 1;
+    while (true) {
+      const name = 'shard-' + String(idx).padStart(2, '0') + '.json';
+      if (!existingShardsMap[name]) return name;
+      idx++;
+    }
+  }
+
+  async function syncAudioWithGist(ghCfg, localStore, audioEngine, opts) {
+    if (!ghCfg || !ghCfg.token) throw new Error('尚未配置 GitHub Token');
+    if (!audioEngine) throw new Error('AudioEngine 不可用');
+    const o = opts || {};
+    const fetchImpl = o.fetchImpl;
+    const onProgress = typeof o.onProgress === 'function' ? o.onProgress : function () {};
+    const token = String(ghCfg.token).trim();
+    const store = normalizeStore(localStore);
+
+    onProgress('检索云端音频分片仓库…');
+    const discoveredIds = new Set((store.audioCloud && store.audioCloud.gistIds) || []);
+    const gists = await apiJson('https://api.github.com/gists?per_page=100', {
+      method: 'GET',
+      headers: ghHeaders(token),
+      cache: 'no-store'
+    }, fetchImpl);
+    if (Array.isArray(gists)) {
+      gists.forEach(function (g) {
+        if (g && g.id && g.files && g.files[AUDIO_INDEX_FILE]) {
+          discoveredIds.add(g.id);
+        }
+      });
+    }
+
+    const localKeys = await audioEngine.getCachedKeysSet();
+    const remoteKeys = new Set();
+    const gistStates = [];
+    let downloaded = 0;
+
+    const idList = Array.from(discoveredIds);
+    for (let i = 0; i < idList.length; i++) {
+      const gid = idList[i];
+      let gistData = null;
+      try {
+        gistData = await apiJson('https://api.github.com/gists/' + encodeURIComponent(gid), {
+          method: 'GET',
+          headers: ghHeaders(token),
+          cache: 'no-store'
+        }, fetchImpl);
+      } catch (e) {
+        continue;
+      }
+
+      const files = (gistData && gistData.files) || {};
+      let shardsMap = {};
+      if (files[AUDIO_INDEX_FILE]) {
+        try {
+          const idxRaw = await readGistFileContent(files[AUDIO_INDEX_FILE], fetchImpl);
+          const parsedIdx = JSON.parse(idxRaw || '{}');
+          if (parsedIdx && parsedIdx.shards && typeof parsedIdx.shards === 'object') {
+            shardsMap = parsedIdx.shards;
+          }
+        } catch (e) {}
+      }
+
+      const shardNames = Object.keys(shardsMap);
+      const neededShards = [];
+      for (let s = 0; s < shardNames.length; s++) {
+        const sName = shardNames[s];
+        const keysInShard = Array.isArray(shardsMap[sName]) ? shardsMap[sName] : [];
+        let missingAny = false;
+        for (let kIdx = 0; kIdx < keysInShard.length; kIdx++) {
+          const rk = keysInShard[kIdx];
+          remoteKeys.add(rk);
+          if (!localKeys.has(rk)) missingAny = true;
+        }
+        if (missingAny && files[sName]) {
+          neededShards.push(sName);
+        }
+      }
+
+      if (neededShards.length) {
+        const decodedBatch = [];
+        for (let n = 0; n < neededShards.length; n++) {
+          const sName = neededShards[n];
+          onProgress('正在拉取云端语音分片 ' + sName + '…');
+          const rawShard = await readGistFileContent(files[sName], fetchImpl);
+          const arr = JSON.parse(rawShard || '[]');
+          if (!Array.isArray(arr)) continue;
+          for (let j = 0; j < arr.length; j++) {
+            const wire = arr[j];
+            if (!wire || !wire.k) continue;
+            remoteKeys.add(wire.k);
+            if (!localKeys.has(wire.k)) {
+              decodedBatch.push(audioEngine.decodeClipFromCloud(wire));
+              localKeys.add(wire.k);
+              downloaded++;
+            }
+          }
+        }
+        if (decodedBatch.length) {
+          await audioEngine.putCachedRecordsBatch(decodedBatch);
+        }
+      }
+
+      gistStates.push({
+        id: gid,
+        shards: shardsMap,
+        shardCount: shardNames.length
+      });
+    }
+
+    // Upload local clips that are not yet in any cloud shard
+    const localRecords = await audioEngine.getAllCachedRecords();
+    const toUpload = localRecords.filter(function (r) {
+      return r && r.key && r.buffer && !remoteKeys.has(r.key);
+    });
+
+    let uploaded = 0;
+    if (toUpload.length) {
+      onProgress('正在压缩 ' + toUpload.length + ' 条新语音准备上传…');
+      const encodedItems = [];
+      for (let i = 0; i < toUpload.length; i++) {
+        encodedItems.push(audioEngine.encodeClipForCloud(toUpload[i]));
+      }
+
+      // Pack encoded clips into shards bounded by MAX_SHARD_CLIPS and MAX_SHARD_CHARS
+      const pendingShards = [];
+      let curItems = [];
+      let curChars = 2;
+      for (let i = 0; i < encodedItems.length; i++) {
+        const item = encodedItems[i];
+        const itemStrLen = JSON.stringify(item).length + 1;
+        if (curItems.length > 0 && (curItems.length >= MAX_SHARD_CLIPS || curChars + itemStrLen > MAX_SHARD_CHARS)) {
+          pendingShards.push(curItems);
+          curItems = [];
+          curChars = 2;
+        }
+        curItems.push(item);
+        curChars += itemStrLen;
+      }
+      if (curItems.length) pendingShards.push(curItems);
+
+      let activeGist = gistStates.find(function (g) { return g.shardCount < MAX_SHARDS_PER_GIST; }) || null;
+      let shardIdx = 0;
+      while (shardIdx < pendingShards.length) {
+        const filesPayload = {};
+        const shardsMap = activeGist ? Object.assign({}, activeGist.shards) : {};
+        const capacity = activeGist ? (MAX_SHARDS_PER_GIST - activeGist.shardCount) : MAX_SHARDS_PER_GIST;
+        let taken = 0;
+
+        while (shardIdx < pendingShards.length && taken < capacity) {
+          const items = pendingShards[shardIdx++];
+          const sName = nextShardName(shardsMap);
+          const keys = items.map(function (x) { return x.k; });
+          shardsMap[sName] = keys;
+          filesPayload[sName] = { content: JSON.stringify(items) };
+          keys.forEach(function (k) { remoteKeys.add(k); });
+          uploaded += items.length;
+          taken++;
+        }
+
+        filesPayload[AUDIO_INDEX_FILE] = { content: JSON.stringify({ version: 1, shards: shardsMap }) };
+
+        if (activeGist) {
+          onProgress('正在增量上传语音分片到 Gist (' + uploaded + '/' + toUpload.length + ')…');
+          await apiJson('https://api.github.com/gists/' + encodeURIComponent(activeGist.id), {
+            method: 'PATCH',
+            headers: ghHeaders(token),
+            body: JSON.stringify({ description: AUDIO_GIST_DESC, files: filesPayload })
+          }, fetchImpl);
+          activeGist.shards = shardsMap;
+          activeGist.shardCount = Object.keys(shardsMap).length;
+          if (activeGist.shardCount >= MAX_SHARDS_PER_GIST) activeGist = null;
+        } else {
+          onProgress('正在创建新语音分片 Gist (' + uploaded + '/' + toUpload.length + ')…');
+          const created = await apiJson('https://api.github.com/gists', {
+            method: 'POST',
+            headers: ghHeaders(token),
+            body: JSON.stringify({ description: AUDIO_GIST_DESC, public: false, files: filesPayload })
+          }, fetchImpl);
+          if (created && created.id) {
+            discoveredIds.add(created.id);
+            const newState = { id: created.id, shards: shardsMap, shardCount: Object.keys(shardsMap).length };
+            gistStates.push(newState);
+            activeGist = newState.shardCount < MAX_SHARDS_PER_GIST ? newState : null;
+          }
+        }
+      }
+    }
+
+    store.audioCloud = { gistIds: Array.from(discoveredIds) };
+    return {
+      uploaded: uploaded,
+      downloaded: downloaded,
+      totalCloudClips: remoteKeys.size,
+      gistIds: store.audioCloud.gistIds,
+      store: store
+    };
+  }
+
   // Import from legacy wanglu-dictation-app (wl3_srs, wl3_wb, wl3_hist)
   function importLegacyWangluData(rawLegacy, currentStore) {
     const FSRS = root.FSRS || require('./fsrs.js');
@@ -398,6 +630,7 @@
     STORE_KEY: STORE_KEY,
     GH_CFG_KEY: GH_CFG_KEY,
     GIST_FILENAME: GIST_FILENAME,
+    AUDIO_INDEX_FILE: AUDIO_INDEX_FILE,
     getDeviceId: getDeviceId,
     defaultSettings: defaultSettings,
     createEmptyStore: createEmptyStore,
@@ -413,6 +646,7 @@
     verifyTokenAndDiscoverGist: verifyTokenAndDiscoverGist,
     connectOrInitGist: connectOrInitGist,
     syncWithGist: syncWithGist,
+    syncAudioWithGist: syncAudioWithGist,
     importLegacyWangluData: importLegacyWangluData
   };
 

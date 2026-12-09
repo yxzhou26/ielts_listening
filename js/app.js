@@ -2158,11 +2158,27 @@
           audio.onended = function () { URL.revokeObjectURL(blobUrl); };
           audio.onerror = function () { URL.revokeObjectURL(blobUrl); };
           await audio.play();
+          const rtInfo = AudioEng.getKokoroRuntimeInfo();
+          const backendNote = rtInfo && rtInfo.device ? (' [' + String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? '·' + rtInfo.dtype : '') + ']') : '';
+          const fbNote = (rtInfo && rtInfo.fallbackReason) ? (' · ' + rtInfo.fallbackReason) : '';
           st.style.color = 'var(--green)';
-          st.textContent = '✓ 试听成功！(' + (res.fromCache ? '来自本地缓存' : '本地 WebGPU/WASM 免费生成并已缓存') + ')';
+          st.textContent = '✓ 试听成功' + backendNote + '！(' + (res.fromCache ? '来自本地缓存' : '已生成并缓存') + fbNote + ')';
         } catch (err) {
           st.style.color = 'var(--red)';
           st.textContent = '✗ Kokoro 试听失败: ' + err.message;
+        }
+      };
+    }
+
+    if (qs('#btn-clear-kokoro-cache')) {
+      qs('#btn-clear-kokoro-cache').onclick = async function () {
+        const deleted = await AudioEng.clearKokoroCache();
+        await refreshAiCacheInfo();
+        await refreshAiInitBanner();
+        const st = qs('#kokoro-test-status');
+        if (st) {
+          st.style.color = 'var(--dim)';
+          st.textContent = '✓ 已清理 ' + deleted + ' 条 Kokoro 缓存音频，下次初始化/播放将用新引擎重新生成。';
         }
       };
     }

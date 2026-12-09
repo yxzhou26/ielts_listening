@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thoughts Memo · 雅思听力 FSRS 语料库</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
-  <link rel="stylesheet" href="css/styles.css?v=20261210b">
+  <link rel="stylesheet" href="css/styles.css?v=20261210c">
 </head>
 <body>
 <div class="app">
@@ -250,7 +250,7 @@
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="kokoro-device-sel">本地推理引擎</label>
             <select class="ctrl-select" id="kokoro-device-sel" style="min-width:260px;">
-              <option value="auto" selected>自动：优先 WebGPU 显卡加速 (fp32)，无GPU回退 WASM (q8)</option>
+              <option value="auto" selected>自动：WebGPU (fp32) 经波形自检后启用，异常自动切 WASM (q8)</option>
               <option value="webgpu">强制 WebGPU 显卡加速 (fp32 · 16G显存推荐)</option>
               <option value="wasm">纯 CPU 多核 (WASM q8 · 配合多线程)</option>
             </select>
@@ -269,6 +269,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
           <button class="btn btn-primary btn-sm" id="btn-save-kokoro" type="button">保存并启用 Kokoro 免费音源</button>
           <button class="btn btn-ghost btn-sm" id="btn-test-kokoro" type="button">🔊 试听 Kokoro ("a great variety of")</button>
+          <button class="btn btn-danger btn-sm" id="btn-clear-kokoro-cache" type="button">🗑️ 清空 Kokoro 缓存重生成</button>
         </div>
         <div class="status-msg" id="kokoro-test-status"></div>
       </div>
@@ -399,10 +400,10 @@
   </div>
 </div>
 
-<script src="data/vocab.js?v=20261210b"></script>
-<script src="js/fsrs.js?v=20261210b"></script>
-<script src="js/sync.js?v=20261210b"></script>
-<script src="js/audio.js?v=20261210b"></script>
-<script src="js/app.js?v=20261210b"></script>
+<script src="data/vocab.js?v=20261210c"></script>
+<script src="js/fsrs.js?v=20261210c"></script>
+<script src="js/sync.js?v=20261210c"></script>
+<script src="js/audio.js?v=20261210c"></script>
+<script src="js/app.js?v=20261210c"></script>
 </body>
 </html>

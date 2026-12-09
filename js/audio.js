@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261210b';
+  const ASSET_VER = '20261210c';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -308,7 +308,48 @@
 
   function makeKokoroCacheKey(cleanedText, kCfg) {
     const kc = kCfg || loadKokoroConfig();
-    return 'kokoro|' + (kc.voice || 'bf_emma') + '|' + String(cleanedText || '').trim().toLowerCase();
+    return 'kokoro2|' + (kc.voice || 'bf_emma') + '|' + String(cleanedText || '').trim().toLowerCase();
+  }
+
+  function prepareKokoroText(rawText) {
+    let t = normalizeTtsText(rawText);
+    t = t.replace(/^[^\w]+|[^\w.!?]+$/g, '').trim();
+    if (!t || !/[A-Za-z0-9]/.test(t)) return '';
+    if (!/[.!?]$/.test(t)) t += '.';
+    return t;
+  }
+
+  function validateKokoroPcm16(pcmBytes, sampleRate, text) {
+    const sr = Number(sampleRate) || 24000;
+    const bytes = pcmBytes instanceof Uint8Array ? pcmBytes : new Uint8Array(pcmBytes || 0);
+    const evenLen = bytes.byteLength & ~1;
+    const n = evenLen / 2;
+    if (n < Math.floor(sr * 0.08)) {
+      return { ok: false, reason: 'TOO_SHORT', rms: 0, durMs: (n / sr) * 1000 };
+    }
+    const durMs = (n / sr) * 1000;
+    const cleanLen = String(text || '').replace(/[^A-Za-z0-9]/g, '').length || 4;
+    if (durMs > Math.max(4000, cleanLen * 320 + 2500)) {
+      return { ok: false, reason: 'RUNAWAY_DURATION', rms: 0, durMs: durMs };
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, evenLen);
+    let sumSq = 0;
+    let clipped = 0;
+    let zcrCount = 0;
+    let prevPos = view.getInt16(0, true) >= 0;
+    for (let i = 0; i < n; i++) {
+      const s = view.getInt16(i * 2, true) / 32768;
+      sumSq += s * s;
+      if (Math.abs(s) >= 0.99) clipped++;
+      const pos = s >= 0;
+      if (i > 0 && pos !== prevPos) zcrCount++;
+      prevPos = pos;
+    }
+    const rms = Math.sqrt(sumSq / n);
+    if (rms < 0.003) return { ok: false, reason: 'SILENCE', rms: rms, durMs: durMs };
+    if ((clipped / n) > 0.18) return { ok: false, reason: 'HEAVY_CLIPPING', rms: rms, durMs: durMs };
+    if ((zcrCount / n) > 0.38) return { ok: false, reason: 'STATIC_NOISE', rms: rms, durMs: durMs };
+    return { ok: true, reason: '', rms: rms, durMs: durMs };
   }
 
   function float32ToPcm16Bytes(samples) {
@@ -317,7 +358,8 @@
     const view = new DataView(bytes.buffer);
     for (let i = 0; i < len; i++) {
       let s = samples[i];
-      if (s > 1) s = 1;
+      if (!Number.isFinite(s)) s = 0;
+      else if (s > 1) s = 1;
       else if (s < -1) s = -1;
       const val = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
       view.setInt16(i * 2, val, true);
@@ -328,7 +370,7 @@
   const kokoroPool = [];
   let kokoroReqSeq = 0;
   let kokoroProgressCb = null;
-  let kokoroRuntimeInfo = { device: '', dtype: '', poolSize: 0 };
+  let kokoroRuntimeInfo = { device: '', dtype: '', poolSize: 0, fallbackReason: '' };
 
   function resetKokoroPool() {
     for (let i = 0; i < kokoroPool.length; i++) {
@@ -345,7 +387,7 @@
       }
     }
     kokoroPool.length = 0;
-    kokoroRuntimeInfo = { device: '', dtype: '', poolSize: 0 };
+    kokoroRuntimeInfo = { device: '', dtype: '', poolSize: 0, fallbackReason: '' };
   }
 
   function getKokoroRuntimeInfo() {
@@ -378,6 +420,9 @@
         slot.dtype = d.dtype || slot.dtype;
         kokoroRuntimeInfo.device = d.device;
         kokoroRuntimeInfo.dtype = d.dtype || kokoroRuntimeInfo.dtype;
+      }
+      if (d.fallbackReason) {
+        kokoroRuntimeInfo.fallbackReason = d.fallbackReason;
       }
       const req = slot.pending.get(d.id);
       if (!req) return;
@@ -428,6 +473,7 @@
         slot.dtype = res.dtype || '';
         kokoroRuntimeInfo.device = slot.device;
         kokoroRuntimeInfo.dtype = slot.dtype;
+        if (res.fallbackReason) kokoroRuntimeInfo.fallbackReason = res.fallbackReason;
         kokoroRuntimeInfo.poolSize = Math.max(kokoroRuntimeInfo.poolSize, kokoroPool.filter(Boolean).length);
         return res;
       } finally {
@@ -495,10 +541,12 @@
     if (typeof o.onProgress === 'function') kokoroProgressCb = o.onProgress;
 
     const promise = (async function () {
+      const promptText = prepareKokoroText(cleaned);
+      if (!promptText) throw new Error('EMPTY_KOKORO_TEXT');
       let pcmBytes;
       let sampleRate = 24000;
       if (typeof o.kokoroSynthImpl === 'function') {
-        const res = await o.kokoroSynthImpl(cleaned, kc);
+        const res = await o.kokoroSynthImpl(promptText, kc);
         sampleRate = (res && res.sampleRate) || 24000;
         if (res && res.pcmBytes) {
           pcmBytes = res.pcmBytes instanceof Uint8Array ? res.pcmBytes : new Uint8Array(res.pcmBytes);
@@ -517,7 +565,7 @@
         const slot = pickKokoroSlot(targetIdx, kc);
         const msg = await callKokoroSlot(slot, {
           type: 'generate',
-          text: cleaned,
+          text: promptText,
           voice: kc.voice || 'bf_emma',
           dtype: kc.dtype || 'auto',
           device: kc.device || 'auto'
@@ -526,7 +574,11 @@
         pcmBytes = new Uint8Array(msg.pcmBuffer);
       }
 
-      const trimmed = trimPcmSilence(pcmBytes, sampleRate);
+      const check = validateKokoroPcm16(pcmBytes, sampleRate, promptText);
+      if (!check.ok) {
+        throw new Error('INVALID_KOKORO_AUDIO:' + check.reason);
+      }
+      const trimmed = trimPcmSilence(pcmBytes, sampleRate, { preMs: 65, postMs: 95 });
       const wavBuf = pcmToWavBuffer(trimmed, sampleRate);
       await cachePut({
         key: cacheKey,
@@ -572,8 +624,9 @@
       .replace(/\bsth\./gi, 'something')
       .replace(/\bsb\./gi, 'somebody')
       .replace(/,(\S)/g, ', $1')
-      .replace(/\./g, '');
-    return t.replace(/\ba\b/gi, function (m) { return m === 'A' ? 'A' : 'uh'; }).trim();
+      .replace(/\./g, '')
+      .replace(/\s+/g, ' ');
+    return t.trim();
   }
 
   function accentEnglishName(accent) {
@@ -682,7 +735,8 @@
     return { rms: rms, frameSamples: frameSamples, numFrames: numFrames, thresh: thresh, evenLen: evenLen };
   }
 
-  function trimPcmSilence(pcmBytes, sampleRate) {
+  function trimPcmSilence(pcmBytes, sampleRate, opts) {
+    const o = opts || {};
     const bytes = pcmBytes instanceof Uint8Array ? pcmBytes : new Uint8Array(pcmBytes || 0);
     const sr = Number(sampleRate) || 24000;
     const info = computeFrameRms(bytes, sr);
@@ -698,8 +752,10 @@
     }
     if (firstActive < 0) return bytes.subarray(0, info.evenLen);
 
-    const preBytes = Math.floor(sr * 0.045) * 2;
-    const postBytes = Math.floor(sr * 0.075) * 2;
+    const preMs = (typeof o.preMs === 'number' && o.preMs >= 0) ? o.preMs : 45;
+    const postMs = (typeof o.postMs === 'number' && o.postMs >= 0) ? o.postMs : 75;
+    const preBytes = Math.floor(sr * (preMs / 1000)) * 2;
+    const postBytes = Math.floor(sr * (postMs / 1000)) * 2;
     const startByte = Math.max(0, (firstActive * info.frameSamples * 2) - preBytes) & ~1;
     const endByte = Math.min(info.evenLen, ((lastActive + 1) * info.frameSamples * 2) + postBytes) & ~1;
     return bytes.slice(startByte, Math.max(startByte, endByte));
@@ -973,6 +1029,20 @@
         resolve(memAudioCache.size);
       }
     });
+  }
+
+  async function clearKokoroCache() {
+    const allKeys = await getCachedKeysSet();
+    const toDelete = [];
+    allKeys.forEach(function (k) {
+      if (String(k).indexOf('kokoro|') === 0 || String(k).indexOf('kokoro2|') === 0) {
+        toDelete.push(k);
+      }
+    });
+    if (toDelete.length) {
+      await deleteCachedKeysBatch(toDelete);
+    }
+    return toDelete.length;
   }
 
   async function clearAudioCache() {
@@ -2735,7 +2805,10 @@
     loadKokoroConfig: loadKokoroConfig,
     saveKokoroConfig: saveKokoroConfig,
     makeKokoroCacheKey: makeKokoroCacheKey,
+    prepareKokoroText: prepareKokoroText,
+    validateKokoroPcm16: validateKokoroPcm16,
     float32ToPcm16Bytes: float32ToPcm16Bytes,
+    clearKokoroCache: clearKokoroCache,
     ensureKokoroReady: ensureKokoroReady,
     ensureKokoroPool: ensureKokoroPool,
     resetKokoroPool: resetKokoroPool,

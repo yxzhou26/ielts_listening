@@ -964,3 +964,48 @@ test('AudioEngine startCorpusInit runs Kokoro for both phrases & single words in
   assert.equal(secondRunSynthCalls, 0);
   assert.equal(AudioEngine.getCorpusInitState().status, 'done');
 });
+
+test('AudioEngine normalizeTtsText and prepareKokoroText avoid "uh" injection and enforce punctuation cadence', () => {
+  assert.equal(AudioEngine.normalizeTtsText('a great variety of'), 'a great variety of');
+  assert.equal(AudioEngine.normalizeTtsText('give sb. A sack'), 'give somebody a sack');
+  assert.equal(AudioEngine.prepareKokoroText('bus'), 'bus.');
+  assert.equal(AudioEngine.prepareKokoroText('a great variety of'), 'a great variety of.');
+  assert.equal(AudioEngine.prepareKokoroText('...'), '');
+});
+
+test('AudioEngine validateKokoroPcm16 rejects silence/clipping/runaway and clearKokoroCache preserves non-Kokoro keys', async () => {
+  const sr = 24000;
+  const goodPcm = AudioEngine.float32ToPcm16Bytes(
+    Float32Array.from({ length: 12000 }, (_, i) => 0.35 * Math.sin(2 * Math.PI * 350 * (i / sr)))
+  );
+  assert.equal(AudioEngine.validateKokoroPcm16(goodPcm, sr, 'bus.').ok, true);
+
+  const silencePcm = new Uint8Array(24000);
+  assert.equal(AudioEngine.validateKokoroPcm16(silencePcm, sr, 'bus.').ok, false);
+  assert.equal(AudioEngine.validateKokoroPcm16(silencePcm, sr, 'bus.').reason, 'SILENCE');
+
+  const clipPcm = AudioEngine.float32ToPcm16Bytes(new Float32Array(12000).fill(1.0));
+  assert.equal(AudioEngine.validateKokoroPcm16(clipPcm, sr, 'bus.').ok, false);
+  assert.equal(AudioEngine.validateKokoroPcm16(clipPcm, sr, 'bus.').reason, 'HEAVY_CLIPPING');
+
+  const runawayPcm = AudioEngine.float32ToPcm16Bytes(
+    Float32Array.from({ length: sr * 8 }, (_, i) => 0.3 * Math.sin(2 * Math.PI * 300 * (i / sr)))
+  );
+  assert.equal(AudioEngine.validateKokoroPcm16(runawayPcm, sr, 'bus.').ok, false);
+  assert.equal(AudioEngine.validateKokoroPcm16(runawayPcm, sr, 'bus.').reason, 'RUNAWAY_DURATION');
+
+  await AudioEngine.clearAudioCache();
+  const wav = AudioEngine.pcmToWavBuffer(goodPcm, sr);
+  const kKey = AudioEngine.makeKokoroCacheKey('bus', { voice: 'bf_emma' });
+  assert.ok(kKey.startsWith('kokoro2|'), `Expected kokoro2| prefix, got ${kKey}`);
+  await AudioEngine.putCachedRecordsBatch([
+    { key: 'kokoro|bf_emma|bus', mimeType: 'audio/wav', buffer: wav },
+    { key: kKey, mimeType: 'audio/wav', buffer: wav },
+    { key: 'dict|uk|bus', mimeType: 'audio/wav', buffer: wav }
+  ]);
+  const removed = await AudioEngine.clearKokoroCache();
+  assert.equal(removed, 2);
+  const remaining = await AudioEngine.getCachedKeysSet();
+  assert.equal(remaining.has('dict|uk|bus'), true);
+  assert.equal(remaining.has(kKey), false);
+});

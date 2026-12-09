@@ -896,53 +896,71 @@ test('AudioEngine synthesizeKokoroAudio caches trimmed WAV, overwrites fallback,
   assert.equal(wire.sr, 16000);
 });
 
-test('AudioEngine startCorpusInit supports multi-worker parallel Kokoro + Youdao/Dict without any Gemini API Key', async () => {
+test('AudioEngine startCorpusInit runs Kokoro for both phrases & single words in parallel and caches persistently with zero regen', async () => {
   await AudioEngine.clearAudioCache();
-  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x33)]).buffer;
   const f32 = new Float32Array(12000);
   for (let i = 1000; i < 9000; i++) f32[i] = 0.35 * Math.sin(2 * Math.PI * 330 * (i / 24000));
+
+  const kCfg = { voice: 'bm_george', dtype: 'auto', device: 'auto', workers: 4 };
+  const wordsList = [
+    { w: 'a great variety of', ch: '5.3' },
+    { w: 'credit card', ch: '5.1' },
+    { w: 'notice board', ch: '5.2' },
+    { w: 'bus stop', ch: '5.1' },
+    { w: 'car park', ch: '5.1' },
+    { w: 'city centre', ch: '5.2' },
+    { w: 'museum', ch: '3.2' },
+    { w: 'library', ch: '3.1' }
+  ];
 
   let kokoroActive = 0;
   let kokoroPeak = 0;
   await AudioEngine.startCorpusInit({
     initType: 'dual',
     phraseProvider: 'kokoro',
+    singleProvider: 'kokoro',
     cfg: { apiKey: '' },
-    kokoroCfg: { voice: 'bm_george', dtype: 'auto', device: 'auto', workers: 4 },
-    wordsList: [
-      { w: 'a great variety of', ch: '5.3' },
-      { w: 'credit card', ch: '5.1' },
-      { w: 'notice board', ch: '5.2' },
-      { w: 'bus stop', ch: '5.1' },
-      { w: 'car park', ch: '5.1' },
-      { w: 'city centre', ch: '5.2' },
-      { w: 'museum', ch: '3.2' },
-      { w: 'library', ch: '3.1' }
-    ],
+    kokoroCfg: kCfg,
+    wordsList,
     aiConcurrency: 4,
-    singleConcurrency: 3,
     kokoroSynthImpl: async () => {
       kokoroActive++;
       kokoroPeak = Math.max(kokoroPeak, kokoroActive);
       await new Promise(r => setTimeout(r, 20));
       kokoroActive--;
       return { audio: f32, sampleRate: 24000 };
-    },
-    fetchImpl: async (url) => {
-      if (url.includes('api.dictionaryapi.dev')) return { ok: false, status: 404, json: async () => ({}) };
-      if (url.includes('dict.youdao.com')) {
-        return { ok: true, headers: { get: () => 'audio/mpeg' }, arrayBuffer: async () => fakeMp3.slice(0) };
-      }
-      throw new Error('Unexpected URL ' + url);
     }
   });
 
   const final = AudioEngine.getCorpusInitState();
   assert.equal(final.status, 'done');
   assert.equal(final.lanes.ai.provider, 'kokoro');
+  assert.equal(final.lanes.single.provider, 'kokoro');
   assert.equal(final.lanes.ai.concurrency, 4);
   assert.equal(final.lanes.ai.cached, 6);
   assert.equal(final.lanes.single.cached, 2);
   assert.ok(kokoroPeak >= 2, `Expected multi-worker Kokoro peak >= 2, got ${kokoroPeak}`);
   assert.equal(await AudioEngine.getCachedClipCount(), 8);
+
+  const keys = await AudioEngine.getCachedKeysSet();
+  assert.ok(keys.has(AudioEngine.makeKokoroCacheKey('museum', kCfg)));
+  assert.ok(keys.has(AudioEngine.makeKokoroCacheKey('notice board', kCfg)));
+
+  // Re-running init after reload must not re-synthesize already cached clips
+  let secondRunSynthCalls = 0;
+  await AudioEngine.startCorpusInit({
+    initType: 'dual',
+    phraseProvider: 'kokoro',
+    singleProvider: 'kokoro',
+    cfg: { apiKey: '' },
+    kokoroCfg: kCfg,
+    wordsList,
+    aiConcurrency: 4,
+    kokoroSynthImpl: async () => {
+      secondRunSynthCalls++;
+      return { audio: f32, sampleRate: 24000 };
+    }
+  });
+  assert.equal(secondRunSynthCalls, 0);
+  assert.equal(AudioEngine.getCorpusInitState().status, 'done');
 });

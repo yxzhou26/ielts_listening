@@ -1618,7 +1618,34 @@
     const el = qs('#ai-cache-info');
     if (!el) return;
     const cnt = await AudioEng.getCachedClipCount();
-    el.textContent = '本地 IndexedDB 已缓存音频：' + cnt + ' 条（重复复习不消耗任何 API 额度）';
+    const pInfo = await AudioEng.getStoragePersistenceInfo();
+    const mb = pInfo.usageBytes > 0 ? ((pInfo.usageBytes / 1048576).toFixed(1) + ' MB') : '';
+    const pBadge = pInfo.persisted ? '🔒 持久存储已锁定 · ' : '💾 ';
+    el.textContent = pBadge + '本地 IndexedDB 已永久缓存 ' + cnt + ' 条音频' +
+      (mb ? ('（占用 ' + mb + '，刷新/重开无需重新生成）') : '（重复复习不消耗任何算力/API额度）');
+  }
+
+  const INIT_UI_KEY = 'ielts_fsrs_init_ui_v1';
+
+  function loadInitUiPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(INIT_UI_KEY) || '{}');
+      return {
+        scope: raw.scope || 'dual_all',
+        provider: raw.provider || 'auto'
+      };
+    } catch (e) {
+      return { scope: 'dual_all', provider: 'auto' };
+    }
+  }
+
+  function saveInitUiPrefs() {
+    try {
+      localStorage.setItem(INIT_UI_KEY, JSON.stringify({
+        scope: (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'dual_all',
+        provider: (qs('#ai-init-provider') && qs('#ai-init-provider').value) || 'auto'
+      }));
+    } catch (e) {}
   }
 
   function openAiStudioModal() {
@@ -1694,11 +1721,11 @@
       if (!isAi && lane.youdaoReady > 0) {
         return '✓ 完成（本地缓存 ' + lane.cached + ' + 有道直连预热 ' + lane.youdaoReady + '）';
       }
-      return '🎉 全部 ' + lane.total + ' 条已就绪';
+      return '🎉 全部 ' + lane.total + ' 条已永久缓存';
     }
     if (lane.status === 'running') {
       const head = lane.currentWord ? ('正在处理: ' + lane.currentWord + (lane.currentChap ? ' (Ch ' + lane.currentChap + ')' : '')) : '高速处理中…';
-      return head + ' · ' + lane.active + ' 线程运行中';
+      return head + ' · ' + lane.active + '/' + lane.concurrency + ' 线程运行中';
     }
     return '待命';
   }
@@ -1727,6 +1754,7 @@
 
     let aiTotal = 0, aiCached = 0, aiFallback = 0;
     let sgTotal = 0, sgCached = 0;
+    const singleUseKokoro = isKokoro;
     for (let i = 0; i < wordsList.length; i++) {
       const item = wordsList[i];
       if (AudioEng.isMultiWordPhrase(item.text)) {
@@ -1739,7 +1767,8 @@
         }
       } else {
         sgTotal++;
-        if (keys.has(AudioEng.makeSingleDictCacheKey(item.text))) sgCached++;
+        const sKey = singleUseKokoro ? AudioEng.makeKokoroCacheKey(item.text, kCfg) : AudioEng.makeSingleDictCacheKey(item.text);
+        if (keys.has(sKey)) sgCached++;
       }
     }
 
@@ -1750,25 +1779,30 @@
     const aiFbPct = aiTotal ? Math.min(100 - aiPct, Math.round((aiFallback / aiTotal) * 100)) : 0;
     const sgPct = sgTotal ? Math.round((sgCached / sgTotal) * 100) : 0;
     const aiConc = isKokoro ? String(kCfg.workers || 4) : ((qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6');
-    const sgConc = (qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12';
+    const sgConc = singleUseKokoro ? aiConc : ((qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12');
     const rtInfo = isKokoro ? AudioEng.getKokoroRuntimeInfo() : null;
     const rtTag = (rtInfo && rtInfo.device) ? (' [' + String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? '·' + rtInfo.dtype : '') + ']') : '';
 
     const lane1Label = isKokoro
-      ? ('🆓 线路1 · Kokoro 英音' + rtTag + ' (' + kCfg.voice + ')')
+      ? ('🆓 线路1 · Kokoro 短语' + rtTag + ' (' + kCfg.voice + ')')
       : '✨ 线路1 · AI Studio 短语(≥2词)';
+    const lane2Label = singleUseKokoro
+      ? ('🆓 线路2 · Kokoro 单词' + rtTag)
+      : '📖 线路2 · 词典/有道英音 单词';
     if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = lane1Label;
-    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro' + rtTag) : '✨ 线路1 · AI Studio 短语';
+    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + rtTag) : '✨ 线路1 · AI Studio 短语';
+    if (qs('#banner-single-label')) qs('#banner-single-label').textContent = lane2Label;
+    if (qs('#modal-single-label')) qs('#modal-single-label').textContent = singleUseKokoro ? ('🆓 线路2 · Kokoro 单词' + rtTag) : '📖 线路2 · 词典/有道单词';
 
-    qs('#banner-init-title').textContent = (isKokoro ? '🆓 Kokoro + 有道双线并行就绪度：' : '🚀 双线路并行音源就绪度：') + cached + ' / ' + total + ' 条 (' + pct + '%)';
+    qs('#banner-init-title').textContent = (isKokoro ? '🆓 Kokoro 全词库永久缓存进度：' : '🚀 双线路并行音源就绪度：') + cached + ' / ' + total + ' 条 (' + pct + '%)';
     qs('#banner-init-fill').style.width = pct + '%';
     qs('#modal-init-fill').style.width = pct + '%';
 
-    let bannerSub = '未填 AI Key 也可先跑「仅单词/有道线」，或在「音源与并发设置」切换免费 Kokoro';
+    let bannerSub = '未填 AI Key 也可先跑「仅全部单词」，或在「音源与并发设置」切换免费 Kokoro';
     if (isKokoro) {
       bannerSub = cached >= total
-        ? '✓ Kokoro 短语 + 单词全库音源已就绪，离线可秒播'
-        : 'Kokoro ' + aiConc + ' 线程并行 (WebGPU fp32 / WASM q8) + 单词有道/词典 ' + sgConc + ' 并发同时初始化';
+        ? '✓ 全库短语 + 单词已永久缓存至本地 IndexedDB，刷新/离线直接秒播'
+        : ('Kokoro ' + aiConc + ' 线程并行生成短语 + 单词并永久写入本地存储，刷新不丢失');
     } else if (scope === 'singles_dict' || cfg.apiKey) {
       if (cached >= total) {
         bannerSub = '✓ 当前范围全库音源已就绪，离线可秒播';
@@ -1790,7 +1824,7 @@
     const aiMetaTxt = aiTotal
       ? (aiCached + '/' + aiTotal + ' (' + (isKokoro ? 'Kokoro ' : 'AI ') + aiPct + '%' + (aiFallback > 0 ? ' · 兜底 ' + aiFallback : '') + ') · ' + aiConc + '线程')
       : '未启用';
-    const sgMetaTxt = sgTotal ? (sgCached + '/' + sgTotal + ' (' + sgPct + '%) · ' + sgConc + '并发') : '未启用';
+    const sgMetaTxt = sgTotal ? (sgCached + '/' + sgTotal + ' (' + sgPct + '%) · ' + sgConc + '线程') : '未启用';
     if (qs('#banner-ai-meta')) qs('#banner-ai-meta').textContent = aiMetaTxt;
     if (qs('#modal-ai-meta')) qs('#modal-ai-meta').textContent = aiMetaTxt;
     if (qs('#banner-single-meta')) qs('#banner-single-meta').textContent = sgMetaTxt;
@@ -1798,22 +1832,22 @@
     if (qs('#banner-ai-txt')) {
       qs('#banner-ai-txt').textContent = aiTotal
         ? (aiCached >= aiTotal
-          ? ('✓ 全部短语已由 ' + (isKokoro ? 'Kokoro' : 'Gemini') + ' 合成')
+          ? ('✓ 全部短语已由 ' + (isKokoro ? 'Kokoro' : 'Gemini') + ' 永久缓存')
           : (aiFallback > 0
             ? ('待覆盖 ' + (aiTotal - aiCached) + ' 条（其中 ' + aiFallback + ' 条已有词典兜底可正常听写）')
             : ('待合成 ' + (aiTotal - aiCached) + ' 条短语' + (isKokoro ? '（免费无限额）' : '（额度满时自动词典兜底）'))))
         : '当前范围不含短语';
     }
     if (qs('#modal-ai-txt')) qs('#modal-ai-txt').textContent = qs('#banner-ai-txt') ? qs('#banner-ai-txt').textContent : '';
-    if (qs('#banner-single-txt')) qs('#banner-single-txt').textContent = sgTotal ? (sgCached >= sgTotal ? '✓ 全部单词已就绪' : '待缓存 ' + (sgTotal - sgCached) + ' 个单词（词典+有道英音）') : '当前范围不含单词';
+    if (qs('#banner-single-txt')) qs('#banner-single-txt').textContent = sgTotal ? (sgCached >= sgTotal ? '✓ 全部单词已永久缓存' : '待生成 ' + (sgTotal - sgCached) + ' 个单词（' + (singleUseKokoro ? 'Kokoro 英音' : '词典+有道英音') + '）') : '当前范围不含单词';
     if (qs('#modal-single-txt')) qs('#modal-single-txt').textContent = qs('#banner-single-txt') ? qs('#banner-single-txt').textContent : '';
 
     const btn = qs('#btn-banner-init');
     if (btn) {
       if (cached >= total) {
-        btn.textContent = '✓ 双线已就绪';
+        btn.textContent = '✓ 全库已就绪';
       } else if (isKokoro) {
-        btn.textContent = '🆓 Kokoro + 有道并行初始化';
+        btn.textContent = '🆓 Kokoro 全词库并行初始化';
       } else if (aiFallback > 0 && aiCached < aiTotal) {
         btn.textContent = '✨ Gemini 覆盖兜底 (' + (aiTotal - aiCached) + '条)';
       } else {
@@ -1837,9 +1871,12 @@
     const ai = lanes.ai || {};
     const sg = lanes.single || {};
     const isKokoro = ai.provider === 'kokoro';
+    const sgKokoro = sg.provider === 'kokoro';
     const backendSuffix = (isKokoro && ai.backend) ? (' [' + ai.backend + ']') : '';
     if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : '✨ 线路1 · AI Studio 短语(≥2词)';
-    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro' + backendSuffix) : '✨ 线路1 · AI Studio 短语';
+    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : '✨ 线路1 · AI Studio 短语';
+    if (qs('#banner-single-label')) qs('#banner-single-label').textContent = sgKokoro ? ('🆓 线路2 · Kokoro 单词' + backendSuffix) : '📖 线路2 · 词典/有道英音 单词';
+    if (qs('#modal-single-label')) qs('#modal-single-label').textContent = sgKokoro ? ('🆓 线路2 · Kokoro 单词' + backendSuffix) : '📖 线路2 · 词典/有道单词';
     const aiPct = ai.enabled && ai.total ? Math.min(100, Math.round((ai.cached / ai.total) * 100)) : 0;
     const aiFbCount = ai.enabled ? ((ai.fallbackCached || 0) + (ai.fallbackReady || 0)) : 0;
     const aiFbPct = ai.enabled && ai.total ? Math.min(100 - aiPct, Math.round((aiFbCount / ai.total) * 100)) : 0;
@@ -1941,8 +1978,10 @@
       : (parseInt((qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6', 10) || 6);
     const sgConc = parseInt((qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12', 10) || 12;
     const wordsList = getInitWordsList(scope);
+    const singleProvider = phraseProvider === 'kokoro' ? 'kokoro' : 'dict';
     AudioEng.startCorpusInit({
       phraseProvider: phraseProvider,
+      singleProvider: singleProvider,
       cfg: cfg,
       kokoroCfg: kCfg,
       initType: initType,
@@ -2008,8 +2047,8 @@
       triggerCorpusInitFromUI();
     };
     qs('#btn-pause-init').onclick = function () { AudioEng.pauseCorpusInit(); };
-    if (qs('#ai-init-provider')) qs('#ai-init-provider').onchange = refreshAiInitBanner;
-    if (qs('#ai-init-scope')) qs('#ai-init-scope').onchange = refreshAiInitBanner;
+    if (qs('#ai-init-provider')) qs('#ai-init-provider').onchange = function () { saveInitUiPrefs(); refreshAiInitBanner(); };
+    if (qs('#ai-init-scope')) qs('#ai-init-scope').onchange = function () { saveInitUiPrefs(); refreshAiInitBanner(); };
     if (qs('#ai-init-ai-conc')) qs('#ai-init-ai-conc').onchange = refreshAiInitBanner;
     if (qs('#ai-init-single-conc')) qs('#ai-init-single-conc').onchange = refreshAiInitBanner;
 
@@ -2387,6 +2426,10 @@
   function init() {
     updateExamCountdown();
     syncSettingsUI();
+    const uiPrefs = loadInitUiPrefs();
+    if (qs('#ai-init-scope')) qs('#ai-init-scope').value = uiPrefs.scope;
+    if (qs('#ai-init-provider')) qs('#ai-init-provider').value = uiPrefs.provider;
+    AudioEng.ensurePersistentStorage();
     refreshSyncPillFromCfg();
     AudioEng.onCorpusInitProgress(updateInitProgressUI);
     bindGlobalEvents();

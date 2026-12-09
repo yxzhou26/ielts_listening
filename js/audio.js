@@ -5,6 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
+  const ASSET_VER = '20261210b';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -71,6 +72,7 @@
       },
       single: {
         enabled: false,
+        provider: 'dict',
         status: 'idle',
         concurrency: 12,
         active: 0,
@@ -353,7 +355,7 @@
   function createKokoroSlot(slotIdx) {
     if (kokoroPool[slotIdx] && kokoroPool[slotIdx].worker) return kokoroPool[slotIdx];
     if (typeof Worker === 'undefined') throw new Error('当前环境不支持 Web Worker');
-    const worker = new Worker('js/kokoro-worker.js', { type: 'module' });
+    const worker = new Worker('js/kokoro-worker.js?v=' + ASSET_VER, { type: 'module' });
     const slot = {
       index: slotIdx,
       worker: worker,
@@ -797,6 +799,54 @@
     return dbPromise;
   }
 
+  let persistPromise = null;
+
+  async function getStoragePersistenceInfo() {
+    const out = { persisted: false, usageBytes: 0, quotaBytes: 0 };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.storage) {
+        if (typeof navigator.storage.persisted === 'function') {
+          out.persisted = await navigator.storage.persisted();
+        }
+        if (typeof navigator.storage.estimate === 'function') {
+          const est = await navigator.storage.estimate();
+          if (est) {
+            out.usageBytes = Number(est.usage) || 0;
+            out.quotaBytes = Number(est.quota) || 0;
+          }
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  async function ensurePersistentStorage() {
+    if (persistPromise) return persistPromise;
+    persistPromise = (async function () {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.storage) {
+          let isPersisted = typeof navigator.storage.persisted === 'function'
+            ? await navigator.storage.persisted()
+            : false;
+          if (!isPersisted && typeof navigator.storage.persist === 'function') {
+            await navigator.storage.persist();
+          }
+        }
+      } catch (e) {}
+      return getStoragePersistenceInfo();
+    })();
+    return persistPromise;
+  }
+
+  function setMemCache(key, rec) {
+    // Keep RAM mirror bounded in browser (IndexedDB stores all 5,208+ clips persistently)
+    if (typeof indexedDB !== 'undefined' && memAudioCache.size >= 180 && !memAudioCache.has(key)) {
+      const oldest = memAudioCache.keys().next().value;
+      if (oldest !== undefined) memAudioCache.delete(oldest);
+    }
+    memAudioCache.set(key, rec);
+  }
+
   async function cacheGet(key) {
     if (memAudioCache.has(key)) return memAudioCache.get(key);
     const db = await openAudioDb();
@@ -807,7 +857,7 @@
         const req = tx.objectStore(IDB_STORE).get(key);
         req.onsuccess = function () {
           const rec = req.result || null;
-          if (rec && rec.buffer) memAudioCache.set(key, rec);
+          if (rec && rec.buffer) setMemCache(key, rec);
           resolve(rec);
         };
         req.onerror = function () { resolve(null); };
@@ -818,7 +868,8 @@
   }
 
   async function cachePut(rec) {
-    memAudioCache.set(rec.key, rec);
+    setMemCache(rec.key, rec);
+    if (!persistPromise) ensurePersistentStorage();
     const db = await openAudioDb();
     if (!db) return;
     return new Promise(function (resolve) {
@@ -1575,21 +1626,28 @@
     const o = opts || {};
     const initType = (o.initType === 'phrases' || o.initType === 'singles') ? o.initType : 'dual';
     const phraseProvider = o.phraseProvider === 'kokoro' ? 'kokoro' : 'aistudio';
+    const singleProvider = o.singleProvider === 'kokoro'
+      ? 'kokoro'
+      : (o.singleProvider === 'dict' ? 'dict' : (phraseProvider === 'kokoro' ? 'kokoro' : 'dict'));
     const cfg = o.cfg || loadAiStudioConfig();
     const kCfg = o.kokoroCfg || loadKokoroConfig();
     if (initType !== 'singles' && phraseProvider === 'aistudio' && !cfg.apiKey) {
       throw new Error('请先填写并保存 Google AI Studio API Key');
     }
 
+    ensurePersistentStorage();
     // Clear daily exhaustion mark at the start of an explicit run so recovered quota can overwrite fallback clips
     if (initType !== 'singles' && phraseProvider === 'aistudio') clearGeminiDailyQuotaMark();
 
     const mode = phraseProvider === 'kokoro' ? 'single' : (o.mode === 'single' ? 'single' : 'batch');
     const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
+    const useKokoroSingles = singleProvider === 'kokoro';
     const aiConc = phraseProvider === 'kokoro'
       ? Math.max(1, Math.min(8, parseInt(o.aiConcurrency, 10) || kCfg.workers || 4))
       : Math.max(1, Math.min(16, parseInt(o.aiConcurrency, 10) || 6));
-    const sgConc = Math.max(1, Math.min(32, parseInt(o.singleConcurrency, 10) || 12));
+    const sgConc = useKokoroSingles
+      ? Math.max(1, Math.min(8, parseInt(o.aiConcurrency, 10) || kCfg.workers || 4))
+      : Math.max(1, Math.min(32, parseInt(o.singleConcurrency, 10) || 12));
     const wordsList = Array.isArray(o.wordsList) ? o.wordsList : [];
 
     const partitioned = dedupeInitItems(wordsList);
@@ -1629,7 +1687,10 @@
     if (useSingle) {
       for (let i = 0; i < partitioned.singles.length; i++) {
         const item = partitioned.singles[i];
-        if (existingKeys.has(makeSingleDictCacheKey(item.text))) cachedSingles++;
+        const sgKey = useKokoroSingles
+          ? makeKokoroCacheKey(item.text, kCfg)
+          : makeSingleDictCacheKey(item.text);
+        if (existingKeys.has(sgKey)) cachedSingles++;
         else pendingSingles.push(item);
       }
     }
@@ -1651,6 +1712,7 @@
     lanes.ai.currentChap = pendingPhrases.length ? pendingPhrases[0].ch : '';
 
     lanes.single.enabled = useSingle;
+    lanes.single.provider = singleProvider;
     lanes.single.concurrency = sgConc;
     lanes.single.total = useSingle ? partitioned.singles.length : 0;
     lanes.single.cached = cachedSingles;
@@ -1717,133 +1779,238 @@
       await aiCooldownPromise;
     };
 
-    const runAiLane = async function () {
-      if (!useAi || !aiTasks.length) {
+    // Unified Kokoro work-stealing pool when Kokoro handles phrases and/or singles
+    const runKokoroUnifiedPool = async function () {
+      const phraseQueue = useAi ? pendingPhrases.slice() : [];
+      const singleQueue = (useSingle && useKokoroSingles) ? pendingSingles.slice() : [];
+      const totalTodo = phraseQueue.length + singleQueue.length;
+      if (!totalTodo) {
         if (useAi) initState.lanes.ai.status = 'done';
+        if (useSingle && useKokoroSingles) initState.lanes.single.status = 'done';
+        recomputeAggregateInitState(true);
         return;
       }
-      const workerCount = Math.min(aiConc, aiTasks.length);
-      if (phraseProvider === 'kokoro' && !o.kokoroSynthImpl) {
+
+      const poolSize = Math.min(aiConc, totalTodo);
+      initState.lanes.ai.concurrency = poolSize;
+      if (useKokoroSingles) initState.lanes.single.concurrency = poolSize;
+
+      if (!o.kokoroSynthImpl) {
         try {
-          initState.lanes.ai.currentWord = '正在初始化 ' + workerCount + ' 个 Kokoro 并行推理线程（优先 WebGPU）…';
+          const msgTxt = '正在初始化 ' + poolSize + ' 个 Kokoro 并行线程（优先 WebGPU）…';
+          if (useAi && phraseQueue.length) initState.lanes.ai.currentWord = msgTxt;
+          if (useSingle && useKokoroSingles && singleQueue.length) initState.lanes.single.currentWord = msgTxt;
           recomputeAggregateInitState(true);
-          const rtInfo = await ensureKokoroPool(workerCount, kCfg, function (info) {
+
+          const rtInfo = await ensureKokoroPool(poolSize, kCfg, function (info) {
             if (info && typeof info.progress === 'number') {
-              initState.lanes.ai.currentWord = '下载/加载 Kokoro 模型 ' + Math.round(info.progress) + '%…';
+              const pTxt = '下载/加载 Kokoro 模型 ' + Math.round(info.progress) + '%…';
+              if (useAi && phraseQueue.length) initState.lanes.ai.currentWord = pTxt;
+              if (useSingle && useKokoroSingles && singleQueue.length) initState.lanes.single.currentWord = pTxt;
               recomputeAggregateInitState(false);
             }
           });
           if (rtInfo && rtInfo.device) {
-            initState.lanes.ai.backend = String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? ('·' + rtInfo.dtype) : '');
+            const bTag = String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? ('·' + rtInfo.dtype) : '');
+            initState.lanes.ai.backend = bTag;
             recomputeAggregateInitState(true);
           }
         } catch (poolErr) {
-          initState.lanes.ai.status = 'error';
-          initState.lanes.ai.errorMsg = (poolErr && poolErr.message) || 'Kokoro 初始化失败';
+          if (useAi) {
+            initState.lanes.ai.status = 'error';
+            initState.lanes.ai.errorMsg = (poolErr && poolErr.message) || 'Kokoro 初始化失败';
+          }
+          if (useSingle && useKokoroSingles) {
+            initState.lanes.single.status = 'error';
+            initState.lanes.single.errorMsg = (poolErr && poolErr.message) || 'Kokoro 初始化失败';
+          }
           recomputeAggregateInitState(true);
           return;
         }
       }
+
+      const half = Math.max(1, Math.floor(poolSize / 2));
       const workers = [];
-      for (let w = 0; w < workerCount; w++) {
+      for (let w = 0; w < poolSize; w++) {
         workers.push((async function (workerId) {
-          if (workerId > 0 && phraseProvider !== 'kokoro') await sleepMs(workerId * 40);
-          while (!initAbortFlag && !aiStopped) {
-            if (!aiFallbackMode && phraseProvider === 'aistudio') await waitForAiCooldown();
-            if (initAbortFlag || aiStopped) break;
-            const task = aiTasks.shift();
-            if (!task) break;
+          const preferSingles = (useSingle && useKokoroSingles && singleQueue.length > 0) &&
+            (!useAi || !phraseQueue.length || workerId >= half);
+          let curActiveLane = null;
+          const setWorkerLane = function (nextLane) {
+            if (curActiveLane === nextLane) return;
+            if (curActiveLane === 'ai') initState.lanes.ai.active = Math.max(0, initState.lanes.ai.active - 1);
+            if (curActiveLane === 'single') initState.lanes.single.active = Math.max(0, initState.lanes.single.active - 1);
+            curActiveLane = nextLane;
+            if (curActiveLane === 'ai') initState.lanes.ai.active += 1;
+            if (curActiveLane === 'single') initState.lanes.single.active += 1;
+          };
 
-            // Expand batch tasks into solo items when operating in dictionary fallback mode
-            if (aiFallbackMode && task.type === 'batch') {
-              for (let k = task.items.length - 1; k >= 0; k--) {
-                aiTasks.unshift({ type: 'solo', item: task.items[k] });
+          try {
+            while (!initAbortFlag) {
+              let kind = null;
+              let item = null;
+              if (preferSingles) {
+                if (singleQueue.length) { kind = 'single'; item = singleQueue.shift(); }
+                else if (phraseQueue.length) { kind = 'ai'; item = phraseQueue.shift(); }
+              } else {
+                if (phraseQueue.length) { kind = 'ai'; item = phraseQueue.shift(); }
+                else if (singleQueue.length) { kind = 'single'; item = singleQueue.shift(); }
               }
-              continue;
-            }
+              if (!item) break;
 
-            const leadItem = task.type === 'batch' ? task.items[0] : task.item;
-            initState.lanes.ai.active += 1;
-            initState.lanes.ai.currentWord = leadItem.text;
-            initState.lanes.ai.currentChap = leadItem.ch;
-            recomputeAggregateInitState(false);
+              setWorkerLane(kind);
+              const laneObj = kind === 'ai' ? initState.lanes.ai : initState.lanes.single;
+              laneObj.currentWord = item.text;
+              laneObj.currentChap = item.ch;
+              recomputeAggregateInitState(false);
 
-            try {
-              if (aiFallbackMode) {
-                const fbRes = await fetchAndCachePhraseFallbackAudio(task.item.text, o.fetchImpl);
-                initState.lanes.ai.processed += 1;
-                if (fbRes && fbRes.buffer && !fbRes.fromCache) {
-                  existingFallbackKeys.add(makePhraseFallbackCacheKey(task.item.text));
-                  initState.lanes.ai.fallbackCached += 1;
-                } else if (fbRes && fbRes.source === 'youdao_fallback_url') {
-                  initState.lanes.ai.fallbackReady += 1;
-                }
-              } else if (phraseProvider === 'kokoro') {
-                const kRes = await synthesizeKokoroAudio(task.item.text, kCfg, {
+              try {
+                const kRes = await synthesizeKokoroAudio(item.text, kCfg, {
                   workerIndex: workerId,
                   kokoroSynthImpl: o.kokoroSynthImpl
                 });
                 if (!initState.lanes.ai.backend && kokoroRuntimeInfo.device) {
                   initState.lanes.ai.backend = String(kokoroRuntimeInfo.device).toUpperCase() + (kokoroRuntimeInfo.dtype ? ('·' + kokoroRuntimeInfo.dtype) : '');
                 }
-                initState.lanes.ai.processed += 1;
+                laneObj.processed += 1;
                 if (!kRes.fromCache) {
-                  initState.lanes.ai.cached += 1;
-                  initState.lanes.ai.sessionAdded += 1;
+                  laneObj.cached += 1;
+                  laneObj.sessionAdded += 1;
                 }
-                markOverwrittenFallback(task.item.text);
-              } else if (task.type === 'batch') {
-                await synthesizeAiStudioBatch(task.items.map(function (x) { return x.text; }), cfg, o.fetchImpl);
-                initState.lanes.ai.cached += task.items.length;
-                initState.lanes.ai.processed += task.items.length;
-                initState.lanes.ai.sessionAdded += task.items.length;
-                for (let m = 0; m < task.items.length; m++) {
-                  markOverwrittenFallback(task.items[m].text);
-                }
-              } else {
-                const res = await synthesizeAiStudioAudio(task.item.text, cfg, o.fetchImpl);
-                initState.lanes.ai.processed += 1;
-                if (!res.fromCache) {
-                  initState.lanes.ai.cached += 1;
-                  initState.lanes.ai.sessionAdded += 1;
-                }
-                markOverwrittenFallback(task.item.text);
+                if (kind === 'ai') markOverwrittenFallback(item.text);
+              } catch (err) {
+                laneObj.processed += 1;
               }
-            } catch (err) {
-              if (!initAbortFlag && !aiStopped) {
-                if (task.type === 'batch' && err && err.message === 'BATCH_SPLIT_AMBIGUOUS') {
-                  for (let k = task.items.length - 1; k >= 0; k--) {
-                    aiTasks.unshift({ type: 'solo', item: task.items[k] });
+              recomputeAggregateInitState(false);
+            }
+          } finally {
+            setWorkerLane(null);
+            recomputeAggregateInitState(false);
+          }
+        })(w));
+      }
+
+      await Promise.all(workers);
+      if (!initAbortFlag) {
+        if (useAi && initState.lanes.ai.status !== 'error') {
+          initState.lanes.ai.status = 'done';
+          initState.lanes.ai.currentWord = '';
+        }
+        if (useSingle && useKokoroSingles && initState.lanes.single.status !== 'error') {
+          initState.lanes.single.status = 'done';
+          initState.lanes.single.currentWord = '';
+        }
+      }
+      recomputeAggregateInitState(true);
+    };
+
+    const runAiLane = async function () {
+      if (!useAi || !aiTasks.length) {
+        if (useAi) initState.lanes.ai.status = 'done';
+        return;
+      }
+      const workerCount = Math.min(aiConc, aiTasks.length);
+      initState.lanes.ai.concurrency = workerCount;
+      const workers = [];
+      for (let w = 0; w < workerCount; w++) {
+        workers.push((async function (workerId) {
+          if (workerId > 0) await sleepMs(workerId * 40);
+          let countedActive = false;
+          try {
+            while (!initAbortFlag && !aiStopped) {
+              if (!aiFallbackMode) {
+                if (countedActive && aiPauseUntilMs > Date.now()) {
+                  initState.lanes.ai.active = Math.max(0, initState.lanes.ai.active - 1);
+                  countedActive = false;
+                }
+                await waitForAiCooldown();
+              }
+              if (initAbortFlag || aiStopped) break;
+              const task = aiTasks.shift();
+              if (!task) break;
+
+              if (aiFallbackMode && task.type === 'batch') {
+                for (let k = task.items.length - 1; k >= 0; k--) {
+                  aiTasks.unshift({ type: 'solo', item: task.items[k] });
+                }
+                continue;
+              }
+
+              if (!countedActive) {
+                initState.lanes.ai.active += 1;
+                countedActive = true;
+              }
+              const leadItem = task.type === 'batch' ? task.items[0] : task.item;
+              initState.lanes.ai.currentWord = leadItem.text;
+              initState.lanes.ai.currentChap = leadItem.ch;
+              recomputeAggregateInitState(false);
+
+              try {
+                if (aiFallbackMode) {
+                  const fbRes = await fetchAndCachePhraseFallbackAudio(task.item.text, o.fetchImpl);
+                  initState.lanes.ai.processed += 1;
+                  if (fbRes && fbRes.buffer && !fbRes.fromCache) {
+                    existingFallbackKeys.add(makePhraseFallbackCacheKey(task.item.text));
+                    initState.lanes.ai.fallbackCached += 1;
+                  } else if (fbRes && fbRes.source === 'youdao_fallback_url') {
+                    initState.lanes.ai.fallbackReady += 1;
                   }
-                } else if (err && err.status === 429) {
-                  if (isDailyQuotaError(err)) {
-                    markGeminiDailyQuotaExhausted(cfg.apiKey);
-                    aiFallbackMode = true;
-                    aiPauseUntilMs = 0;
-                    initState.lanes.ai.status = 'fallback';
-                    initState.lanes.ai.errorMsg = 'Gemini 今日额度已用尽，剩余短语已切换词典/有道英音并行兜底（恢复额度后自动覆盖）';
-                    if (task.type === 'batch') {
-                      for (let k = task.items.length - 1; k >= 0; k--) {
-                        aiTasks.unshift({ type: 'solo', item: task.items[k] });
+                } else if (task.type === 'batch') {
+                  await synthesizeAiStudioBatch(task.items.map(function (x) { return x.text; }), cfg, o.fetchImpl);
+                  initState.lanes.ai.cached += task.items.length;
+                  initState.lanes.ai.processed += task.items.length;
+                  initState.lanes.ai.sessionAdded += task.items.length;
+                  for (let m = 0; m < task.items.length; m++) {
+                    markOverwrittenFallback(task.items[m].text);
+                  }
+                } else {
+                  const res = await synthesizeAiStudioAudio(task.item.text, cfg, o.fetchImpl);
+                  initState.lanes.ai.processed += 1;
+                  if (!res.fromCache) {
+                    initState.lanes.ai.cached += 1;
+                    initState.lanes.ai.sessionAdded += 1;
+                  }
+                  markOverwrittenFallback(task.item.text);
+                }
+              } catch (err) {
+                if (!initAbortFlag && !aiStopped) {
+                  if (task.type === 'batch' && err && err.message === 'BATCH_SPLIT_AMBIGUOUS') {
+                    for (let k = task.items.length - 1; k >= 0; k--) {
+                      aiTasks.unshift({ type: 'solo', item: task.items[k] });
+                    }
+                  } else if (err && err.status === 429) {
+                    if (isDailyQuotaError(err)) {
+                      markGeminiDailyQuotaExhausted(cfg.apiKey);
+                      aiFallbackMode = true;
+                      aiPauseUntilMs = 0;
+                      initState.lanes.ai.status = 'fallback';
+                      initState.lanes.ai.errorMsg = 'Gemini 今日额度已用尽，剩余短语已切换词典/有道英音并行兜底（恢复额度后自动覆盖）';
+                      if (task.type === 'batch') {
+                        for (let k = task.items.length - 1; k >= 0; k--) {
+                          aiTasks.unshift({ type: 'solo', item: task.items[k] });
+                        }
+                      } else {
+                        aiTasks.unshift(task);
                       }
                     } else {
                       aiTasks.unshift(task);
+                      const sec = parseRetrySeconds(err);
+                      aiPauseUntilMs = Math.max(aiPauseUntilMs, Date.now() + sec * 1000);
                     }
                   } else {
-                    aiTasks.unshift(task);
-                    const sec = parseRetrySeconds(err);
-                    aiPauseUntilMs = Math.max(aiPauseUntilMs, Date.now() + sec * 1000);
+                    aiStopped = true;
+                    initState.lanes.ai.status = 'error';
+                    initState.lanes.ai.errorMsg = (err && err.message) || 'AI 请求失败';
                   }
-                } else {
-                  aiStopped = true;
-                  initState.lanes.ai.status = 'error';
-                  initState.lanes.ai.errorMsg = (err && err.message) || 'AI 请求失败';
                 }
               }
-            } finally {
-              initState.lanes.ai.active = Math.max(0, initState.lanes.ai.active - 1);
               recomputeAggregateInitState(false);
             }
+          } finally {
+            if (countedActive) {
+              initState.lanes.ai.active = Math.max(0, initState.lanes.ai.active - 1);
+            }
+            recomputeAggregateInitState(false);
           }
         })(w));
       }
@@ -1862,34 +2029,44 @@
       }
       const sgQueue = pendingSingles.slice();
       const workerCount = Math.min(sgConc, sgQueue.length);
+      initState.lanes.single.concurrency = workerCount;
       const workers = [];
       for (let w = 0; w < workerCount; w++) {
         workers.push((async function (workerId) {
           if (workerId > 0) await sleepMs(workerId * 15);
-          while (!initAbortFlag) {
-            const item = sgQueue.shift();
-            if (!item) break;
-            initState.lanes.single.active += 1;
-            initState.lanes.single.currentWord = item.text;
-            initState.lanes.single.currentChap = item.ch;
-            recomputeAggregateInitState(false);
-            try {
-              const res = await fetchAndCacheSingleWordAudio(item.text, o.fetchImpl);
-              initState.lanes.single.processed += 1;
-              if (res && res.buffer) {
-                if (!res.fromCache) {
-                  initState.lanes.single.cached += 1;
-                  initState.lanes.single.sessionAdded += 1;
-                }
-              } else if (res && res.source === 'youdao_url') {
-                initState.lanes.single.youdaoReady += 1;
+          let countedActive = false;
+          try {
+            while (!initAbortFlag) {
+              const item = sgQueue.shift();
+              if (!item) break;
+              if (!countedActive) {
+                initState.lanes.single.active += 1;
+                countedActive = true;
               }
-            } catch (e) {
-              initState.lanes.single.processed += 1;
-            } finally {
-              initState.lanes.single.active = Math.max(0, initState.lanes.single.active - 1);
+              initState.lanes.single.currentWord = item.text;
+              initState.lanes.single.currentChap = item.ch;
+              recomputeAggregateInitState(false);
+              try {
+                const res = await fetchAndCacheSingleWordAudio(item.text, o.fetchImpl);
+                initState.lanes.single.processed += 1;
+                if (res && res.buffer) {
+                  if (!res.fromCache) {
+                    initState.lanes.single.cached += 1;
+                    initState.lanes.single.sessionAdded += 1;
+                  }
+                } else if (res && res.source === 'youdao_url') {
+                  initState.lanes.single.youdaoReady += 1;
+                }
+              } catch (e) {
+                initState.lanes.single.processed += 1;
+              }
               recomputeAggregateInitState(false);
             }
+          } finally {
+            if (countedActive) {
+              initState.lanes.single.active = Math.max(0, initState.lanes.single.active - 1);
+            }
+            recomputeAggregateInitState(false);
           }
         })(w));
       }
@@ -1901,7 +2078,13 @@
       recomputeAggregateInitState(true);
     };
 
-    await Promise.all([runAiLane(), runSingleLane()]);
+    if (phraseProvider === 'kokoro') {
+      const tasks = [runKokoroUnifiedPool()];
+      if (useSingle && !useKokoroSingles) tasks.push(runSingleLane());
+      await Promise.all(tasks);
+    } else {
+      await Promise.all([runAiLane(), runSingleLane()]);
+    }
     recomputeAggregateInitState(true);
   }
 
@@ -2273,11 +2456,11 @@
   async function prefetch(word, voiceMode) {
     const cleaned = normalizeTtsText(word);
     if (!cleaned) return;
+    if (voiceMode === 'kokoro') {
+      try { await synthesizeKokoroAudio(cleaned, loadKokoroConfig()); } catch (e) {}
+      return;
+    }
     if (isMultiWordPhrase(cleaned)) {
-      if (voiceMode === 'kokoro') {
-        try { await synthesizeKokoroAudio(cleaned, loadKokoroConfig()); } catch (e) {}
-        return;
-      }
       const cfg = loadAiStudioConfig();
       if (!cfg.apiKey || isGeminiQuotaExhaustedToday(cfg.apiKey)) {
         try { await fetchAndCachePhraseFallbackAudio(cleaned); } catch (e) {}
@@ -2338,49 +2521,53 @@
     };
 
     if (voiceMode === 'kokoro') {
-      if (isPhrase) {
-        const kCfg = loadKokoroConfig();
-        const kKey = makeKokoroCacheKey(cleaned, kCfg);
-        const cachedK = await cacheGet(kKey);
-        if (myId !== speakSeq) return false;
-        if (cachedK && cachedK.buffer) {
-          const blobUrl = URL.createObjectURL(new Blob([cachedK.buffer], { type: cachedK.mimeType || 'audio/wav' }));
-          const label = 'Kokoro 英音 · ' + kCfg.voice + ' · 已缓存';
-          const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
-            URL.revokeObjectURL(blobUrl);
-          }, fireStart);
-          if (playRes === 'ended') return true;
-          if (playRes === 'cancelled') return false;
-          if (playRes === 'blocked') {
-            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
-            return false;
-          }
+      const kCfg = loadKokoroConfig();
+      const kKey = makeKokoroCacheKey(cleaned, kCfg);
+      const cachedK = await cacheGet(kKey);
+      if (myId !== speakSeq) return false;
+      if (cachedK && cachedK.buffer) {
+        const blobUrl = URL.createObjectURL(new Blob([cachedK.buffer], { type: cachedK.mimeType || 'audio/wav' }));
+        const label = 'Kokoro 英音 · ' + kCfg.voice + ' · 已永久缓存';
+        const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+          URL.revokeObjectURL(blobUrl);
+        }, fireStart);
+        if (playRes === 'ended') return true;
+        if (playRes === 'cancelled') return false;
+        if (playRes === 'blocked') {
+          notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+          return false;
         }
-        try {
-          notifyStatus('🆓 Kokoro 本地英音 (' + kCfg.voice + ') 合成中（首次需下载约90MB模型）…');
-          const res = await synthesizeKokoroAudio(cleaned, kCfg, {
-            onProgress: function (info) {
-              if (myId !== speakSeq) return;
-              if (info && typeof info.progress === 'number') {
-                notifyStatus('📥 正在下载/加载 Kokoro 模型: ' + Math.round(info.progress) + '%…');
-              }
+      }
+      try {
+        notifyStatus('🆓 Kokoro 本地英音 (' + kCfg.voice + ') 合成中（首次加载后永久缓存）…');
+        const res = await synthesizeKokoroAudio(cleaned, kCfg, {
+          onProgress: function (info) {
+            if (myId !== speakSeq) return;
+            if (info && typeof info.progress === 'number') {
+              notifyStatus('📥 正在下载/加载 Kokoro 模型: ' + Math.round(info.progress) + '%…');
             }
-          });
-          if (myId !== speakSeq) return false;
-          const blobUrl = URL.createObjectURL(new Blob([res.buffer], { type: res.mimeType }));
-          const label = 'Kokoro 英音 · ' + kCfg.voice + (res.fromCache ? ' · 已缓存' : ' · 本地免费');
-          const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
-            URL.revokeObjectURL(blobUrl);
-          }, fireStart);
-          if (playRes === 'ended') return true;
-          if (playRes === 'cancelled') return false;
-          if (playRes === 'blocked') {
-            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
-            return false;
           }
-        } catch (err) {
-          if (myId !== speakSeq) return false;
-          notifyStatus('⚠️ Kokoro 加载失败 (' + (err ? err.message : '未知错误') + ')，临时回退词典/有道英音', true);
+        });
+        if (myId !== speakSeq) return false;
+        const blobUrl = URL.createObjectURL(new Blob([res.buffer], { type: res.mimeType }));
+        const label = 'Kokoro 英音 · ' + kCfg.voice + (res.fromCache ? ' · 已永久缓存' : ' · 本地免费合成');
+        const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+          URL.revokeObjectURL(blobUrl);
+        }, fireStart);
+        if (playRes === 'ended') return true;
+        if (playRes === 'cancelled') return false;
+        if (playRes === 'blocked') {
+          notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+          return false;
+        }
+      } catch (err) {
+        if (myId !== speakSeq) return false;
+        notifyStatus('⚠️ Kokoro 加载失败 (' + (err ? err.message : '未知错误') + ')，临时回退词典/有道英音', true);
+        if (isSingleToken) {
+          const singleOutcome = await playSingleWordCachedChain(cleaned, rate, myId, fireStart);
+          if (singleOutcome === 'ended') return true;
+          if (singleOutcome === 'stop') return false;
+        } else {
           const fb = await fetchAndCachePhraseFallbackAudio(cleaned);
           if (myId !== speakSeq) return false;
           if (fb && fb.buffer) {
@@ -2396,10 +2583,6 @@
             if (r === 'cancelled') return false;
           }
         }
-      } else if (isSingleToken) {
-        const singleOutcome = await playSingleWordCachedChain(cleaned, rate, myId, fireStart);
-        if (singleOutcome === 'ended') return true;
-        if (singleOutcome === 'stop') return false;
       }
     }
 
@@ -2557,6 +2740,8 @@
     ensureKokoroPool: ensureKokoroPool,
     resetKokoroPool: resetKokoroPool,
     getKokoroRuntimeInfo: getKokoroRuntimeInfo,
+    ensurePersistentStorage: ensurePersistentStorage,
+    getStoragePersistenceInfo: getStoragePersistenceInfo,
     synthesizeKokoroAudio: synthesizeKokoroAudio,
     makeCacheKey: makeCacheKey,
     makeSingleDictCacheKey: makeSingleDictCacheKey,

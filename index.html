@@ -164,9 +164,15 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
           <button class="btn btn-primary btn-sm" id="btn-gh-connect">连接并双向合并同步</button>
           <button class="btn btn-ghost btn-sm" id="btn-gh-sync-now">立即同步</button>
+          <button class="btn btn-ghost btn-sm" id="btn-gh-sync-audio">☁️ 同步云端语音</button>
           <button class="btn btn-danger btn-sm" id="btn-gh-disconnect">断开连接</button>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text);cursor:pointer;">
+          <input type="checkbox" id="gh-sync-audio-chk" checked>
+          <span>自动将生成的 AI 语音压缩分片上传/拉取到私有 Gist（API Key 仍仅存本机）</span>
+        </label>
         <div class="status-msg" id="gh-sync-info"></div>
+        <div class="status-msg" id="gh-audio-sync-info" style="color:var(--dim);"></div>
       </div>
 
       <div class="modal-sec">
@@ -207,7 +213,7 @@
         <ol>
           <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 登录并免费创建一个 Key。</li>
           <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>。</li>
-          <li>所有生成的语音会自动缓存在浏览器的 <code>IndexedDB</code> 中，复习同一个词时 <b>0 额度消耗、毫秒级播放</b>，并会自动预加载下一题。</li>
+          <li>所有生成的语音缓存在本地 <code>IndexedDB</code>（毫秒级播放、0 额度重听），连接 GitHub 云端同步后还会<b>自动压缩分片上传至你的私有 Secret Gist</b>，换设备自动拉取同步。</li>
         </ol>
         <div class="token-row">
           <input class="token-inp" id="ai-key-inp" type="password" placeholder="粘贴 Gemini API Key (AIza...)">

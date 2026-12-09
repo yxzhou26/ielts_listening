@@ -32,15 +32,15 @@ async function hasWebGpuAdapter() {
     if (typeof navigator === 'undefined' || !navigator.gpu || typeof navigator.gpu.requestAdapter !== 'function') {
       return false;
     }
-    const adapter = await navigator.gpu.requestAdapter();
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     return Boolean(adapter);
   } catch (e) {
     return false;
   }
 }
 
-async function loadModel(requestedDtype, requestedDevice) {
-  const reqDtype = requestedDtype || 'q8';
+async function loadModel(requestedDtype, requestedDevice, workerIndex) {
+  const reqDtype = requestedDtype || 'auto';
   const reqDevice = requestedDevice || 'auto';
 
   if (ttsInstance && (reqDevice === 'auto' || loadedDevice === reqDevice)) {
@@ -54,6 +54,7 @@ async function loadModel(requestedDtype, requestedDevice) {
       try {
         self.postMessage({
           type: 'progress',
+          workerIndex: workerIndex || 0,
           status: (info && info.status) || '',
           file: (info && info.file) || '',
           progress: (info && typeof info.progress === 'number') ? info.progress : null,
@@ -63,39 +64,36 @@ async function loadModel(requestedDtype, requestedDevice) {
       } catch (e) {}
     };
 
-    let targetDevice = reqDevice;
-    let targetDtype = reqDtype;
-    if (reqDevice === 'auto') {
-      const gpuOk = await hasWebGpuAdapter();
-      if (gpuOk) {
-        try {
-          self.postMessage({ type: 'progress', status: 'init_webgpu', file: '', progress: 0 });
-          ttsInstance = await KokoroTTS.from_pretrained(MODEL_ID, {
-            dtype: targetDtype,
-            device: 'webgpu',
-            progress_callback: progress_callback
-          });
-          loadedDevice = 'webgpu';
-          loadedDtype = targetDtype;
-          return { tts: ttsInstance, device: loadedDevice, dtype: loadedDtype };
-        } catch (gpuErr) {
-          targetDevice = 'wasm';
-          targetDtype = 'q8';
+    const tryWebGpu = reqDevice === 'webgpu' || (reqDevice === 'auto' && await hasWebGpuAdapter());
+    if (tryWebGpu) {
+      // Per kokoro-js guidance, WebGPU runs fastest and most reliably in fp32 (vs q8)
+      const gpuDtype = (reqDtype && reqDtype !== 'auto' && reqDtype !== 'q8') ? reqDtype : 'fp32';
+      try {
+        self.postMessage({ type: 'progress', workerIndex: workerIndex || 0, status: 'init_webgpu', file: '', progress: 0 });
+        ttsInstance = await KokoroTTS.from_pretrained(MODEL_ID, {
+          dtype: gpuDtype,
+          device: 'webgpu',
+          progress_callback: progress_callback
+        });
+        loadedDevice = 'webgpu';
+        loadedDtype = gpuDtype;
+        return { tts: ttsInstance, device: loadedDevice, dtype: loadedDtype };
+      } catch (gpuErr) {
+        if (reqDevice === 'webgpu') {
+          throw new Error('WebGPU 初始化失败: ' + ((gpuErr && gpuErr.message) || '未知错误'));
         }
-      } else {
-        targetDevice = 'wasm';
-        targetDtype = 'q8';
       }
     }
 
-    self.postMessage({ type: 'progress', status: 'init_wasm', file: '', progress: 0 });
+    const wasmDtype = (reqDtype && reqDtype !== 'auto') ? reqDtype : 'q8';
+    self.postMessage({ type: 'progress', workerIndex: workerIndex || 0, status: 'init_wasm', file: '', progress: 0 });
     ttsInstance = await KokoroTTS.from_pretrained(MODEL_ID, {
-      dtype: targetDtype,
-      device: targetDevice,
+      dtype: wasmDtype,
+      device: 'wasm',
       progress_callback: progress_callback
     });
-    loadedDevice = targetDevice;
-    loadedDtype = targetDtype;
+    loadedDevice = 'wasm';
+    loadedDtype = wasmDtype;
     return { tts: ttsInstance, device: loadedDevice, dtype: loadedDtype };
   })();
 
@@ -123,12 +121,14 @@ function float32ToInt16Bytes(float32) {
 self.onmessage = async function (event) {
   const data = event.data || {};
   const id = data.id;
+  const workerIndex = data.workerIndex || 0;
   try {
     if (data.type === 'init') {
-      const info = await loadModel(data.dtype, data.device);
+      const info = await loadModel(data.dtype, data.device, workerIndex);
       self.postMessage({
         type: 'ready',
         id: id,
+        workerIndex: workerIndex,
         device: info.device,
         dtype: info.dtype
       });
@@ -136,7 +136,7 @@ self.onmessage = async function (event) {
     }
 
     if (data.type === 'generate') {
-      const info = await loadModel(data.dtype, data.device);
+      const info = await loadModel(data.dtype, data.device, workerIndex);
       const out = await info.tts.generate(String(data.text || ''), {
         voice: data.voice || 'bf_emma'
       });
@@ -146,15 +146,18 @@ self.onmessage = async function (event) {
       self.postMessage({
         type: 'audio',
         id: id,
+        workerIndex: workerIndex,
         pcmBuffer: pcm.buffer,
         sampleRate: sampleRate,
-        device: info.device
+        device: info.device,
+        dtype: info.dtype
       }, [pcm.buffer]);
     }
   } catch (err) {
     self.postMessage({
       type: 'error',
       id: id,
+      workerIndex: workerIndex,
       message: (err && err.message) || String(err || 'Kokoro 推理失败')
     });
   }

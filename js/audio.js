@@ -54,6 +54,7 @@
       ai: {
         enabled: false,
         provider: 'aistudio',
+        backend: '',
         status: 'idle',
         concurrency: 6,
         active: 0,
@@ -259,8 +260,9 @@
   function defaultKokoroConfig() {
     return {
       voice: 'bf_emma',
-      dtype: 'q8',
-      device: 'auto'
+      dtype: 'auto',
+      device: 'auto',
+      workers: 4
     };
   }
 
@@ -269,10 +271,12 @@
     try {
       if (typeof localStorage === 'undefined') return def;
       const raw = JSON.parse(localStorage.getItem(KOKORO_CFG_KEY) || '{}');
+      const workers = Math.max(1, Math.min(8, parseInt(raw.workers, 10) || def.workers));
       return {
         voice: raw.voice || def.voice,
         dtype: raw.dtype || def.dtype,
-        device: (raw.device === 'wasm' || raw.device === 'webgpu') ? raw.device : 'auto'
+        device: (raw.device === 'wasm' || raw.device === 'webgpu') ? raw.device : 'auto',
+        workers: workers
       };
     } catch (e) {
       return def;
@@ -280,12 +284,18 @@
   }
 
   function saveKokoroConfig(cfg) {
+    const prev = loadKokoroConfig();
     const def = defaultKokoroConfig();
+    const workers = Math.max(1, Math.min(8, parseInt(cfg && cfg.workers, 10) || def.workers));
     const next = {
       voice: (cfg && cfg.voice) || def.voice,
       dtype: (cfg && cfg.dtype) || def.dtype,
-      device: (cfg && (cfg.device === 'wasm' || cfg.device === 'webgpu')) ? cfg.device : 'auto'
+      device: (cfg && (cfg.device === 'wasm' || cfg.device === 'webgpu')) ? cfg.device : 'auto',
+      workers: workers
     };
+    if (next.device !== prev.device || next.dtype !== prev.dtype) {
+      resetKokoroPool();
+    }
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(KOKORO_CFG_KEY, JSON.stringify(next));
@@ -313,61 +323,155 @@
     return bytes;
   }
 
-  let kokoroWorker = null;
+  const kokoroPool = [];
   let kokoroReqSeq = 0;
-  const kokoroPending = new Map();
   let kokoroProgressCb = null;
+  let kokoroRuntimeInfo = { device: '', dtype: '', poolSize: 0 };
 
-  function getKokoroWorker() {
-    if (kokoroWorker) return kokoroWorker;
+  function resetKokoroPool() {
+    for (let i = 0; i < kokoroPool.length; i++) {
+      const slot = kokoroPool[i];
+      if (!slot) continue;
+      if (slot.pending) {
+        slot.pending.forEach(function (req) {
+          req.reject(new Error('Kokoro 推理池已重置'));
+        });
+        slot.pending.clear();
+      }
+      if (slot.worker && typeof slot.worker.terminate === 'function') {
+        try { slot.worker.terminate(); } catch (e) {}
+      }
+    }
+    kokoroPool.length = 0;
+    kokoroRuntimeInfo = { device: '', dtype: '', poolSize: 0 };
+  }
+
+  function getKokoroRuntimeInfo() {
+    return Object.assign({}, kokoroRuntimeInfo);
+  }
+
+  function createKokoroSlot(slotIdx) {
+    if (kokoroPool[slotIdx] && kokoroPool[slotIdx].worker) return kokoroPool[slotIdx];
     if (typeof Worker === 'undefined') throw new Error('当前环境不支持 Web Worker');
-    kokoroWorker = new Worker('js/kokoro-worker.js', { type: 'module' });
-    kokoroWorker.onmessage = function (event) {
+    const worker = new Worker('js/kokoro-worker.js', { type: 'module' });
+    const slot = {
+      index: slotIdx,
+      worker: worker,
+      pending: new Map(),
+      readyPromise: null,
+      ready: false,
+      device: '',
+      dtype: ''
+    };
+    worker.onmessage = function (event) {
       const d = event.data || {};
       if (d.type === 'progress') {
-        if (kokoroProgressCb) {
+        if (kokoroProgressCb && (slotIdx === 0 || d.workerIndex === 0)) {
           try { kokoroProgressCb(d); } catch (e) {}
         }
         return;
       }
-      const req = kokoroPending.get(d.id);
+      if (d.device) {
+        slot.device = d.device;
+        slot.dtype = d.dtype || slot.dtype;
+        kokoroRuntimeInfo.device = d.device;
+        kokoroRuntimeInfo.dtype = d.dtype || kokoroRuntimeInfo.dtype;
+      }
+      const req = slot.pending.get(d.id);
       if (!req) return;
-      kokoroPending.delete(d.id);
+      slot.pending.delete(d.id);
       if (d.type === 'error') {
         req.reject(new Error(d.message || 'Kokoro 推理失败'));
       } else {
         req.resolve(d);
       }
     };
-    kokoroWorker.onerror = function (err) {
+    worker.onerror = function (err) {
       const msg = (err && err.message) || 'Kokoro Web Worker 加载失败';
-      kokoroPending.forEach(function (req) {
+      slot.pending.forEach(function (req) {
         req.reject(new Error(msg));
       });
-      kokoroPending.clear();
-      kokoroWorker = null;
+      slot.pending.clear();
+      slot.worker = null;
+      slot.ready = false;
+      slot.readyPromise = null;
     };
-    return kokoroWorker;
+    kokoroPool[slotIdx] = slot;
+    return slot;
   }
 
-  function callKokoroWorker(payload) {
-    const worker = getKokoroWorker();
+  function callKokoroSlot(slot, payload) {
     const id = ++kokoroReqSeq;
     return new Promise(function (resolve, reject) {
-      kokoroPending.set(id, { resolve: resolve, reject: reject });
-      worker.postMessage(Object.assign({}, payload, { id: id }));
+      slot.pending.set(id, { resolve: resolve, reject: reject });
+      slot.worker.postMessage(Object.assign({}, payload, { id: id, workerIndex: slot.index }));
     });
+  }
+
+  async function initSingleKokoroSlot(slotIdx, kCfg, onProgress) {
+    const slot = createKokoroSlot(slotIdx);
+    if (slot.ready) return { device: slot.device, dtype: slot.dtype };
+    if (slot.readyPromise) return slot.readyPromise;
+    const prevCb = kokoroProgressCb;
+    if (typeof onProgress === 'function') kokoroProgressCb = onProgress;
+    slot.readyPromise = (async function () {
+      try {
+        const res = await callKokoroSlot(slot, {
+          type: 'init',
+          dtype: kCfg.dtype || 'auto',
+          device: kCfg.device || 'auto'
+        });
+        slot.ready = true;
+        slot.device = res.device || '';
+        slot.dtype = res.dtype || '';
+        kokoroRuntimeInfo.device = slot.device;
+        kokoroRuntimeInfo.dtype = slot.dtype;
+        kokoroRuntimeInfo.poolSize = Math.max(kokoroRuntimeInfo.poolSize, kokoroPool.filter(Boolean).length);
+        return res;
+      } finally {
+        if (typeof onProgress === 'function') kokoroProgressCb = prevCb;
+      }
+    })();
+    try {
+      return await slot.readyPromise;
+    } catch (err) {
+      slot.readyPromise = null;
+      throw err;
+    }
+  }
+
+  async function ensureKokoroPool(desiredSize, kCfgOverride, onProgress) {
+    const kc = kCfgOverride || loadKokoroConfig();
+    const size = Math.max(1, Math.min(8, parseInt(desiredSize, 10) || kc.workers || 4));
+    // Warm slot 0 first so the ONNX model is downloaded once into Cache Storage before spinning up extra workers
+    const firstInfo = await initSingleKokoroSlot(0, kc, onProgress);
+    if (size > 1) {
+      const rest = [];
+      for (let i = 1; i < size; i++) {
+        rest.push(initSingleKokoroSlot(i, kc, null));
+      }
+      await Promise.all(rest);
+    }
+    kokoroRuntimeInfo.poolSize = size;
+    return getKokoroRuntimeInfo();
   }
 
   async function ensureKokoroReady(kCfgOverride, onProgress) {
     const kc = kCfgOverride || loadKokoroConfig();
-    const prevCb = kokoroProgressCb;
-    if (typeof onProgress === 'function') kokoroProgressCb = onProgress;
-    try {
-      return await callKokoroWorker({ type: 'init', dtype: kc.dtype || 'q8', device: kc.device || 'auto' });
-    } finally {
-      if (typeof onProgress === 'function') kokoroProgressCb = prevCb;
+    return initSingleKokoroSlot(0, kc, onProgress);
+  }
+
+  function pickKokoroSlot(preferredIdx, kCfg) {
+    if (typeof preferredIdx === 'number' && preferredIdx >= 0 && kokoroPool[preferredIdx] && kokoroPool[preferredIdx].worker) {
+      return kokoroPool[preferredIdx];
     }
+    let best = null;
+    for (let i = 0; i < kokoroPool.length; i++) {
+      const s = kokoroPool[i];
+      if (!s || !s.worker) continue;
+      if (!best || s.pending.size < best.pending.size) best = s;
+    }
+    return best || createKokoroSlot(0);
   }
 
   async function synthesizeKokoroAudio(cleanedText, kCfgOverride, opts) {
@@ -402,11 +506,18 @@
           throw new Error('KOKORO_EMPTY_AUDIO');
         }
       } else {
-        const msg = await callKokoroWorker({
+        const targetIdx = typeof o.workerIndex === 'number' ? o.workerIndex : undefined;
+        if (typeof targetIdx === 'number') {
+          await initSingleKokoroSlot(targetIdx, kc, o.onProgress);
+        } else {
+          await ensureKokoroReady(kc, o.onProgress);
+        }
+        const slot = pickKokoroSlot(targetIdx, kc);
+        const msg = await callKokoroSlot(slot, {
           type: 'generate',
           text: cleaned,
           voice: kc.voice || 'bf_emma',
-          dtype: kc.dtype || 'q8',
+          dtype: kc.dtype || 'auto',
           device: kc.device || 'auto'
         });
         sampleRate = msg.sampleRate || 24000;
@@ -1476,7 +1587,7 @@
     const mode = phraseProvider === 'kokoro' ? 'single' : (o.mode === 'single' ? 'single' : 'batch');
     const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
     const aiConc = phraseProvider === 'kokoro'
-      ? Math.max(1, Math.min(2, parseInt(o.aiConcurrency, 10) || 1))
+      ? Math.max(1, Math.min(8, parseInt(o.aiConcurrency, 10) || kCfg.workers || 4))
       : Math.max(1, Math.min(16, parseInt(o.aiConcurrency, 10) || 6));
     const sgConc = Math.max(1, Math.min(32, parseInt(o.singleConcurrency, 10) || 12));
     const wordsList = Array.isArray(o.wordsList) ? o.wordsList : [];
@@ -1612,10 +1723,31 @@
         return;
       }
       const workerCount = Math.min(aiConc, aiTasks.length);
+      if (phraseProvider === 'kokoro' && !o.kokoroSynthImpl) {
+        try {
+          initState.lanes.ai.currentWord = '正在初始化 ' + workerCount + ' 个 Kokoro 并行推理线程（优先 WebGPU）…';
+          recomputeAggregateInitState(true);
+          const rtInfo = await ensureKokoroPool(workerCount, kCfg, function (info) {
+            if (info && typeof info.progress === 'number') {
+              initState.lanes.ai.currentWord = '下载/加载 Kokoro 模型 ' + Math.round(info.progress) + '%…';
+              recomputeAggregateInitState(false);
+            }
+          });
+          if (rtInfo && rtInfo.device) {
+            initState.lanes.ai.backend = String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? ('·' + rtInfo.dtype) : '');
+            recomputeAggregateInitState(true);
+          }
+        } catch (poolErr) {
+          initState.lanes.ai.status = 'error';
+          initState.lanes.ai.errorMsg = (poolErr && poolErr.message) || 'Kokoro 初始化失败';
+          recomputeAggregateInitState(true);
+          return;
+        }
+      }
       const workers = [];
       for (let w = 0; w < workerCount; w++) {
         workers.push((async function (workerId) {
-          if (workerId > 0) await sleepMs(workerId * 40);
+          if (workerId > 0 && phraseProvider !== 'kokoro') await sleepMs(workerId * 40);
           while (!initAbortFlag && !aiStopped) {
             if (!aiFallbackMode && phraseProvider === 'aistudio') await waitForAiCooldown();
             if (initAbortFlag || aiStopped) break;
@@ -1648,14 +1780,12 @@
                 }
               } else if (phraseProvider === 'kokoro') {
                 const kRes = await synthesizeKokoroAudio(task.item.text, kCfg, {
-                  kokoroSynthImpl: o.kokoroSynthImpl,
-                  onProgress: function (info) {
-                    if (info && typeof info.progress === 'number') {
-                      initState.lanes.ai.currentWord = '下载/加载模型 ' + Math.round(info.progress) + '% · ' + task.item.text;
-                      recomputeAggregateInitState(false);
-                    }
-                  }
+                  workerIndex: workerId,
+                  kokoroSynthImpl: o.kokoroSynthImpl
                 });
+                if (!initState.lanes.ai.backend && kokoroRuntimeInfo.device) {
+                  initState.lanes.ai.backend = String(kokoroRuntimeInfo.device).toUpperCase() + (kokoroRuntimeInfo.dtype ? ('·' + kokoroRuntimeInfo.dtype) : '');
+                }
                 initState.lanes.ai.processed += 1;
                 if (!kRes.fromCache) {
                   initState.lanes.ai.cached += 1;
@@ -2424,6 +2554,9 @@
     makeKokoroCacheKey: makeKokoroCacheKey,
     float32ToPcm16Bytes: float32ToPcm16Bytes,
     ensureKokoroReady: ensureKokoroReady,
+    ensureKokoroPool: ensureKokoroPool,
+    resetKokoroPool: resetKokoroPool,
+    getKokoroRuntimeInfo: getKokoroRuntimeInfo,
     synthesizeKokoroAudio: synthesizeKokoroAudio,
     makeCacheKey: makeCacheKey,
     makeSingleDictCacheKey: makeSingleDictCacheKey,

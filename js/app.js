@@ -1627,6 +1627,7 @@
     const kCfg = AudioEng.loadKokoroConfig();
     if (qs('#kokoro-voice-sel')) qs('#kokoro-voice-sel').value = kCfg.voice || 'bf_emma';
     if (qs('#kokoro-device-sel')) qs('#kokoro-device-sel').value = kCfg.device || 'auto';
+    if (qs('#kokoro-workers-sel')) qs('#kokoro-workers-sel').value = String(kCfg.workers || 4);
     if (qs('#kokoro-test-status')) qs('#kokoro-test-status').textContent = '';
 
     const cfg = AudioEng.loadAiStudioConfig();
@@ -1748,14 +1749,16 @@
     const aiPct = aiTotal ? Math.round((aiCached / aiTotal) * 100) : 0;
     const aiFbPct = aiTotal ? Math.min(100 - aiPct, Math.round((aiFallback / aiTotal) * 100)) : 0;
     const sgPct = sgTotal ? Math.round((sgCached / sgTotal) * 100) : 0;
-    const aiConc = isKokoro ? '1' : ((qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6');
+    const aiConc = isKokoro ? String(kCfg.workers || 4) : ((qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6');
     const sgConc = (qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12';
+    const rtInfo = isKokoro ? AudioEng.getKokoroRuntimeInfo() : null;
+    const rtTag = (rtInfo && rtInfo.device) ? (' [' + String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? '·' + rtInfo.dtype : '') + ']') : '';
 
     const lane1Label = isKokoro
-      ? ('🆓 线路1 · Kokoro 本地英音 (' + kCfg.voice + ' · 免费)')
+      ? ('🆓 线路1 · Kokoro 英音' + rtTag + ' (' + kCfg.voice + ')')
       : '✨ 线路1 · AI Studio 短语(≥2词)';
     if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = lane1Label;
-    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro (' + kCfg.voice + ')') : '✨ 线路1 · AI Studio 短语';
+    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro' + rtTag) : '✨ 线路1 · AI Studio 短语';
 
     qs('#banner-init-title').textContent = (isKokoro ? '🆓 Kokoro + 有道双线并行就绪度：' : '🚀 双线路并行音源就绪度：') + cached + ' / ' + total + ' 条 (' + pct + '%)';
     qs('#banner-init-fill').style.width = pct + '%';
@@ -1765,7 +1768,7 @@
     if (isKokoro) {
       bannerSub = cached >= total
         ? '✓ Kokoro 短语 + 单词全库音源已就绪，离线可秒播'
-        : 'Kokoro 本地神经网络免费无限额合成 (WebGPU/WASM) + 单词有道/词典 ' + sgConc + ' 并发同时初始化';
+        : 'Kokoro ' + aiConc + ' 线程并行 (WebGPU fp32 / WASM q8) + 单词有道/词典 ' + sgConc + ' 并发同时初始化';
     } else if (scope === 'singles_dict' || cfg.apiKey) {
       if (cached >= total) {
         bannerSub = '✓ 当前范围全库音源已就绪，离线可秒播';
@@ -1834,8 +1837,9 @@
     const ai = lanes.ai || {};
     const sg = lanes.single || {};
     const isKokoro = ai.provider === 'kokoro';
-    if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = isKokoro ? '🆓 线路1 · Kokoro 本地短语(≥2词)' : '✨ 线路1 · AI Studio 短语(≥2词)';
-    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? '🆓 线路1 · Kokoro 短语' : '✨ 线路1 · AI Studio 短语';
+    const backendSuffix = (isKokoro && ai.backend) ? (' [' + ai.backend + ']') : '';
+    if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : '✨ 线路1 · AI Studio 短语(≥2词)';
+    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro' + backendSuffix) : '✨ 线路1 · AI Studio 短语';
     const aiPct = ai.enabled && ai.total ? Math.min(100, Math.round((ai.cached / ai.total) * 100)) : 0;
     const aiFbCount = ai.enabled ? ((ai.fallbackCached || 0) + (ai.fallbackReady || 0)) : 0;
     const aiFbPct = ai.enabled && ai.total ? Math.min(100 - aiPct, Math.round((aiFbCount / ai.total) * 100)) : 0;
@@ -1850,7 +1854,7 @@
     if (qs('#modal-single-fill')) qs('#modal-single-fill').style.width = sgPct + '%';
 
     const aiMeta = ai.enabled
-      ? (ai.cached + '/' + ai.total + ' (AI ' + aiPct + '%' + (aiFbCount > 0 ? ' · 兜底 ' + aiFbCount : '') + ') · ' + (ai.active || 0) + '/' + (ai.concurrency || 6) + '线程')
+      ? (ai.cached + '/' + ai.total + ' (' + (isKokoro ? 'Kokoro ' : 'AI ') + aiPct + '%' + (aiFbCount > 0 ? ' · 兜底 ' + aiFbCount : '') + ') · ' + (ai.active || 0) + '/' + (ai.concurrency || 4) + '线程')
       : '未启用';
     const sgMeta = sg.enabled
       ? (sgDoneCount + '/' + sg.total + ' (' + sgPct + '%) · ' + (sg.active || 0) + '/' + (sg.concurrency || 12) + '线程')
@@ -1933,7 +1937,7 @@
     lastAudioSyncAdded = 0;
     const mode = (qs('#ai-init-mode') && qs('#ai-init-mode').value) || 'batch';
     const aiConc = phraseProvider === 'kokoro'
-      ? 1
+      ? (parseInt((qs('#kokoro-workers-sel') && qs('#kokoro-workers-sel').value) || String(kCfg.workers || 4), 10) || 4)
       : (parseInt((qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6', 10) || 6);
     const sgConc = parseInt((qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12', 10) || 12;
     const wordsList = getInitWordsList(scope);
@@ -2064,10 +2068,18 @@
     const readKokoroForm = function () {
       return {
         voice: (qs('#kokoro-voice-sel') && qs('#kokoro-voice-sel').value) || 'bf_emma',
-        dtype: 'q8',
-        device: (qs('#kokoro-device-sel') && qs('#kokoro-device-sel').value) || 'auto'
+        dtype: 'auto',
+        device: (qs('#kokoro-device-sel') && qs('#kokoro-device-sel').value) || 'auto',
+        workers: parseInt((qs('#kokoro-workers-sel') && qs('#kokoro-workers-sel').value) || '4', 10) || 4
       };
     };
+
+    if (qs('#kokoro-workers-sel')) {
+      qs('#kokoro-workers-sel').onchange = function () {
+        AudioEng.saveKokoroConfig(readKokoroForm());
+        refreshAiInitBanner();
+      };
+    }
 
     if (qs('#btn-save-kokoro')) {
       qs('#btn-save-kokoro').onclick = function () {
@@ -2079,7 +2091,7 @@
         const st = qs('#kokoro-test-status');
         if (st) {
           st.style.color = 'var(--green)';
-          st.textContent = '✓ 已启用 Kokoro 免费本地英音 (' + kc.voice + ' · ' + kc.device + ')';
+          st.textContent = '✓ 已启用 Kokoro 免费本地英音 (' + kc.voice + ' · ' + kc.device + ' · ' + kc.workers + '线程)';
         }
         refreshAiInitBanner();
         if (currentItem) playCurrentCardAudio(false);

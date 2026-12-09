@@ -250,8 +250,19 @@
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="kokoro-device-sel">本地推理引擎</label>
             <select class="ctrl-select" id="kokoro-device-sel" style="min-width:260px;">
-              <option value="auto" selected>自动：优先 WebGPU 显卡加速，无 GPU 回退 WASM</option>
-              <option value="wasm">纯 CPU (WASM q8) · 兼容性最高</option>
+              <option value="auto" selected>自动：优先 WebGPU 显卡加速 (fp32)，无GPU回退 WASM (q8)</option>
+              <option value="webgpu">强制 WebGPU 显卡加速 (fp32 · 16G显存推荐)</option>
+              <option value="wasm">纯 CPU 多核 (WASM q8 · 配合多线程)</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="kokoro-workers-sel">Kokoro 并行线程数</label>
+            <select class="ctrl-select" id="kokoro-workers-sel" style="min-width:260px;">
+              <option value="1">1 线程 (省内存 / 轻薄本)</option>
+              <option value="2">2 线程 (均衡)</option>
+              <option value="4" selected>4 线程 (32G内存 / 16G显存推荐)</option>
+              <option value="6">6 线程 (高并发极速)</option>
+              <option value="8">8 线程 (满载冲刺)</option>
             </select>
           </div>
         </div>

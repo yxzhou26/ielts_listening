@@ -508,10 +508,10 @@
       });
     }
 
-    // Upload local clips that are not yet in any cloud shard
+    // Upload local clips that are not yet in any cloud shard (skip temporary fallback| clips until Gemini overwrites)
     const localRecords = await audioEngine.getAllCachedRecords();
     const toUpload = localRecords.filter(function (r) {
-      return r && r.key && r.buffer && !remoteKeys.has(r.key);
+      return r && r.key && r.buffer && r.key.indexOf('fallback|') !== 0 && !remoteKeys.has(r.key);
     });
 
     let uploaded = 0;

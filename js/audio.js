@@ -3,6 +3,7 @@
 
   const AURL_CACHE_KEY = 'ielts_fsrs_audio_urls_v1';
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
+  const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -56,6 +57,8 @@
         active: 0,
         total: 0,
         cached: 0,
+        fallbackCached: 0,
+        fallbackReady: 0,
         processed: 0,
         sessionAdded: 0,
         currentWord: '',
@@ -177,7 +180,62 @@
     }
   }
 
+  let geminiQuotaMem = null;
+
+  function todayLocalStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function loadGeminiQuotaMark() {
+    if (geminiQuotaMem) return geminiQuotaMem;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = JSON.parse(localStorage.getItem(GEMINI_QUOTA_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          geminiQuotaMem = raw;
+          return raw;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function markGeminiDailyQuotaExhausted(apiKey) {
+    const mark = {
+      day: todayLocalStr(),
+      keyTail: String(apiKey || '').slice(-6),
+      at: Date.now()
+    };
+    geminiQuotaMem = mark;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(GEMINI_QUOTA_KEY, JSON.stringify(mark));
+      }
+    } catch (e) {}
+    return mark;
+  }
+
+  function clearGeminiDailyQuotaMark() {
+    geminiQuotaMem = null;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(GEMINI_QUOTA_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function isGeminiQuotaExhaustedToday(apiKey) {
+    const mark = loadGeminiQuotaMark();
+    if (!mark || mark.day !== todayLocalStr()) return false;
+    return mark.keyTail === String(apiKey || '').slice(-6);
+  }
+
   function saveAiStudioConfig(cfg) {
+    const prev = loadAiStudioConfig();
     const def = defaultAiStudioConfig();
     const next = {
       apiKey: String((cfg && cfg.apiKey) || '').trim(),
@@ -185,6 +243,9 @@
       voiceName: (cfg && cfg.voiceName) || def.voiceName,
       accent: (cfg && (cfg.accent === 'au' || cfg.accent === 'us')) ? cfg.accent : 'uk'
     };
+    if (next.apiKey !== prev.apiKey) {
+      clearGeminiDailyQuotaMark();
+    }
     try {
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(AISTUDIO_CFG_KEY, JSON.stringify(next));
@@ -472,6 +533,45 @@
       try {
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).put(rec);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  async function cacheDelete(key) {
+    if (!key) return;
+    memAudioCache.delete(key);
+    const db = await openAudioDb();
+    if (!db) return;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  async function deleteCachedKeysBatch(keys) {
+    if (!keys || !keys.length) return;
+    for (let i = 0; i < keys.length; i++) {
+      if (keys[i]) memAudioCache.delete(keys[i]);
+    }
+    const db = await openAudioDb();
+    if (!db) return;
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const st = tx.objectStore(IDB_STORE);
+        for (let i = 0; i < keys.length; i++) {
+          if (keys[i]) st.delete(keys[i]);
+        }
         tx.oncomplete = function () { resolve(); };
         tx.onerror = function () { resolve(); };
       } catch (e) {
@@ -911,6 +1011,23 @@
     return 'dict|uk|' + String(cleanedText || '').toLowerCase();
   }
 
+  function makePhraseFallbackCacheKey(cleanedText) {
+    return 'fallback|uk|' + String(cleanedText || '').trim().toLowerCase();
+  }
+
+  function hasPhraseFallbackUrl(cleanedText) {
+    const cleaned = String(cleanedText || '').trim();
+    return Boolean(cleaned && audioUrls[cleaned] && audioUrls[cleaned].indexOf('dict.youdao.com') !== -1);
+  }
+
+  function clearPhraseFallbackUrl(cleanedText) {
+    const cleaned = String(cleanedText || '').trim();
+    if (cleaned && audioUrls[cleaned] && audioUrls[cleaned].indexOf('dict.youdao.com') !== -1) {
+      delete audioUrls[cleaned];
+      scheduleSaveAudioUrls();
+    }
+  }
+
   function makeCacheKey(cleanedText, cfg) {
     return [cfg.model, cfg.voiceName, cfg.accent, String(cleanedText || '').toLowerCase()].join('|');
   }
@@ -991,6 +1108,9 @@
         mimeType: playable.mimeType,
         createdAt: Date.now()
       });
+      // Overwrite / clean up temporary dictionary fallback once real Gemini audio is cached
+      await cacheDelete(makePhraseFallbackCacheKey(cleanedText));
+      clearPhraseFallbackUrl(cleanedText);
       return { buffer: playable.buffer, mimeType: playable.mimeType, fromCache: false };
     })();
 
@@ -1024,13 +1144,17 @@
     if (!slices) throw new Error('BATCH_SPLIT_AMBIGUOUS');
 
     const saved = [];
+    const fallbackKeysToRemove = [];
     const now = Date.now();
     for (let i = 0; i < cleanedItems.length; i++) {
       const wavBuf = pcmToWavBuffer(slices[i], sr);
       const key = makeCacheKey(cleanedItems[i], cfg);
       saved.push({ key: key, buffer: wavBuf, mimeType: 'audio/wav', createdAt: now });
+      fallbackKeysToRemove.push(makePhraseFallbackCacheKey(cleanedItems[i]));
+      clearPhraseFallbackUrl(cleanedItems[i]);
     }
     await putCachedRecordsBatch(saved);
+    await deleteCachedKeysBatch(fallbackKeysToRemove);
     return saved;
   }
 
@@ -1130,7 +1254,7 @@
       ? ai.currentChap
       : ((sg.enabled && sg.currentChap) || ai.currentChap || '');
 
-    const aiBusy = ai.enabled && (ai.status === 'running' || ai.status === 'waiting');
+    const aiBusy = ai.enabled && (ai.status === 'running' || ai.status === 'waiting' || ai.status === 'fallback');
     const sgBusy = sg.enabled && sg.status === 'running';
 
     if (initAbortFlag) {
@@ -1138,7 +1262,8 @@
       initState.running = false;
     } else if (aiBusy || sgBusy) {
       initState.running = true;
-      initState.status = (ai.status === 'waiting' && !sgBusy) ? 'waiting' : 'running';
+      if (ai.status === 'fallback') initState.status = 'fallback';
+      else initState.status = (ai.status === 'waiting' && !sgBusy) ? 'waiting' : 'running';
     } else {
       initState.running = false;
       if (ai.enabled && (ai.status === 'quota_daily' || ai.status === 'error')) {
@@ -1162,6 +1287,9 @@
       throw new Error('请先填写并保存 Google AI Studio API Key');
     }
 
+    // Clear daily exhaustion mark at the start of an explicit run so recovered quota can overwrite fallback clips
+    if (initType !== 'singles') clearGeminiDailyQuotaMark();
+
     const mode = o.mode === 'single' ? 'single' : 'batch';
     const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
     const aiConc = Math.max(1, Math.min(16, parseInt(o.aiConcurrency, 10) || 6));
@@ -1174,12 +1302,26 @@
 
     const existingKeys = await getCachedKeysSet();
     const pendingPhrases = [];
+    const existingFallbackKeys = new Set();
     let cachedPhrases = 0;
+    let initFallbackCached = 0;
+    let initFallbackReady = 0;
     if (useAi) {
       for (let i = 0; i < partitioned.phrases.length; i++) {
         const item = partitioned.phrases[i];
-        if (existingKeys.has(makeCacheKey(item.text, cfg))) cachedPhrases++;
-        else pendingPhrases.push(item);
+        if (existingKeys.has(makeCacheKey(item.text, cfg))) {
+          cachedPhrases++;
+        } else {
+          // Even if a fallback clip exists, keep in pendingPhrases so Gemini overwrites when quota is available
+          pendingPhrases.push(item);
+          const fbKey = makePhraseFallbackCacheKey(item.text);
+          if (existingKeys.has(fbKey)) {
+            existingFallbackKeys.add(fbKey);
+            initFallbackCached++;
+          } else if (hasPhraseFallbackUrl(item.text)) {
+            initFallbackReady++;
+          }
+        }
       }
     }
 
@@ -1201,6 +1343,8 @@
     lanes.ai.concurrency = aiConc;
     lanes.ai.total = useAi ? partitioned.phrases.length : 0;
     lanes.ai.cached = cachedPhrases;
+    lanes.ai.fallbackCached = initFallbackCached;
+    lanes.ai.fallbackReady = initFallbackReady;
     lanes.ai.processed = cachedPhrases;
     lanes.ai.status = useAi ? (pendingPhrases.length ? 'running' : 'done') : 'idle';
     lanes.ai.currentWord = pendingPhrases.length ? pendingPhrases[0].text : '';
@@ -1242,19 +1386,28 @@
     let aiPauseUntilMs = 0;
     let aiCooldownPromise = null;
     let aiStopped = false;
+    let aiFallbackMode = false;
+
+    const markOverwrittenFallback = function (text) {
+      const fbKey = makePhraseFallbackCacheKey(text);
+      if (existingFallbackKeys.has(fbKey)) {
+        existingFallbackKeys.delete(fbKey);
+        initState.lanes.ai.fallbackCached = Math.max(0, initState.lanes.ai.fallbackCached - 1);
+      }
+    };
 
     const waitForAiCooldown = async function () {
-      if (aiPauseUntilMs <= Date.now() || aiStopped || initAbortFlag) return;
+      if (aiPauseUntilMs <= Date.now() || aiStopped || aiFallbackMode || initAbortFlag) return;
       if (!aiCooldownPromise) {
         aiCooldownPromise = (async function () {
           initState.lanes.ai.status = 'waiting';
-          while (Date.now() < aiPauseUntilMs && !initAbortFlag && !aiStopped) {
+          while (Date.now() < aiPauseUntilMs && !initAbortFlag && !aiStopped && !aiFallbackMode) {
             initState.lanes.ai.waitSeconds = Math.max(1, Math.ceil((aiPauseUntilMs - Date.now()) / 1000));
             recomputeAggregateInitState(true);
             await sleepMs(Math.min(1000, Math.max(50, aiPauseUntilMs - Date.now())));
           }
           initState.lanes.ai.waitSeconds = 0;
-          if (!initAbortFlag && !aiStopped) {
+          if (!initAbortFlag && !aiStopped && !aiFallbackMode) {
             initState.lanes.ai.status = 'running';
           }
           aiCooldownPromise = null;
@@ -1275,10 +1428,18 @@
         workers.push((async function (workerId) {
           if (workerId > 0) await sleepMs(workerId * 40);
           while (!initAbortFlag && !aiStopped) {
-            await waitForAiCooldown();
+            if (!aiFallbackMode) await waitForAiCooldown();
             if (initAbortFlag || aiStopped) break;
             const task = aiTasks.shift();
             if (!task) break;
+
+            // Expand batch tasks into solo items when operating in dictionary fallback mode
+            if (aiFallbackMode && task.type === 'batch') {
+              for (let k = task.items.length - 1; k >= 0; k--) {
+                aiTasks.unshift({ type: 'solo', item: task.items[k] });
+              }
+              continue;
+            }
 
             const leadItem = task.type === 'batch' ? task.items[0] : task.item;
             initState.lanes.ai.active += 1;
@@ -1287,11 +1448,23 @@
             recomputeAggregateInitState(false);
 
             try {
-              if (task.type === 'batch') {
+              if (aiFallbackMode) {
+                const fbRes = await fetchAndCachePhraseFallbackAudio(task.item.text, o.fetchImpl);
+                initState.lanes.ai.processed += 1;
+                if (fbRes && fbRes.buffer && !fbRes.fromCache) {
+                  existingFallbackKeys.add(makePhraseFallbackCacheKey(task.item.text));
+                  initState.lanes.ai.fallbackCached += 1;
+                } else if (fbRes && fbRes.source === 'youdao_fallback_url') {
+                  initState.lanes.ai.fallbackReady += 1;
+                }
+              } else if (task.type === 'batch') {
                 await synthesizeAiStudioBatch(task.items.map(function (x) { return x.text; }), cfg, o.fetchImpl);
                 initState.lanes.ai.cached += task.items.length;
                 initState.lanes.ai.processed += task.items.length;
                 initState.lanes.ai.sessionAdded += task.items.length;
+                for (let m = 0; m < task.items.length; m++) {
+                  markOverwrittenFallback(task.items[m].text);
+                }
               } else {
                 const res = await synthesizeAiStudioAudio(task.item.text, cfg, o.fetchImpl);
                 initState.lanes.ai.processed += 1;
@@ -1299,21 +1472,30 @@
                   initState.lanes.ai.cached += 1;
                   initState.lanes.ai.sessionAdded += 1;
                 }
+                markOverwrittenFallback(task.item.text);
               }
             } catch (err) {
               if (!initAbortFlag && !aiStopped) {
                 if (task.type === 'batch' && err && err.message === 'BATCH_SPLIT_AMBIGUOUS') {
-                  // Fan out all items as solo tasks so every worker helps finish them in parallel
                   for (let k = task.items.length - 1; k >= 0; k--) {
                     aiTasks.unshift({ type: 'solo', item: task.items[k] });
                   }
                 } else if (err && err.status === 429) {
-                  aiTasks.unshift(task);
                   if (isDailyQuotaError(err)) {
-                    aiStopped = true;
-                    initState.lanes.ai.status = 'quota_daily';
-                    initState.lanes.ai.errorMsg = 'AI 短语线路达今日免费配额上限（单词/有道线不受影响继续并行缓存）';
+                    markGeminiDailyQuotaExhausted(cfg.apiKey);
+                    aiFallbackMode = true;
+                    aiPauseUntilMs = 0;
+                    initState.lanes.ai.status = 'fallback';
+                    initState.lanes.ai.errorMsg = 'Gemini 今日额度已用尽，剩余短语已切换词典/有道英音并行兜底（恢复额度后自动覆盖）';
+                    if (task.type === 'batch') {
+                      for (let k = task.items.length - 1; k >= 0; k--) {
+                        aiTasks.unshift({ type: 'solo', item: task.items[k] });
+                      }
+                    } else {
+                      aiTasks.unshift(task);
+                    }
                   } else {
+                    aiTasks.unshift(task);
                     const sec = parseRetrySeconds(err);
                     aiPauseUntilMs = Math.max(aiPauseUntilMs, Date.now() + sec * 1000);
                   }
@@ -1331,8 +1513,8 @@
         })(w));
       }
       await Promise.all(workers);
-      if (!initAbortFlag && !aiStopped && initState.lanes.ai.status !== 'quota_daily' && initState.lanes.ai.status !== 'error') {
-        initState.lanes.ai.status = 'done';
+      if (!initAbortFlag && !aiStopped && initState.lanes.ai.status !== 'error') {
+        initState.lanes.ai.status = aiFallbackMode ? 'quota_daily' : 'done';
         initState.lanes.ai.currentWord = '';
       }
       recomputeAggregateInitState(true);
@@ -1688,6 +1870,56 @@
     return { buffer: null, mimeType: 'audio/mpeg', fromCache: false, source: 'youdao_url', url: yUrl };
   }
 
+  async function fetchAndCachePhraseFallbackAudio(cleanedText, fetchImpl) {
+    const cleaned = String(cleanedText || '').trim();
+    if (!cleaned) return null;
+    const fbKey = makePhraseFallbackCacheKey(cleaned);
+
+    const cached = await cacheGet(fbKey);
+    if (cached && cached.buffer) {
+      return { buffer: cached.buffer, mimeType: cached.mimeType || 'audio/mpeg', fromCache: true, source: 'fallback_cache' };
+    }
+    if (inflightMap.has(fbKey)) {
+      return inflightMap.get(fbKey);
+    }
+
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) return null;
+
+    const promise = (async function () {
+      const yUrl = youdaoUrl(cleaned, 2);
+      try {
+        const res = await f(yUrl);
+        if (res && res.ok) {
+          const mime = res.headers && res.headers.get ? (res.headers.get('content-type') || 'audio/mpeg') : 'audio/mpeg';
+          const buf = await res.arrayBuffer();
+          if (buf && buf.byteLength > 200) {
+            const cleanMime = mime.split(';')[0].trim() || 'audio/mpeg';
+            await cachePut({
+              key: fbKey,
+              mimeType: cleanMime,
+              buffer: buf,
+              createdAt: Date.now()
+            });
+            return { buffer: buf, mimeType: cleanMime, fromCache: false, source: 'youdao_fallback' };
+          }
+        }
+      } catch (e) {}
+
+      // Fallback when Youdao binary fetch is CORS-blocked in browser
+      audioUrls[cleaned] = yUrl;
+      scheduleSaveAudioUrls();
+      return { buffer: null, mimeType: 'audio/mpeg', fromCache: false, source: 'youdao_fallback_url', url: yUrl };
+    })();
+
+    inflightMap.set(fbKey, promise);
+    try {
+      return await promise;
+    } finally {
+      inflightMap.delete(fbKey);
+    }
+  }
+
   function stop() {
     speakSeq++;
     if (activeSpeechCancel) { const c = activeSpeechCancel; activeSpeechCancel = null; c(); }
@@ -1708,10 +1940,13 @@
     if (!cleaned) return;
     if (isMultiWordPhrase(cleaned)) {
       const cfg = loadAiStudioConfig();
-      if (!cfg.apiKey) return;
+      if (!cfg.apiKey || isGeminiQuotaExhaustedToday(cfg.apiKey)) {
+        try { await fetchAndCachePhraseFallbackAudio(cleaned); } catch (e) {}
+        return;
+      }
       try { await synthesizeAiStudioAudio(cleaned, cfg); } catch (e) {}
     } else {
-      try { await fetchAndCacheDictionaryMp3(cleaned); } catch (e) {}
+      try { await fetchAndCacheSingleWordAudio(cleaned); } catch (e) {}
     }
   }
 
@@ -1738,8 +1973,30 @@
     if (voiceMode === 'aistudio') {
       if (isPhrase) {
         const cfg = loadAiStudioConfig();
+        const aiCacheKey = makeCacheKey(cleaned, cfg);
+        const cachedAi = await cacheGet(aiCacheKey);
+        if (myId !== speakSeq) return false;
+        if (cachedAi && cachedAi.buffer) {
+          const blobUrl = URL.createObjectURL(new Blob([cachedAi.buffer], { type: cachedAi.mimeType || 'audio/wav' }));
+          const label = 'AI Studio · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ' · 已缓存';
+          const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+            URL.revokeObjectURL(blobUrl);
+          }, fireStart);
+          if (playRes === 'ended') return true;
+          if (playRes === 'cancelled') return false;
+          if (playRes === 'blocked') {
+            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+            return false;
+          }
+        }
+
+        let needFallback = false;
         if (!cfg.apiKey) {
-          notifyStatus('⚠️ 未配置 AI Studio Key，已临时回退默认英音', true);
+          notifyStatus('⚠️ 未配置 AI Studio Key，已使用词典/有道英音兜底', true);
+          needFallback = true;
+        } else if (isGeminiQuotaExhaustedToday(cfg.apiKey)) {
+          notifyStatus('📖 Gemini 今日额度已满 · 使用词典/有道英音兜底（恢复后自动覆盖）');
+          needFallback = true;
         } else {
           try {
             notifyStatus('✨ AI Studio 短语 (' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ') 生成中…');
@@ -1758,10 +2015,37 @@
             }
           } catch (err) {
             if (myId !== speakSeq) return false;
-            const msg = (err && err.status === 429)
-              ? '⚠️ AI Studio 触发频率限制，本短语临时降级常规英音'
-              : ('⚠️ AI Studio 失败 (' + (err ? err.message : '未知错误') + ')，临时降级常规英音');
-            notifyStatus(msg, true);
+            needFallback = true;
+            if (err && err.status === 429 && isDailyQuotaError(err)) {
+              markGeminiDailyQuotaExhausted(cfg.apiKey);
+              notifyStatus('⚠️ Gemini 今日额度已用尽，已自动切换词典/有道英音兜底（恢复额度后自动覆盖）', true);
+            } else {
+              const msg = (err && err.status === 429)
+                ? '⚠️ AI Studio 触发频率限制，临时使用词典/有道英音兜底'
+                : ('⚠️ AI Studio 失败 (' + (err ? err.message : '未知错误') + ')，临时使用词典/有道英音兜底');
+              notifyStatus(msg, true);
+            }
+          }
+        }
+
+        if (needFallback) {
+          const fb = await fetchAndCachePhraseFallbackAudio(cleaned);
+          if (myId !== speakSeq) return false;
+          if (fb && fb.buffer) {
+            const blobUrl = URL.createObjectURL(new Blob([fb.buffer], { type: fb.mimeType }));
+            const playRes = await playRemoteAudio(blobUrl, '词典/有道英音 (Gemini额度兜底 · 待覆盖)', rate, myId, function () {
+              URL.revokeObjectURL(blobUrl);
+            }, fireStart);
+            if (playRes === 'ended') return true;
+            if (playRes === 'cancelled') return false;
+            if (playRes === 'blocked') {
+              notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+              return false;
+            }
+          } else if (fb && fb.url) {
+            const r = await playRemoteAudio(fb.url, '词典/有道英音 (Gemini额度兜底 · 待覆盖)', rate, myId, null, fireStart);
+            if (r === 'ended') return true;
+            if (r === 'cancelled') return false;
           }
         }
       } else if (isSingleToken) {
@@ -1855,10 +2139,16 @@
     saveAiStudioConfig: saveAiStudioConfig,
     makeCacheKey: makeCacheKey,
     makeSingleDictCacheKey: makeSingleDictCacheKey,
+    makePhraseFallbackCacheKey: makePhraseFallbackCacheKey,
+    hasPhraseFallbackUrl: hasPhraseFallbackUrl,
+    markGeminiDailyQuotaExhausted: markGeminiDailyQuotaExhausted,
+    clearGeminiDailyQuotaMark: clearGeminiDailyQuotaMark,
+    isGeminiQuotaExhaustedToday: isGeminiQuotaExhaustedToday,
     isMultiWordPhrase: isMultiWordPhrase,
     fetchAndCacheDictionaryMp3: fetchAndCacheDictionaryMp3,
     fetchAndCacheYoudaoUkMp3: fetchAndCacheYoudaoUkMp3,
     fetchAndCacheSingleWordAudio: fetchAndCacheSingleWordAudio,
+    fetchAndCachePhraseFallbackAudio: fetchAndCachePhraseFallbackAudio,
     buildGeminiTtsPrompt: buildGeminiTtsPrompt,
     buildGeminiBatchPrompt: buildGeminiBatchPrompt,
     pcmToWavBuffer: pcmToWavBuffer,

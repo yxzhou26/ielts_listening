@@ -751,9 +751,10 @@ test('AudioEngine dual-lane fault isolation keeps caching single words even if A
     throw new Error('Unexpected URL ' + url);
   };
 
+  const cfg = { apiKey: 'AIzaQuota', model: 'gemini-2.5-flash-preview-tts', voiceName: 'Kore', accent: 'uk' };
   await AudioEngine.startCorpusInit({
     initType: 'dual',
-    cfg: { apiKey: 'AIzaQuota', model: 'gemini-2.5-flash-preview-tts', voiceName: 'Kore', accent: 'uk' },
+    cfg,
     wordsList: [
       { w: 'notice board', ch: '5.2' },
       { w: 'museum', ch: '3.2' },
@@ -767,7 +768,73 @@ test('AudioEngine dual-lane fault isolation keeps caching single words even if A
 
   const final = AudioEngine.getCorpusInitState();
   assert.equal(final.lanes.ai.status, 'quota_daily');
+  assert.equal(final.lanes.ai.fallbackCached, 1);
   assert.equal(final.lanes.single.status, 'done');
   assert.equal(final.lanes.single.cached, 2);
-  assert.equal(await AudioEngine.getCachedClipCount(), 2);
+  assert.equal(await AudioEngine.getCachedClipCount(), 3);
+  const keysAfterQuota = await AudioEngine.getCachedKeysSet();
+  assert.ok(keysAfterQuota.has(AudioEngine.makePhraseFallbackCacheKey('notice board')));
+  assert.ok(AudioEngine.isGeminiQuotaExhaustedToday(cfg.apiKey));
+});
+
+test('AudioEngine auto-overwrites temporary fallback clips with Gemini WAV once quota recovers and keeps cloud Gist clean', async () => {
+  await AudioEngine.clearAudioCache();
+  const cfg = { apiKey: 'AIzaRecovered', model: 'gemini-2.5-flash-preview-tts', voiceName: 'Kore', accent: 'uk' };
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x22)]).buffer;
+  const pcmB64 = Buffer.from(makeSyntheticTonePcm(24000, 100, 8000)).toString('base64');
+
+  // Step 1: Simulate exhausted quota -> fallback clip cached under fallback|uk|notice board
+  await AudioEngine.fetchAndCachePhraseFallbackAudio('notice board', async () => ({
+    ok: true,
+    headers: { get: () => 'audio/mpeg' },
+    arrayBuffer: async () => fakeMp3.slice(0)
+  }));
+  const fbKey = AudioEngine.makePhraseFallbackCacheKey('notice board');
+  assert.ok((await AudioEngine.getCachedKeysSet()).has(fbKey));
+
+  // Verify SyncManager.syncAudioWithGist skips uploading temporary fallback| clips
+  let uploadCount = 0;
+  const mockCloudFetch = async (url, opts) => {
+    if (url.includes('/gists?per_page=100')) return { ok: true, json: async () => [] };
+    if (url.endsWith('/gists') && opts && opts.method === 'POST') {
+      uploadCount++;
+      return { ok: true, json: async () => ({ id: 'g_skip' }) };
+    }
+    throw new Error('Unexpected fetch ' + url);
+  };
+  const syncRes = await Sync.syncAudioWithGist({ token: 'ghp_test' }, Sync.createEmptyStore(), AudioEngine, { fetchImpl: mockCloudFetch });
+  assert.equal(syncRes.uploaded, 0);
+  assert.equal(uploadCount, 0);
+
+  // Step 2: Quota recovers -> startCorpusInit generates real Gemini WAV and removes temporary fallback clip
+  const mockRecoveredFetch = async (url) => {
+    if (url.includes(':generateContent')) {
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcmB64 } }] } }]
+        })
+      };
+    }
+    throw new Error('Unexpected fetch ' + url);
+  };
+
+  await AudioEngine.startCorpusInit({
+    initType: 'phrases',
+    cfg,
+    wordsList: [{ w: 'notice board', ch: '5.2' }],
+    mode: 'single',
+    aiConcurrency: 2,
+    fetchImpl: mockRecoveredFetch
+  });
+
+  const final = AudioEngine.getCorpusInitState();
+  assert.equal(final.lanes.ai.status, 'done');
+  assert.equal(final.lanes.ai.cached, 1);
+  assert.equal(final.lanes.ai.fallbackCached, 0);
+  assert.equal(AudioEngine.isGeminiQuotaExhaustedToday(cfg.apiKey), false);
+
+  const keysAfterRecover = await AudioEngine.getCachedKeysSet();
+  assert.ok(keysAfterRecover.has(AudioEngine.makeCacheKey('notice board', cfg)));
+  assert.equal(keysAfterRecover.has(fbKey), false, 'Temporary fallback clip must be deleted once overwritten by Gemini');
 });

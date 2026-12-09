@@ -18,11 +18,21 @@
   const memAudioCache = new Map();
   const inflightMap = new Map();
   let audioUrls = {};
+  let audioUrlsSaveTimer = null;
   try {
     if (typeof localStorage !== 'undefined') {
       audioUrls = JSON.parse(localStorage.getItem(AURL_CACHE_KEY) || '{}');
     }
   } catch (e) { audioUrls = {}; }
+
+  function scheduleSaveAudioUrls() {
+    if (typeof localStorage === 'undefined') return;
+    if (audioUrlsSaveTimer) return;
+    audioUrlsSaveTimer = setTimeout(function () {
+      audioUrlsSaveTimer = null;
+      try { localStorage.setItem(AURL_CACHE_KEY, JSON.stringify(audioUrls)); } catch (e) {}
+    }, 500);
+  }
 
   let speakSeq = 0;
   let activeSpeechCancel = null;
@@ -30,19 +40,59 @@
   let statusHandler = null;
   let dbPromise = null;
 
-  // Full-corpus initializer state
+  // Full-corpus dual-lane parallel initializer state
   let initListeners = [];
   let initAbortFlag = false;
+  let initLastEmitMs = 0;
+  let initEmitTimer = null;
+  let initStartedAtMs = 0;
+
+  function createDefaultLaneStates() {
+    return {
+      ai: {
+        enabled: false,
+        status: 'idle',
+        concurrency: 6,
+        active: 0,
+        total: 0,
+        cached: 0,
+        processed: 0,
+        sessionAdded: 0,
+        currentWord: '',
+        currentChap: '',
+        waitSeconds: 0,
+        errorMsg: ''
+      },
+      single: {
+        enabled: false,
+        status: 'idle',
+        concurrency: 12,
+        active: 0,
+        total: 0,
+        cached: 0,
+        youdaoReady: 0,
+        processed: 0,
+        sessionAdded: 0,
+        currentWord: '',
+        currentChap: '',
+        errorMsg: ''
+      }
+    };
+  }
+
   let initState = {
     running: false,
     status: 'idle', // 'idle' | 'running' | 'waiting' | 'paused' | 'quota_daily' | 'done' | 'error'
+    mode: 'dual', // 'dual' | 'phrases' | 'singles'
     total: 0,
     cached: 0,
     sessionAdded: 0,
     currentWord: '',
     currentChap: '',
     waitSeconds: 0,
-    errorMsg: ''
+    errorMsg: '',
+    speedPerMin: 0,
+    lanes: createDefaultLaneStates()
   };
 
   function setStatusHandler(fn) {
@@ -60,15 +110,46 @@
     };
   }
 
-  function emitInitProgress() {
-    const snap = Object.assign({}, initState);
-    initListeners.forEach(function (fn) {
-      try { fn(snap); } catch (e) {}
+  function cloneInitState() {
+    return Object.assign({}, initState, {
+      lanes: {
+        ai: Object.assign({}, initState.lanes.ai),
+        single: Object.assign({}, initState.lanes.single)
+      }
     });
   }
 
+  function emitInitProgress(force) {
+    const dispatch = function () {
+      initLastEmitMs = Date.now();
+      const snap = cloneInitState();
+      initListeners.forEach(function (fn) {
+        try { fn(snap); } catch (e) {}
+      });
+    };
+
+    if (force) {
+      if (initEmitTimer) {
+        clearTimeout(initEmitTimer);
+        initEmitTimer = null;
+      }
+      dispatch();
+      return;
+    }
+
+    const elapsed = Date.now() - initLastEmitMs;
+    if (elapsed >= 120) {
+      dispatch();
+    } else if (!initEmitTimer) {
+      initEmitTimer = setTimeout(function () {
+        initEmitTimer = null;
+        dispatch();
+      }, Math.max(20, 120 - elapsed));
+    }
+  }
+
   function getCorpusInitState() {
-    return Object.assign({}, initState);
+    return cloneInitState();
   }
 
   function defaultAiStudioConfig() {
@@ -947,10 +1028,9 @@
     for (let i = 0; i < cleanedItems.length; i++) {
       const wavBuf = pcmToWavBuffer(slices[i], sr);
       const key = makeCacheKey(cleanedItems[i], cfg);
-      const rec = { key: key, buffer: wavBuf, mimeType: 'audio/wav', createdAt: now };
-      await cachePut(rec);
-      saved.push(rec);
+      saved.push({ key: key, buffer: wavBuf, mimeType: 'audio/wav', createdAt: now });
     }
+    await putCachedRecordsBatch(saved);
     return saved;
   }
 
@@ -966,7 +1046,7 @@
   function parseRetrySeconds(err) {
     const msg = String((err && err.message) || '');
     const m = msg.match(/retry(?:\s+in|\s+after)?\s+(\d+(?:\.\d+)?)s/i);
-    return m ? Math.max(10, Math.ceil(parseFloat(m[1]))) : 25;
+    return m ? Math.max(5, Math.ceil(parseFloat(m[1]))) : 20;
   }
 
   function pauseCorpusInit() {
@@ -975,169 +1055,337 @@
       initState.running = false;
       initState.status = 'paused';
       initState.waitSeconds = 0;
-      emitInitProgress();
+      if (initState.lanes.ai.enabled && initState.lanes.ai.status !== 'done' && initState.lanes.ai.status !== 'quota_daily') {
+        initState.lanes.ai.status = 'paused';
+        initState.lanes.ai.active = 0;
+        initState.lanes.ai.waitSeconds = 0;
+      }
+      if (initState.lanes.single.enabled && initState.lanes.single.status !== 'done') {
+        initState.lanes.single.status = 'paused';
+        initState.lanes.single.active = 0;
+      }
+      emitInitProgress(true);
     }
+  }
+
+  function dedupeInitItems(wordsList) {
+    const seen = new Set();
+    const phrases = [];
+    const singles = [];
+    for (let i = 0; i < wordsList.length; i++) {
+      const raw = wordsList[i];
+      const text = normalizeTtsText(raw.w || raw.text || raw);
+      if (!text) continue;
+      const lower = text.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      const item = { text: text, ch: raw.ch || '' };
+      if (isMultiWordPhrase(text)) phrases.push(item);
+      else singles.push(item);
+    }
+    return { phrases: phrases, singles: singles };
+  }
+
+  function buildAiTaskQueue(pendingPhrases, mode, batchSize) {
+    const tasks = [];
+    let i = 0;
+    while (i < pendingPhrases.length) {
+      const cur = pendingPhrases[i];
+      if (mode === 'single' || /,/.test(cur.text)) {
+        tasks.push({ type: 'solo', item: cur });
+        i += 1;
+      } else {
+        const group = [];
+        while (i < pendingPhrases.length && group.length < batchSize) {
+          if (/,/.test(pendingPhrases[i].text)) break;
+          group.push(pendingPhrases[i]);
+          i += 1;
+        }
+        if (group.length === 1) {
+          tasks.push({ type: 'solo', item: group[0] });
+        } else if (group.length > 1) {
+          tasks.push({ type: 'batch', items: group });
+        }
+      }
+    }
+    return tasks;
+  }
+
+  function recomputeAggregateInitState(forceEmit) {
+    const ai = initState.lanes.ai;
+    const sg = initState.lanes.single;
+    initState.total = (ai.enabled ? ai.total : 0) + (sg.enabled ? sg.total : 0);
+    initState.cached = (ai.enabled ? ai.cached : 0) + (sg.enabled ? sg.cached : 0);
+    initState.sessionAdded = (ai.enabled ? ai.sessionAdded : 0) + (sg.enabled ? sg.sessionAdded : 0);
+    initState.waitSeconds = ai.enabled ? ai.waitSeconds : 0;
+
+    const elapsedMin = Math.max(1 / 60, (Date.now() - initStartedAtMs) / 60000);
+    const totalDoneNow = (ai.enabled ? ai.sessionAdded : 0) + (sg.enabled ? (sg.sessionAdded + sg.youdaoReady) : 0);
+    initState.speedPerMin = Math.round(totalDoneNow / elapsedMin);
+
+    initState.currentWord = (ai.enabled && ai.status === 'running' && ai.currentWord)
+      ? ai.currentWord
+      : ((sg.enabled && sg.currentWord) || ai.currentWord || '');
+    initState.currentChap = (ai.enabled && ai.status === 'running' && ai.currentChap)
+      ? ai.currentChap
+      : ((sg.enabled && sg.currentChap) || ai.currentChap || '');
+
+    const aiBusy = ai.enabled && (ai.status === 'running' || ai.status === 'waiting');
+    const sgBusy = sg.enabled && sg.status === 'running';
+
+    if (initAbortFlag) {
+      initState.status = 'paused';
+      initState.running = false;
+    } else if (aiBusy || sgBusy) {
+      initState.running = true;
+      initState.status = (ai.status === 'waiting' && !sgBusy) ? 'waiting' : 'running';
+    } else {
+      initState.running = false;
+      if (ai.enabled && (ai.status === 'quota_daily' || ai.status === 'error')) {
+        initState.status = ai.status;
+        initState.errorMsg = ai.errorMsg;
+      } else {
+        initState.status = 'done';
+        initState.currentWord = '';
+        initState.errorMsg = '';
+      }
+    }
+    emitInitProgress(!!forceEmit);
   }
 
   async function startCorpusInit(opts) {
     if (initState.running) return;
     const o = opts || {};
-    const initType = o.initType === 'singles' ? 'singles' : 'phrases';
+    const initType = (o.initType === 'phrases' || o.initType === 'singles') ? o.initType : 'dual';
     const cfg = o.cfg || loadAiStudioConfig();
-    if (initType === 'phrases' && !cfg.apiKey) throw new Error('请先填写并保存 Google AI Studio API Key');
+    if (initType !== 'singles' && !cfg.apiKey) {
+      throw new Error('请先填写并保存 Google AI Studio API Key');
+    }
 
     const mode = o.mode === 'single' ? 'single' : 'batch';
     const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
+    const aiConc = Math.max(1, Math.min(16, parseInt(o.aiConcurrency, 10) || 6));
+    const sgConc = Math.max(1, Math.min(32, parseInt(o.singleConcurrency, 10) || 12));
     const wordsList = Array.isArray(o.wordsList) ? o.wordsList : [];
 
-    // Deduplicate normalized texts while preserving order and filtering by initType
-    const seen = new Set();
-    const allItems = [];
-    for (let i = 0; i < wordsList.length; i++) {
-      const raw = wordsList[i];
-      const text = normalizeTtsText(raw.w || raw.text || raw);
-      if (!text) continue;
-      const isPhrase = isMultiWordPhrase(text);
-      if (initType === 'phrases' && !isPhrase) continue;
-      if (initType === 'singles' && isPhrase) continue;
-      const lower = text.toLowerCase();
-      if (seen.has(lower)) continue;
-      seen.add(lower);
-      allItems.push({ text: text, ch: raw.ch || '' });
-    }
+    const partitioned = dedupeInitItems(wordsList);
+    const useAi = initType === 'dual' || initType === 'phrases';
+    const useSingle = initType === 'dual' || initType === 'singles';
 
     const existingKeys = await getCachedKeysSet();
-    const pending = [];
-    let cachedCount = 0;
-    for (let i = 0; i < allItems.length; i++) {
-      const k = initType === 'singles'
-        ? makeSingleDictCacheKey(allItems[i].text)
-        : makeCacheKey(allItems[i].text, cfg);
-      if (existingKeys.has(k)) cachedCount++;
-      else pending.push(allItems[i]);
+    const pendingPhrases = [];
+    let cachedPhrases = 0;
+    if (useAi) {
+      for (let i = 0; i < partitioned.phrases.length; i++) {
+        const item = partitioned.phrases[i];
+        if (existingKeys.has(makeCacheKey(item.text, cfg))) cachedPhrases++;
+        else pendingPhrases.push(item);
+      }
+    }
+
+    const pendingSingles = [];
+    let cachedSingles = 0;
+    if (useSingle) {
+      for (let i = 0; i < partitioned.singles.length; i++) {
+        const item = partitioned.singles[i];
+        if (existingKeys.has(makeSingleDictCacheKey(item.text))) cachedSingles++;
+        else pendingSingles.push(item);
+      }
     }
 
     initAbortFlag = false;
+    initStartedAtMs = Date.now();
+    const lanes = createDefaultLaneStates();
+
+    lanes.ai.enabled = useAi;
+    lanes.ai.concurrency = aiConc;
+    lanes.ai.total = useAi ? partitioned.phrases.length : 0;
+    lanes.ai.cached = cachedPhrases;
+    lanes.ai.processed = cachedPhrases;
+    lanes.ai.status = useAi ? (pendingPhrases.length ? 'running' : 'done') : 'idle';
+    lanes.ai.currentWord = pendingPhrases.length ? pendingPhrases[0].text : '';
+    lanes.ai.currentChap = pendingPhrases.length ? pendingPhrases[0].ch : '';
+
+    lanes.single.enabled = useSingle;
+    lanes.single.concurrency = sgConc;
+    lanes.single.total = useSingle ? partitioned.singles.length : 0;
+    lanes.single.cached = cachedSingles;
+    lanes.single.processed = cachedSingles;
+    lanes.single.status = useSingle ? (pendingSingles.length ? 'running' : 'done') : 'idle';
+    lanes.single.currentWord = pendingSingles.length ? pendingSingles[0].text : '';
+    lanes.single.currentChap = pendingSingles.length ? pendingSingles[0].ch : '';
+
     initState = {
       running: true,
-      status: pending.length ? 'running' : 'done',
-      total: allItems.length,
-      cached: cachedCount,
+      status: 'running',
+      mode: initType,
+      total: lanes.ai.total + lanes.single.total,
+      cached: cachedPhrases + cachedSingles,
       sessionAdded: 0,
-      currentWord: pending.length ? pending[0].text : '',
-      currentChap: pending.length ? pending[0].ch : '',
+      currentWord: lanes.ai.currentWord || lanes.single.currentWord,
+      currentChap: lanes.ai.currentChap || lanes.single.currentChap,
       waitSeconds: 0,
-      errorMsg: ''
+      errorMsg: '',
+      speedPerMin: 0,
+      lanes: lanes
     };
-    emitInitProgress();
+    recomputeAggregateInitState(true);
 
-    if (!pending.length) {
+    if (!pendingPhrases.length && !pendingSingles.length) {
       initState.running = false;
-      emitInitProgress();
+      initState.status = 'done';
+      emitInitProgress(true);
       return;
     }
 
-    let idx = 0;
-    while (idx < pending.length && !initAbortFlag) {
-      const cur = pending[idx];
-      initState.currentWord = cur.text;
-      initState.currentChap = cur.ch;
-      initState.status = 'running';
-      initState.errorMsg = '';
-      emitInitProgress();
+    const aiTasks = buildAiTaskQueue(pendingPhrases, mode, batchSize);
+    let aiPauseUntilMs = 0;
+    let aiCooldownPromise = null;
+    let aiStopped = false;
 
-      if (initType === 'singles') {
-        try {
-          const res = await fetchAndCacheDictionaryMp3(cur.text, o.fetchImpl);
-          if (res && !res.fromCache) {
-            initState.cached += 1;
-            initState.sessionAdded += 1;
+    const waitForAiCooldown = async function () {
+      if (aiPauseUntilMs <= Date.now() || aiStopped || initAbortFlag) return;
+      if (!aiCooldownPromise) {
+        aiCooldownPromise = (async function () {
+          initState.lanes.ai.status = 'waiting';
+          while (Date.now() < aiPauseUntilMs && !initAbortFlag && !aiStopped) {
+            initState.lanes.ai.waitSeconds = Math.max(1, Math.ceil((aiPauseUntilMs - Date.now()) / 1000));
+            recomputeAggregateInitState(true);
+            await sleepMs(Math.min(1000, Math.max(50, aiPauseUntilMs - Date.now())));
           }
-        } catch (e) {}
-        idx += 1;
-        emitInitProgress();
-        if (idx < pending.length && !initAbortFlag) await sleepMs(300);
-        continue;
+          initState.lanes.ai.waitSeconds = 0;
+          if (!initAbortFlag && !aiStopped) {
+            initState.lanes.ai.status = 'running';
+          }
+          aiCooldownPromise = null;
+          recomputeAggregateInitState(true);
+        })();
       }
+      await aiCooldownPromise;
+    };
 
-      const useSolo = mode === 'single' || /,/.test(cur.text);
-      try {
-        if (useSolo) {
-          const res = await synthesizeAiStudioAudio(cur.text, cfg, o.fetchImpl);
-          if (!res.fromCache) {
-            initState.cached += 1;
-            initState.sessionAdded += 1;
-          }
-          idx += 1;
-        } else {
-          const group = [];
-          for (let j = idx; j < pending.length && group.length < batchSize; j++) {
-            if (/,/.test(pending[j].text)) break;
-            group.push(pending[j]);
-          }
-          try {
-            await synthesizeAiStudioBatch(group.map(function (x) { return x.text; }), cfg, o.fetchImpl);
-            initState.cached += group.length;
-            initState.sessionAdded += group.length;
-            idx += group.length;
-          } catch (batchErr) {
-            if (batchErr && batchErr.message === 'BATCH_SPLIT_AMBIGUOUS') {
-              // Fallback cleanly to single-item synthesis for this group
-              for (let k = 0; k < group.length && !initAbortFlag; k++) {
-                initState.currentWord = group[k].text;
-                initState.currentChap = group[k].ch;
-                emitInitProgress();
-                const res = await synthesizeAiStudioAudio(group[k].text, cfg, o.fetchImpl);
+    const runAiLane = async function () {
+      if (!useAi || !aiTasks.length) {
+        if (useAi) initState.lanes.ai.status = 'done';
+        return;
+      }
+      const workerCount = Math.min(aiConc, aiTasks.length);
+      const workers = [];
+      for (let w = 0; w < workerCount; w++) {
+        workers.push((async function (workerId) {
+          if (workerId > 0) await sleepMs(workerId * 40);
+          while (!initAbortFlag && !aiStopped) {
+            await waitForAiCooldown();
+            if (initAbortFlag || aiStopped) break;
+            const task = aiTasks.shift();
+            if (!task) break;
+
+            const leadItem = task.type === 'batch' ? task.items[0] : task.item;
+            initState.lanes.ai.active += 1;
+            initState.lanes.ai.currentWord = leadItem.text;
+            initState.lanes.ai.currentChap = leadItem.ch;
+            recomputeAggregateInitState(false);
+
+            try {
+              if (task.type === 'batch') {
+                await synthesizeAiStudioBatch(task.items.map(function (x) { return x.text; }), cfg, o.fetchImpl);
+                initState.lanes.ai.cached += task.items.length;
+                initState.lanes.ai.processed += task.items.length;
+                initState.lanes.ai.sessionAdded += task.items.length;
+              } else {
+                const res = await synthesizeAiStudioAudio(task.item.text, cfg, o.fetchImpl);
+                initState.lanes.ai.processed += 1;
                 if (!res.fromCache) {
-                  initState.cached += 1;
-                  initState.sessionAdded += 1;
+                  initState.lanes.ai.cached += 1;
+                  initState.lanes.ai.sessionAdded += 1;
                 }
-                idx += 1;
-                if (k < group.length - 1 && !initAbortFlag) await sleepMs(900);
               }
-            } else {
-              throw batchErr;
+            } catch (err) {
+              if (!initAbortFlag && !aiStopped) {
+                if (task.type === 'batch' && err && err.message === 'BATCH_SPLIT_AMBIGUOUS') {
+                  // Fan out all items as solo tasks so every worker helps finish them in parallel
+                  for (let k = task.items.length - 1; k >= 0; k--) {
+                    aiTasks.unshift({ type: 'solo', item: task.items[k] });
+                  }
+                } else if (err && err.status === 429) {
+                  aiTasks.unshift(task);
+                  if (isDailyQuotaError(err)) {
+                    aiStopped = true;
+                    initState.lanes.ai.status = 'quota_daily';
+                    initState.lanes.ai.errorMsg = 'AI 短语线路达今日免费配额上限（单词/有道线不受影响继续并行缓存）';
+                  } else {
+                    const sec = parseRetrySeconds(err);
+                    aiPauseUntilMs = Math.max(aiPauseUntilMs, Date.now() + sec * 1000);
+                  }
+                } else {
+                  aiStopped = true;
+                  initState.lanes.ai.status = 'error';
+                  initState.lanes.ai.errorMsg = (err && err.message) || 'AI 请求失败';
+                }
+              }
+            } finally {
+              initState.lanes.ai.active = Math.max(0, initState.lanes.ai.active - 1);
+              recomputeAggregateInitState(false);
             }
           }
-        }
-        emitInitProgress();
-        if (idx < pending.length && !initAbortFlag) await sleepMs(1200);
-      } catch (err) {
-        if (initAbortFlag) break;
-        if (err && err.status === 429) {
-          if (isDailyQuotaError(err)) {
-            initState.running = false;
-            initState.status = 'quota_daily';
-            initState.errorMsg = '已达当前 API Key 今日免费配额上限，进度已保存，明日或切换付费 Key 可从断点继续。';
-            emitInitProgress();
-            return;
-          }
-          const waitSec = parseRetrySeconds(err);
-          initState.status = 'waiting';
-          for (let s = waitSec; s > 0 && !initAbortFlag; s--) {
-            initState.waitSeconds = s;
-            emitInitProgress();
-            await sleepMs(1000);
-          }
-          initState.waitSeconds = 0;
-        } else {
-          initState.running = false;
-          initState.status = 'error';
-          initState.errorMsg = (err && err.message) || '请求失败';
-          emitInitProgress();
-          return;
-        }
+        })(w));
       }
-    }
+      await Promise.all(workers);
+      if (!initAbortFlag && !aiStopped && initState.lanes.ai.status !== 'quota_daily' && initState.lanes.ai.status !== 'error') {
+        initState.lanes.ai.status = 'done';
+        initState.lanes.ai.currentWord = '';
+      }
+      recomputeAggregateInitState(true);
+    };
 
-    initState.running = false;
-    if (initAbortFlag) {
-      initState.status = 'paused';
-    } else if (idx >= pending.length) {
-      initState.status = 'done';
-      initState.currentWord = '';
-    }
-    emitInitProgress();
+    const runSingleLane = async function () {
+      if (!useSingle || !pendingSingles.length) {
+        if (useSingle) initState.lanes.single.status = 'done';
+        return;
+      }
+      const sgQueue = pendingSingles.slice();
+      const workerCount = Math.min(sgConc, sgQueue.length);
+      const workers = [];
+      for (let w = 0; w < workerCount; w++) {
+        workers.push((async function (workerId) {
+          if (workerId > 0) await sleepMs(workerId * 15);
+          while (!initAbortFlag) {
+            const item = sgQueue.shift();
+            if (!item) break;
+            initState.lanes.single.active += 1;
+            initState.lanes.single.currentWord = item.text;
+            initState.lanes.single.currentChap = item.ch;
+            recomputeAggregateInitState(false);
+            try {
+              const res = await fetchAndCacheSingleWordAudio(item.text, o.fetchImpl);
+              initState.lanes.single.processed += 1;
+              if (res && res.buffer) {
+                if (!res.fromCache) {
+                  initState.lanes.single.cached += 1;
+                  initState.lanes.single.sessionAdded += 1;
+                }
+              } else if (res && res.source === 'youdao_url') {
+                initState.lanes.single.youdaoReady += 1;
+              }
+            } catch (e) {
+              initState.lanes.single.processed += 1;
+            } finally {
+              initState.lanes.single.active = Math.max(0, initState.lanes.single.active - 1);
+              recomputeAggregateInitState(false);
+            }
+          }
+        })(w));
+      }
+      await Promise.all(workers);
+      if (!initAbortFlag) {
+        initState.lanes.single.status = 'done';
+        initState.lanes.single.currentWord = '';
+      }
+      recomputeAggregateInitState(true);
+    };
+
+    await Promise.all([runAiLane(), runSingleLane()]);
+    recomputeAggregateInitState(true);
   }
 
   function voiceScore(v) {
@@ -1321,7 +1569,7 @@
   async function fetchDictionaryAudio(word, fetchImpl) {
     const failedAt = realFailures.get(word) || 0;
     if (failedAt && Date.now() - failedAt < 60000) return null;
-    if (audioUrls[word]) return audioUrls[word];
+    if (audioUrls[word] && audioUrls[word].indexOf('dict.youdao.com') === -1) return audioUrls[word];
     const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) return null;
     try {
@@ -1334,7 +1582,7 @@
       const url = uk ? uk.audio : (any ? any.audio : null);
       if (url) {
         audioUrls[word] = url;
-        try { localStorage.setItem(AURL_CACHE_KEY, JSON.stringify(audioUrls)); } catch (e) {}
+        scheduleSaveAudioUrls();
         return url;
       }
     } catch (e) {}
@@ -1385,6 +1633,59 @@
     } finally {
       inflightMap.delete(cacheKey);
     }
+  }
+
+  async function fetchAndCacheYoudaoUkMp3(cleanedText, fetchImpl) {
+    const cleaned = String(cleanedText || '').trim();
+    if (!cleaned || isMultiWordPhrase(cleaned)) return null;
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) return null;
+    const cacheKey = makeSingleDictCacheKey(cleaned);
+    const yUrl = youdaoUrl(cleaned, 2);
+    try {
+      const res = await f(yUrl);
+      if (!res.ok) return null;
+      const mime = res.headers && res.headers.get ? (res.headers.get('content-type') || 'audio/mpeg') : 'audio/mpeg';
+      const buf = await res.arrayBuffer();
+      if (!buf || buf.byteLength <= 200) return null;
+      const cleanMime = mime.split(';')[0].trim() || 'audio/mpeg';
+      await cachePut({
+        key: cacheKey,
+        mimeType: cleanMime,
+        buffer: buf,
+        createdAt: Date.now()
+      });
+      return { buffer: buf, mimeType: cleanMime, fromCache: false, source: 'youdao' };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fetchAndCacheSingleWordAudio(cleanedText, fetchImpl) {
+    const cleaned = String(cleanedText || '').trim();
+    if (!cleaned || isMultiWordPhrase(cleaned)) return null;
+    const cacheKey = makeSingleDictCacheKey(cleaned);
+
+    const cached = await cacheGet(cacheKey);
+    if (cached && cached.buffer) {
+      return { buffer: cached.buffer, mimeType: cached.mimeType || 'audio/mpeg', fromCache: true, source: 'cache' };
+    }
+
+    const dictRes = await fetchAndCacheDictionaryMp3(cleaned, fetchImpl);
+    if (dictRes && dictRes.buffer) {
+      return Object.assign({}, dictRes, { source: 'dict' });
+    }
+
+    const youdaoRes = await fetchAndCacheYoudaoUkMp3(cleaned, fetchImpl);
+    if (youdaoRes && youdaoRes.buffer) {
+      return youdaoRes;
+    }
+
+    // Fallback when Youdao binary fetch is CORS-blocked in browser: pre-record Youdao UK endpoint
+    const yUrl = youdaoUrl(cleaned, 2);
+    audioUrls[cleaned] = yUrl;
+    scheduleSaveAudioUrls();
+    return { buffer: null, mimeType: 'audio/mpeg', fromCache: false, source: 'youdao_url', url: yUrl };
   }
 
   function stop() {
@@ -1464,13 +1765,13 @@
           }
         }
       } else if (isSingleToken) {
-        // Single words bypass AI Studio quota and use cached dictionary audio first
-        notifyStatus('📖 单词免AI额度 · 正在读取缓存/词典真人音…');
-        const cachedDict = await fetchAndCacheDictionaryMp3(cleaned);
+        // Single words bypass AI Studio quota and use cached dictionary / Youdao UK audio first
+        notifyStatus('📖 单词免AI额度 · 正在读取缓存/词典/有道英音…');
+        const cachedDict = await fetchAndCacheSingleWordAudio(cleaned);
         if (myId !== speakSeq) return false;
         if (cachedDict && cachedDict.buffer) {
           const blobUrl = URL.createObjectURL(new Blob([cachedDict.buffer], { type: cachedDict.mimeType }));
-          const label = '词典真人 (单词免AI额度' + (cachedDict.fromCache ? ' · 已缓存' : ' · 已缓存到本地') + ')';
+          const label = '词典/有道英音 (单词免AI额度' + (cachedDict.fromCache ? ' · 已缓存' : ' · 已缓存到本地') + ')';
           const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
             URL.revokeObjectURL(blobUrl);
           }, fireStart);
@@ -1481,10 +1782,11 @@
             return false;
           }
         }
-        const dictUrl = await fetchDictionaryAudio(cleaned);
+        const directUrl = (cachedDict && cachedDict.url) || await fetchDictionaryAudio(cleaned);
         if (myId !== speakSeq) return false;
-        if (dictUrl) {
-          const r = await playRemoteAudio(dictUrl, '词典真人 (单词免AI额度)', rate, myId, null, fireStart);
+        if (directUrl) {
+          const isYoudao = directUrl.indexOf('dict.youdao.com') !== -1;
+          const r = await playRemoteAudio(directUrl, isYoudao ? '有道英音 (预热直连)' : '词典真人 (单词免AI额度)', rate, myId, null, fireStart);
           if (r === 'ended') return true;
           if (r === 'cancelled') return false;
         }
@@ -1555,6 +1857,8 @@
     makeSingleDictCacheKey: makeSingleDictCacheKey,
     isMultiWordPhrase: isMultiWordPhrase,
     fetchAndCacheDictionaryMp3: fetchAndCacheDictionaryMp3,
+    fetchAndCacheYoudaoUkMp3: fetchAndCacheYoudaoUkMp3,
+    fetchAndCacheSingleWordAudio: fetchAndCacheSingleWordAudio,
     buildGeminiTtsPrompt: buildGeminiTtsPrompt,
     buildGeminiBatchPrompt: buildGeminiBatchPrompt,
     pcmToWavBuffer: pcmToWavBuffer,

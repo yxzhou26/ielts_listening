@@ -1644,7 +1644,7 @@
     ORDERED_KEYS.forEach(function (k) {
       const meta = WORD_INDEX.get(k);
       if (!meta) return;
-      if (scope === 'phrases_core') {
+      if (scope === 'phrases_core' || scope === 'dual_core') {
         const isCore = meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0; });
         if (!isCore) return;
       }
@@ -1661,14 +1661,33 @@
     return list;
   }
 
+  function formatLaneStatusText(lane, isAi) {
+    if (!lane || !lane.enabled) return '当前范围未启用';
+    if (lane.status === 'waiting') return '⏱️ 限频倒计时 ' + lane.waitSeconds + 's…';
+    if (lane.status === 'quota_daily') return '⚠️ ' + (lane.errorMsg || '今日配额已满');
+    if (lane.status === 'error') return '✗ ' + (lane.errorMsg || '异常中断');
+    if (lane.status === 'paused') return '⏸ 已暂停（可随时断点续传）';
+    if (lane.status === 'done') {
+      if (!isAi && lane.youdaoReady > 0) {
+        return '✓ 完成（本地缓存 ' + lane.cached + ' + 有道直连预热 ' + lane.youdaoReady + '）';
+      }
+      return '🎉 全部 ' + lane.total + ' 条已就绪';
+    }
+    if (lane.status === 'running') {
+      const head = lane.currentWord ? ('正在处理: ' + lane.currentWord + (lane.currentChap ? ' (Ch ' + lane.currentChap + ')' : '')) : '高速处理中…';
+      return head + ' · ' + lane.active + ' 线程运行中';
+    }
+    return '待命';
+  }
+
   async function refreshAiInitBanner() {
     const banner = qs('#ai-init-banner');
     if (!banner) return;
-    const isAi = store.settings.audioVoice === 'aistudio';
+    const st = AudioEng.getCorpusInitState();
+    const isAi = store.settings.audioVoice === 'aistudio' || st.running;
     banner.classList.toggle('on', isAi);
     if (!isAi) return;
 
-    const st = AudioEng.getCorpusInitState();
     if (st.running || st.status === 'waiting' || st.status === 'paused' || st.status === 'quota_daily' || st.status === 'error') {
       updateInitProgressUI(st);
       return;
@@ -1676,29 +1695,57 @@
 
     const cfg = AudioEng.loadAiStudioConfig();
     const scopeSel = qs('#ai-init-scope');
-    const scope = scopeSel ? scopeSel.value : 'phrases_all';
+    const scope = scopeSel ? scopeSel.value : 'dual_all';
     const wordsList = getInitWordsList(scope);
     const keys = await AudioEng.getCachedKeysSet();
-    let cached = 0;
-    for (let i = 0; i < wordsList.length; i++) {
-      const cacheKey = scope === 'singles_dict'
-        ? AudioEng.makeSingleDictCacheKey(wordsList[i].text)
-        : AudioEng.makeCacheKey(wordsList[i].text, cfg);
-      if (keys.has(cacheKey)) cached++;
-    }
-    const total = wordsList.length || 1;
-    const pct = Math.round((cached / total) * 100);
-    const scopeNoun = scope === 'singles_dict' ? '单词' : '短语(≥2词)';
 
-    qs('#banner-init-title').textContent = '🎙️ AI Studio ' + scopeNoun + '就绪度：' + cached + ' / ' + total + ' 条 (' + pct + '%)';
+    let aiTotal = 0, aiCached = 0;
+    let sgTotal = 0, sgCached = 0;
+    for (let i = 0; i < wordsList.length; i++) {
+      const item = wordsList[i];
+      if (AudioEng.isMultiWordPhrase(item.text)) {
+        aiTotal++;
+        if (keys.has(AudioEng.makeCacheKey(item.text, cfg))) aiCached++;
+      } else {
+        sgTotal++;
+        if (keys.has(AudioEng.makeSingleDictCacheKey(item.text))) sgCached++;
+      }
+    }
+
+    const total = (aiTotal + sgTotal) || 1;
+    const cached = aiCached + sgCached;
+    const pct = Math.round((cached / total) * 100);
+    const aiPct = aiTotal ? Math.round((aiCached / aiTotal) * 100) : 0;
+    const sgPct = sgTotal ? Math.round((sgCached / sgTotal) * 100) : 0;
+    const aiConc = (qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6';
+    const sgConc = (qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12';
+
+    qs('#banner-init-title').textContent = '🚀 双线路并行音源就绪度：' + cached + ' / ' + total + ' 条 (' + pct + '%)';
     qs('#banner-init-fill').style.width = pct + '%';
     qs('#modal-init-fill').style.width = pct + '%';
     qs('#banner-init-sub').textContent = (scope === 'singles_dict' || cfg.apiKey)
-      ? (cached >= total ? '✓ 当前范围音源已就绪，离线可秒播' : '仅 ≥2 词短语走 AI Studio，单词自动免费缓存 · 支持后台边听写边初始化')
-      : '请先点右侧「音源与离线包」填入 Gemini API Key（仅短语消耗额度）';
+      ? (cached >= total ? '✓ 当前范围全库音源已就绪，离线可秒播' : 'AI 短语线 (' + aiConc + '并发) + 词典/有道单词线 (' + sgConc + '并发) 两条线路同时加速')
+      : '未填 AI Key 也可先跑「仅单词/有道线」，或在「音源与并发设置」填入 Key 启动双线并行';
+
+    if (qs('#banner-ai-fill')) qs('#banner-ai-fill').style.width = aiPct + '%';
+    if (qs('#modal-ai-fill')) qs('#modal-ai-fill').style.width = aiPct + '%';
+    if (qs('#banner-single-fill')) qs('#banner-single-fill').style.width = sgPct + '%';
+    if (qs('#modal-single-fill')) qs('#modal-single-fill').style.width = sgPct + '%';
+
+    const aiMetaTxt = aiTotal ? (aiCached + '/' + aiTotal + ' (' + aiPct + '%) · ' + aiConc + '并发') : '未启用';
+    const sgMetaTxt = sgTotal ? (sgCached + '/' + sgTotal + ' (' + sgPct + '%) · ' + sgConc + '并发') : '未启用';
+    if (qs('#banner-ai-meta')) qs('#banner-ai-meta').textContent = aiMetaTxt;
+    if (qs('#modal-ai-meta')) qs('#modal-ai-meta').textContent = aiMetaTxt;
+    if (qs('#banner-single-meta')) qs('#banner-single-meta').textContent = sgMetaTxt;
+    if (qs('#modal-single-meta')) qs('#modal-single-meta').textContent = sgMetaTxt;
+    if (qs('#banner-ai-txt')) qs('#banner-ai-txt').textContent = aiTotal ? (aiCached >= aiTotal ? '✓ 全部短语已就绪' : '待合成 ' + (aiTotal - aiCached) + ' 条短语') : '当前范围不含短语';
+    if (qs('#modal-ai-txt')) qs('#modal-ai-txt').textContent = qs('#banner-ai-txt') ? qs('#banner-ai-txt').textContent : '';
+    if (qs('#banner-single-txt')) qs('#banner-single-txt').textContent = sgTotal ? (sgCached >= sgTotal ? '✓ 全部单词已就绪' : '待缓存 ' + (sgTotal - sgCached) + ' 个单词（词典+有道英音）') : '当前范围不含单词';
+    if (qs('#modal-single-txt')) qs('#modal-single-txt').textContent = qs('#banner-single-txt') ? qs('#banner-single-txt').textContent : '';
+
     const btn = qs('#btn-banner-init');
     if (btn) {
-      btn.textContent = cached >= total ? '✓ 已就绪' : '⚡ 一键初始化短语音源';
+      btn.textContent = cached >= total ? '✓ 双线已就绪' : '🚀 双线路并行初始化';
       btn.disabled = cached >= total;
     }
     const mTxt = qs('#ai-init-progress-txt');
@@ -1713,22 +1760,53 @@
     if (bFill) bFill.style.width = pct + '%';
     if (mFill) mFill.style.width = pct + '%';
 
+    const lanes = st.lanes || {};
+    const ai = lanes.ai || {};
+    const sg = lanes.single || {};
+    const aiPct = ai.enabled && ai.total ? Math.min(100, Math.round((ai.cached / ai.total) * 100)) : 0;
+    const sgDoneCount = sg.enabled ? Math.min(sg.total, sg.cached + (sg.youdaoReady || 0)) : 0;
+    const sgPct = sg.enabled && sg.total ? Math.min(100, Math.round((sgDoneCount / sg.total) * 100)) : 0;
+
+    if (qs('#banner-ai-fill')) qs('#banner-ai-fill').style.width = aiPct + '%';
+    if (qs('#modal-ai-fill')) qs('#modal-ai-fill').style.width = aiPct + '%';
+    if (qs('#banner-single-fill')) qs('#banner-single-fill').style.width = sgPct + '%';
+    if (qs('#modal-single-fill')) qs('#modal-single-fill').style.width = sgPct + '%';
+
+    const aiMeta = ai.enabled
+      ? (ai.cached + '/' + ai.total + ' (' + aiPct + '%) · ' + (ai.active || 0) + '/' + (ai.concurrency || 6) + '线程')
+      : '未启用';
+    const sgMeta = sg.enabled
+      ? (sgDoneCount + '/' + sg.total + ' (' + sgPct + '%) · ' + (sg.active || 0) + '/' + (sg.concurrency || 12) + '线程')
+      : '未启用';
+    if (qs('#banner-ai-meta')) qs('#banner-ai-meta').textContent = aiMeta;
+    if (qs('#modal-ai-meta')) qs('#modal-ai-meta').textContent = aiMeta;
+    if (qs('#banner-single-meta')) qs('#banner-single-meta').textContent = sgMeta;
+    if (qs('#modal-single-meta')) qs('#modal-single-meta').textContent = sgMeta;
+
+    const aiLine = formatLaneStatusText(ai, true);
+    const sgLine = formatLaneStatusText(sg, false);
+    if (qs('#banner-ai-txt')) qs('#banner-ai-txt').textContent = aiLine;
+    if (qs('#modal-ai-txt')) qs('#modal-ai-txt').textContent = aiLine;
+    if (qs('#banner-single-txt')) qs('#banner-single-txt').textContent = sgLine;
+    if (qs('#modal-single-txt')) qs('#modal-single-txt').textContent = sgLine;
+
+    const speedTxt = st.speedPerMin > 0 ? (' · 约 ' + st.speedPerMin + ' 条/分') : '';
     const bTitle = qs('#banner-init-title');
-    if (bTitle) bTitle.textContent = '🎙️ AI Studio 全库音源就绪度：' + st.cached + ' / ' + total + ' 词 (' + pct + '%)';
+    if (bTitle) bTitle.textContent = '🚀 双线路并行音源就绪度：' + st.cached + ' / ' + total + ' 条 (' + pct + '%)' + speedTxt;
 
     let statusLine = '';
     if (st.status === 'running') {
-      statusLine = '⏳ 正在生成: ' + st.currentWord + (st.currentChap ? ' (Ch ' + st.currentChap + ')' : '') + ' · 本轮新增 ' + st.sessionAdded + ' 词';
+      statusLine = '⚡ 双线并发运行中 · 本轮已缓存 +' + st.sessionAdded + ' 条' + speedTxt;
     } else if (st.status === 'waiting') {
-      statusLine = '⏱️ 触发每分钟频率限制，自动倒计时 ' + st.waitSeconds + 's 后继续…';
+      statusLine = '⏱️ AI 短语线触发 RPM 限频倒计时 ' + st.waitSeconds + 's（单词线正常并行中）';
     } else if (st.status === 'paused') {
-      statusLine = '⏸ 已暂停（已缓存 ' + st.cached + ' / ' + total + ' 词，下次点击可从断点继续）';
+      statusLine = '⏸ 已暂停（总缓存 ' + st.cached + ' / ' + total + ' 条，下次点击从断点续跑）';
     } else if (st.status === 'quota_daily' || st.status === 'error') {
-      statusLine = '⚠️ ' + (st.errorMsg || '已中断');
+      statusLine = '⚠️ ' + (st.errorMsg || 'AI 线路已中断') + (sg.status === 'done' ? ' · 单词/有道线已全部完成' : '');
     } else if (st.status === 'done') {
-      statusLine = '🎉 所选范围全库音源已全部生成并缓存完毕！';
+      statusLine = '🎉 所选范围双线路全库音源已全部完成并缓存！';
     } else {
-      statusLine = '已缓存 ' + st.cached + ' / ' + total + ' 词';
+      statusLine = '已缓存 ' + st.cached + ' / ' + total + ' 条';
     }
 
     const bSub = qs('#banner-init-sub');
@@ -1742,7 +1820,7 @@
     const bBtn = qs('#btn-banner-init');
     if (bBtn) {
       bBtn.disabled = st.status === 'done';
-      bBtn.textContent = st.running ? '⏸ 暂停初始化' : (st.status === 'done' ? '✓ 全库已就绪' : '▶ 继续初始化');
+      bBtn.textContent = st.running ? '⏸ 暂停初始化' : (st.status === 'done' ? '✓ 双线已就绪' : '▶ 继续并行初始化');
     }
     const startBtn = qs('#btn-start-init');
     const pauseBtn = qs('#btn-pause-init');
@@ -1752,7 +1830,7 @@
 
     if (ghCfg.token && ghCfg.syncAudio && st.sessionAdded > lastAudioSyncAdded) {
       const isFinalStop = st.status === 'paused' || st.status === 'done' || st.status === 'quota_daily' || st.status === 'error';
-      if (st.sessionAdded - lastAudioSyncAdded >= 30 || isFinalStop) {
+      if (st.sessionAdded - lastAudioSyncAdded >= 60 || isFinalStop) {
         lastAudioSyncAdded = st.sessionAdded;
         runAudioCloudSync(false);
       }
@@ -1760,24 +1838,28 @@
   }
 
   function triggerCorpusInitFromUI() {
-    const scope = (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'phrases_all';
-    const initType = scope === 'singles_dict' ? 'singles' : 'phrases';
+    const scope = (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'dual_all';
+    const initType = scope === 'singles_dict' ? 'singles' : (scope === 'phrases_all' ? 'phrases' : 'dual');
     const cfg = AudioEng.loadAiStudioConfig();
-    if (initType === 'phrases' && !cfg.apiKey) {
+    if (initType !== 'singles' && !cfg.apiKey) {
       openAiStudioModal();
       const st = qs('#ai-test-status');
-      if (st) { st.style.color = 'var(--yellow)'; st.textContent = '请先粘贴并保存 API Key，再开始短语批量初始化'; }
+      if (st) { st.style.color = 'var(--yellow)'; st.textContent = '请先粘贴并保存 API Key，或将初始化范围切换为「仅单词/有道英音线」免 Key 并行缓存'; }
       return;
     }
     lastAudioSyncAdded = 0;
     const mode = (qs('#ai-init-mode') && qs('#ai-init-mode').value) || 'batch';
+    const aiConc = parseInt((qs('#ai-init-ai-conc') && qs('#ai-init-ai-conc').value) || '6', 10) || 6;
+    const sgConc = parseInt((qs('#ai-init-single-conc') && qs('#ai-init-single-conc').value) || '12', 10) || 12;
     const wordsList = getInitWordsList(scope);
     AudioEng.startCorpusInit({
       cfg: cfg,
       initType: initType,
       wordsList: wordsList,
       batchSize: 10,
-      mode: mode
+      mode: mode,
+      aiConcurrency: aiConc,
+      singleConcurrency: sgConc
     }).catch(function (err) {
       const mTxt = qs('#ai-init-progress-txt');
       if (mTxt) { mTxt.style.color = 'var(--red)'; mTxt.textContent = '✗ ' + err.message; }
@@ -1836,6 +1918,8 @@
     };
     qs('#btn-pause-init').onclick = function () { AudioEng.pauseCorpusInit(); };
     if (qs('#ai-init-scope')) qs('#ai-init-scope').onchange = refreshAiInitBanner;
+    if (qs('#ai-init-ai-conc')) qs('#ai-init-ai-conc').onchange = refreshAiInitBanner;
+    if (qs('#ai-init-single-conc')) qs('#ai-init-single-conc').onchange = refreshAiInitBanner;
 
     qs('#btn-export-icpack').onclick = async function () {
       const mTxt = qs('#ai-init-progress-txt');

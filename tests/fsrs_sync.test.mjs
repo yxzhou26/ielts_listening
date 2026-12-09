@@ -646,3 +646,128 @@ test('FSRS buildInterleavedQueue interleaves dueLearning into early window and r
     assert.notEqual(q[0].key, prevFirst, `Expected first item not to repeat ${prevFirst}`);
   }
 });
+
+test('AudioEngine startCorpusInit runs dual lanes concurrently (AI phrases + single words/Youdao)', async () => {
+  await AudioEngine.clearAudioCache();
+  const pcmB64 = Buffer.from(makeSyntheticTonePcm(24000, 80, 7000)).toString('base64');
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x11)]).buffer;
+
+  let aiActive = 0, aiPeak = 0;
+  let sgActive = 0, sgPeak = 0;
+
+  const mockFetch = async (url) => {
+    if (url.includes(':generateContent')) {
+      aiActive++;
+      aiPeak = Math.max(aiPeak, aiActive);
+      await new Promise(r => setTimeout(r, 25));
+      aiActive--;
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcmB64 } }] } }]
+        })
+      };
+    }
+    if (url.includes('api.dictionaryapi.dev') || url.includes('dict.youdao.com') || url.includes('example.com/mp3')) {
+      sgActive++;
+      sgPeak = Math.max(sgPeak, sgActive);
+      await new Promise(r => setTimeout(r, 25));
+      sgActive--;
+      if (url.includes('api.dictionaryapi.dev')) {
+        // Test dictionary fallback to Youdao UK
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      return {
+        ok: true,
+        headers: { get: () => 'audio/mpeg' },
+        arrayBuffer: async () => fakeMp3.slice(0)
+      };
+    }
+    throw new Error('Unexpected URL ' + url);
+  };
+
+  const wordsList = [
+    { w: 'a great variety of', ch: '5.3' },
+    { w: 'notice board', ch: '5.2' },
+    { w: 'credit card', ch: '5.1' },
+    { w: 'bus stop', ch: '5.1' },
+    { w: 'bananas', ch: '3.2' },
+    { w: 'hostel', ch: '3.2' },
+    { w: 'library', ch: '3.1' },
+    { w: 'campus', ch: '3.1' },
+    { w: 'passport', ch: '3.4' },
+    { w: 'tickets', ch: '3.4' }
+  ];
+
+  const states = [];
+  const off = AudioEngine.onCorpusInitProgress((s) => states.push(s));
+  await AudioEngine.startCorpusInit({
+    initType: 'dual',
+    cfg: { apiKey: 'AIzaTestDual', model: 'gemini-2.5-flash-preview-tts', voiceName: 'Kore', accent: 'uk' },
+    wordsList,
+    mode: 'single',
+    aiConcurrency: 3,
+    singleConcurrency: 4,
+    fetchImpl: mockFetch
+  });
+  off();
+
+  const final = AudioEngine.getCorpusInitState();
+  assert.equal(final.status, 'done');
+  assert.equal(final.running, false);
+  assert.equal(final.total, 10);
+  assert.equal(final.cached, 10);
+  assert.equal(final.lanes.ai.cached, 4);
+  assert.equal(final.lanes.single.cached, 6);
+  assert.ok(aiPeak >= 2, `Expected parallel AI lane peak >= 2, got ${aiPeak}`);
+  assert.ok(sgPeak >= 2, `Expected parallel single-word lane peak >= 2, got ${sgPeak}`);
+  assert.equal(await AudioEngine.getCachedClipCount(), 10);
+  assert.ok(states.length >= 2);
+});
+
+test('AudioEngine dual-lane fault isolation keeps caching single words even if AI hits daily 429 quota', async () => {
+  await AudioEngine.clearAudioCache();
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x22)]).buffer;
+
+  const mockFetch = async (url) => {
+    if (url.includes(':generateContent')) {
+      return {
+        ok: false,
+        status: 429,
+        json: async () => ({ error: { message: 'Quota exceeded for PerDay limit' } })
+      };
+    }
+    if (url.includes('api.dictionaryapi.dev')) {
+      return { ok: false, status: 404, json: async () => ({}) };
+    }
+    if (url.includes('dict.youdao.com')) {
+      await new Promise(r => setTimeout(r, 10));
+      return {
+        ok: true,
+        headers: { get: () => 'audio/mpeg' },
+        arrayBuffer: async () => fakeMp3.slice(0)
+      };
+    }
+    throw new Error('Unexpected URL ' + url);
+  };
+
+  await AudioEngine.startCorpusInit({
+    initType: 'dual',
+    cfg: { apiKey: 'AIzaQuota', model: 'gemini-2.5-flash-preview-tts', voiceName: 'Kore', accent: 'uk' },
+    wordsList: [
+      { w: 'notice board', ch: '5.2' },
+      { w: 'museum', ch: '3.2' },
+      { w: 'garden', ch: '3.2' }
+    ],
+    mode: 'single',
+    aiConcurrency: 2,
+    singleConcurrency: 3,
+    fetchImpl: mockFetch
+  });
+
+  const final = AudioEngine.getCorpusInitState();
+  assert.equal(final.lanes.ai.status, 'quota_daily');
+  assert.equal(final.lanes.single.status, 'done');
+  assert.equal(final.lanes.single.cached, 2);
+  assert.equal(await AudioEngine.getCachedClipCount(), 2);
+});

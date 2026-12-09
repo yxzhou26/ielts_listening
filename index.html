@@ -30,14 +30,32 @@
     <section class="screen on" id="sc-review">
       <div class="init-banner" id="ai-init-banner">
         <div class="init-banner-top">
-          <span class="init-title" id="banner-init-title">🎙️ AI Studio 全库音源就绪度：0 / 5208 词 (0%)</span>
-          <span class="init-meta" id="banner-init-sub">可后台边听写边初始化，或导出 .icpack 离线包</span>
+          <span class="init-title" id="banner-init-title">🚀 双线路并行音源就绪度：0 / 5208 词 (0%)</span>
+          <span class="init-meta" id="banner-init-sub">AI Studio 短语线 + 词典/有道英音单词线 多线程同时初始化</span>
           <div class="init-actions">
-            <button class="btn btn-primary btn-sm" id="btn-banner-init" type="button">⚡ 一键初始化全库音源</button>
-            <button class="btn btn-ghost btn-sm" id="btn-banner-cfg" type="button">⚙️ 音源与离线包</button>
+            <button class="btn btn-primary btn-sm" id="btn-banner-init" type="button">🚀 双线路并行初始化</button>
+            <button class="btn btn-ghost btn-sm" id="btn-banner-cfg" type="button">⚙️ 音源与并发设置</button>
           </div>
         </div>
-        <div class="init-rail"><div class="init-fill" id="banner-init-fill" style="width:0%"></div></div>
+        <div class="lane-grid">
+          <div class="lane-box" id="lane-ai-row">
+            <div class="lane-hdr">
+              <span>✨ 线路1 · AI Studio 短语(≥2词)</span>
+              <span class="lane-badge" id="banner-ai-meta">0/0 · 待命</span>
+            </div>
+            <div class="lane-rail"><div class="lane-fill ai" id="banner-ai-fill" style="width:0%"></div></div>
+            <div class="lane-sub" id="banner-ai-txt">等待初始化</div>
+          </div>
+          <div class="lane-box" id="lane-single-row">
+            <div class="lane-hdr">
+              <span>📖 线路2 · 词典/有道英音 单词(0 AI额度)</span>
+              <span class="lane-badge" id="banner-single-meta">0/0 · 待命</span>
+            </div>
+            <div class="lane-rail"><div class="lane-fill single" id="banner-single-fill" style="width:0%"></div></div>
+            <div class="lane-sub" id="banner-single-txt">等待初始化</div>
+          </div>
+        </div>
+        <div class="init-rail" style="display:none;"><div class="init-fill" id="banner-init-fill" style="width:0%"></div></div>
       </div>
       <div class="metrics-grid" id="review-metrics"></div>
 
@@ -262,29 +280,60 @@
       </div>
 
       <div class="modal-sec">
-        <h4>第三步：一次性初始化全库音源 &amp; .icpack 离线缓存包</h4>
-        <p style="margin-bottom:8px;">支持后台断点续传、智能批量合成 + 静音切分（仅对 ≥ 2 词短语消耗 AI 额度，单词免费缓存词典真人音），生成后可自动同步 Gist 或导出 <code>.icpack</code>。</p>
+        <h4>第三步：双线路多线程并行初始化 &amp; .icpack 离线缓存包</h4>
+        <p style="margin-bottom:8px;"><b>两条线路独立高并发：</b>线路1（≥2词短语）多线程调用 AI Studio 批量合成；线路2（单词）多线程并行拉取词典真人 + 有道英音缓存（0 AI额度，互不阻塞），支持断点续传、云端 Gist 分片同步与 <code>.icpack</code> 离线导出。</p>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="ai-init-scope">初始化范围</label>
             <select class="ctrl-select" id="ai-init-scope" style="min-width:260px;">
-              <option value="phrases_all" selected>✨ 全库短语 (≥2词 · 2,311条 · AI Studio合成)</option>
-              <option value="phrases_core">⚡ 核心短语 (Ch5+Ch3 ≥2词 · AI Studio合成)</option>
-              <option value="singles_dict">📖 全部单词 (1词 · 2,897词 · 免费词典缓存，0 AI额度)</option>
+              <option value="dual_all" selected>🚀 双线路全库并行 (AI短语 + 有道/词典单词)</option>
+              <option value="dual_core">⚡ 双线路核心并行 (Ch5+Ch3 短语 + 单词)</option>
+              <option value="phrases_all">✨ 仅 AI Studio 全库短语 (≥2词 · 2,311条)</option>
+              <option value="singles_dict">📖 仅单词/有道英音线 (2,897词 · 0 AI额度)</option>
             </select>
           </div>
           <div class="ctrl-item" style="justify-content:space-between;">
-            <label for="ai-init-mode">合成模式</label>
+            <label for="ai-init-mode">短语合成模式</label>
             <select class="ctrl-select" id="ai-init-mode" style="min-width:260px;">
               <option value="batch" selected>极速批量合成 + 智能静音切分 (1次请求10词)</option>
               <option value="single">逐词单独合成 (1次请求1词 · 更稳)</option>
             </select>
           </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-init-ai-conc">AI 短语线并发数</label>
+            <select class="ctrl-select" id="ai-init-ai-conc" style="min-width:260px;">
+              <option value="3">3 并发 (稳妥低频)</option>
+              <option value="6" selected>6 并发 (高速推荐)</option>
+              <option value="8">8 并发 (极速)</option>
+              <option value="12">12 并发 (极限 · 付费Key推荐)</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-init-single-conc">有道/词典单词并发</label>
+            <select class="ctrl-select" id="ai-init-single-conc" style="min-width:260px;">
+              <option value="8">8 并发</option>
+              <option value="12" selected>12 并发 (极速推荐)</option>
+              <option value="16">16 并发</option>
+              <option value="24">24 并发 (全速拉取)</option>
+            </select>
+          </div>
+        </div>
+        <div class="lane-grid" style="margin-bottom:8px;">
+          <div class="lane-box">
+            <div class="lane-hdr"><span>✨ 线路1 · AI 短语</span><span class="lane-badge" id="modal-ai-meta">0/0</span></div>
+            <div class="lane-rail"><div class="lane-fill ai" id="modal-ai-fill" style="width:0%"></div></div>
+            <div class="lane-sub" id="modal-ai-txt">待命</div>
+          </div>
+          <div class="lane-box">
+            <div class="lane-hdr"><span>📖 线路2 · 词典/有道单词</span><span class="lane-badge" id="modal-single-meta">0/0</span></div>
+            <div class="lane-rail"><div class="lane-fill single" id="modal-single-fill" style="width:0%"></div></div>
+            <div class="lane-sub" id="modal-single-txt">待命</div>
+          </div>
         </div>
         <div class="init-rail" style="margin-bottom:8px;"><div class="init-fill" id="modal-init-fill" style="width:0%"></div></div>
         <div class="status-msg" id="ai-init-progress-txt" style="color:var(--dim);margin-bottom:10px;">尚未开始初始化</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-primary btn-sm" id="btn-start-init" type="button">⚡ 开始 / 继续初始化</button>
+          <button class="btn btn-primary btn-sm" id="btn-start-init" type="button">🚀 开始 / 继续并行初始化</button>
           <button class="btn btn-ghost btn-sm" id="btn-pause-init" type="button" disabled>⏸ 暂停</button>
           <button class="btn btn-ghost btn-sm" id="btn-export-icpack" type="button">📦 导出音源包 (.icpack)</button>
           <label class="btn btn-ghost btn-sm" style="cursor:pointer;">

@@ -101,6 +101,23 @@ a:hover { text-decoration: underline; }
 .init-rail { height: 6px; background: var(--bg2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
 .init-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); transition: width 0.25s; }
 
+.lane-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lane-box {
+  background: rgba(14, 20, 25, 0.75); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px;
+}
+.lane-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11px; font-weight: 700; color: var(--text);
+}
+.lane-badge { font-family: var(--mono); font-size: 10px; color: var(--dim); white-space: nowrap; }
+.lane-rail { height: 5px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+.lane-fill { height: 100%; transition: width 0.2s; border-radius: 99px; }
+.lane-fill.ai { background: linear-gradient(90deg, var(--accent), var(--purple)); }
+.lane-fill.single { background: linear-gradient(90deg, var(--green), #2ec4b6); }
+.lane-sub { font-family: var(--mono); font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) { .lane-grid { grid-template-columns: 1fr; } }
+
 /* DASHBOARD METRICS */
 .metrics-grid {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;

@@ -714,8 +714,10 @@
       if (retype) {
         retype.focus();
         retype.addEventListener('keydown', function (e) {
+          if (e.isComposing) return;
           if (e.key === 'Enter') {
             e.preventDefault();
+            e.stopPropagation();
             if (FSRS.isSpellingMatch(retype.value, currentItem.w)) {
               applyGrade(1);
             } else {
@@ -1760,6 +1762,21 @@
       reader.readAsText(file);
     };
 
+    const resetLocalBtn = qs('#btn-reset-local');
+    if (resetLocalBtn) {
+      resetLocalBtn.onclick = function () {
+        if (!confirm('确定清空本机所有记忆曲线、错词与统计数据吗？（不会删除已绑定的云端 Gist）')) return;
+        store = Sync.createEmptyStore();
+        Sync.saveLocalStore(store);
+        extraNewQuota = 0;
+        syncSettingsUI();
+        buildTodayQueue();
+        refreshAiInitBanner();
+        renderActiveScreen();
+        closeSyncModal();
+      };
+    }
+
     // Legacy import
     qs('#btn-detect-legacy').onclick = function () {
       const info = qs('#legacy-import-info');
@@ -1806,6 +1823,7 @@
 
     // Global keyboard shortcuts on Review screen
     document.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.repeat) return;
       if (e.key === 'Escape') { closeSyncModal(); closeAiStudioModal(); return; }
       if (activeScreen !== 'review' || !currentItem) return;
       if (qs('#modal-sync').classList.contains('on') || qs('#modal-aistudio').classList.contains('on')) return;
@@ -1825,7 +1843,7 @@
         return;
       }
       if (cardPhase === 'ask') {
-        if (e.key === 'Enter' && activeEl && activeEl.id === 'fsrs-input') {
+        if (e.key === 'Enter' && e.target && e.target.id === 'fsrs-input' && activeEl && activeEl.id === 'fsrs-input') {
           e.preventDefault();
           submitCurrentAnswer();
         } else if ((e.key === 'h' || e.key === 'H') && (!activeEl || activeEl.id !== 'fsrs-input')) {

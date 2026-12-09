@@ -1661,7 +1661,7 @@
     qs('#ai-key-inp').value = cfg.apiKey || '';
     qs('#ai-accent-sel').value = cfg.accent || 'uk';
     qs('#ai-voice-sel').value = cfg.voiceName || 'Kore';
-    qs('#ai-model-sel').value = cfg.model || 'gemini-2.5-flash-preview-tts';
+    qs('#ai-model-sel').value = cfg.model || 'gemini-3.8-flash-tts';
     qs('#ai-test-status').textContent = '';
     refreshAiCacheInfo();
     modal.classList.add('on');
@@ -1783,14 +1783,15 @@
     const rtInfo = isKokoro ? AudioEng.getKokoroRuntimeInfo() : null;
     const rtTag = (rtInfo && rtInfo.device) ? (' [' + String(rtInfo.device).toUpperCase() + (rtInfo.dtype ? '·' + rtInfo.dtype : '') + ']') : '';
 
+    const activeModel = cfg.model || 'gemini-3.8-flash-tts';
     const lane1Label = isKokoro
       ? ('🆓 线路1 · Kokoro 短语' + rtTag + ' (' + kCfg.voice + ')')
-      : '✨ 线路1 · AI Studio 短语(≥2词)';
+      : ('✨ 线路1 · ' + activeModel + ' 短语(≥2词)');
     const lane2Label = singleUseKokoro
       ? ('🆓 线路2 · Kokoro 单词' + rtTag)
       : '📖 线路2 · 词典/有道英音 单词';
     if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = lane1Label;
-    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + rtTag) : '✨ 线路1 · AI Studio 短语';
+    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + rtTag) : ('✨ 线路1 · ' + activeModel);
     if (qs('#banner-single-label')) qs('#banner-single-label').textContent = lane2Label;
     if (qs('#modal-single-label')) qs('#modal-single-label').textContent = singleUseKokoro ? ('🆓 线路2 · Kokoro 单词' + rtTag) : '📖 线路2 · 词典/有道单词';
 
@@ -1873,8 +1874,9 @@
     const isKokoro = ai.provider === 'kokoro';
     const sgKokoro = sg.provider === 'kokoro';
     const backendSuffix = (isKokoro && ai.backend) ? (' [' + ai.backend + ']') : '';
-    if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : '✨ 线路1 · AI Studio 短语(≥2词)';
-    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : '✨ 线路1 · AI Studio 短语';
+    const activeModel = (AudioEng.loadAiStudioConfig().model) || 'gemini-3.8-flash-tts';
+    if (qs('#banner-ai-label')) qs('#banner-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : ('✨ 线路1 · ' + activeModel + ' 短语(≥2词)');
+    if (qs('#modal-ai-label')) qs('#modal-ai-label').textContent = isKokoro ? ('🆓 线路1 · Kokoro 短语' + backendSuffix) : ('✨ 线路1 · ' + activeModel);
     if (qs('#banner-single-label')) qs('#banner-single-label').textContent = sgKokoro ? ('🆓 线路2 · Kokoro 单词' + backendSuffix) : '📖 线路2 · 词典/有道英音 单词';
     if (qs('#modal-single-label')) qs('#modal-single-label').textContent = sgKokoro ? ('🆓 线路2 · Kokoro 单词' + backendSuffix) : '📖 线路2 · 词典/有道单词';
     const aiPct = ai.enabled && ai.total ? Math.min(100, Math.round((ai.cached / ai.total) * 100)) : 0;
@@ -2205,7 +2207,7 @@
       qs('#cfg-voice').value = 'aistudio';
       persistStore(false);
       st.style.color = 'var(--green)';
-      st.textContent = '✓ 已保存并切换为 AI Studio 音源 (' + cfg.voiceName + ' · ' + cfg.accent.toUpperCase() + ')';
+      st.textContent = '✓ 已保存并切换为 ' + cfg.model + ' (' + cfg.voiceName + ' · ' + cfg.accent.toUpperCase() + ')';
       refreshAiInitBanner();
       if (currentItem) playCurrentCardAudio(false);
     };
@@ -2219,7 +2221,7 @@
         return;
       }
       st.style.color = 'var(--dim)';
-      st.textContent = '⏳ 正在向 Gemini TTS 请求生成试听音频…';
+      st.textContent = '⏳ 正在向 ' + cfg.model + ' 请求生成试听音频…';
       try {
         const res = await AudioEng.synthesizeAiStudioAudio('a great variety of', cfg);
         await refreshAiCacheInfo();
@@ -2230,7 +2232,7 @@
         audio.onerror = function () { URL.revokeObjectURL(blobUrl); };
         await audio.play();
         st.style.color = 'var(--green)';
-        st.textContent = '✓ 试听成功！(' + (res.fromCache ? '来自本地缓存' : '实时生成并已缓存') + ')';
+        st.textContent = '✓ ' + cfg.model + ' 试听成功！(' + (res.fromCache ? '来自本地缓存' : '实时生成并已缓存') + ')';
       } catch (err) {
         st.style.color = 'var(--red)';
         st.textContent = '✗ 试听失败: ' + err.message;

@@ -1009,3 +1009,51 @@ test('AudioEngine validateKokoroPcm16 rejects silence/clipping/runaway and clear
   assert.equal(remaining.has('dict|uk|bus'), true);
   assert.equal(remaining.has(kKey), false);
 });
+
+test('AudioEngine defaults to gemini-3.8-flash-tts, supports 3.8 Flash & Flash-Lite, and isolates quota by model', async () => {
+  await AudioEngine.clearAudioCache();
+  AudioEngine.clearGeminiDailyQuotaMark();
+
+  assert.equal(AudioEngine.defaultAiStudioConfig().model, 'gemini-3.8-flash-tts');
+
+  const urls = [];
+  const pcmB64 = AudioEngine.bytesToBase64(new Uint8Array([0, 4, 0, 4]));
+  const mockFetch = async (url, init) => {
+    urls.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+    return {
+      ok: true,
+      json: async () => ({
+        candidates: [{
+          content: {
+            parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: pcmB64 } }]
+          }
+        }]
+      })
+    };
+  };
+
+  const cfgFlash = { apiKey: 'AIzaTest38', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
+  const cfgLite = { apiKey: 'AIzaTest38', model: 'gemini-3.8-flash-lite-tts', voiceName: 'Puck', accent: 'au' };
+
+  const rFlash = await AudioEngine.synthesizeAiStudioAudio('natural habitat', cfgFlash, mockFetch);
+  const rLite = await AudioEngine.synthesizeAiStudioAudio('natural habitat', cfgLite, mockFetch);
+
+  assert.equal(urls.length, 2);
+  assert.equal(rFlash.fromCache, false);
+  assert.equal(rLite.fromCache, false);
+  assert.ok(urls[0].url.includes('/v1beta/models/gemini-3.8-flash-tts:generateContent'));
+  assert.ok(urls[1].url.includes('/v1beta/models/gemini-3.8-flash-lite-tts:generateContent'));
+  assert.equal(urls[0].headers['x-goog-api-key'], 'AIzaTest38');
+  assert.deepEqual(urls[0].body.generationConfig.responseModalities, ['AUDIO']);
+  assert.equal(urls[0].body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Kore');
+  assert.equal(urls[1].body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Puck');
+
+  // Verify model-scoped daily quota isolation + backwards compatibility
+  AudioEngine.markGeminiDailyQuotaExhausted('AIzaTest38', 'gemini-2.5-flash-preview-tts');
+  assert.equal(AudioEngine.isGeminiQuotaExhaustedToday('AIzaTest38', 'gemini-2.5-flash-preview-tts'), true);
+  assert.equal(AudioEngine.isGeminiQuotaExhaustedToday('AIzaTest38', 'gemini-3.8-flash-tts'), false);
+  assert.equal(AudioEngine.isGeminiQuotaExhaustedToday('AIzaTest38', 'gemini-3.8-flash-lite-tts'), false);
+  assert.equal(AudioEngine.isGeminiQuotaExhaustedToday('AIzaTest38'), true);
+
+  AudioEngine.clearGeminiDailyQuotaMark();
+});

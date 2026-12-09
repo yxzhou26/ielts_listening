@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261210c';
+  const ASSET_VER = '20261210d';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -163,7 +163,7 @@
   function defaultAiStudioConfig() {
     return {
       apiKey: '',
-      model: 'gemini-2.5-flash-preview-tts',
+      model: 'gemini-3.8-flash-tts',
       voiceName: 'Kore',
       accent: 'uk'
     };
@@ -209,10 +209,11 @@
     return null;
   }
 
-  function markGeminiDailyQuotaExhausted(apiKey) {
+  function markGeminiDailyQuotaExhausted(apiKey, model) {
     const mark = {
       day: todayLocalStr(),
       keyTail: String(apiKey || '').slice(-6),
+      model: String(model || ''),
       at: Date.now()
     };
     geminiQuotaMem = mark;
@@ -233,10 +234,12 @@
     } catch (e) {}
   }
 
-  function isGeminiQuotaExhaustedToday(apiKey) {
+  function isGeminiQuotaExhaustedToday(apiKey, model) {
     const mark = loadGeminiQuotaMark();
     if (!mark || mark.day !== todayLocalStr()) return false;
-    return mark.keyTail === String(apiKey || '').slice(-6);
+    if (mark.keyTail !== String(apiKey || '').slice(-6)) return false;
+    if (!mark.model || !model) return true;
+    return mark.model === String(model);
   }
 
   function saveAiStudioConfig(cfg) {
@@ -248,7 +251,7 @@
       voiceName: (cfg && cfg.voiceName) || def.voiceName,
       accent: (cfg && (cfg.accent === 'au' || cfg.accent === 'us')) ? cfg.accent : 'uk'
     };
-    if (next.apiKey !== prev.apiKey) {
+    if (next.apiKey !== prev.apiKey || next.model !== prev.model) {
       clearGeminiDailyQuotaMark();
     }
     try {
@@ -2050,7 +2053,7 @@
                     }
                   } else if (err && err.status === 429) {
                     if (isDailyQuotaError(err)) {
-                      markGeminiDailyQuotaExhausted(cfg.apiKey);
+                      markGeminiDailyQuotaExhausted(cfg.apiKey, cfg.model);
                       aiFallbackMode = true;
                       aiPauseUntilMs = 0;
                       initState.lanes.ai.status = 'fallback';
@@ -2664,7 +2667,7 @@
         if (myId !== speakSeq) return false;
         if (cachedAi && cachedAi.buffer) {
           const blobUrl = URL.createObjectURL(new Blob([cachedAi.buffer], { type: cachedAi.mimeType || 'audio/wav' }));
-          const label = 'AI Studio · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ' · 已缓存';
+          const label = cfg.model + ' · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ' · 已缓存';
           const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
             URL.revokeObjectURL(blobUrl);
           }, fireStart);
@@ -2680,16 +2683,16 @@
         if (!cfg.apiKey) {
           notifyStatus('⚠️ 未配置 AI Studio Key，已使用词典/有道英音兜底', true);
           needFallback = true;
-        } else if (isGeminiQuotaExhaustedToday(cfg.apiKey)) {
-          notifyStatus('📖 Gemini 今日额度已满 · 使用词典/有道英音兜底（恢复后自动覆盖）');
+        } else if (isGeminiQuotaExhaustedToday(cfg.apiKey, cfg.model)) {
+          notifyStatus('📖 ' + cfg.model + ' 今日额度已满 · 使用词典/有道英音兜底（可切换 3.8 Lite 或待恢复后覆盖）');
           needFallback = true;
         } else {
           try {
-            notifyStatus('✨ AI Studio 短语 (' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ') 生成中…');
+            notifyStatus('✨ ' + cfg.model + ' (' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ') 生成中…');
             const res = await synthesizeAiStudioAudio(cleaned, cfg);
             if (myId !== speakSeq) return false;
             const blobUrl = URL.createObjectURL(new Blob([res.buffer], { type: res.mimeType }));
-            const label = 'AI Studio · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + (res.fromCache ? ' · 已缓存' : '');
+            const label = cfg.model + ' · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + (res.fromCache ? ' · 已缓存' : '');
             const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
               URL.revokeObjectURL(blobUrl);
             }, fireStart);
@@ -2703,8 +2706,8 @@
             if (myId !== speakSeq) return false;
             needFallback = true;
             if (err && err.status === 429 && isDailyQuotaError(err)) {
-              markGeminiDailyQuotaExhausted(cfg.apiKey);
-              notifyStatus('⚠️ Gemini 今日额度已用尽，已自动切换词典/有道英音兜底（恢复额度后自动覆盖）', true);
+              markGeminiDailyQuotaExhausted(cfg.apiKey, cfg.model);
+              notifyStatus('⚠️ ' + cfg.model + ' 今日额度已用尽，已自动切换词典/有道英音兜底（恢复额度后自动覆盖）', true);
             } else {
               const msg = (err && err.status === 429)
                 ? '⚠️ AI Studio 触发频率限制，临时使用词典/有道英音兜底'
@@ -2799,6 +2802,7 @@
     stop: stop,
     setStatusHandler: setStatusHandler,
     normalizeTtsText: normalizeTtsText,
+    defaultAiStudioConfig: defaultAiStudioConfig,
     loadAiStudioConfig: loadAiStudioConfig,
     saveAiStudioConfig: saveAiStudioConfig,
     defaultKokoroConfig: defaultKokoroConfig,

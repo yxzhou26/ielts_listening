@@ -316,3 +316,130 @@ test('AudioEngine .icpack packClipsToBuffer and unpackClipsFromBuffer round-trip
   assert.deepEqual(new Uint8Array(unpacked[0].buffer), new Uint8Array(wav1));
   assert.deepEqual(new Uint8Array(unpacked[1].buffer), new Uint8Array(wav2));
 });
+
+function pearsonCorrelation(arrA, arrB) {
+  const n = Math.min(arrA.length, arrB.length);
+  let sumA = 0, sumB = 0;
+  for (let i = 0; i < n; i++) { sumA += arrA[i]; sumB += arrB[i]; }
+  const meanA = sumA / n, meanB = sumB / n;
+  let num = 0, denA = 0, denB = 0;
+  for (let i = 0; i < n; i++) {
+    const da = arrA[i] - meanA;
+    const db = arrB[i] - meanB;
+    num += da * db;
+    denA += da * da;
+    denB += db * db;
+  }
+  return num / Math.sqrt(denA * denB);
+}
+
+test('AudioEngine IMA-ADPCM cloud codec achieves >4.5x compression with >0.98 waveform correlation', () => {
+  const sr24 = 24000;
+  const pcm24Bytes = makeSyntheticTonePcm(sr24, 600, 12000); // 600ms 24kHz 16-bit PCM
+  const wav24 = AudioEngine.pcmToWavBuffer(pcm24Bytes, sr24);
+
+  const wire = AudioEngine.encodeClipForCloud({
+    key: 'gemini-2.5-flash-preview-tts|Kore|uk|accommodation',
+    mimeType: 'audio/wav',
+    buffer: wav24
+  });
+  assert.equal(wire.sr, 16000);
+  const ratio = wav24.byteLength / wire.d.length;
+  assert.ok(ratio > 4.5, `Expected compression ratio > 4.5x, got ${ratio.toFixed(2)}x`);
+
+  const decoded = AudioEngine.decodeClipFromCloud(wire);
+  assert.equal(decoded.key, wire.k);
+  assert.equal(decoded.mimeType, 'audio/wav');
+
+  // Compare resampled 16kHz reference vs decoded 16kHz waveform
+  const refView = new DataView(pcm24Bytes.buffer, pcm24Bytes.byteOffset, pcm24Bytes.byteLength);
+  const ref24 = new Int16Array(pcm24Bytes.byteLength / 2);
+  for (let i = 0; i < ref24.length; i++) ref24[i] = refView.getInt16(i * 2, true);
+  const ref16 = AudioEngine.resampleInt16(ref24, 24000, 16000);
+
+  const decView = new DataView(decoded.buffer, 44);
+  const dec16 = new Int16Array((decoded.buffer.byteLength - 44) / 2);
+  for (let i = 0; i < dec16.length; i++) dec16[i] = decView.getInt16(i * 2, true);
+
+  const corr = pearsonCorrelation(ref16, dec16);
+  assert.ok(corr > 0.98, `Expected waveform correlation > 0.98, got ${corr.toFixed(4)}`);
+});
+
+test('SyncManager syncAudioWithGist uploads sharded clips, skips duplicates, and restores on fresh device', async () => {
+  await AudioEngine.clearAudioCache();
+  const wav1 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 200, 9000), 24000);
+  const wav2 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 220, 9000), 24000);
+  const k1 = 'gemini-2.5-flash-preview-tts|Kore|uk|bananas';
+  const k2 = 'gemini-2.5-flash-preview-tts|Kore|uk|hostel';
+
+  await AudioEngine.putCachedRecordsBatch([
+    { key: k1, mimeType: 'audio/wav', buffer: wav1 },
+    { key: k2, mimeType: 'audio/wav', buffer: wav2 }
+  ]);
+
+  // Mock GitHub Gist store in memory
+  const gistsDb = new Map();
+  let nextId = 1;
+  const mockFetch = async (url, opts) => {
+    const method = (opts && opts.method) || 'GET';
+    if (url.includes('/gists?per_page=100') && method === 'GET') {
+      const list = Array.from(gistsDb.values()).map(g => ({
+        id: g.id,
+        files: Object.fromEntries(Object.keys(g.files).map(fn => [fn, { filename: fn }]))
+      }));
+      return { ok: true, json: async () => list };
+    }
+    if (url.endsWith('/gists') && method === 'POST') {
+      const body = JSON.parse(opts.body);
+      const id = 'audio_gist_' + (nextId++);
+      const rec = { id, description: body.description, files: {} };
+      for (const [fn, fobj] of Object.entries(body.files)) {
+        rec.files[fn] = { filename: fn, content: fobj.content, truncated: false };
+      }
+      gistsDb.set(id, rec);
+      return { ok: true, json: async () => rec };
+    }
+    const m = url.match(/\/gists\/([^/?]+)$/);
+    if (m && method === 'GET') {
+      const rec = gistsDb.get(decodeURIComponent(m[1]));
+      if (!rec) return { ok: false, status: 404, json: async () => ({ message: 'Not Found' }) };
+      return { ok: true, json: async () => rec };
+    }
+    if (m && method === 'PATCH') {
+      const rec = gistsDb.get(decodeURIComponent(m[1]));
+      const body = JSON.parse(opts.body);
+      for (const [fn, fobj] of Object.entries(body.files)) {
+        rec.files[fn] = { filename: fn, content: fobj.content, truncated: false };
+      }
+      return { ok: true, json: async () => rec };
+    }
+    throw new Error('Unexpected fetch ' + method + ' ' + url);
+  };
+
+  // 1. Device A initial upload
+  const storeA = Sync.createEmptyStore();
+  const res1 = await Sync.syncAudioWithGist({ token: 'ghp_test' }, storeA, AudioEngine, { fetchImpl: mockFetch });
+  assert.equal(res1.uploaded, 2);
+  assert.equal(res1.downloaded, 0);
+  assert.equal(res1.totalCloudClips, 2);
+  assert.equal(res1.gistIds.length, 1);
+
+  // 2. Device A second sync should skip duplicates
+  const res2 = await Sync.syncAudioWithGist({ token: 'ghp_test' }, res1.store, AudioEngine, { fetchImpl: mockFetch });
+  assert.equal(res2.uploaded, 0);
+  assert.equal(res2.downloaded, 0);
+  assert.equal(res2.totalCloudClips, 2);
+
+  // 3. Fresh Device B clears local cache and restores from cloud via auto-discovery
+  await AudioEngine.clearAudioCache();
+  assert.equal(await AudioEngine.getCachedClipCount(), 0);
+  const storeB = Sync.createEmptyStore();
+  const res3 = await Sync.syncAudioWithGist({ token: 'ghp_test' }, storeB, AudioEngine, { fetchImpl: mockFetch });
+  assert.equal(res3.downloaded, 2);
+  assert.equal(res3.uploaded, 0);
+  assert.equal(await AudioEngine.getCachedClipCount(), 2);
+
+  // 4. mergeProgress unions audioCloud.gistIds cleanly
+  const merged = Sync.mergeProgress({ audioCloud: { gistIds: ['g1'] } }, { audioCloud: { gistIds: ['g1', 'g2'] } });
+  assert.deepEqual(merged.audioCloud.gistIds, ['g1', 'g2']);
+});

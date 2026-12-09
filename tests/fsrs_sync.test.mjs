@@ -443,3 +443,60 @@ test('SyncManager syncAudioWithGist uploads sharded clips, skips duplicates, and
   const merged = Sync.mergeProgress({ audioCloud: { gistIds: ['g1'] } }, { audioCloud: { gistIds: ['g1', 'g2'] } });
   assert.deepEqual(merged.audioCloud.gistIds, ['g1', 'g2']);
 });
+
+test('FSRS interleaveByGroup and buildInterleavedQueue mix chapters and reviews cleanly', () => {
+  // Deterministic PRNG (LCG)
+  let seed = 42;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  const items = [
+    { w: 'a1', ch: '5.2' }, { w: 'a2', ch: '5.2' }, { w: 'a3', ch: '5.2' },
+    { w: 'b1', ch: '3.2' }, { w: 'b2', ch: '3.2' }, { w: 'b3', ch: '3.2' },
+    { w: 'c1', ch: '4.2' }, { w: 'c2', ch: '4.2' }, { w: 'c3', ch: '4.2' }
+  ];
+  const interleaved = FSRS.interleaveByGroup(items, x => x.ch, rng);
+  assert.equal(interleaved.length, 9);
+  for (let i = 1; i < interleaved.length; i++) {
+    assert.notEqual(interleaved[i].ch, interleaved[i - 1].ch, `Adjacent same chapter at index ${i}`);
+  }
+
+  const dueReview = [
+    { w: 'r1', ch: '5.2' }, { w: 'r2', ch: '3.2' }, { w: 'r3', ch: '4.2' }, { w: 'r4', ch: '11.1' }
+  ];
+  const newItems = [
+    { w: 'n1', ch: '5.3' }, { w: 'n2', ch: '3.3' }, { w: 'n3', ch: '4.3' }, { w: 'n4', ch: '11.2' }
+  ];
+  const mixed = FSRS.buildInterleavedQueue({ dueLearning: [], dueReview, newItems, rng });
+  assert.equal(mixed.length, 8);
+  const firstHalfNew = mixed.slice(0, 4).filter(x => x.w.startsWith('n')).length;
+  const secondHalfRev = mixed.slice(4).filter(x => x.w.startsWith('r')).length;
+  assert.ok(firstHalfNew >= 1 && secondHalfRev >= 1, 'Reviews and new items should be interleaved across the queue');
+});
+
+test('AudioEngine isMultiWordPhrase routes single words vs >=2-word phrases accurately', () => {
+  assert.equal(AudioEngine.isMultiWordPhrase('accommodation'), false);
+  assert.equal(AudioEngine.isMultiWordPhrase('RA(research assistant)'), false);
+  assert.equal(AudioEngine.isMultiWordPhrase('archaeologist=archeologist'), false);
+  assert.equal(AudioEngine.isMultiWordPhrase('notice board'), true);
+  assert.equal(AudioEngine.isMultiWordPhrase('a great variety of'), true);
+  assert.equal(AudioEngine.isMultiWordPhrase('give sb. A sack'), true);
+});
+
+test('AudioEngine encodeClipForCloud and decodeClipFromCloud pass through audio/mpeg MP3 bytes', () => {
+  const mp3Fake = new Uint8Array([0x49, 0x44, 0x33, 0x03, 0x00, 0x11, 0x22, 0x33]).buffer;
+  const wire = AudioEngine.encodeClipForCloud({
+    key: 'dict|uk|bananas',
+    mimeType: 'audio/mpeg',
+    buffer: mp3Fake
+  });
+  assert.equal(wire.mt, 'audio/mpeg');
+  assert.equal(wire.sr, undefined);
+
+  const decoded = AudioEngine.decodeClipFromCloud(wire);
+  assert.equal(decoded.key, 'dict|uk|bananas');
+  assert.equal(decoded.mimeType, 'audio/mpeg');
+  assert.deepEqual(new Uint8Array(decoded.buffer), new Uint8Array(mp3Fake));
+});

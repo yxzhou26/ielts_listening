@@ -82,7 +82,7 @@
           <select class="ctrl-select" id="cfg-voice">
             <option value="tts" selected>英音合成/有道</option>
             <option value="real">词典真人</option>
-            <option value="aistudio">✨ AI Studio 真人级 (Gemini)</option>
+            <option value="aistudio">✨ AI Studio 短语 + 词典单词</option>
           </select>
           <button class="btn btn-ghost btn-sm" id="btn-open-aistudio" type="button" title="配置 Google AI Studio API Key、音色与英/澳/美口音">🎙️ AI音源配置</button>
         </div>
@@ -214,7 +214,7 @@
         <ol>
           <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 登录并免费创建一个 Key。</li>
           <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>。</li>
-          <li>所有生成的语音缓存在本地 <code>IndexedDB</code>（毫秒级播放、0 额度重听），连接 GitHub 云端同步后还会<b>自动压缩分片上传至你的私有 Secret Gist</b>，换设备自动拉取同步。</li>
+          <li><b>省额度智能分流</b>：仅 <b>≥ 2 个词的短语</b>（全库 2,311 条）走 AI Studio 合成自然连读；单个单词自动走免费词典真人 MP3（或本地英音）并缓存至 <code>IndexedDB</code>，可自动上传至你的私有 Secret Gist。</li>
         </ol>
         <div class="token-row">
           <input class="token-inp" id="ai-key-inp" type="password" placeholder="粘贴 Gemini API Key (AIza...)">
@@ -263,13 +263,14 @@
 
       <div class="modal-sec">
         <h4>第三步：一次性初始化全库音源 &amp; .icpack 离线缓存包</h4>
-        <p style="margin-bottom:8px;">支持后台断点续传、智能批量合成 + 静音切分（节省 90% 请求次数），生成后可打包为 <code>.icpack</code> 直接导入 iPad / 手机浏览器秒开。</p>
+        <p style="margin-bottom:8px;">支持后台断点续传、智能批量合成 + 静音切分（仅对 ≥ 2 词短语消耗 AI 额度，单词免费缓存词典真人音），生成后可自动同步 Gist 或导出 <code>.icpack</code>。</p>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="ai-init-scope">初始化范围</label>
             <select class="ctrl-select" id="ai-init-scope" style="min-width:260px;">
-              <option value="all" selected>全词库 5,208 去重词 (Ch5→Ch3→Ch4→Ch11)</option>
-              <option value="core">冲8核心章节 (Ch5吞音 + Ch3名词)</option>
+              <option value="phrases_all" selected>✨ 全库短语 (≥2词 · 2,311条 · AI Studio合成)</option>
+              <option value="phrases_core">⚡ 核心短语 (Ch5+Ch3 ≥2词 · AI Studio合成)</option>
+              <option value="singles_dict">📖 全部单词 (1词 · 2,897词 · 免费词典缓存，0 AI额度)</option>
             </select>
           </div>
           <div class="ctrl-item" style="justify-content:space-between;">

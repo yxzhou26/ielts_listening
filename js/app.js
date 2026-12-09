@@ -306,7 +306,8 @@
 
     if (o.customKeys && o.customKeys.length) {
       customScopeLabel = o.label || '专项训练';
-      queue = o.customKeys.map(function (k) { return makeQueueItem(k, o.chap); });
+      const customItems = o.customKeys.map(function (k) { return makeQueueItem(k, o.chap); });
+      queue = FSRS.interleaveByGroup(customItems, function (x) { return x.ch; });
       queueDone = 0;
       queueTotalInitial = queue.length;
       loadNextCard();
@@ -337,24 +338,33 @@
 
     const todayStats = getTodayStats();
     const quota = Math.max(0, (Number(store.settings.dailyNewQuota) || 100) + extraNewQuota - todayStats.newLearned);
-    const newPool = [];
     const sourceKeys = o.onlyChap
       ? (VOCAB[o.onlyChap] || []).map(function (x) { return FSRS.wordKey(x.w); })
       : ORDERED_KEYS;
 
-    for (let i = 0; i < sourceKeys.length && newPool.length < quota; i++) {
+    // Collect ALL eligible new cards across matching chapters, then interleave across chapters before slicing quota
+    const seenNew = new Set();
+    const newCandidates = [];
+    for (let i = 0; i < sourceKeys.length; i++) {
       const k = sourceKeys[i];
+      if (seenNew.has(k)) continue;
       const c = store.cards[k];
       if (c && c.st > 0) continue;
       if (!o.onlyChap && !matchesPriority(k, priorityMode)) continue;
-      if (!newPool.includes(k)) newPool.push(k);
+      seenNew.add(k);
+      newCandidates.push(makeQueueItem(k, o.onlyChap));
     }
 
-    const combined = [
-      ...dueLearning.map(function (x) { return makeQueueItem(x.key, o.onlyChap); }),
-      ...dueReview.map(function (x) { return makeQueueItem(x.key, o.onlyChap); }),
-      ...newPool.map(function (k) { return makeQueueItem(k, o.onlyChap); })
-    ];
+    const interleavedNew = FSRS.interleaveByGroup(newCandidates, function (x) { return x.ch; }).slice(0, quota);
+    const dueLearningItems = dueLearning.map(function (x) { return makeQueueItem(x.key, o.onlyChap); });
+    const dueReviewItems = dueReview.map(function (x) { return makeQueueItem(x.key, o.onlyChap); });
+
+    const combined = FSRS.buildInterleavedQueue({
+      dueLearning: dueLearningItems,
+      dueReview: dueReviewItems,
+      newItems: interleavedNew,
+      getGroupKey: function (x) { return x.ch; }
+    });
 
     if (o.onlyChap) customScopeLabel = '章节 ' + o.onlyChap;
     queue = combined;
@@ -620,10 +630,20 @@
 
     const existingNote = currentItem.card.note || '';
     const revealHtml =
-      '<div class="word-reveal">' +
-        '<span class="word-reveal-main">' + esc(currentItem.w) + '</span>' +
-        (currentItem.p ? '<span class="ipa">/' + esc(currentItem.p) + '/</span>' : '') +
-        '<span class="word-reveal-mean">' + esc(currentItem.m) + '</span>' +
+      '<div class="word-reveal-card">' +
+        '<div class="wr-line">' +
+          '<span class="wr-label">英文</span>' +
+          '<span class="word-reveal-main">' + esc(currentItem.w) + '</span>' +
+          '<button class="btn btn-ghost btn-sm" id="btn-reveal-play" type="button">🔊 听读音</button>' +
+        '</div>' +
+        '<div class="wr-line">' +
+          '<span class="wr-label">读音</span>' +
+          '<span class="ipa">' + (currentItem.p ? '/' + esc(currentItem.p) + '/' : '暂无音标') + '</span>' +
+        '</div>' +
+        '<div class="wr-line">' +
+          '<span class="wr-label">翻译</span>' +
+          '<span class="word-reveal-mean">' + esc(currentItem.m || '暂无释义') + '</span>' +
+        '</div>' +
       '</div>' +
       '<div class="note-row">' +
         '<input class="note-input" id="fsrs-note-inp" value="' + esc(existingNote) + '" placeholder="💡 最小信息助记笔记（例：双c双m / 注意-s复数）...">' +
@@ -732,6 +752,12 @@
   }
 
   function bindNoteHandler() {
+    const revPlayBtn = qs('#btn-reveal-play');
+    if (revPlayBtn) {
+      revPlayBtn.onclick = function () {
+        playCurrentCardAudio(false);
+      };
+    }
     const noteInp = qs('#fsrs-note-inp');
     const saveBtn = qs('#btn-save-note');
     if (!noteInp || !saveBtn) return;
@@ -760,9 +786,10 @@
 
     const finished = queue.shift();
     if (grade === 1) {
-      // Intra-session re-queue 5 cards later
+      // Intra-session re-queue with randomized spacing (4-7 cards later)
       finished.card = res.card;
-      const insertPos = Math.min(5, queue.length);
+      const offset = 4 + Math.floor(Math.random() * 4);
+      const insertPos = Math.min(offset, queue.length);
       queue.splice(insertPos, 0, finished);
     } else {
       queueDone++;
@@ -900,13 +927,13 @@
     const rowsHtml = batchState.words.map(function (w, i) {
       const g = batchState.graded ? batchState.graded[i] : null;
       const cls = g ? (g.ok ? 'ok' : 'err') : '';
-      const ans = g && !g.ok ? esc(w.w) : '';
+      const ans = g ? (esc(w.w) + (w.p ? ' /' + esc(w.p) + '/' : '') + (w.m ? ' · ' + esc(w.m) : '')) : '';
       const ico = g ? (g.ok ? '✓' : '✗') : '';
       return '<div class="b-row' + (i === batchState.activeIdx ? ' active' : '') + '" id="brow-' + i + '">' +
         '<button class="btn btn-ghost btn-sm" type="button" data-bplay="' + i + '" style="padding:2px 6px;">🔊</button>' +
         '<div class="b-num">' + (i + 1) + '</div>' +
         '<input class="b-inp ' + cls + '" id="binp-' + i + '" data-bidx="' + i + '" value="' + esc(batchState.values[i]) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' +
-        '<div class="b-ans">' + ans + '</div>' +
+        '<div class="b-ans ' + (g && g.ok ? 'ok' : '') + '" title="' + ans + '">' + ans + '</div>' +
         '<div style="text-align:center;font-family:var(--mono);color:' + (g && g.ok ? 'var(--green)' : 'var(--red)') + ';">' + ico + '</div>' +
       '</div>';
     }).join('');
@@ -1380,12 +1407,15 @@
     ORDERED_KEYS.forEach(function (k) {
       const meta = WORD_INDEX.get(k);
       if (!meta) return;
-      if (scope === 'core') {
+      if (scope === 'phrases_core') {
         const isCore = meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0; });
         if (!isCore) return;
       }
       const normText = AudioEng.normalizeTtsText(meta.w);
       if (!normText) return;
+      const isPhrase = AudioEng.isMultiWordPhrase(normText);
+      if (scope === 'singles_dict' && isPhrase) return;
+      if ((scope === 'phrases_all' || scope === 'phrases_core') && !isPhrase) return;
       const lower = normText.toLowerCase();
       if (seen.has(lower)) return;
       seen.add(lower);
@@ -1409,29 +1439,33 @@
 
     const cfg = AudioEng.loadAiStudioConfig();
     const scopeSel = qs('#ai-init-scope');
-    const scope = scopeSel ? scopeSel.value : 'all';
+    const scope = scopeSel ? scopeSel.value : 'phrases_all';
     const wordsList = getInitWordsList(scope);
     const keys = await AudioEng.getCachedKeysSet();
     let cached = 0;
     for (let i = 0; i < wordsList.length; i++) {
-      if (keys.has(AudioEng.makeCacheKey(wordsList[i].text, cfg))) cached++;
+      const cacheKey = scope === 'singles_dict'
+        ? AudioEng.makeSingleDictCacheKey(wordsList[i].text)
+        : AudioEng.makeCacheKey(wordsList[i].text, cfg);
+      if (keys.has(cacheKey)) cached++;
     }
     const total = wordsList.length || 1;
     const pct = Math.round((cached / total) * 100);
+    const scopeNoun = scope === 'singles_dict' ? '单词' : '短语(≥2词)';
 
-    qs('#banner-init-title').textContent = '🎙️ AI Studio 全库音源就绪度：' + cached + ' / ' + total + ' 词 (' + pct + '%)';
+    qs('#banner-init-title').textContent = '🎙️ AI Studio ' + scopeNoun + '就绪度：' + cached + ' / ' + total + ' 条 (' + pct + '%)';
     qs('#banner-init-fill').style.width = pct + '%';
     qs('#modal-init-fill').style.width = pct + '%';
-    qs('#banner-init-sub').textContent = cfg.apiKey
-      ? (cached >= total ? '✓ 当前音色全库已就绪，离线可秒播' : '支持后台边听写边初始化，或导出 .icpack 离线包')
-      : '请先点右侧「音源与离线包」填入 Gemini API Key';
+    qs('#banner-init-sub').textContent = (scope === 'singles_dict' || cfg.apiKey)
+      ? (cached >= total ? '✓ 当前范围音源已就绪，离线可秒播' : '仅 ≥2 词短语走 AI Studio，单词自动免费缓存 · 支持后台边听写边初始化')
+      : '请先点右侧「音源与离线包」填入 Gemini API Key（仅短语消耗额度）';
     const btn = qs('#btn-banner-init');
     if (btn) {
-      btn.textContent = cached >= total ? '✓ 全库已就绪' : '⚡ 一键初始化全库音源';
+      btn.textContent = cached >= total ? '✓ 已就绪' : '⚡ 一键初始化短语音源';
       btn.disabled = cached >= total;
     }
     const mTxt = qs('#ai-init-progress-txt');
-    if (mTxt) mTxt.textContent = '当前范围内已缓存 ' + cached + ' / ' + total + ' 词 (' + pct + '%)';
+    if (mTxt) mTxt.textContent = '当前范围内已缓存 ' + cached + ' / ' + total + ' 条（本地总缓存 ' + keys.size + ' 条）';
   }
 
   function updateInitProgressUI(st) {
@@ -1489,19 +1523,21 @@
   }
 
   function triggerCorpusInitFromUI() {
+    const scope = (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'phrases_all';
+    const initType = scope === 'singles_dict' ? 'singles' : 'phrases';
     const cfg = AudioEng.loadAiStudioConfig();
-    if (!cfg.apiKey) {
+    if (initType === 'phrases' && !cfg.apiKey) {
       openAiStudioModal();
       const st = qs('#ai-test-status');
-      if (st) { st.style.color = 'var(--yellow)'; st.textContent = '请先粘贴并保存 API Key，再开始全库初始化'; }
+      if (st) { st.style.color = 'var(--yellow)'; st.textContent = '请先粘贴并保存 API Key，再开始短语批量初始化'; }
       return;
     }
     lastAudioSyncAdded = 0;
-    const scope = (qs('#ai-init-scope') && qs('#ai-init-scope').value) || 'all';
     const mode = (qs('#ai-init-mode') && qs('#ai-init-mode').value) || 'batch';
     const wordsList = getInitWordsList(scope);
     AudioEng.startCorpusInit({
       cfg: cfg,
+      initType: initType,
       wordsList: wordsList,
       batchSize: 10,
       mode: mode

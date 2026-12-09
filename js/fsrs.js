@@ -312,6 +312,117 @@
     return 3;
   }
 
+  function shuffleWithRng(arr, rng) {
+    const out = (arr || []).slice();
+    const r = typeof rng === 'function' ? rng : Math.random;
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function interleaveByGroup(items, getGroupKey, rng) {
+    if (!items || !items.length) return [];
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const keyFn = typeof getGroupKey === 'function'
+      ? getGroupKey
+      : function (x) { return (x && x.ch) || ''; };
+
+    const buckets = new Map();
+    for (let i = 0; i < items.length; i++) {
+      const k = String(keyFn(items[i]) || '');
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(items[i]);
+    }
+    buckets.forEach(function (arr, k) {
+      buckets.set(k, shuffleWithRng(arr, r));
+    });
+
+    const result = [];
+    let lastKey = null;
+    while (buckets.size > 0) {
+      const keys = shuffleWithRng(Array.from(buckets.keys()), r);
+      if (keys.length > 1 && keys[0] === lastKey) {
+        const swap = keys[1];
+        keys[1] = keys[0];
+        keys[0] = swap;
+      }
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const b = buckets.get(k);
+        if (!b || !b.length) continue;
+        result.push(b.shift());
+        lastKey = k;
+        if (!b.length) buckets.delete(k);
+      }
+    }
+    return result;
+  }
+
+  function bandedShuffle(items, bandSize, rng) {
+    if (!items || !items.length) return [];
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const size = Math.max(2, bandSize || 8);
+    const out = [];
+    for (let i = 0; i < items.length; i += size) {
+      const band = shuffleWithRng(items.slice(i, i + size), r);
+      for (let j = 0; j < band.length; j++) out.push(band[j]);
+    }
+    return out;
+  }
+
+  function buildInterleavedQueue(opts) {
+    const o = opts || {};
+    const r = typeof o.rng === 'function' ? o.rng : Math.random;
+    const keyFn = typeof o.getGroupKey === 'function'
+      ? o.getGroupKey
+      : function (x) { return (x && x.ch) || ''; };
+
+    const learning = interleaveByGroup(o.dueLearning || [], keyFn, r);
+    const rev = bandedShuffle(o.dueReview || [], 8, r);
+    const fresh = interleaveByGroup(o.newItems || [], keyFn, r);
+
+    const mixed = [];
+    let ri = 0;
+    let fi = 0;
+    const total = rev.length + fresh.length;
+    let revCredit = 0;
+    let lastGroup = learning.length ? String(keyFn(learning[learning.length - 1]) || '') : null;
+
+    while (ri < rev.length || fi < fresh.length) {
+      let pickRev = false;
+      if (ri >= rev.length) {
+        pickRev = false;
+      } else if (fi >= fresh.length) {
+        pickRev = true;
+      } else {
+        const revGroup = String(keyFn(rev[ri]) || '');
+        const freshGroup = String(keyFn(fresh[fi]) || '');
+        if (revGroup === lastGroup && freshGroup !== lastGroup) {
+          pickRev = false;
+        } else if (freshGroup === lastGroup && revGroup !== lastGroup) {
+          pickRev = true;
+        } else {
+          revCredit += rev.length / total;
+          if (revCredit >= 0.5) {
+            pickRev = true;
+            revCredit -= 1;
+          } else {
+            pickRev = false;
+          }
+        }
+      }
+      const chosen = pickRev ? rev[ri++] : fresh[fi++];
+      lastGroup = String(keyFn(chosen) || '');
+      mixed.push(chosen);
+    }
+
+    return learning.concat(mixed);
+  }
+
   const api = {
     DAY_MS: DAY_MS,
     EXAM_DATE_ISO: EXAM_DATE_ISO,
@@ -331,7 +442,10 @@
     reviewCard: reviewCard,
     archiveCard: archiveCard,
     previewGrades: previewGrades,
-    recommendGrade: recommendGrade
+    recommendGrade: recommendGrade,
+    shuffleWithRng: shuffleWithRng,
+    interleaveByGroup: interleaveByGroup,
+    buildInterleavedQueue: buildInterleavedQueue
   };
 
   if (typeof module !== 'undefined' && module.exports) {

@@ -774,6 +774,16 @@
 
   function encodeClipForCloud(record) {
     if (!record || !record.key || !record.buffer) throw new Error('无效音频记录');
+    if (record.mimeType && record.mimeType !== 'audio/wav') {
+      const rawBuf = record.buffer instanceof ArrayBuffer
+        ? record.buffer
+        : record.buffer.buffer.slice(record.buffer.byteOffset, record.buffer.byteOffset + record.buffer.byteLength);
+      return {
+        k: record.key,
+        mt: record.mimeType,
+        d: bytesToBase64(new Uint8Array(rawBuf))
+      };
+    }
     const extracted = extractPcmFromWav(record.buffer);
     const dstRate = extracted.sampleRate > 16000 ? 16000 : extracted.sampleRate;
     const resampled = resampleInt16(extracted.samples, extracted.sampleRate, dstRate);
@@ -788,6 +798,16 @@
 
   function decodeClipFromCloud(wireObj) {
     if (!wireObj || !wireObj.k || !wireObj.d) throw new Error('无效云端音频条目');
+    if (wireObj.mt && wireObj.mt !== 'audio/wav') {
+      const rawBytes = base64ToBytes(wireObj.d);
+      const exactBuf = rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength);
+      return {
+        key: wireObj.k,
+        mimeType: wireObj.mt,
+        buffer: exactBuf,
+        createdAt: Date.now()
+      };
+    }
     const adpcm = base64ToBytes(wireObj.d);
     const sr = Number(wireObj.sr) || 16000;
     const n = Number(wireObj.n) || Math.max(1, (adpcm.byteLength - 4) * 2 + 1);
@@ -799,6 +819,15 @@
       buffer: wavBuf,
       createdAt: Date.now()
     };
+  }
+
+  function isMultiWordPhrase(text) {
+    const cleaned = normalizeTtsText(text);
+    return cleaned.split(/\s+/).filter(Boolean).length >= 2;
+  }
+
+  function makeSingleDictCacheKey(cleanedText) {
+    return 'dict|uk|' + String(cleanedText || '').toLowerCase();
   }
 
   function makeCacheKey(cleanedText, cfg) {
@@ -953,20 +982,24 @@
   async function startCorpusInit(opts) {
     if (initState.running) return;
     const o = opts || {};
+    const initType = o.initType === 'singles' ? 'singles' : 'phrases';
     const cfg = o.cfg || loadAiStudioConfig();
-    if (!cfg.apiKey) throw new Error('请先填写并保存 Google AI Studio API Key');
+    if (initType === 'phrases' && !cfg.apiKey) throw new Error('请先填写并保存 Google AI Studio API Key');
 
     const mode = o.mode === 'single' ? 'single' : 'batch';
     const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
     const wordsList = Array.isArray(o.wordsList) ? o.wordsList : [];
 
-    // Deduplicate normalized texts while preserving order
+    // Deduplicate normalized texts while preserving order and filtering by initType
     const seen = new Set();
     const allItems = [];
     for (let i = 0; i < wordsList.length; i++) {
       const raw = wordsList[i];
       const text = normalizeTtsText(raw.w || raw.text || raw);
       if (!text) continue;
+      const isPhrase = isMultiWordPhrase(text);
+      if (initType === 'phrases' && !isPhrase) continue;
+      if (initType === 'singles' && isPhrase) continue;
       const lower = text.toLowerCase();
       if (seen.has(lower)) continue;
       seen.add(lower);
@@ -977,7 +1010,9 @@
     const pending = [];
     let cachedCount = 0;
     for (let i = 0; i < allItems.length; i++) {
-      const k = makeCacheKey(allItems[i].text, cfg);
+      const k = initType === 'singles'
+        ? makeSingleDictCacheKey(allItems[i].text)
+        : makeCacheKey(allItems[i].text, cfg);
       if (existingKeys.has(k)) cachedCount++;
       else pending.push(allItems[i]);
     }
@@ -1010,6 +1045,20 @@
       initState.status = 'running';
       initState.errorMsg = '';
       emitInitProgress();
+
+      if (initType === 'singles') {
+        try {
+          const res = await fetchAndCacheDictionaryMp3(cur.text, o.fetchImpl);
+          if (res && !res.fromCache) {
+            initState.cached += 1;
+            initState.sessionAdded += 1;
+          }
+        } catch (e) {}
+        idx += 1;
+        emitInitProgress();
+        if (idx < pending.length && !initAbortFlag) await sleepMs(300);
+        continue;
+      }
 
       const useSolo = mode === 'single' || /,/.test(cur.text);
       try {
@@ -1267,12 +1316,14 @@
     return 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=' + type;
   }
 
-  async function fetchDictionaryAudio(word) {
+  async function fetchDictionaryAudio(word, fetchImpl) {
     const failedAt = realFailures.get(word) || 0;
     if (failedAt && Date.now() - failedAt < 60000) return null;
     if (audioUrls[word]) return audioUrls[word];
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) return null;
     try {
-      const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word));
+      const res = await f('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const ph = (data && data[0] && data[0].phonetics) || [];
@@ -1287,6 +1338,51 @@
     } catch (e) {}
     realFailures.set(word, Date.now());
     return null;
+  }
+
+  async function fetchAndCacheDictionaryMp3(cleanedText, fetchImpl) {
+    const cleaned = String(cleanedText || '').trim();
+    if (!cleaned || isMultiWordPhrase(cleaned)) return null;
+    const cacheKey = makeSingleDictCacheKey(cleaned);
+
+    const cached = await cacheGet(cacheKey);
+    if (cached && cached.buffer) {
+      return { buffer: cached.buffer, mimeType: cached.mimeType || 'audio/mpeg', fromCache: true };
+    }
+    if (inflightMap.has(cacheKey)) {
+      return inflightMap.get(cacheKey);
+    }
+
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) return null;
+
+    const promise = (async function () {
+      const url = await fetchDictionaryAudio(cleaned, f);
+      if (!url) return null;
+      try {
+        const mp3Res = await f(url);
+        if (!mp3Res.ok) return null;
+        const mime = mp3Res.headers && mp3Res.headers.get ? (mp3Res.headers.get('content-type') || 'audio/mpeg') : 'audio/mpeg';
+        const buf = await mp3Res.arrayBuffer();
+        if (!buf || !buf.byteLength) return null;
+        await cachePut({
+          key: cacheKey,
+          mimeType: mime.split(';')[0].trim() || 'audio/mpeg',
+          buffer: buf,
+          createdAt: Date.now()
+        });
+        return { buffer: buf, mimeType: mime.split(';')[0].trim() || 'audio/mpeg', fromCache: false };
+      } catch (e) {
+        return null;
+      }
+    })();
+
+    inflightMap.set(cacheKey, promise);
+    try {
+      return await promise;
+    } finally {
+      inflightMap.delete(cacheKey);
+    }
   }
 
   function stop() {
@@ -1305,13 +1401,15 @@
   }
 
   async function prefetch(word) {
-    const cfg = loadAiStudioConfig();
-    if (!cfg.apiKey) return;
     const cleaned = normalizeTtsText(word);
     if (!cleaned) return;
-    try {
-      await synthesizeAiStudioAudio(cleaned, cfg);
-    } catch (e) {}
+    if (isMultiWordPhrase(cleaned)) {
+      const cfg = loadAiStudioConfig();
+      if (!cfg.apiKey) return;
+      try { await synthesizeAiStudioAudio(cleaned, cfg); } catch (e) {}
+    } else {
+      try { await fetchAndCacheDictionaryMp3(cleaned); } catch (e) {}
+    }
   }
 
   async function speak(word, opts) {
@@ -1323,17 +1421,46 @@
     const cleaned = normalizeTtsText(word);
     if (!cleaned) return false;
 
+    const isPhrase = isMultiWordPhrase(cleaned);
+    const isSingleToken = !isPhrase && /^[A-Za-z'’-]+$/.test(cleaned);
+
     if (voiceMode === 'aistudio') {
-      const cfg = loadAiStudioConfig();
-      if (!cfg.apiKey) {
-        notifyStatus('⚠️ 未配置 AI Studio Key，已临时回退默认英音', true);
-      } else {
-        try {
-          notifyStatus('✨ AI Studio (' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ') 生成中…');
-          const res = await synthesizeAiStudioAudio(cleaned, cfg);
-          if (myId !== speakSeq) return false;
-          const blobUrl = URL.createObjectURL(new Blob([res.buffer], { type: res.mimeType }));
-          const label = 'AI Studio · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + (res.fromCache ? ' · 已缓存' : '');
+      if (isPhrase) {
+        const cfg = loadAiStudioConfig();
+        if (!cfg.apiKey) {
+          notifyStatus('⚠️ 未配置 AI Studio Key，已临时回退默认英音', true);
+        } else {
+          try {
+            notifyStatus('✨ AI Studio 短语 (' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ') 生成中…');
+            const res = await synthesizeAiStudioAudio(cleaned, cfg);
+            if (myId !== speakSeq) return false;
+            const blobUrl = URL.createObjectURL(new Blob([res.buffer], { type: res.mimeType }));
+            const label = 'AI Studio · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + (res.fromCache ? ' · 已缓存' : '');
+            const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+              URL.revokeObjectURL(blobUrl);
+            });
+            if (playRes === 'ended') return true;
+            if (playRes === 'cancelled') return false;
+            if (playRes === 'blocked') {
+              notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+              return false;
+            }
+          } catch (err) {
+            if (myId !== speakSeq) return false;
+            const msg = (err && err.status === 429)
+              ? '⚠️ AI Studio 触发频率限制，本短语临时降级常规英音'
+              : ('⚠️ AI Studio 失败 (' + (err ? err.message : '未知错误') + ')，临时降级常规英音');
+            notifyStatus(msg, true);
+          }
+        }
+      } else if (isSingleToken) {
+        // Single words bypass AI Studio quota and use cached dictionary audio first
+        notifyStatus('📖 单词免AI额度 · 正在读取缓存/词典真人音…');
+        const cachedDict = await fetchAndCacheDictionaryMp3(cleaned);
+        if (myId !== speakSeq) return false;
+        if (cachedDict && cachedDict.buffer) {
+          const blobUrl = URL.createObjectURL(new Blob([cachedDict.buffer], { type: cachedDict.mimeType }));
+          const label = '词典真人 (单词免AI额度' + (cachedDict.fromCache ? ' · 已缓存' : ' · 已缓存到本地') + ')';
           const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
             URL.revokeObjectURL(blobUrl);
           });
@@ -1343,19 +1470,30 @@
             notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
             return false;
           }
-        } catch (err) {
-          if (myId !== speakSeq) return false;
-          const msg = (err && err.status === 429)
-            ? '⚠️ AI Studio 触发频率限制，本词临时降级常规英音'
-            : ('⚠️ AI Studio 失败 (' + (err ? err.message : '未知错误') + ')，临时降级常规英音');
-          notifyStatus(msg, true);
+        }
+        const dictUrl = await fetchDictionaryAudio(cleaned);
+        if (myId !== speakSeq) return false;
+        if (dictUrl) {
+          const r = await playRemoteAudio(dictUrl, '词典真人 (单词免AI额度)', rate, myId);
+          if (r === 'ended') return true;
+          if (r === 'cancelled') return false;
         }
       }
     }
 
-    const isSingle = !/\s/.test(cleaned) && /^[A-Za-z'’-]+$/.test(cleaned);
-    if (voiceMode === 'real' && isSingle) {
+    if (voiceMode === 'real' && isSingleToken) {
       notifyStatus('正在加载词典真人发音…');
+      const cachedDict = await fetchAndCacheDictionaryMp3(cleaned);
+      if (myId !== speakSeq) return false;
+      if (cachedDict && cachedDict.buffer) {
+        const blobUrl = URL.createObjectURL(new Blob([cachedDict.buffer], { type: cachedDict.mimeType }));
+        const label = '词典真人发音' + (cachedDict.fromCache ? ' · 已缓存' : '');
+        const res = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+          URL.revokeObjectURL(blobUrl);
+        });
+        if (res === 'ended') return true;
+        if (res === 'cancelled') return false;
+      }
       const dictUrl = await fetchDictionaryAudio(cleaned);
       if (myId !== speakSeq) return false;
       if (dictUrl) {
@@ -1404,6 +1542,9 @@
     loadAiStudioConfig: loadAiStudioConfig,
     saveAiStudioConfig: saveAiStudioConfig,
     makeCacheKey: makeCacheKey,
+    makeSingleDictCacheKey: makeSingleDictCacheKey,
+    isMultiWordPhrase: isMultiWordPhrase,
+    fetchAndCacheDictionaryMp3: fetchAndCacheDictionaryMp3,
     buildGeminiTtsPrompt: buildGeminiTtsPrompt,
     buildGeminiBatchPrompt: buildGeminiBatchPrompt,
     pcmToWavBuffer: pcmToWavBuffer,

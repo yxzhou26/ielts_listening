@@ -215,11 +215,18 @@ kbd {
   background: var(--green-bg); color: var(--green); border: 1px solid rgba(63, 185, 80, 0.3);
 }
 
-.word-reveal {
-  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+.word-reveal-card {
+  background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 10px;
+  display: flex; flex-direction: column; gap: 6px;
 }
-.word-reveal-main { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--text); }
-.word-reveal-mean { font-size: 14px; color: var(--dim); }
+.wr-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wr-label {
+  font-family: var(--mono); font-size: 11px; color: var(--dim);
+  min-width: 36px; user-select: none;
+}
+.word-reveal-main { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--text); }
+.word-reveal-mean { font-size: 14px; color: var(--text); }
 
 .note-row { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
 .note-input {
@@ -294,7 +301,7 @@ kbd {
 .batch-panel { background: var(--panel); border: 1px solid var(--border2); border-radius: 14px; padding: 16px; }
 .batch-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
 .batch-rows { max-height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-.b-row { display: grid; grid-template-columns: 32px 32px 1fr 150px 28px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; }
+.b-row { display: grid; grid-template-columns: 32px 32px 1fr 240px 28px; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; }
 .b-row.active { background: var(--accent-bg); }
 .b-num { font-family: var(--mono); font-size: 11px; color: var(--dim); text-align: right; }
 .b-inp {
@@ -305,6 +312,7 @@ kbd {
 .b-inp.ok { border-color: var(--green); color: var(--green); }
 .b-inp.err { border-color: var(--red); color: var(--red); }
 .b-ans { font-family: var(--mono); font-size: 12px; color: var(--red); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-ans.ok { color: var(--green); }
 .batch-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px; }
 
 /* LEECH LAB */

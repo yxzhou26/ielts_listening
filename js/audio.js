@@ -1173,7 +1173,7 @@
     });
   }
 
-  function playLocalTts(text, rate, playId) {
+  function playLocalTts(text, rate, playId, onStart) {
     return new Promise(function (resolve) {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         resolve(false);
@@ -1235,6 +1235,7 @@
           u.onstart = function () {
             if (attemptDone || resolved) return;
             if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+            if (typeof onStart === 'function') { try { onStart(); } catch (e) {} }
             notifyStatus('🔊 本地英音 (' + v.lang + ' · ' + sp + 'x)');
             const est = Math.max(10000, Math.min(45000, (t.length * 420 / sp) + 6000));
             endTimer = setTimeout(fail, est);
@@ -1258,7 +1259,7 @@
     });
   }
 
-  function playRemoteAudio(url, label, rate, playId, onCleanup) {
+  function playRemoteAudio(url, label, rate, playId, onCleanup, onStart) {
     return new Promise(function (resolve) {
       if (playId !== speakSeq) {
         if (onCleanup) onCleanup();
@@ -1292,6 +1293,7 @@
       a.onplaying = function () {
         if (playId !== speakSeq) { finish('cancelled'); return; }
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+        if (typeof onStart === 'function') { try { onStart(); } catch (e) {} }
         notifyStatus('🔊 ' + label + ' (' + a.playbackRate + 'x)');
         playTimer = setTimeout(function () { finish('timeout'); }, 25000);
       };
@@ -1423,6 +1425,14 @@
 
     const isPhrase = isMultiWordPhrase(cleaned);
     const isSingleToken = !isPhrase && /^[A-Za-z'’-]+$/.test(cleaned);
+    let started = false;
+    const fireStart = function () {
+      if (started) return;
+      started = true;
+      if (typeof o.onStart === 'function') {
+        try { o.onStart(); } catch (e) {}
+      }
+    };
 
     if (voiceMode === 'aistudio') {
       if (isPhrase) {
@@ -1438,7 +1448,7 @@
             const label = 'AI Studio · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + (res.fromCache ? ' · 已缓存' : '');
             const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
               URL.revokeObjectURL(blobUrl);
-            });
+            }, fireStart);
             if (playRes === 'ended') return true;
             if (playRes === 'cancelled') return false;
             if (playRes === 'blocked') {
@@ -1463,7 +1473,7 @@
           const label = '词典真人 (单词免AI额度' + (cachedDict.fromCache ? ' · 已缓存' : ' · 已缓存到本地') + ')';
           const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
             URL.revokeObjectURL(blobUrl);
-          });
+          }, fireStart);
           if (playRes === 'ended') return true;
           if (playRes === 'cancelled') return false;
           if (playRes === 'blocked') {
@@ -1474,7 +1484,7 @@
         const dictUrl = await fetchDictionaryAudio(cleaned);
         if (myId !== speakSeq) return false;
         if (dictUrl) {
-          const r = await playRemoteAudio(dictUrl, '词典真人 (单词免AI额度)', rate, myId);
+          const r = await playRemoteAudio(dictUrl, '词典真人 (单词免AI额度)', rate, myId, null, fireStart);
           if (r === 'ended') return true;
           if (r === 'cancelled') return false;
         }
@@ -1490,20 +1500,20 @@
         const label = '词典真人发音' + (cachedDict.fromCache ? ' · 已缓存' : '');
         const res = await playRemoteAudio(blobUrl, label, rate, myId, function () {
           URL.revokeObjectURL(blobUrl);
-        });
+        }, fireStart);
         if (res === 'ended') return true;
         if (res === 'cancelled') return false;
       }
       const dictUrl = await fetchDictionaryAudio(cleaned);
       if (myId !== speakSeq) return false;
       if (dictUrl) {
-        const res = await playRemoteAudio(dictUrl, '词典真人发音', rate, myId);
+        const res = await playRemoteAudio(dictUrl, '词典真人发音', rate, myId, null, fireStart);
         if (res === 'ended') return true;
         if (res === 'cancelled') return false;
       }
     }
 
-    const localOk = await playLocalTts(word, rate, myId);
+    const localOk = await playLocalTts(word, rate, myId, fireStart);
     if (localOk === true) return true;
     if (localOk === null || myId !== speakSeq) return false;
 
@@ -1511,7 +1521,7 @@
     for (let i = 0; i < youdaoTypes.length; i++) {
       const t = youdaoTypes[i];
       const label = t === 2 ? '有道英音' : '有道美音';
-      const r = await playRemoteAudio(youdaoUrl(cleaned, t), label, rate, myId);
+      const r = await playRemoteAudio(youdaoUrl(cleaned, t), label, rate, myId, null, fireStart);
       if (r === 'ended') return true;
       if (r === 'cancelled') return false;
       if (r === 'blocked') {
@@ -1523,7 +1533,7 @@
     const tokens = cleaned.match(/[A-Za-z]+(?:['’][A-Za-z]+)?/g) || [];
     if (tokens.length > 1) {
       for (let i = 0; i < tokens.length; i++) {
-        const r = await playRemoteAudio(youdaoUrl(tokens[i], 2), '逐词英音', rate, myId);
+        const r = await playRemoteAudio(youdaoUrl(tokens[i], 2), '逐词英音', rate, myId, null, fireStart);
         if (r === 'cancelled') return false;
       }
       return true;

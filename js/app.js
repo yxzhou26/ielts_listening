@@ -49,8 +49,14 @@
   let currentItem = null; // { key, w, p, m, ch, card }
   let cardPhase = 'ask'; // 'ask' | 'feedback-ok' | 'feedback-err'
   let cardStartMs = 0;
+  let cardAudioStartMs = 0;
+  let cardFirstKeyMs = 0;
+  let cardBackspaces = 0;
   let cardReplays = 0;
   let cardHintUsed = false;
+  let cardGradedOnSubmit = false;
+  let lastCardEval = null;
+  let lastCardTelemetry = null;
   let recommendedGrade = 3;
   let customScopeLabel = '';
   let extraNewQuota = 0;
@@ -298,6 +304,50 @@
     };
   }
 
+  function saveActiveSession() {
+    if (!queue || !queue.length) {
+      Sync.clearSessionCache();
+      return;
+    }
+    Sync.saveSessionCache({
+      date: todayKey(),
+      priorityMode: store.settings.priorityMode || 'ch5_ch3',
+      customScopeLabel: customScopeLabel || '',
+      queueKeys: queue.map(function (x) { return x.key; }),
+      queueDone: queueDone,
+      queueTotalInitial: queueTotalInitial,
+      extraNewQuota: extraNewQuota,
+      updatedAt: Date.now()
+    });
+  }
+
+  function restoreSavedSession() {
+    const snap = Sync.loadSessionCache();
+    if (!snap || snap.date !== todayKey()) return false;
+    if (!Array.isArray(snap.queueKeys) || !snap.queueKeys.length) return false;
+    const curPriority = store.settings.priorityMode || 'ch5_ch3';
+    if (!snap.customScopeLabel && snap.priorityMode !== curPriority) return false;
+
+    const rebuilt = [];
+    for (let i = 0; i < snap.queueKeys.length; i++) {
+      const k = snap.queueKeys[i];
+      const item = makeQueueItem(k);
+      if (item.card && item.card.st === 4) continue;
+      rebuilt.push(item);
+    }
+    if (!rebuilt.length) {
+      Sync.clearSessionCache();
+      return false;
+    }
+    queue = rebuilt;
+    queueDone = Math.max(0, Number(snap.queueDone) || 0);
+    queueTotalInitial = Math.max(queueDone + queue.length, Number(snap.queueTotalInitial) || queue.length);
+    customScopeLabel = snap.customScopeLabel || '';
+    extraNewQuota = Math.max(0, Number(snap.extraNewQuota) || 0);
+    loadNextCard();
+    return true;
+  }
+
   function buildTodayQueue(opts) {
     const o = opts || {};
     const now = Date.now();
@@ -310,6 +360,7 @@
       queue = FSRS.interleaveByGroup(customItems, function (x) { return x.ch; });
       queueDone = 0;
       queueTotalInitial = queue.length;
+      saveActiveSession();
       loadNextCard();
       return;
     }
@@ -370,6 +421,7 @@
     queue = combined;
     queueDone = 0;
     queueTotalInitial = queue.length;
+    saveActiveSession();
     loadNextCard();
   }
 
@@ -384,11 +436,13 @@
     let examRSum = 0;
     let examActiveCount = 0;
     let examStrongCount = 0;
+    let famSum = 0;
 
     Object.keys(store.cards).forEach(function (k) {
       const c = store.cards[k];
       if (!c || c.st === 0) return;
       learnedCount++;
+      famSum += FSRS.getCardFamiliarity(c).score;
       if (c.st === 4) {
         archived++;
       } else if (c.st === 1 || c.st === 3) {
@@ -405,6 +459,7 @@
     });
 
     const avgExamR = examActiveCount ? Math.round((examRSum / examActiveCount) * 100) : 0;
+    const avgFam = learnedCount ? Math.round(famSum / learnedCount) : 0;
     return {
       totalCorpus: ORDERED_KEYS.length,
       learnedCount: learnedCount,
@@ -413,7 +468,8 @@
       archived: archived,
       leeches: leeches,
       avgExamR: avgExamR,
-      examStrongCount: examStrongCount
+      examStrongCount: examStrongCount,
+      avgFam: avgFam
     };
   }
 
@@ -462,6 +518,7 @@
 
     if (!queue.length) {
       currentItem = null;
+      Sync.clearSessionCache();
       stage.innerHTML =
         '<div class="empty-card">' +
           '<h3>🎉 今日 FSRS 听写队列已全部清空！</h3>' +
@@ -482,6 +539,12 @@
     cardPhase = 'ask';
     cardReplays = 0;
     cardHintUsed = false;
+    cardAudioStartMs = 0;
+    cardFirstKeyMs = 0;
+    cardBackspaces = 0;
+    cardGradedOnSubmit = false;
+    lastCardEval = null;
+    lastCardTelemetry = null;
     cardStartMs = Date.now();
     renderCurrentCard();
     playCurrentCardAudio(false);
@@ -499,7 +562,12 @@
     if (isManual) cardReplays++;
     AudioEng.speak(currentItem.w, {
       rate: store.settings.audioRate || 1.25,
-      voice: store.settings.audioVoice || 'tts'
+      voice: store.settings.audioVoice || 'tts',
+      onStart: function () {
+        if (!isManual && cardAudioStartMs === 0) {
+          cardAudioStartMs = Date.now();
+        }
+      }
     }).then(function (ok) {
       if (ok && store.settings.audioVoice === 'aistudio' && ghCfg.token && ghCfg.syncAudio) {
         scheduleAudioCloudSync(6000);
@@ -523,8 +591,22 @@
       const rExam = Math.round(FSRS.examRetrievability(c, now, FSRS.EXAM_DATE_MS) * 100);
       statusBadge = '<span class="tag rev">复习 · 当前R=' + rNow + '% · S=' + c.s.toFixed(1) + '天 · D=' + c.d.toFixed(1) + ' · 1.10预测' + rExam + '%</span>';
     }
+    const famMeta = FSRS.getCardFamiliarity(c);
+    const famBadge = '<span class="tag fam-badge ' + famMeta.cls + '">熟悉度 ' +
+      (c.reps || c.st ? (famMeta.score + '% · ' + famMeta.label) : '未测试') + '</span>';
     const leechBadge = (c.lapses || 0) >= 2 ? '<span class="tag leech">🩸 水蛭词</span>' : '';
     const scopeText = customScopeLabel ? (' · ' + esc(customScopeLabel)) : '';
+
+    let progressStripHtml = '';
+    if (c.reps > 0 || c.st > 0) {
+      const avgTxt = c.avgMs > 0 ? (' · 均时 ' + (c.avgMs / 1000).toFixed(1) + 's') : '';
+      const repTxt = c.replaysTotal > 0 ? (' · 累计重听 ' + c.replaysTotal + ' 次') : '';
+      progressStripHtml =
+        '<div class="card-progress-strip">' +
+          '<div class="fam-bar"><div class="fam-bar-fill ' + famMeta.cls + '" style="width:' + famMeta.score + '%"></div></div>' +
+          '<span>已缓存进度：练习 ' + (c.reps || 0) + ' 次 · 失败 ' + (c.lapses || 0) + ' 次 · 连对 ' + (c.streak || 0) + ' 次' + avgTxt + repTxt + '</span>' +
+        '</div>';
+    }
 
     stage.innerHTML =
       '<div class="queue-bar">' +
@@ -535,6 +617,7 @@
       '<div class="fsrs-card">' +
         '<div class="card-top">' +
           statusBadge +
+          famBadge +
           leechBadge +
           '<span class="tag">Ch ' + esc(currentItem.ch) + '</span>' +
           '<div class="card-top-right">' +
@@ -542,6 +625,7 @@
             '<button class="btn btn-ghost btn-sm" id="btn-card-sieve" type="button" title="已经完全反射的简单词直接归档，不占复习配额">⚡ 太熟归档 [Alt+S]</button>' +
           '</div>' +
         '</div>' +
+        progressStripHtml +
         '<button class="audio-hero" id="btn-card-play" type="button">' +
           '<div class="audio-hero-main">🔊 点击听音拼写 <span style="font-size:12px;color:var(--accent);font-family:var(--mono);">[F2 / Tab]</span></div>' +
           '<div class="audio-hero-sub" id="card-audio-status">倍速 ' + (store.settings.audioRate || 1.25) + 'x · 听到后直接盲打并按 Enter 提交</div>' +
@@ -577,6 +661,14 @@
     qs('#btn-fsrs-submit').onclick = submitCurrentAnswer;
 
     const inp = qs('#fsrs-input');
+    inp.addEventListener('keydown', function (e) {
+      if (cardPhase !== 'ask' || e.isComposing) return;
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        cardBackspaces++;
+      } else if (!cardFirstKeyMs && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        cardFirstKeyMs = Date.now();
+      }
+    });
     inp.focus();
   }
 
@@ -598,6 +690,7 @@
     persistStore(false);
     queue.shift();
     queueDone++;
+    saveActiveSession();
     loadNextCard();
   }
 
@@ -616,17 +709,62 @@
     '</div>';
   }
 
+  function renderFamEvalHtml(evalRes, savedNotice) {
+    const deltaSign = evalRes.delta > 0 ? ('+' + evalRes.delta) : String(evalRes.delta);
+    const deltaCls = evalRes.delta > 0 ? 'up' : (evalRes.delta < 0 ? 'down' : 'flat');
+    const chips = evalRes.reasons.map(function (r) {
+      return '<span class="fam-reason-chip">' + esc(r) + '</span>';
+    }).join('');
+    return '<div class="fam-eval-panel">' +
+      '<div class="fam-eval-top">' +
+        '<span class="tag fam-badge ' + evalRes.cls + '">综合熟悉度 ' + evalRes.score + '/100 · ' + evalRes.label + '</span>' +
+        '<span class="fam-delta ' + deltaCls + '">变化 ' + deltaSign + '</span>' +
+        '<div class="fam-bar"><div class="fam-bar-fill ' + evalRes.cls + '" style="width:' + evalRes.score + '%"></div></div>' +
+        (savedNotice ? '<span style="margin-left:auto;font-size:11px;color:var(--green);font-family:var(--mono);">' + esc(savedNotice) + '</span>' : '') +
+      '</div>' +
+      '<div class="fam-reasons">' + chips + '</div>' +
+    '</div>';
+  }
+
   function submitCurrentAnswer() {
     if (!currentItem || cardPhase !== 'ask') return;
     const inp = qs('#fsrs-input');
     const typed = inp ? inp.value : '';
-    const durationMs = Date.now() - cardStartMs;
+    const now = Date.now();
+    const baseMs = (cardAudioStartMs > 0 && (!cardFirstKeyMs || cardAudioStartMs <= cardFirstKeyMs))
+      ? cardAudioStartMs
+      : (cardFirstKeyMs || cardStartMs);
+    const durationMs = Math.max(200, now - baseMs);
+    const thinkMs = (cardAudioStartMs > 0 && cardFirstKeyMs >= cardAudioStartMs)
+      ? (cardFirstKeyMs - cardAudioStartMs)
+      : 0;
     const diag = FSRS.diagnoseSpelling(typed, currentItem.w, currentItem.ch);
     const fb = qs('#fsrs-feedback');
     if (!fb) return;
 
     inp.readOnly = true;
     qs('#btn-fsrs-submit').disabled = true;
+
+    const cleanLen = FSRS.primaryAnswerForm(currentItem.w).length;
+    const evalRes = FSRS.evaluateFamiliarity({
+      ok: diag.ok,
+      durationMs: durationMs,
+      thinkMs: thinkMs,
+      replays: cardReplays,
+      backspaces: cardBackspaces,
+      hintUsed: cardHintUsed,
+      wordLen: cleanLen,
+      prevCard: currentItem.card
+    });
+    lastCardEval = evalRes;
+    lastCardTelemetry = {
+      ok: diag.ok,
+      durationMs: durationMs,
+      replays: cardReplays,
+      backspaces: cardBackspaces,
+      hintUsed: cardHintUsed,
+      famScore: evalRes.score
+    };
 
     const existingNote = currentItem.card.note || '';
     const revealHtml =
@@ -654,25 +792,21 @@
       cardPhase = 'feedback-ok';
       inp.classList.add('ok');
       const reqR = Number(store.settings.requestRetention) || 0.92;
-      const previews = FSRS.previewGrades(currentItem.card, Date.now(), reqR);
-      recommendedGrade = FSRS.recommendGrade({
-        ok: true,
-        durationMs: durationMs,
-        replays: cardReplays,
-        hintUsed: cardHintUsed,
-        wordLen: currentItem.w.length
-      });
+      const previews = FSRS.previewGrades(currentItem.card, now, reqR);
+      recommendedGrade = evalRes.grade;
 
       const sec = (durationMs / 1000).toFixed(1);
       const speedText = recommendedGrade === 4
         ? ('⚡ ' + sec + 's 肌肉反射 · 建议秒杀')
-        : (recommendedGrade === 2 ? ('⏱ ' + sec + 's 略慢/提示过 · 建议吃力') : ('✓ ' + sec + 's 流畅拼写 · 建议良好'));
+        : (recommendedGrade === 2 ? ('⏱ ' + sec + 's 略慢/重听/修改多 · 建议吃力') : ('✓ ' + sec + 's 流畅拼写 · 建议良好'));
 
       fb.innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
           '<span class="latency-badge">' + speedText + '</span>' +
           (cardReplays > 0 ? '<span class="tag">重听 ' + cardReplays + ' 次</span>' : '') +
+          (cardBackspaces >= 2 ? '<span class="tag">退格 ' + cardBackspaces + ' 次</span>' : '') +
         '</div>' +
+        renderFamEvalHtml(evalRes, '') +
         revealHtml +
         '<div class="grade-grid">' +
           '<button class="grade-btn g1' + (recommendedGrade === 1 ? ' rec' : '') + '" data-grade="1" type="button">' +
@@ -706,16 +840,26 @@
     } else {
       cardPhase = 'feedback-err';
       inp.classList.add('err');
-      // Update card error metadata immediately
+      // Persist error + familiarity drop immediately so closing/refreshing mid-retype never loses progress
       const c = currentItem.card;
+      const isNew = !c.st;
       c.lastTyped = typed.trim();
       const tagSet = new Set([...(c.errTags || []), ...diag.tags]);
       c.errTags = Array.from(tagSet);
+      const reqR = Number(store.settings.requestRetention) || 0.92;
+      const res = FSRS.reviewCard(c, 1, now, reqR, lastCardTelemetry);
+      currentItem.card = res.card;
+      store.cards[currentItem.key] = res.card;
+      recordDailyActivity(isNew, false);
+      persistStore(false);
+      cardGradedOnSubmit = true;
+      renderReviewMetrics();
 
       const tagsHtml = diag.tags.map(function (t) { return '<span class="diag-tag">⚠️ ' + esc(t) + '</span>'; }).join('');
       fb.innerHTML =
         renderDiffHtml(diag.diff) +
         '<div class="diag-tags">' + tagsHtml + '</div>' +
+        renderFamEvalHtml(evalRes, '✓ 本词熟悉度与失败进度已自动缓存') +
         revealHtml +
         '<div class="retype-box">' +
           '<div class="retype-title">✍️ 强制肌肉纠错：请盲打一遍正确拼写后按 Enter（本词将在 5 词后再次抽测）</div>' +
@@ -776,24 +920,29 @@
 
   function applyGrade(grade) {
     if (!currentItem) return;
-    const now = Date.now();
-    const isNew = !currentItem.card.st;
-    const reqR = Number(store.settings.requestRetention) || 0.92;
-    const res = FSRS.reviewCard(currentItem.card, grade, now, reqR);
-    store.cards[currentItem.key] = res.card;
-    recordDailyActivity(isNew, grade > 1);
-    persistStore(false);
+    let updatedCard = currentItem.card;
+    if (!(cardGradedOnSubmit && grade === 1)) {
+      const now = Date.now();
+      const isNew = !currentItem.card.st;
+      const reqR = Number(store.settings.requestRetention) || 0.92;
+      const res = FSRS.reviewCard(currentItem.card, grade, now, reqR, lastCardTelemetry);
+      updatedCard = res.card;
+      store.cards[currentItem.key] = updatedCard;
+      recordDailyActivity(isNew, grade > 1);
+      persistStore(false);
+    }
 
     const finished = queue.shift();
     if (grade === 1) {
       // Intra-session re-queue with randomized spacing (4-7 cards later)
-      finished.card = res.card;
+      finished.card = updatedCard;
       const offset = 4 + Math.floor(Math.random() * 4);
       const insertPos = Math.min(offset, queue.length);
       queue.splice(insertPos, 0, finished);
     } else {
       queueDone++;
     }
+    saveActiveSession();
     loadNextCard();
   }
 
@@ -802,20 +951,26 @@
     const list = VOCAB[ch] || [];
     const now = Date.now();
     const todayEnd = FSRS.startOfLocalDay(now) + FSRS.DAY_MS - 1;
-    let arch = 0, rev = 0, due = 0, fresh = 0;
+    let arch = 0, rev = 0, due = 0, fresh = 0, famSum = 0, studied = 0;
     const seen = new Set();
     list.forEach(function (w) {
       const k = FSRS.wordKey(w.w);
       if (seen.has(k)) return;
       seen.add(k);
       const c = store.cards[k];
-      if (!c || c.st === 0) fresh++;
-      else if (c.st === 4) arch++;
-      else if (c.st === 1 || c.st === 3 || c.due <= todayEnd) due++;
-      else rev++;
+      if (!c || c.st === 0) {
+        fresh++;
+      } else {
+        studied++;
+        famSum += FSRS.getCardFamiliarity(c).score;
+        if (c.st === 4) arch++;
+        else if (c.st === 1 || c.st === 3 || c.due <= todayEnd) due++;
+        else rev++;
+      }
     });
     const total = seen.size || 1;
-    return { total: total, rawLen: list.length, arch: arch, rev: rev, due: due, fresh: fresh };
+    const avgFam = studied ? Math.round(famSum / studied) : 0;
+    return { total: total, rawLen: list.length, arch: arch, rev: rev, due: due, fresh: fresh, studied: studied, avgFam: avgFam };
   }
 
   function renderChapters() {
@@ -857,7 +1012,7 @@
               '<div class="bar-due" style="width:' + pDue + '%"></div>' +
             '</div>' +
             '<div class="chap-meta">' +
-              '<span>已学 ' + (st.arch + st.rev + st.due) + '/' + st.total + '</span>' +
+              '<span>已学 ' + (st.arch + st.rev + st.due) + '/' + st.total + (st.studied ? ' · 熟悉 ' + st.avgFam + '%' : '') + '</span>' +
               '<span>待复习 ' + st.due + '</span>' +
             '</div>' +
             '<div class="chap-btns">' +
@@ -903,6 +1058,8 @@
       words: words,
       shuffle: !!doShuffle,
       values: words.map(function () { return ''; }),
+      replays: words.map(function () { return 0; }),
+      backspaces: words.map(function () { return 0; }),
       graded: null,
       blockRunning: false,
       blockTimer: null,
@@ -971,6 +1128,7 @@
       b.onclick = function () {
         const idx = parseInt(b.dataset.bplay, 10);
         batchState.activeIdx = idx;
+        if (batchState.replays) batchState.replays[idx] = (batchState.replays[idx] || 0) + 1;
         AudioEng.speak(batchState.words[idx].w, { rate: store.settings.audioRate || 1.25, voice: store.settings.audioVoice || 'tts' });
         const inp = qs('#binp-' + idx);
         if (inp) inp.focus();
@@ -987,7 +1145,9 @@
         if (row) row.classList.add('active');
       });
       inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        if (e.key === 'Backspace' || e.key === 'Delete') {
+          if (batchState.backspaces) batchState.backspaces[idx] = (batchState.backspaces[idx] || 0) + 1;
+        } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
           e.preventDefault();
           const next = idx + 1;
           if (next < batchState.words.length) {
@@ -1004,6 +1164,7 @@
           if (pi) pi.focus();
         } else if (e.key === 'F2') {
           e.preventDefault();
+          if (batchState.replays) batchState.replays[idx] = (batchState.replays[idx] || 0) + 1;
           AudioEng.speak(batchState.words[idx].w, { rate: store.settings.audioRate || 1.25, voice: store.settings.audioVoice || 'tts' });
         }
       });
@@ -1070,7 +1231,27 @@
       const key = FSRS.wordKey(w.w);
       const prev = getOrCreateCard(key);
       const isNew = !prev.st;
-      const res = FSRS.reviewCard(prev, diag.ok ? 3 : 1, now, reqR);
+      const rep = (batchState.replays && batchState.replays[i]) || 0;
+      const bs = (batchState.backspaces && batchState.backspaces[i]) || 0;
+      const dur = diag.ok ? 2800 : 4000;
+      const ev = FSRS.evaluateFamiliarity({
+        ok: diag.ok,
+        durationMs: dur,
+        replays: rep,
+        backspaces: bs,
+        hintUsed: false,
+        wordLen: FSRS.primaryAnswerForm(w.w).length,
+        prevCard: prev
+      });
+      const telemetry = {
+        ok: diag.ok,
+        durationMs: dur,
+        replays: rep,
+        backspaces: bs,
+        hintUsed: false,
+        famScore: ev.score
+      };
+      const res = FSRS.reviewCard(prev, diag.ok ? ev.grade : 1, now, reqR, telemetry);
       if (!diag.ok) {
         res.card.lastTyped = typed.trim();
         res.card.errTags = Array.from(new Set([...(prev.errTags || []), ...diag.tags]));
@@ -1100,14 +1281,17 @@
     const all = Object.keys(store.cards).map(function (k) {
       const c = store.cards[k];
       const meta = WORD_INDEX.get(k) || { w: c.w || k, p: '', m: '', ch: c.ch || '' };
-      return Object.assign({}, meta, { key: k, card: c });
+      return Object.assign({}, meta, { key: k, card: c, fam: FSRS.getCardFamiliarity(c) });
     }).filter(function (x) {
-      return x.card && x.card.st !== 4 && ((x.card.lapses || 0) > 0 || x.card.st === 3 || (x.card.note && x.card.note.trim()));
+      if (!x.card || x.card.st === 4) return false;
+      if (leechFilter === 'lowfam') return x.card.st > 0 && x.fam.score < 50;
+      return (x.card.lapses || 0) > 0 || x.card.st === 3 || (x.card.note && x.card.note.trim());
     });
 
     const filtered = all.filter(function (x) {
       const c = x.card;
       const tags = c.errTags || [];
+      if (leechFilter === 'lowfam') return x.fam.score < 50;
       if (leechFilter === 'leech') return (c.lapses || 0) >= 2;
       if (leechFilter === 'plural') return tags.includes('单复数漏错');
       if (leechFilter === 'double') return tags.includes('双写字母');
@@ -1117,7 +1301,10 @@
     });
 
     filtered.sort(function (a, b) {
-      return (b.card.lapses || 0) - (a.card.lapses || 0) || (b.card.last || 0) - (a.card.last || 0);
+      if (leechFilter === 'lowfam') {
+        return a.fam.score - b.fam.score || (b.card.lapses || 0) - (a.card.lapses || 0);
+      }
+      return (b.card.lapses || 0) - (a.card.lapses || 0) || a.fam.score - b.fam.score || (b.card.last || 0) - (a.card.last || 0);
     });
     return filtered;
   }
@@ -1129,6 +1316,7 @@
 
     const filters = [
       ['all', '全部错词'],
+      ['lowfam', '📉 低熟悉度 (<50%)'],
       ['leech', '🩸 水蛭词 (错≥2次)'],
       ['plural', '单复数陷阱'],
       ['double', '双写字母'],
@@ -1157,13 +1345,20 @@
     }
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="empty-card"><h3>暂无此类盲区词</h3><p>做题时答错的词会自动归入此处，并标记错误类型与你的助记笔记。</p></div>';
+      listEl.innerHTML = '<div class="empty-card"><h3>暂无此类盲区词</h3><p>做题时答错或熟悉度偏低的词会自动归入此处，并标记错误类型与你的助记笔记。</p></div>';
       return;
     }
 
     listEl.innerHTML = items.slice(0, 150).map(function (x) {
       const c = x.card;
+      const fm = x.fam || FSRS.getCardFamiliarity(c);
       const tags = (c.errTags || []).map(function (t) { return '<span class="diag-tag">' + esc(t) + '</span>'; }).join('');
+      const metaBits = [
+        '<span class="tag fam-badge ' + fm.cls + '">熟悉度 ' + fm.score + '% · ' + fm.label + '</span>',
+        '<span class="tag leech">错 ' + (c.lapses || 0) + ' 次</span>'
+      ];
+      if (c.avgMs > 0) metaBits.push('<span class="tag">均时 ' + (c.avgMs / 1000).toFixed(1) + 's</span>');
+      if (c.replaysTotal > 0) metaBits.push('<span class="tag">重听 ' + c.replaysTotal + ' 次</span>');
       return '<div class="leech-item">' +
         '<div>' +
           '<div class="leech-word">' + esc(x.w) + '</div>' +
@@ -1172,7 +1367,7 @@
         '</div>' +
         '<div class="leech-mid">' +
           '<div class="leech-tags">' +
-            '<span class="tag leech">错 ' + (c.lapses || 0) + ' 次</span>' +
+            metaBits.join('') +
             tags +
           '</div>' +
           '<input class="note-input" data-lnote="' + esc(x.key) + '" value="' + esc(c.note || '') + '" placeholder="添加 1 句助记（自动保存并同步云端）...">' +
@@ -1214,7 +1409,7 @@
     const gs = computeGlobalStats();
     const coverage = Math.round((gs.learnedCount / (gs.totalCorpus || 1)) * 100);
     el.innerHTML =
-      '<div class="metric-card"><div class="metric-lbl">语料库覆盖率</div><div class="metric-val accent">' + coverage + '%</div><div class="metric-sub">已接触 ' + gs.learnedCount + ' / ' + gs.totalCorpus + ' 词</div></div>' +
+      '<div class="metric-card"><div class="metric-lbl">语料库覆盖率</div><div class="metric-val accent">' + coverage + '%</div><div class="metric-sub">已接触 ' + gs.learnedCount + ' / ' + gs.totalCorpus + ' 词 · 平均熟悉度 ' + (gs.learnedCount ? gs.avgFam + '%' : '—') + '</div></div>' +
       '<div class="metric-card"><div class="metric-lbl">已归档秒过</div><div class="metric-val purple">' + gs.archived + '</div><div class="metric-sub">已排除的肌肉反射词</div></div>' +
       '<div class="metric-card"><div class="metric-lbl">1.10 考场平均提取率</div><div class="metric-val green">' + (gs.learnedCount ? gs.avgExamR + '%' : '—') + '</div><div class="metric-sub">目标 ≥ 90%</div></div>' +
       '<div class="metric-card"><div class="metric-lbl">顽固水蛭词</div><div class="metric-val yellow">' + gs.leeches + '</div><div class="metric-sub">遗忘 ≥ 2 次需助记</div></div>';
@@ -1561,12 +1756,14 @@
       store.settings.dailyNewQuota = parseInt(e.target.value, 10);
       store.settings.updatedAt = Date.now();
       persistStore(false);
+      Sync.clearSessionCache();
       buildTodayQueue();
     };
     qs('#cfg-priority').onchange = function (e) {
       store.settings.priorityMode = e.target.value;
       store.settings.updatedAt = Date.now();
       persistStore(false);
+      Sync.clearSessionCache();
       buildTodayQueue();
     };
     qs('#cfg-rate').onchange = function (e) {
@@ -1712,7 +1909,7 @@
       st.textContent = '已清空本地音频缓存。';
     };
 
-    qs('#btn-rebuild-queue').onclick = function () { buildTodayQueue(); };
+    qs('#btn-rebuild-queue').onclick = function () { Sync.clearSessionCache(); buildTodayQueue(); };
     qs('#btn-extra-new').onclick = function () { extraNewQuota += 20; buildTodayQueue(); };
 
     // Sync modal controls
@@ -1804,6 +2001,7 @@
         if (!confirm('确定清空本机所有记忆曲线、错词与统计数据吗？（不会删除已绑定的云端 Gist）')) return;
         store = Sync.createEmptyStore();
         Sync.saveLocalStore(store);
+        Sync.clearSessionCache();
         extraNewQuota = 0;
         syncSettingsUI();
         buildTodayQueue();
@@ -1907,7 +2105,9 @@
     refreshSyncPillFromCfg();
     AudioEng.onCorpusInitProgress(updateInitProgressUI);
     bindGlobalEvents();
-    buildTodayQueue();
+    if (!restoreSavedSession()) {
+      buildTodayQueue();
+    }
     refreshAiInitBanner();
 
     // Auto pull & merge on startup if cloud sync is configured

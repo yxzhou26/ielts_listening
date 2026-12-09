@@ -500,3 +500,102 @@ test('AudioEngine encodeClipForCloud and decodeClipFromCloud pass through audio/
   assert.equal(decoded.mimeType, 'audio/mpeg');
   assert.deepEqual(new Uint8Array(decoded.buffer), new Uint8Array(mp3Fake));
 });
+
+test('FSRS evaluateFamiliarity scores reaction speed, replays, backspaces, failures, and persists card telemetry', () => {
+  const fresh = FSRS.createCard({ w: 'accommodation' }, '3.2');
+  assert.equal(FSRS.getCardFamiliarity(fresh).label, '未测试');
+
+  // 1. Fast accurate response with 0 replays & 0 backspaces -> high familiarity & Easy (4)
+  const fastEval = FSRS.evaluateFamiliarity({
+    ok: true,
+    durationMs: 1400,
+    replays: 0,
+    backspaces: 0,
+    hintUsed: false,
+    wordLen: 13,
+    prevCard: fresh
+  });
+  assert.ok(fastEval.score >= 90, `Expected mastered familiarity >= 90, got ${fastEval.score}`);
+  assert.equal(fastEval.grade, 4);
+  assert.equal(fastEval.label, '掌握');
+
+  // 2. Heavy replays + backspaces + slow time -> Hard (2) and reduced familiarity
+  const hesitantEval = FSRS.evaluateFamiliarity({
+    ok: true,
+    durationMs: 9200,
+    replays: 2,
+    backspaces: 5,
+    hintUsed: false,
+    wordLen: 13,
+    prevCard: fresh
+  });
+  assert.ok(hesitantEval.score < 55, `Expected low familiarity < 55, got ${hesitantEval.score}`);
+  assert.equal(hesitantEval.grade, 2);
+  assert.ok(hesitantEval.reasons.some(r => r.includes('重听 2 次')));
+  assert.ok(hesitantEval.reasons.some(r => r.includes('退格修改 5 次')));
+
+  // 3. Review card persistence updates fam, streak, avgMs, replaysTotal, hist (max 5)
+  let card = fresh;
+  const t0 = new Date('2026-12-09T10:00:00+08:00').getTime();
+  for (let i = 0; i < 6; i++) {
+    const ok = i !== 2; // fail on attempt 2
+    const ev = FSRS.evaluateFamiliarity({
+      ok,
+      durationMs: ok ? 1800 : 4200,
+      replays: ok ? 0 : 2,
+      backspaces: ok ? 0 : 3,
+      hintUsed: false,
+      wordLen: 13,
+      prevCard: card
+    });
+    const res = FSRS.reviewCard(card, ev.grade, t0 + i * 60000, 0.92, {
+      ok,
+      durationMs: ok ? 1800 : 4200,
+      replays: ok ? 0 : 2,
+      backspaces: ok ? 0 : 3,
+      famScore: ev.score
+    });
+    card = res.card;
+    if (i === 2) {
+      assert.equal(card.streak, 0);
+      assert.ok(card.fam <= 38, `Expected failure cap <= 38, got ${card.fam}`);
+    }
+  }
+  assert.equal(card.hist.length, 5);
+  assert.equal(card.streak, 3);
+  assert.equal(card.replaysTotal, 2);
+  assert.ok(card.avgMs > 0);
+  assert.ok(card.fam >= 70);
+});
+
+test('SyncManager mergeCards preserves fam, avgMs, max replaysTotal, and dedupes hist capped at 5', () => {
+  const localCard = {
+    w: 'environment', ch: '3.3', st: 2, d: 5.0, s: 6.0, due: 9000, last: 5000,
+    reps: 3, lapses: 1, fam: 74, streak: 2, avgMs: 2200, replaysTotal: 3,
+    hist: [
+      { t: 1000, ok: 1, ms: 2000, rep: 0, bs: 0, g: 3, fam: 70 },
+      { t: 2000, ok: 0, ms: 4000, rep: 2, bs: 3, g: 1, fam: 30 },
+      { t: 5000, ok: 1, ms: 1900, rep: 0, bs: 0, g: 4, fam: 74 }
+    ],
+    lastTyped: '', errTags: ['拼写混淆'], note: '', noteUpdatedAt: 0
+  };
+  const remoteCard = {
+    w: 'environment', ch: '3.3', st: 2, d: 4.8, s: 10.0, due: 12000, last: 7000,
+    reps: 4, lapses: 1, fam: 82, streak: 3, avgMs: 2050, replaysTotal: 4,
+    hist: [
+      { t: 2000, ok: 0, ms: 4000, rep: 2, bs: 3, g: 1, fam: 30 },
+      { t: 3000, ok: 1, ms: 2100, rep: 0, bs: 0, g: 3, fam: 60 },
+      { t: 4000, ok: 1, ms: 1800, rep: 0, bs: 0, g: 3, fam: 72 },
+      { t: 7000, ok: 1, ms: 1600, rep: 0, bs: 0, g: 4, fam: 82 }
+    ],
+    lastTyped: '', errTags: [], note: '', noteUpdatedAt: 0
+  };
+
+  const merged = Sync.mergeCards(localCard, remoteCard);
+  assert.equal(merged.fam, 82);
+  assert.equal(merged.streak, 3);
+  assert.equal(merged.avgMs, 2050);
+  assert.equal(merged.replaysTotal, 4);
+  assert.equal(merged.hist.length, 5);
+  assert.deepEqual(merged.hist.map(h => h.t), [2000, 3000, 4000, 5000, 7000]);
+});

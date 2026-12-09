@@ -2,6 +2,7 @@
   'use strict';
 
   const STORE_KEY = 'ielts_fsrs_store_v1';
+  const SESSION_KEY = 'ielts_fsrs_session_v1';
   const GH_CFG_KEY = 'ielts_fsrs_gh_cfg_v1';
   const DEVICE_ID_KEY = 'ielts_fsrs_device_id_v1';
   const GIST_FILENAME = 'ielts-fsrs-progress.json';
@@ -86,6 +87,39 @@
     return store;
   }
 
+  function loadSessionCache() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveSessionCache(snap) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        if (!snap) {
+          localStorage.removeItem(SESSION_KEY);
+        } else {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(snap));
+        }
+      }
+    } catch (e) {}
+    return snap;
+  }
+
+  function clearSessionCache() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    } catch (e) {}
+  }
+
   function loadGhConfig() {
     try {
       if (typeof localStorage === 'undefined') return { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
@@ -134,6 +168,23 @@
     const tagSet = new Set([...(cardA.errTags || []), ...(cardB.errTags || [])]);
     primary.errTags = Array.from(tagSet);
     primary.lapses = Math.max(Number(cardA.lapses) || 0, Number(cardB.lapses) || 0);
+    primary.replaysTotal = Math.max(Number(cardA.replaysTotal) || 0, Number(cardB.replaysTotal) || 0);
+    if (!(typeof primary.fam === 'number' && primary.fam > 0)) {
+      const otherFam = (typeof cardB.fam === 'number' && cardB.fam > 0) ? cardB.fam : cardA.fam;
+      if (typeof otherFam === 'number' && otherFam > 0) primary.fam = otherFam;
+    }
+    if (!(Number(primary.avgMs) > 0)) {
+      const otherAvg = Number(cardB.avgMs) > 0 ? Number(cardB.avgMs) : Number(cardA.avgMs);
+      if (otherAvg > 0) primary.avgMs = otherAvg;
+    }
+    primary.streak = Number(primary.streak) || 0;
+    const histMap = new Map();
+    [...(cardA.hist || []), ...(cardB.hist || [])].forEach(function (h) {
+      if (h && h.t) histMap.set(h.t, h);
+    });
+    primary.hist = Array.from(histMap.values())
+      .sort(function (x, y) { return (x.t || 0) - (y.t || 0); })
+      .slice(-5);
     if (!primary.ch) primary.ch = cardA.ch || cardB.ch || '';
     return primary;
   }
@@ -628,6 +679,7 @@
 
   const api = {
     STORE_KEY: STORE_KEY,
+    SESSION_KEY: SESSION_KEY,
     GH_CFG_KEY: GH_CFG_KEY,
     GIST_FILENAME: GIST_FILENAME,
     AUDIO_INDEX_FILE: AUDIO_INDEX_FILE,
@@ -637,6 +689,9 @@
     normalizeStore: normalizeStore,
     loadLocalStore: loadLocalStore,
     saveLocalStore: saveLocalStore,
+    loadSessionCache: loadSessionCache,
+    saveSessionCache: saveSessionCache,
+    clearSessionCache: clearSessionCache,
     loadGhConfig: loadGhConfig,
     saveGhConfig: saveGhConfig,
     mergeCards: mergeCards,

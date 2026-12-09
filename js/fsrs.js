@@ -197,10 +197,147 @@
       last: 0,
       reps: 0,
       lapses: 0,
+      fam: 0, // 0-100 multi-factor familiarity score
+      streak: 0,
+      avgMs: 0,
+      replaysTotal: 0,
+      hist: [],
       lastTyped: '',
       errTags: [],
       note: '',
       noteUpdatedAt: 0
+    };
+  }
+
+  function getFamiliarityMeta(score, isUntested) {
+    if (isUntested || score <= 0) {
+      return { score: 0, level: 'new', label: '未测试', cls: 'fam-new' };
+    }
+    const s = clamp(Math.round(score), 1, 100);
+    if (s <= 29) return { score: s, level: 'unfamiliar', label: '陌生', cls: 'fam-1' };
+    if (s <= 54) return { score: s, level: 'shaky', label: '生疏', cls: 'fam-2' };
+    if (s <= 74) return { score: s, level: 'vague', label: '模糊', cls: 'fam-3' };
+    if (s <= 89) return { score: s, level: 'familiar', label: '熟悉', cls: 'fam-4' };
+    return { score: s, level: 'mastered', label: '掌握', cls: 'fam-5' };
+  }
+
+  function getCardFamiliarity(card) {
+    if (!card || (!card.st && !card.reps && !card.fam)) {
+      return getFamiliarityMeta(0, true);
+    }
+    if (card.st === 4) {
+      return getFamiliarityMeta(100, false);
+    }
+    if (typeof card.fam === 'number' && card.fam > 0) {
+      return getFamiliarityMeta(card.fam, false);
+    }
+    const inferred = clamp(
+      Math.round(35 + Math.min(45, Math.log2(1 + (card.s || 0)) * 11) - (card.lapses || 0) * 14),
+      10,
+      92
+    );
+    return getFamiliarityMeta(inferred, false);
+  }
+
+  function evaluateFamiliarity(params) {
+    const p = params || {};
+    const ok = Boolean(p.ok);
+    const len = clamp(Number(p.wordLen) || 6, 2, 40);
+    const durationMs = Math.max(0, Number(p.durationMs) || 0);
+    const replays = Math.max(0, Number(p.replays) || 0);
+    const bs = Math.max(0, Number(p.backspaces) || 0);
+    const hintUsed = Boolean(p.hintUsed);
+    const prevCard = p.prevCard || null;
+
+    const fastBudget = 1600 + len * 130;
+    const goodBudget = 3200 + len * 190;
+    const slowBudget = 4500 + len * 250;
+
+    const prevLapses = Number(prevCard && prevCard.lapses) || 0;
+    const prevStreak = Number(prevCard && prevCard.streak) || 0;
+    const hasPrev = Boolean(prevCard && (prevCard.reps > 0 || prevCard.fam > 0 || prevCard.st > 0));
+    const prevFam = hasPrev ? getCardFamiliarity(prevCard).score : 0;
+
+    let attemptScore = 0;
+    if (!ok) {
+      attemptScore = clamp(
+        Math.round(18 - Math.min(8, replays * 3) - (hintUsed ? 4 : 0) - Math.min(6, prevLapses * 2)),
+        5,
+        25
+      );
+    } else {
+      let raw = 96;
+      if (durationMs <= fastBudget) {
+        raw += 4;
+      } else if (durationMs <= goodBudget) {
+        raw -= Math.round(((durationMs - fastBudget) / Math.max(1, goodBudget - fastBudget)) * 14);
+      } else if (durationMs <= slowBudget) {
+        raw -= 14 + Math.round(((durationMs - goodBudget) / Math.max(1, slowBudget - goodBudget)) * 14);
+      } else {
+        raw -= 28 + Math.min(18, Math.round(((durationMs - slowBudget) / 1000) * 3));
+      }
+
+      if (replays === 1) raw -= 10;
+      else if (replays === 2) raw -= 22;
+      else if (replays >= 3) raw -= 32 + Math.min(12, (replays - 3) * 5);
+
+      if (bs === 2) raw -= 4;
+      else if (bs >= 3) raw -= Math.min(18, 4 + (bs - 2) * 3);
+
+      if (hintUsed) raw -= 22;
+      if (prevLapses > 0 && prevStreak < 2) raw -= Math.min(14, prevLapses * 5);
+      if (replays === 0 && !hintUsed) raw += Math.min(8, prevStreak * 2);
+
+      attemptScore = clamp(Math.round(raw), 28, 100);
+    }
+
+    let score = attemptScore;
+    if (hasPrev) {
+      if (!ok) {
+        score = clamp(
+          Math.min(Math.round(prevFam * 0.35 + attemptScore * 0.65), Math.max(8, prevFam - 10), 45),
+          5,
+          45
+        );
+      } else {
+        score = clamp(Math.round(prevFam * 0.4 + attemptScore * 0.6), 20, 100);
+      }
+    }
+
+    const delta = hasPrev ? (score - prevFam) : score;
+    let grade = 3;
+    if (!ok) {
+      grade = 1;
+    } else if (hintUsed || replays >= 2 || durationMs > slowBudget || (bs >= 4 && durationMs > goodBudget) || score < 58) {
+      grade = 2;
+    } else if (replays === 0 && !hintUsed && bs <= 1 && durationMs <= fastBudget && (prevLapses === 0 || prevStreak >= 2)) {
+      grade = 4;
+    }
+
+    const sec = (durationMs / 1000).toFixed(1);
+    const reasons = [];
+    if (!ok) reasons.push('拼写错误');
+    if (durationMs <= fastBudget) reasons.push('耗时 ' + sec + 's (极快)');
+    else if (durationMs <= slowBudget) reasons.push('耗时 ' + sec + 's (正常)');
+    else reasons.push('耗时 ' + sec + 's (偏慢)');
+
+    reasons.push(replays === 0 ? '0重听' : ('重听 ' + replays + ' 次'));
+    if (bs >= 2) reasons.push('退格修改 ' + bs + ' 次');
+    if (hintUsed) reasons.push('看过提示');
+    if (prevLapses > 0) reasons.push('历史错 ' + prevLapses + ' 次');
+    if (ok && prevStreak >= 1) reasons.push('连对 ' + (prevStreak + 1) + ' 次');
+
+    const meta = getFamiliarityMeta(score, false);
+    return {
+      score: meta.score,
+      attemptScore: attemptScore,
+      prevFam: prevFam,
+      delta: delta,
+      level: meta.level,
+      label: meta.label,
+      cls: meta.cls,
+      grade: grade,
+      reasons: reasons
     };
   }
 
@@ -234,12 +371,14 @@
     return clamp(sf, 0.2, Math.max(0.2, s));
   }
 
-  function reviewCard(card, grade, nowMs, requestRetention) {
+  function reviewCard(card, grade, nowMs, requestRetention, telemetry) {
     const now = nowMs || Date.now();
     const g = clamp(parseInt(grade, 10) || 3, 1, 4);
     const reqR = clamp(Number(requestRetention) || 0.92, 0.70, 0.99);
+    const tel = telemetry || null;
     const next = Object.assign({}, card, {
-      errTags: Array.isArray(card.errTags) ? card.errTags.slice() : []
+      errTags: Array.isArray(card.errTags) ? card.errTags.slice() : [],
+      hist: Array.isArray(card.hist) ? card.hist.slice() : []
     });
 
     const isFirst = !next.reps || !next.s || next.s <= 0 || next.st === 0;
@@ -265,6 +404,50 @@
     next.last = now;
     next.reps = (next.reps || 0) + 1;
 
+    // Per-word familiarity & telemetry caching
+    const telMs = tel && Number(tel.durationMs) > 0 ? clamp(Math.round(Number(tel.durationMs)), 200, 60000) : 0;
+    const telRep = tel ? Math.max(0, Number(tel.replays) || 0) : 0;
+    const telBs = tel ? Math.max(0, Number(tel.backspaces) || 0) : 0;
+    next.replaysTotal = (Number(card.replaysTotal) || 0) + telRep;
+    if (telMs > 0) {
+      next.avgMs = Number(card.avgMs) > 0
+        ? Math.round(Number(card.avgMs) * 0.65 + telMs * 0.35)
+        : telMs;
+    } else {
+      next.avgMs = Number(card.avgMs) || 0;
+    }
+
+    let fam = (tel && typeof tel.famScore === 'number')
+      ? tel.famScore
+      : evaluateFamiliarity({
+          ok: g > 1,
+          durationMs: telMs || (g === 4 ? 1500 : g === 2 ? 6500 : 2800),
+          replays: telRep,
+          backspaces: telBs,
+          hintUsed: Boolean(tel && tel.hintUsed),
+          wordLen: (card.w || '').length || 6,
+          prevCard: card
+        }).score;
+
+    if (g === 1) fam = Math.min(fam, 38);
+    else if (g === 2) fam = Math.min(fam, 68);
+    else if (g === 4) fam = Math.max(fam, 85);
+
+    next.fam = clamp(Math.round(fam), 0, 100);
+    next.streak = g > 1 ? (Number(card.streak) || 0) + 1 : 0;
+    next.hist.push({
+      t: now,
+      ok: g > 1 ? 1 : 0,
+      ms: telMs,
+      rep: telRep,
+      bs: telBs,
+      g: g,
+      fam: next.fam
+    });
+    if (next.hist.length > 5) {
+      next.hist = next.hist.slice(-5);
+    }
+
     if (g === 1) {
       next.st = isFirst ? 1 : 3;
       next.lapses = (next.lapses || 0) + 1;
@@ -287,6 +470,11 @@
       last: now,
       due: now + 180 * DAY_MS,
       reps: (card.reps || 0) + 1,
+      fam: 100,
+      streak: Math.max((Number(card.streak) || 0) + 1, 3),
+      avgMs: Number(card.avgMs) || 0,
+      replaysTotal: Number(card.replaysTotal) || 0,
+      hist: Array.isArray(card.hist) ? card.hist.slice(-5) : [],
       errTags: Array.isArray(card.errTags) ? card.errTags.slice() : []
     });
   }
@@ -300,16 +488,7 @@
   }
 
   function recommendGrade(params) {
-    const p = params || {};
-    if (!p.ok) return 1;
-    const len = Math.max(2, Number(p.wordLen) || 6);
-    const fastBudget = 1600 + len * 130;
-    const slowBudget = 4500 + len * 250;
-    const duration = Number(p.durationMs) || 0;
-    const replays = Number(p.replays) || 0;
-    if (p.hintUsed || replays >= 2 || duration > slowBudget) return 2;
-    if (replays === 0 && duration <= fastBudget) return 4;
-    return 3;
+    return evaluateFamiliarity(params).grade;
   }
 
   function shuffleWithRng(arr, rng) {
@@ -439,6 +618,9 @@
     nextInterval: nextInterval,
     examRetrievability: examRetrievability,
     createCard: createCard,
+    getFamiliarityMeta: getFamiliarityMeta,
+    getCardFamiliarity: getCardFamiliarity,
+    evaluateFamiliarity: evaluateFamiliarity,
     reviewCard: reviewCard,
     archiveCard: archiveCard,
     previewGrades: previewGrades,

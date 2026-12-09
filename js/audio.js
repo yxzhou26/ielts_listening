@@ -3,6 +3,7 @@
 
   const AURL_CACHE_KEY = 'ielts_fsrs_audio_urls_v1';
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
+  const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
@@ -52,6 +53,7 @@
     return {
       ai: {
         enabled: false,
+        provider: 'aistudio',
         status: 'idle',
         concurrency: 6,
         active: 0,
@@ -252,6 +254,185 @@
       }
     } catch (e) {}
     return next;
+  }
+
+  function defaultKokoroConfig() {
+    return {
+      voice: 'bf_emma',
+      dtype: 'q8',
+      device: 'auto'
+    };
+  }
+
+  function loadKokoroConfig() {
+    const def = defaultKokoroConfig();
+    try {
+      if (typeof localStorage === 'undefined') return def;
+      const raw = JSON.parse(localStorage.getItem(KOKORO_CFG_KEY) || '{}');
+      return {
+        voice: raw.voice || def.voice,
+        dtype: raw.dtype || def.dtype,
+        device: (raw.device === 'wasm' || raw.device === 'webgpu') ? raw.device : 'auto'
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function saveKokoroConfig(cfg) {
+    const def = defaultKokoroConfig();
+    const next = {
+      voice: (cfg && cfg.voice) || def.voice,
+      dtype: (cfg && cfg.dtype) || def.dtype,
+      device: (cfg && (cfg.device === 'wasm' || cfg.device === 'webgpu')) ? cfg.device : 'auto'
+    };
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(KOKORO_CFG_KEY, JSON.stringify(next));
+      }
+    } catch (e) {}
+    return next;
+  }
+
+  function makeKokoroCacheKey(cleanedText, kCfg) {
+    const kc = kCfg || loadKokoroConfig();
+    return 'kokoro|' + (kc.voice || 'bf_emma') + '|' + String(cleanedText || '').trim().toLowerCase();
+  }
+
+  function float32ToPcm16Bytes(samples) {
+    const len = samples ? samples.length : 0;
+    const bytes = new Uint8Array(len * 2);
+    const view = new DataView(bytes.buffer);
+    for (let i = 0; i < len; i++) {
+      let s = samples[i];
+      if (s > 1) s = 1;
+      else if (s < -1) s = -1;
+      const val = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+      view.setInt16(i * 2, val, true);
+    }
+    return bytes;
+  }
+
+  let kokoroWorker = null;
+  let kokoroReqSeq = 0;
+  const kokoroPending = new Map();
+  let kokoroProgressCb = null;
+
+  function getKokoroWorker() {
+    if (kokoroWorker) return kokoroWorker;
+    if (typeof Worker === 'undefined') throw new Error('当前环境不支持 Web Worker');
+    kokoroWorker = new Worker('js/kokoro-worker.js', { type: 'module' });
+    kokoroWorker.onmessage = function (event) {
+      const d = event.data || {};
+      if (d.type === 'progress') {
+        if (kokoroProgressCb) {
+          try { kokoroProgressCb(d); } catch (e) {}
+        }
+        return;
+      }
+      const req = kokoroPending.get(d.id);
+      if (!req) return;
+      kokoroPending.delete(d.id);
+      if (d.type === 'error') {
+        req.reject(new Error(d.message || 'Kokoro 推理失败'));
+      } else {
+        req.resolve(d);
+      }
+    };
+    kokoroWorker.onerror = function (err) {
+      const msg = (err && err.message) || 'Kokoro Web Worker 加载失败';
+      kokoroPending.forEach(function (req) {
+        req.reject(new Error(msg));
+      });
+      kokoroPending.clear();
+      kokoroWorker = null;
+    };
+    return kokoroWorker;
+  }
+
+  function callKokoroWorker(payload) {
+    const worker = getKokoroWorker();
+    const id = ++kokoroReqSeq;
+    return new Promise(function (resolve, reject) {
+      kokoroPending.set(id, { resolve: resolve, reject: reject });
+      worker.postMessage(Object.assign({}, payload, { id: id }));
+    });
+  }
+
+  async function ensureKokoroReady(kCfgOverride, onProgress) {
+    const kc = kCfgOverride || loadKokoroConfig();
+    const prevCb = kokoroProgressCb;
+    if (typeof onProgress === 'function') kokoroProgressCb = onProgress;
+    try {
+      return await callKokoroWorker({ type: 'init', dtype: kc.dtype || 'q8', device: kc.device || 'auto' });
+    } finally {
+      if (typeof onProgress === 'function') kokoroProgressCb = prevCb;
+    }
+  }
+
+  async function synthesizeKokoroAudio(cleanedText, kCfgOverride, opts) {
+    const kc = kCfgOverride || loadKokoroConfig();
+    const o = opts || {};
+    const cleaned = String(cleanedText || '').trim();
+    if (!cleaned) throw new Error('EMPTY_TEXT');
+    const cacheKey = makeKokoroCacheKey(cleaned, kc);
+
+    const cached = await cacheGet(cacheKey);
+    if (cached && cached.buffer) {
+      return { buffer: cached.buffer, mimeType: cached.mimeType || 'audio/wav', fromCache: true };
+    }
+    if (inflightMap.has(cacheKey)) {
+      return inflightMap.get(cacheKey);
+    }
+
+    const prevCb = kokoroProgressCb;
+    if (typeof o.onProgress === 'function') kokoroProgressCb = o.onProgress;
+
+    const promise = (async function () {
+      let pcmBytes;
+      let sampleRate = 24000;
+      if (typeof o.kokoroSynthImpl === 'function') {
+        const res = await o.kokoroSynthImpl(cleaned, kc);
+        sampleRate = (res && res.sampleRate) || 24000;
+        if (res && res.pcmBytes) {
+          pcmBytes = res.pcmBytes instanceof Uint8Array ? res.pcmBytes : new Uint8Array(res.pcmBytes);
+        } else if (res && res.audio) {
+          pcmBytes = float32ToPcm16Bytes(res.audio);
+        } else {
+          throw new Error('KOKORO_EMPTY_AUDIO');
+        }
+      } else {
+        const msg = await callKokoroWorker({
+          type: 'generate',
+          text: cleaned,
+          voice: kc.voice || 'bf_emma',
+          dtype: kc.dtype || 'q8',
+          device: kc.device || 'auto'
+        });
+        sampleRate = msg.sampleRate || 24000;
+        pcmBytes = new Uint8Array(msg.pcmBuffer);
+      }
+
+      const trimmed = trimPcmSilence(pcmBytes, sampleRate);
+      const wavBuf = pcmToWavBuffer(trimmed, sampleRate);
+      await cachePut({
+        key: cacheKey,
+        buffer: wavBuf,
+        mimeType: 'audio/wav',
+        createdAt: Date.now()
+      });
+      await cacheDelete(makePhraseFallbackCacheKey(cleaned));
+      clearPhraseFallbackUrl(cleaned);
+      return { buffer: wavBuf, mimeType: 'audio/wav', fromCache: false };
+    })();
+
+    inflightMap.set(cacheKey, promise);
+    try {
+      return await promise;
+    } finally {
+      inflightMap.delete(cacheKey);
+      if (typeof o.onProgress === 'function') kokoroProgressCb = prevCb;
+    }
   }
 
   function initVoices() {
@@ -1282,17 +1463,21 @@
     if (initState.running) return;
     const o = opts || {};
     const initType = (o.initType === 'phrases' || o.initType === 'singles') ? o.initType : 'dual';
+    const phraseProvider = o.phraseProvider === 'kokoro' ? 'kokoro' : 'aistudio';
     const cfg = o.cfg || loadAiStudioConfig();
-    if (initType !== 'singles' && !cfg.apiKey) {
+    const kCfg = o.kokoroCfg || loadKokoroConfig();
+    if (initType !== 'singles' && phraseProvider === 'aistudio' && !cfg.apiKey) {
       throw new Error('请先填写并保存 Google AI Studio API Key');
     }
 
     // Clear daily exhaustion mark at the start of an explicit run so recovered quota can overwrite fallback clips
-    if (initType !== 'singles') clearGeminiDailyQuotaMark();
+    if (initType !== 'singles' && phraseProvider === 'aistudio') clearGeminiDailyQuotaMark();
 
-    const mode = o.mode === 'single' ? 'single' : 'batch';
+    const mode = phraseProvider === 'kokoro' ? 'single' : (o.mode === 'single' ? 'single' : 'batch');
     const batchSize = Math.max(1, Math.min(12, parseInt(o.batchSize, 10) || 10));
-    const aiConc = Math.max(1, Math.min(16, parseInt(o.aiConcurrency, 10) || 6));
+    const aiConc = phraseProvider === 'kokoro'
+      ? Math.max(1, Math.min(2, parseInt(o.aiConcurrency, 10) || 1))
+      : Math.max(1, Math.min(16, parseInt(o.aiConcurrency, 10) || 6));
     const sgConc = Math.max(1, Math.min(32, parseInt(o.singleConcurrency, 10) || 12));
     const wordsList = Array.isArray(o.wordsList) ? o.wordsList : [];
 
@@ -1309,10 +1494,13 @@
     if (useAi) {
       for (let i = 0; i < partitioned.phrases.length; i++) {
         const item = partitioned.phrases[i];
-        if (existingKeys.has(makeCacheKey(item.text, cfg))) {
+        const primaryKey = phraseProvider === 'kokoro'
+          ? makeKokoroCacheKey(item.text, kCfg)
+          : makeCacheKey(item.text, cfg);
+        if (existingKeys.has(primaryKey)) {
           cachedPhrases++;
         } else {
-          // Even if a fallback clip exists, keep in pendingPhrases so Gemini overwrites when quota is available
+          // Even if a fallback clip exists, keep in pendingPhrases so Kokoro/Gemini overwrites cleanly
           pendingPhrases.push(item);
           const fbKey = makePhraseFallbackCacheKey(item.text);
           if (existingKeys.has(fbKey)) {
@@ -1340,6 +1528,7 @@
     const lanes = createDefaultLaneStates();
 
     lanes.ai.enabled = useAi;
+    lanes.ai.provider = phraseProvider;
     lanes.ai.concurrency = aiConc;
     lanes.ai.total = useAi ? partitioned.phrases.length : 0;
     lanes.ai.cached = cachedPhrases;
@@ -1428,7 +1617,7 @@
         workers.push((async function (workerId) {
           if (workerId > 0) await sleepMs(workerId * 40);
           while (!initAbortFlag && !aiStopped) {
-            if (!aiFallbackMode) await waitForAiCooldown();
+            if (!aiFallbackMode && phraseProvider === 'aistudio') await waitForAiCooldown();
             if (initAbortFlag || aiStopped) break;
             const task = aiTasks.shift();
             if (!task) break;
@@ -1457,6 +1646,22 @@
                 } else if (fbRes && fbRes.source === 'youdao_fallback_url') {
                   initState.lanes.ai.fallbackReady += 1;
                 }
+              } else if (phraseProvider === 'kokoro') {
+                const kRes = await synthesizeKokoroAudio(task.item.text, kCfg, {
+                  kokoroSynthImpl: o.kokoroSynthImpl,
+                  onProgress: function (info) {
+                    if (info && typeof info.progress === 'number') {
+                      initState.lanes.ai.currentWord = '下载/加载模型 ' + Math.round(info.progress) + '% · ' + task.item.text;
+                      recomputeAggregateInitState(false);
+                    }
+                  }
+                });
+                initState.lanes.ai.processed += 1;
+                if (!kRes.fromCache) {
+                  initState.lanes.ai.cached += 1;
+                  initState.lanes.ai.sessionAdded += 1;
+                }
+                markOverwrittenFallback(task.item.text);
               } else if (task.type === 'batch') {
                 await synthesizeAiStudioBatch(task.items.map(function (x) { return x.text; }), cfg, o.fetchImpl);
                 initState.lanes.ai.cached += task.items.length;
@@ -1935,10 +2140,14 @@
     return '英音';
   }
 
-  async function prefetch(word) {
+  async function prefetch(word, voiceMode) {
     const cleaned = normalizeTtsText(word);
     if (!cleaned) return;
     if (isMultiWordPhrase(cleaned)) {
+      if (voiceMode === 'kokoro') {
+        try { await synthesizeKokoroAudio(cleaned, loadKokoroConfig()); } catch (e) {}
+        return;
+      }
       const cfg = loadAiStudioConfig();
       if (!cfg.apiKey || isGeminiQuotaExhaustedToday(cfg.apiKey)) {
         try { await fetchAndCachePhraseFallbackAudio(cleaned); } catch (e) {}
@@ -1948,6 +2157,34 @@
     } else {
       try { await fetchAndCacheSingleWordAudio(cleaned); } catch (e) {}
     }
+  }
+
+  async function playSingleWordCachedChain(cleaned, rate, myId, fireStart) {
+    notifyStatus('📖 单词免AI额度 · 正在读取缓存/词典/有道英音…');
+    const cachedDict = await fetchAndCacheSingleWordAudio(cleaned);
+    if (myId !== speakSeq) return 'stop';
+    if (cachedDict && cachedDict.buffer) {
+      const blobUrl = URL.createObjectURL(new Blob([cachedDict.buffer], { type: cachedDict.mimeType }));
+      const label = '词典/有道英音 (单词免AI额度' + (cachedDict.fromCache ? ' · 已缓存' : ' · 已缓存到本地') + ')';
+      const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+        URL.revokeObjectURL(blobUrl);
+      }, fireStart);
+      if (playRes === 'ended') return 'ended';
+      if (playRes === 'cancelled') return 'stop';
+      if (playRes === 'blocked') {
+        notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+        return 'stop';
+      }
+    }
+    const directUrl = (cachedDict && cachedDict.url) || await fetchDictionaryAudio(cleaned);
+    if (myId !== speakSeq) return 'stop';
+    if (directUrl) {
+      const isYoudao = directUrl.indexOf('dict.youdao.com') !== -1;
+      const r = await playRemoteAudio(directUrl, isYoudao ? '有道英音 (预热直连)' : '词典真人 (单词免AI额度)', rate, myId, null, fireStart);
+      if (r === 'ended') return 'ended';
+      if (r === 'cancelled') return 'stop';
+    }
+    return 'miss';
   }
 
   async function speak(word, opts) {
@@ -1969,6 +2206,72 @@
         try { o.onStart(); } catch (e) {}
       }
     };
+
+    if (voiceMode === 'kokoro') {
+      if (isPhrase) {
+        const kCfg = loadKokoroConfig();
+        const kKey = makeKokoroCacheKey(cleaned, kCfg);
+        const cachedK = await cacheGet(kKey);
+        if (myId !== speakSeq) return false;
+        if (cachedK && cachedK.buffer) {
+          const blobUrl = URL.createObjectURL(new Blob([cachedK.buffer], { type: cachedK.mimeType || 'audio/wav' }));
+          const label = 'Kokoro 英音 · ' + kCfg.voice + ' · 已缓存';
+          const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+            URL.revokeObjectURL(blobUrl);
+          }, fireStart);
+          if (playRes === 'ended') return true;
+          if (playRes === 'cancelled') return false;
+          if (playRes === 'blocked') {
+            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+            return false;
+          }
+        }
+        try {
+          notifyStatus('🆓 Kokoro 本地英音 (' + kCfg.voice + ') 合成中（首次需下载约90MB模型）…');
+          const res = await synthesizeKokoroAudio(cleaned, kCfg, {
+            onProgress: function (info) {
+              if (myId !== speakSeq) return;
+              if (info && typeof info.progress === 'number') {
+                notifyStatus('📥 正在下载/加载 Kokoro 模型: ' + Math.round(info.progress) + '%…');
+              }
+            }
+          });
+          if (myId !== speakSeq) return false;
+          const blobUrl = URL.createObjectURL(new Blob([res.buffer], { type: res.mimeType }));
+          const label = 'Kokoro 英音 · ' + kCfg.voice + (res.fromCache ? ' · 已缓存' : ' · 本地免费');
+          const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+            URL.revokeObjectURL(blobUrl);
+          }, fireStart);
+          if (playRes === 'ended') return true;
+          if (playRes === 'cancelled') return false;
+          if (playRes === 'blocked') {
+            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+            return false;
+          }
+        } catch (err) {
+          if (myId !== speakSeq) return false;
+          notifyStatus('⚠️ Kokoro 加载失败 (' + (err ? err.message : '未知错误') + ')，临时回退词典/有道英音', true);
+          const fb = await fetchAndCachePhraseFallbackAudio(cleaned);
+          if (myId !== speakSeq) return false;
+          if (fb && fb.buffer) {
+            const blobUrl = URL.createObjectURL(new Blob([fb.buffer], { type: fb.mimeType }));
+            const playRes = await playRemoteAudio(blobUrl, '词典/有道英音 (临时回退)', rate, myId, function () {
+              URL.revokeObjectURL(blobUrl);
+            }, fireStart);
+            if (playRes === 'ended') return true;
+            if (playRes === 'cancelled') return false;
+          } else if (fb && fb.url) {
+            const r = await playRemoteAudio(fb.url, '词典/有道英音 (临时回退)', rate, myId, null, fireStart);
+            if (r === 'ended') return true;
+            if (r === 'cancelled') return false;
+          }
+        }
+      } else if (isSingleToken) {
+        const singleOutcome = await playSingleWordCachedChain(cleaned, rate, myId, fireStart);
+        if (singleOutcome === 'ended') return true;
+        if (singleOutcome === 'stop') return false;
+      }
+    }
 
     if (voiceMode === 'aistudio') {
       if (isPhrase) {
@@ -2049,31 +2352,9 @@
           }
         }
       } else if (isSingleToken) {
-        // Single words bypass AI Studio quota and use cached dictionary / Youdao UK audio first
-        notifyStatus('📖 单词免AI额度 · 正在读取缓存/词典/有道英音…');
-        const cachedDict = await fetchAndCacheSingleWordAudio(cleaned);
-        if (myId !== speakSeq) return false;
-        if (cachedDict && cachedDict.buffer) {
-          const blobUrl = URL.createObjectURL(new Blob([cachedDict.buffer], { type: cachedDict.mimeType }));
-          const label = '词典/有道英音 (单词免AI额度' + (cachedDict.fromCache ? ' · 已缓存' : ' · 已缓存到本地') + ')';
-          const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
-            URL.revokeObjectURL(blobUrl);
-          }, fireStart);
-          if (playRes === 'ended') return true;
-          if (playRes === 'cancelled') return false;
-          if (playRes === 'blocked') {
-            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
-            return false;
-          }
-        }
-        const directUrl = (cachedDict && cachedDict.url) || await fetchDictionaryAudio(cleaned);
-        if (myId !== speakSeq) return false;
-        if (directUrl) {
-          const isYoudao = directUrl.indexOf('dict.youdao.com') !== -1;
-          const r = await playRemoteAudio(directUrl, isYoudao ? '有道英音 (预热直连)' : '词典真人 (单词免AI额度)', rate, myId, null, fireStart);
-          if (r === 'ended') return true;
-          if (r === 'cancelled') return false;
-        }
+        const singleOutcome = await playSingleWordCachedChain(cleaned, rate, myId, fireStart);
+        if (singleOutcome === 'ended') return true;
+        if (singleOutcome === 'stop') return false;
       }
     }
 
@@ -2137,6 +2418,13 @@
     normalizeTtsText: normalizeTtsText,
     loadAiStudioConfig: loadAiStudioConfig,
     saveAiStudioConfig: saveAiStudioConfig,
+    defaultKokoroConfig: defaultKokoroConfig,
+    loadKokoroConfig: loadKokoroConfig,
+    saveKokoroConfig: saveKokoroConfig,
+    makeKokoroCacheKey: makeKokoroCacheKey,
+    float32ToPcm16Bytes: float32ToPcm16Bytes,
+    ensureKokoroReady: ensureKokoroReady,
+    synthesizeKokoroAudio: synthesizeKokoroAudio,
     makeCacheKey: makeCacheKey,
     makeSingleDictCacheKey: makeSingleDictCacheKey,
     makePhraseFallbackCacheKey: makePhraseFallbackCacheKey,

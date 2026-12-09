@@ -838,3 +838,96 @@ test('AudioEngine auto-overwrites temporary fallback clips with Gemini WAV once 
   assert.ok(keysAfterRecover.has(AudioEngine.makeCacheKey('notice board', cfg)));
   assert.equal(keysAfterRecover.has(fbKey), false, 'Temporary fallback clip must be deleted once overwritten by Gemini');
 });
+
+test('AudioEngine float32ToPcm16Bytes clamps and encodes LE 16-bit PCM accurately', () => {
+  const f32 = new Float32Array([-1.5, -0.5, 0, 0.5, 1.5]);
+  const bytes = AudioEngine.float32ToPcm16Bytes(f32);
+  assert.equal(bytes.byteLength, 10);
+  const view = new DataView(bytes.buffer);
+  assert.equal(view.getInt16(0, true), -32768);
+  assert.equal(view.getInt16(2, true), -16384);
+  assert.equal(view.getInt16(4, true), 0);
+  assert.ok(Math.abs(view.getInt16(6, true) - 16384) <= 1);
+  assert.equal(view.getInt16(8, true), 32767);
+});
+
+test('AudioEngine synthesizeKokoroAudio caches trimmed WAV, overwrites fallback, and works with cloud IMA-ADPCM codec', async () => {
+  await AudioEngine.clearAudioCache();
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x22)]).buffer;
+  await AudioEngine.fetchAndCachePhraseFallbackAudio('notice board', async () => ({
+    ok: true,
+    headers: { get: () => 'audio/mpeg' },
+    arrayBuffer: async () => fakeMp3.slice(0)
+  }));
+  const fbKey = AudioEngine.makePhraseFallbackCacheKey('notice board');
+  assert.ok((await AudioEngine.getCachedKeysSet()).has(fbKey));
+
+  // Build Float32Array tone with silence padding
+  const sr = 24000;
+  const f32 = new Float32Array(sr); // 1s total: 200ms silence + 500ms tone + 300ms silence
+  for (let i = Math.floor(sr * 0.2); i < Math.floor(sr * 0.7); i++) {
+    f32[i] = 0.4 * Math.sin(2 * Math.PI * 440 * (i / sr));
+  }
+
+  let calls = 0;
+  const kCfg = { voice: 'bf_emma', dtype: 'q8', device: 'auto' };
+  const first = await AudioEngine.synthesizeKokoroAudio('notice board', kCfg, {
+    kokoroSynthImpl: async () => {
+      calls++;
+      return { audio: f32, sampleRate: sr };
+    }
+  });
+  assert.equal(calls, 1);
+  assert.equal(first.fromCache, false);
+  assert.equal(first.mimeType, 'audio/wav');
+
+  // Verify cache hit on second call + fallback deleted + cloud ADPCM encoding works
+  const second = await AudioEngine.synthesizeKokoroAudio('notice board', kCfg, {
+    kokoroSynthImpl: async () => { throw new Error('Should not re-synthesize cached clip'); }
+  });
+  assert.equal(second.fromCache, true);
+  assert.equal((await AudioEngine.getCachedKeysSet()).has(fbKey), false);
+
+  const wire = AudioEngine.encodeClipForCloud({
+    key: AudioEngine.makeKokoroCacheKey('notice board', kCfg),
+    mimeType: first.mimeType,
+    buffer: first.buffer
+  });
+  assert.equal(wire.sr, 16000);
+});
+
+test('AudioEngine startCorpusInit supports free dual-lane Kokoro + Youdao/Dict without any Gemini API Key', async () => {
+  await AudioEngine.clearAudioCache();
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x33)]).buffer;
+  const f32 = new Float32Array(12000);
+  for (let i = 1000; i < 9000; i++) f32[i] = 0.35 * Math.sin(2 * Math.PI * 330 * (i / 24000));
+
+  await AudioEngine.startCorpusInit({
+    initType: 'dual',
+    phraseProvider: 'kokoro',
+    cfg: { apiKey: '' },
+    kokoroCfg: { voice: 'bm_george', dtype: 'q8', device: 'auto' },
+    wordsList: [
+      { w: 'a great variety of', ch: '5.3' },
+      { w: 'credit card', ch: '5.1' },
+      { w: 'museum', ch: '3.2' },
+      { w: 'library', ch: '3.1' }
+    ],
+    singleConcurrency: 3,
+    kokoroSynthImpl: async () => ({ audio: f32, sampleRate: 24000 }),
+    fetchImpl: async (url) => {
+      if (url.includes('api.dictionaryapi.dev')) return { ok: false, status: 404, json: async () => ({}) };
+      if (url.includes('dict.youdao.com')) {
+        return { ok: true, headers: { get: () => 'audio/mpeg' }, arrayBuffer: async () => fakeMp3.slice(0) };
+      }
+      throw new Error('Unexpected URL ' + url);
+    }
+  });
+
+  const final = AudioEngine.getCorpusInitState();
+  assert.equal(final.status, 'done');
+  assert.equal(final.lanes.ai.provider, 'kokoro');
+  assert.equal(final.lanes.ai.cached, 2);
+  assert.equal(final.lanes.single.cached, 2);
+  assert.equal(await AudioEngine.getCachedClipCount(), 4);
+});

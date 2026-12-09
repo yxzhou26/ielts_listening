@@ -40,7 +40,7 @@
         <div class="lane-grid">
           <div class="lane-box" id="lane-ai-row">
             <div class="lane-hdr">
-              <span>✨ 线路1 · AI Studio 短语(≥2词)</span>
+              <span id="banner-ai-label">✨ 线路1 · AI Studio / Kokoro 短语(≥2词)</span>
               <span class="lane-badge" id="banner-ai-meta">0/0 · 待命</span>
             </div>
             <div class="lane-rail"><div class="lane-fill ai" id="banner-ai-fill" style="width:0%"></div><div class="lane-fill fb" id="banner-ai-fb-fill" style="width:0%"></div></div>
@@ -100,9 +100,10 @@
           <select class="ctrl-select" id="cfg-voice">
             <option value="tts" selected>英音合成/有道</option>
             <option value="real">词典真人</option>
+            <option value="kokoro">🆓 Kokoro 本地英音 (免费无限额 · WebGPU)</option>
             <option value="aistudio">✨ AI Studio 短语 + 词典单词</option>
           </select>
-          <button class="btn btn-ghost btn-sm" id="btn-open-aistudio" type="button" title="配置 Google AI Studio API Key、音色与英/澳/美口音">🎙️ AI音源配置</button>
+          <button class="btn btn-ghost btn-sm" id="btn-open-aistudio" type="button" title="配置免费 Kokoro 英音、AI Studio API Key 与并发初始化">🎙️ 音源配置</button>
         </div>
         <div class="ctrl-actions">
           <button class="btn btn-ghost btn-sm" id="btn-rebuild-queue">↻ 刷新今日队列</button>
@@ -219,16 +220,50 @@
   </div>
 </div>
 
-<!-- AI STUDIO TTS CONFIG MODAL -->
+<!-- AI STUDIO & KOKORO TTS CONFIG MODAL -->
 <div class="modal-bg" id="modal-aistudio">
   <div class="modal">
     <div class="modal-hdr">
-      <h3>✨ Google AI Studio 真人级音源配置</h3>
+      <h3>🎙️ 免费 Kokoro &amp; AI Studio 真人音源配置</h3>
       <button class="modal-close" id="btn-close-aistudio">×</button>
     </div>
     <div class="modal-body">
       <div class="modal-sec">
-        <h4>第一步：填入 AI Studio API Key（仅存本机浏览器）</h4>
+        <h4>🆓 免费方案：Kokoro-82M 本地英音（WebGPU / WASM · 无额度上限）</h4>
+        <p style="margin-bottom:8px;">无需任何 API Key！在浏览器 Web Worker 本地运行开源 Kokoro-82M 神经网络语音（支持 8 种纯正英音）。首次运行需下载约 90MB 模型文件并永久缓存至浏览器；<b>在电脑端一次性生成全库并同步到私有 Gist 后，手机端也可直接秒播</b>。</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="kokoro-voice-sel">Kokoro 英音音色</label>
+            <select class="ctrl-select" id="kokoro-voice-sel" style="min-width:260px;">
+              <option value="bf_emma">🇬🇧 bf_emma (清晰标准英音女声 · 推荐)</option>
+              <option value="bf_alice">🇬🇧 bf_alice (优雅英伦女声)</option>
+              <option value="bf_isabella">🇬🇧 bf_isabella (柔和英音女声)</option>
+              <option value="bf_lily">🇬🇧 bf_lily (干练英音女声)</option>
+              <option value="bm_george">🇬🇧 bm_george (沉稳英音男声 · 推荐)</option>
+              <option value="bm_daniel">🇬🇧 bm_daniel (自然英音男声)</option>
+              <option value="bm_lewis">🇬🇧 bm_lewis (学术英音男声)</option>
+              <option value="bm_fable">🇬🇧 bm_fable (叙事英音男声)</option>
+              <option value="af_heart">🇺🇸 af_heart (自然美音女声)</option>
+              <option value="am_michael">🇺🇸 am_michael (清晰美音男声)</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="kokoro-device-sel">本地推理引擎</label>
+            <select class="ctrl-select" id="kokoro-device-sel" style="min-width:260px;">
+              <option value="auto" selected>自动：优先 WebGPU 显卡加速，无 GPU 回退 WASM</option>
+              <option value="wasm">纯 CPU (WASM q8) · 兼容性最高</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <button class="btn btn-primary btn-sm" id="btn-save-kokoro" type="button">保存并启用 Kokoro 免费音源</button>
+          <button class="btn btn-ghost btn-sm" id="btn-test-kokoro" type="button">🔊 试听 Kokoro ("a great variety of")</button>
+        </div>
+        <div class="status-msg" id="kokoro-test-status"></div>
+      </div>
+
+      <div class="modal-sec">
+        <h4>✨ 进阶方案：填入 Google AI Studio API Key（支持英/澳/美多口音）</h4>
         <ol>
           <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 登录并免费创建一个 Key。</li>
           <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>。</li>
@@ -284,11 +319,19 @@
         <p style="margin-bottom:8px;"><b>两条线路独立高并发：</b>线路1（≥2词短语）多线程调用 AI Studio 批量合成；线路2（单词）多线程并行拉取词典真人 + 有道英音缓存（0 AI额度，互不阻塞），支持断点续传、云端 Gist 分片同步与 <code>.icpack</code> 离线导出。</p>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
           <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-init-provider">短语引擎 (线路1)</label>
+            <select class="ctrl-select" id="ai-init-provider" style="min-width:260px;">
+              <option value="auto" selected>跟随当前音源 (Kokoro 或 AI Studio)</option>
+              <option value="kokoro">🆓 Kokoro-82M 本地免费英音 (0 费用/无额度)</option>
+              <option value="aistudio">✨ Google AI Studio Gemini</option>
+            </select>
+          </div>
+          <div class="ctrl-item" style="justify-content:space-between;">
             <label for="ai-init-scope">初始化范围</label>
             <select class="ctrl-select" id="ai-init-scope" style="min-width:260px;">
-              <option value="dual_all" selected>🚀 双线路全库并行 (AI短语 + 有道/词典单词)</option>
+              <option value="dual_all" selected>🚀 双线路全库并行 (短语线 + 有道/词典单词)</option>
               <option value="dual_core">⚡ 双线路核心并行 (Ch5+Ch3 短语 + 单词)</option>
-              <option value="phrases_all">✨ 仅 AI Studio 全库短语 (≥2词 · 2,311条)</option>
+              <option value="phrases_all">✨ 仅全库短语 (≥2词 · 2,311条)</option>
               <option value="singles_dict">📖 仅单词/有道英音线 (2,897词 · 0 AI额度)</option>
             </select>
           </div>
@@ -320,7 +363,7 @@
         </div>
         <div class="lane-grid" style="margin-bottom:8px;">
           <div class="lane-box">
-            <div class="lane-hdr"><span>✨ 线路1 · AI 短语</span><span class="lane-badge" id="modal-ai-meta">0/0</span></div>
+            <div class="lane-hdr"><span id="modal-ai-label">✨ 线路1 · 短语</span><span class="lane-badge" id="modal-ai-meta">0/0</span></div>
             <div class="lane-rail"><div class="lane-fill ai" id="modal-ai-fill" style="width:0%"></div><div class="lane-fill fb" id="modal-ai-fb-fill" style="width:0%"></div></div>
             <div class="lane-sub" id="modal-ai-txt">待命</div>
           </div>

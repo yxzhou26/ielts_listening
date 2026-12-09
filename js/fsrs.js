@@ -553,53 +553,96 @@
     return out;
   }
 
+  function mixStreams(streamA, streamB, keyFn, rng, initialCredit) {
+    const out = [];
+    let ia = 0;
+    let ib = 0;
+    const total = streamA.length + streamB.length;
+    if (!total) return out;
+    let credit = typeof initialCredit === 'number' ? initialCredit : 0;
+    let lastGroup = null;
+
+    while (ia < streamA.length || ib < streamB.length) {
+      let pickA = false;
+      if (ia >= streamA.length) {
+        pickA = false;
+      } else if (ib >= streamB.length) {
+        pickA = true;
+      } else {
+        const groupA = String(keyFn(streamA[ia]) || '');
+        const groupB = String(keyFn(streamB[ib]) || '');
+        if (groupA === lastGroup && groupB !== lastGroup) {
+          pickA = false;
+        } else if (groupB === lastGroup && groupA !== lastGroup) {
+          pickA = true;
+        } else {
+          credit += streamA.length / total;
+          if (credit >= 0.5) {
+            pickA = true;
+            credit -= 1;
+          } else {
+            pickA = false;
+          }
+        }
+      }
+      const chosen = pickA ? streamA[ia++] : streamB[ib++];
+      lastGroup = String(keyFn(chosen) || '');
+      out.push(chosen);
+    }
+    return out;
+  }
+
   function buildInterleavedQueue(opts) {
     const o = opts || {};
     const r = typeof o.rng === 'function' ? o.rng : Math.random;
     const keyFn = typeof o.getGroupKey === 'function'
       ? o.getGroupKey
       : function (x) { return (x && x.ch) || ''; };
+    const itemKeyFn = typeof o.getItemKey === 'function'
+      ? o.getItemKey
+      : function (x) { return x && (x.key || x.w); };
 
     const learning = interleaveByGroup(o.dueLearning || [], keyFn, r);
     const rev = bandedShuffle(o.dueReview || [], 8, r);
     const fresh = interleaveByGroup(o.newItems || [], keyFn, r);
 
-    const mixed = [];
-    let ri = 0;
-    let fi = 0;
-    const total = rev.length + fresh.length;
-    let revCredit = 0;
-    let lastGroup = learning.length ? String(keyFn(learning[learning.length - 1]) || '') : null;
+    const mixed = mixStreams(rev, fresh, keyFn, r, (r() - 0.5) * 0.6);
 
-    while (ri < rev.length || fi < fresh.length) {
-      let pickRev = false;
-      if (ri >= rev.length) {
-        pickRev = false;
-      } else if (fi >= fresh.length) {
-        pickRev = true;
-      } else {
-        const revGroup = String(keyFn(rev[ri]) || '');
-        const freshGroup = String(keyFn(fresh[fi]) || '');
-        if (revGroup === lastGroup && freshGroup !== lastGroup) {
-          pickRev = false;
-        } else if (freshGroup === lastGroup && revGroup !== lastGroup) {
-          pickRev = true;
-        } else {
-          revCredit += rev.length / total;
-          if (revCredit >= 0.5) {
-            pickRev = true;
-            revCredit -= 1;
-          } else {
-            pickRev = false;
-          }
-        }
-      }
-      const chosen = pickRev ? rev[ri++] : fresh[fi++];
-      lastGroup = String(keyFn(chosen) || '');
-      mixed.push(chosen);
+    let result;
+    if (learning.length > 0 && mixed.length > 0) {
+      const frontLen = Math.min(mixed.length, Math.max(learning.length * 3, 10));
+      const front = mixStreams(learning, mixed.slice(0, frontLen), keyFn, r, (r() - 0.5) * 0.6);
+      result = front.concat(mixed.slice(frontLen));
+    } else {
+      result = learning.concat(mixed);
     }
 
-    return learning.concat(mixed);
+    if (result.length > 1 && o.avoidFirstKey) {
+      const avoid = String(o.avoidFirstKey);
+      if (String(itemKeyFn(result[0]) || '') === avoid) {
+        const limit = Math.min(result.length - 1, 8);
+        const preferred = [];
+        const fallback = [];
+        const nextGroup = result.length > 2 ? String(keyFn(result[1]) || '') : null;
+        for (let idx = 1; idx <= limit; idx++) {
+          if (String(itemKeyFn(result[idx]) || '') === avoid) continue;
+          if (nextGroup && String(keyFn(result[idx]) || '') !== nextGroup) {
+            preferred.push(idx);
+          } else {
+            fallback.push(idx);
+          }
+        }
+        const pool = preferred.length ? preferred : fallback;
+        if (pool.length) {
+          const chosenIdx = pool[Math.floor(r() * pool.length)];
+          const tmp = result[0];
+          result[0] = result[chosenIdx];
+          result[chosenIdx] = tmp;
+        }
+      }
+    }
+
+    return result;
   }
 
   const api = {

@@ -599,3 +599,50 @@ test('SyncManager mergeCards preserves fam, avgMs, max replaysTotal, and dedupes
   assert.equal(merged.hist.length, 5);
   assert.deepEqual(merged.hist.map(h => h.t), [2000, 3000, 4000, 5000, 7000]);
 });
+
+test('FSRS buildInterleavedQueue interleaves dueLearning into early window and respects avoidFirstKey', () => {
+  let seed = 101;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  const dueLearning = [
+    { key: 'l1', w: 'l1', ch: '5.2' },
+    { key: 'l2', w: 'l2', ch: '3.2' }
+  ];
+  const dueReview = [
+    { key: 'r1', w: 'r1', ch: '4.2' },
+    { key: 'r2', w: 'r2', ch: '5.3' },
+    { key: 'r3', w: 'r3', ch: '3.3' },
+    { key: 'r4', w: 'r4', ch: '11.1' }
+  ];
+  const newItems = [
+    { key: 'n1', w: 'n1', ch: '5.1' },
+    { key: 'n2', w: 'n2', ch: '3.1' },
+    { key: 'n3', w: 'n3', ch: '4.1' },
+    { key: 'n4', w: 'n4', ch: '11.2' }
+  ];
+
+  const firstRun = FSRS.buildInterleavedQueue({
+    dueLearning: dueLearning.slice(),
+    dueReview: dueReview.slice(),
+    newItems: newItems.slice(),
+    rng
+  });
+  assert.equal(firstRun.length, 10);
+  // Both learning items appear in the early portion of the queue
+  assert.ok(firstRun.slice(0, 6).filter(x => x.key.startsWith('l')).length >= 1);
+
+  // Even when a single dueLearning item exists, avoidFirstKey prevents it from locking slot 0
+  for (const prevFirst of ['l1', 'r1', 'n1']) {
+    const q = FSRS.buildInterleavedQueue({
+      dueLearning: [{ key: 'l1', w: 'l1', ch: '5.2' }],
+      dueReview: dueReview.slice(),
+      newItems: newItems.slice(),
+      avoidFirstKey: prevFirst,
+      rng
+    });
+    assert.notEqual(q[0].key, prevFirst, `Expected first item not to repeat ${prevFirst}`);
+  }
+});

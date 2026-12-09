@@ -328,22 +328,56 @@
     const curPriority = store.settings.priorityMode || 'ch5_ch3';
     if (!snap.customScopeLabel && snap.priorityMode !== curPriority) return false;
 
-    const rebuilt = [];
+    const now = Date.now();
+    const todayEnd = FSRS.startOfLocalDay(now) + FSRS.DAY_MS - 1;
+    const dueLearning = [];
+    const dueReviewWithR = [];
+    const newItems = [];
+    const seen = new Set();
+
     for (let i = 0; i < snap.queueKeys.length; i++) {
       const k = snap.queueKeys[i];
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
       const item = makeQueueItem(k);
-      if (item.card && item.card.st === 4) continue;
-      rebuilt.push(item);
+      const c = item.card;
+      if (!c) continue;
+      if (c.st === 4) continue;
+      if (c.st === 2 && c.due > todayEnd) continue;
+
+      if (c.st === 1 || c.st === 3) {
+        dueLearning.push(item);
+      } else if (c.st === 2) {
+        const elapsed = Math.max(0, (now - (c.last || now)) / FSRS.DAY_MS);
+        const r = FSRS.retrievability(elapsed, c.s);
+        dueReviewWithR.push({ item: item, r: r });
+      } else {
+        newItems.push(item);
+      }
     }
-    if (!rebuilt.length) {
+
+    if (!dueLearning.length && !dueReviewWithR.length && !newItems.length) {
       Sync.clearSessionCache();
       return false;
     }
-    queue = rebuilt;
+
+    dueReviewWithR.sort(function (a, b) { return a.r - b.r; });
+    const dueReview = dueReviewWithR.map(function (x) { return x.item; });
+
+    queue = FSRS.buildInterleavedQueue({
+      dueLearning: dueLearning,
+      dueReview: dueReview,
+      newItems: newItems,
+      getGroupKey: function (x) { return x.ch; },
+      getItemKey: function (x) { return x.key; },
+      avoidFirstKey: snap.queueKeys[0]
+    });
+
     queueDone = Math.max(0, Number(snap.queueDone) || 0);
     queueTotalInitial = Math.max(queueDone + queue.length, Number(snap.queueTotalInitial) || queue.length);
     customScopeLabel = snap.customScopeLabel || '';
     extraNewQuota = Math.max(0, Number(snap.extraNewQuota) || 0);
+    saveActiveSession();
     loadNextCard();
     return true;
   }
@@ -358,6 +392,12 @@
       customScopeLabel = o.label || '专项训练';
       const customItems = o.customKeys.map(function (k) { return makeQueueItem(k, o.chap); });
       queue = FSRS.interleaveByGroup(customItems, function (x) { return x.ch; });
+      if (queue.length > 1 && o.avoidFirstKey && queue[0].key === o.avoidFirstKey) {
+        const swapIdx = 1 + Math.floor(Math.random() * Math.min(queue.length - 1, 6));
+        const tmp = queue[0];
+        queue[0] = queue[swapIdx];
+        queue[swapIdx] = tmp;
+      }
       queueDone = 0;
       queueTotalInitial = queue.length;
       saveActiveSession();
@@ -414,7 +454,9 @@
       dueLearning: dueLearningItems,
       dueReview: dueReviewItems,
       newItems: interleavedNew,
-      getGroupKey: function (x) { return x.ch; }
+      getGroupKey: function (x) { return x.ch; },
+      getItemKey: function (x) { return x.key; },
+      avoidFirstKey: o.avoidFirstKey || ''
     });
 
     if (o.onlyChap) customScopeLabel = '章节 ' + o.onlyChap;
@@ -1909,7 +1951,11 @@
       st.textContent = '已清空本地音频缓存。';
     };
 
-    qs('#btn-rebuild-queue').onclick = function () { Sync.clearSessionCache(); buildTodayQueue(); };
+    qs('#btn-rebuild-queue').onclick = function () {
+      const prevKey = currentItem ? currentItem.key : '';
+      Sync.clearSessionCache();
+      buildTodayQueue({ avoidFirstKey: prevKey });
+    };
     qs('#btn-extra-new').onclick = function () { extraNewQuota += 20; buildTodayQueue(); };
 
     // Sync modal controls

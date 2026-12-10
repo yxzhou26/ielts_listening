@@ -661,7 +661,7 @@
     }
     const top = Math.max(0, grid.getBoundingClientRect().top);
     const avail = Math.floor(window.innerHeight - top - 20);
-    const h = Math.max(320, Math.min(760, avail));
+    const h = Math.max(320, Math.min(520, avail));
     grid.style.height = h + 'px';
   }
 

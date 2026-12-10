@@ -272,7 +272,7 @@ kbd {
 .card-side .feedback-box {
   margin-top: 0; padding-top: 0; border-top: none;
 }
-.card-main-actions { margin-top: auto; padding-top: 6px; }
+.card-main-actions { margin-top: 12px; padding-top: 0; }
 .card-main-actions .grade-grid { margin-top: 0; }
 .card-main-actions .retype-box { margin-top: 0; }
 .card-side-placeholder {

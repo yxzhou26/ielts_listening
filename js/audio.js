@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261210i';
+  const ASSET_VER = '20261210j';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -1269,6 +1269,46 @@
     return health;
   }
 
+  // 写-读-删 一次真实往返：用来判断「本次生成的音频到底有没有落盘」。
+  // 只查 objStoreNames 或 count() 是看不出来的——那些在写入全部失败时也会"正常返回"。
+  async function probeStorageRoundTrip() {
+    const db = await openAudioDb();
+    if (!db) return { ok: false, errorName: (dbLastError && dbLastError.name) || 'OPEN_FAILED' };
+    const key = '__probe__' + Date.now();
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          key: key,
+          buffer: new ArrayBuffer(16),
+          mimeType: 'application/octet-stream',
+          createdAt: Date.now()
+        });
+        tx.oncomplete = function () {
+          try {
+            const rt = db.transaction(IDB_STORE, 'readonly');
+            const req = rt.objectStore(IDB_STORE).get(key);
+            req.onsuccess = function () {
+              const got = !!req.result;
+              try {
+                const dt = db.transaction(IDB_STORE, 'readwrite');
+                dt.objectStore(IDB_STORE).delete(key);
+              } catch (e) {}
+              resolve({ ok: got, errorName: got ? '' : 'READ_BACK_EMPTY' });
+            };
+            req.onerror = function () { resolve({ ok: false, errorName: 'READ_FAILED' }); };
+          } catch (e) {
+            resolve({ ok: false, errorName: (e && e.name) || 'READ_FAILED' });
+          }
+        };
+        tx.onerror = function () { resolve({ ok: false, errorName: (tx.error && tx.error.name) || 'WRITE_FAILED' }); };
+        tx.onabort = function () { resolve({ ok: false, errorName: (tx.error && tx.error.name) || 'WRITE_ABORTED' }); };
+      } catch (e) {
+        resolve({ ok: false, errorName: (e && e.name) || 'WRITE_FAILED' });
+      }
+    });
+  }
+
   async function clearKokoroCache() {
     const allKeys = await getCachedKeysSet();
     const toDelete = [];
@@ -2082,6 +2122,17 @@
     const useAi = initType === 'dual' || initType === 'phrases';
     const useSingle = initType === 'dual' || initType === 'singles';
 
+    // 先做一次真实的写-读-删往返：写不进去时，界面上的"已缓存"刷新后就会归零，
+    // 表现正是「每次点初始化都从头重新下载」。
+    const storageProbe = await probeStorageRoundTrip();
+    const storageWarning = (storageProbe && storageProbe.ok)
+      ? ''
+      : ('本地存储写入失败（' + describeStorageError((storageProbe && storageProbe.errorName) || 'WRITE_FAILED') +
+        '）：本轮生成的音频刷新后会重新下载');
+    if (!(storageProbe && storageProbe.ok)) {
+      notifyStatus('⚠️ ' + storageWarning, true);
+    }
+
     const existingKeys = await getCachedKeysSet();
     const pendingPhrases = [];
     const existingFallbackKeys = new Set();
@@ -2168,6 +2219,8 @@
       waitSeconds: 0,
       errorMsg: '',
       speedPerMin: 0,
+      storageProbe: storageProbe,
+      storageWarning: storageWarning,
       lanes: lanes
     };
     recomputeAggregateInitState(true);
@@ -3320,6 +3373,7 @@
     ensurePersistentStorage: ensurePersistentStorage,
     getStoragePersistenceInfo: getStoragePersistenceInfo,
     getStorageHealth: getStorageHealth,
+    probeStorageRoundTrip: probeStorageRoundTrip,
     describeStorageError: describeStorageError,
     synthesizeKokoroAudio: synthesizeKokoroAudio,
     makeCacheKey: makeCacheKey,

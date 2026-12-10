@@ -1898,7 +1898,8 @@
         bannerSub = 'AI 短语线 (' + aiConc + '并发) + 词典/有道单词线 (' + sgConc + '并发) 两条线路同时加速';
       }
     }
-    qs('#banner-init-sub').textContent = bannerSub;
+    qs('#banner-init-sub').textContent = st.storageWarning ? ('⚠️ ' + st.storageWarning) : bannerSub;
+    qs('#banner-init-sub').style.color = st.storageWarning ? 'var(--red)' : '';
 
     if (qs('#banner-ai-fill')) qs('#banner-ai-fill').style.width = aiPct + '%';
     if (qs('#banner-ai-fb-fill')) qs('#banner-ai-fb-fill').style.width = aiFbPct + '%';
@@ -2020,10 +2021,16 @@
 
     const bSub = qs('#banner-init-sub');
     const mTxt = qs('#ai-init-progress-txt');
-    if (bSub) bSub.textContent = statusLine;
+    const storageWarn = st.storageWarning || '';
+    if (bSub) {
+      bSub.textContent = storageWarn ? ('⚠️ ' + storageWarn) : statusLine;
+      bSub.style.color = storageWarn ? 'var(--red)' : '';
+    }
     if (mTxt) {
-      mTxt.textContent = statusLine;
-      mTxt.style.color = (st.status === 'error' || st.status === 'quota_daily' || st.status === 'fallback') ? 'var(--yellow)' : (st.status === 'done' ? 'var(--green)' : 'var(--dim)');
+      mTxt.textContent = storageWarn ? ('⚠️ ' + storageWarn + ' · ' + statusLine) : statusLine;
+      mTxt.style.color = storageWarn ? 'var(--red)'
+        : ((st.status === 'error' || st.status === 'quota_daily' || st.status === 'fallback') ? 'var(--yellow)'
+          : (st.status === 'done' ? 'var(--green)' : 'var(--dim)'));
     }
 
     const bBtn = qs('#btn-banner-init');

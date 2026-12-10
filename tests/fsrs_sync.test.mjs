@@ -374,6 +374,11 @@ test('AudioEngine storage health reports IndexedDB availability and failure hint
   assert.equal(h.indexedDbAvailable, false);
   assert.equal(h.dbOpen, false);
   assert.match(h.hint, /IndexedDB/);
+
+  // 真实写-读-删探测：写不进去时必须明确报告失败原因
+  const probe = await AudioEngine.probeStorageRoundTrip();
+  assert.equal(probe.ok, false);
+  assert.ok(probe.errorName, 'probe must report a reason');
 });
 
 test('AudioEngine classifies 503/429/401 errors and backs off exponentially', () => {

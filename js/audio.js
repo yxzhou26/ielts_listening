@@ -959,10 +959,50 @@
     return { buffer: pcmToWavBuffer(trimmed, sr), mimeType: 'audio/wav' };
   }
 
+  let dbLastError = null;
+  let dbRetryAt = 0;
+  let storageErrorCount = 0;
+
+  function noteStorageError(err, fallbackName) {
+    storageErrorCount += 1;
+    dbLastError = {
+      name: (err && err.name) || fallbackName || 'STORAGE_ERROR',
+      message: (err && err.message) || '',
+      at: Date.now()
+    };
+    return dbLastError;
+  }
+
+  function describeStorageError(name) {
+    const n = String(name || '');
+    if (n === 'NO_INDEXEDDB') return '当前环境不支持 IndexedDB，音频只能存在内存里（刷新即丢）';
+    if (n === 'QuotaExceededError') return '本地存储空间不足（配额用尽），请清理站点数据或改用更小的音源';
+    if (n === 'SecurityError') return '浏览器安全策略拒绝了 IndexedDB（用 file:// 直接打开页面或隐私模式时会这样）';
+    if (n === 'InvalidStateError') return '数据库连接已失效，请刷新页面后重试';
+    if (n === 'VersionError') return '本地数据库版本冲突，请清理站点数据后重试';
+    if (n === 'OPEN_FAILED') return 'IndexedDB 打不开，请检查是否被其他标签页占用或浏览器禁用了站点数据';
+    if (n === 'WRITE_FAILED' || n === 'AbortError') return '写入本地数据库失败，音频未能落盘';
+    return '本地存储不可用';
+  }
+
   function openAudioDb() {
-    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    if (typeof indexedDB === 'undefined') {
+      noteStorageError(null, 'NO_INDEXEDDB');
+      return Promise.resolve(null);
+    }
     if (dbPromise) return dbPromise;
+    // 打开失败后允许重试，避免一次瞬时失败把整个会话锁死在「只写内存」状态
+    if (Date.now() < dbRetryAt) return Promise.resolve(null);
     dbPromise = new Promise(function (resolve) {
+      let settled = false;
+      const fail = function (err) {
+        if (settled) return;
+        settled = true;
+        noteStorageError(err, 'OPEN_FAILED');
+        dbPromise = null;
+        dbRetryAt = Date.now() + 5000;
+        resolve(null);
+      };
       try {
         const req = indexedDB.open(IDB_NAME, 1);
         req.onupgradeneeded = function (e) {
@@ -971,10 +1011,25 @@
             db.createObjectStore(IDB_STORE, { keyPath: 'key' });
           }
         };
-        req.onsuccess = function (e) { resolve(e.target.result); };
-        req.onerror = function () { resolve(null); };
+        req.onsuccess = function (e) {
+          if (settled) return;
+          settled = true;
+          const db = e.target.result;
+          try {
+            // 其他标签页要求升级或连接被浏览器关闭时，丢掉缓存句柄，下次重新打开
+            db.onversionchange = function () {
+              try { db.close(); } catch (e2) {}
+              dbPromise = null;
+            };
+            db.onclose = function () { dbPromise = null; };
+          } catch (e2) {}
+          dbLastError = null;
+          resolve(db);
+        };
+        req.onerror = function () { fail(req.error); };
+        req.onblocked = function () { noteStorageError(null, 'OPEN_FAILED'); };
       } catch (e) {
-        resolve(null);
+        fail(e);
       }
     });
     return dbPromise;
@@ -1052,15 +1107,27 @@
     setMemCache(rec.key, rec);
     if (!persistPromise) ensurePersistentStorage();
     const db = await openAudioDb();
-    if (!db) return;
+    if (!db) return false;
     return new Promise(function (resolve) {
       try {
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).put(rec);
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { resolve(); };
+        tx.oncomplete = function () {
+          dbLastError = null;
+          resolve(true);
+        };
+        // 静默吞掉写入失败 = 用户以为缓存好了，一刷新全没了。这里必须记下原因。
+        tx.onerror = function () {
+          noteStorageError(tx.error, 'WRITE_FAILED');
+          resolve(false);
+        };
+        tx.onabort = function () {
+          noteStorageError(tx.error, 'WRITE_FAILED');
+          resolve(false);
+        };
       } catch (e) {
-        resolve();
+        noteStorageError(e, 'WRITE_FAILED');
+        resolve(false);
       }
     });
   }
@@ -1154,6 +1221,52 @@
         resolve(memAudioCache.size);
       }
     });
+  }
+
+  // 存储自检：一次调用看清「到底有没有真的写进 IndexedDB」，避免刷新后凭空归零却无迹可查
+  async function getStorageHealth() {
+    const health = {
+      protocol: (typeof location !== 'undefined' && location.protocol) || '',
+      indexedDbAvailable: typeof indexedDB !== 'undefined',
+      dbOpen: false,
+      errorName: dbLastError ? String(dbLastError.name || '') : '',
+      errorMessage: dbLastError ? String(dbLastError.message || '') : '',
+      clipCount: 0,
+      memCount: memAudioCache.size,
+      errorCount: storageErrorCount,
+      persisted: false,
+      usageBytes: 0,
+      quotaBytes: 0,
+      hint: ''
+    };
+    const db = await openAudioDb();
+    health.dbOpen = !!db;
+    if (db) {
+      try {
+        health.clipCount = await new Promise(function (resolve) {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).count();
+            req.onsuccess = function () { resolve(Number(req.result) || 0); };
+            req.onerror = function () { resolve(0); };
+          } catch (e) { resolve(0); }
+        });
+      } catch (e) {}
+    }
+    try {
+      const info = await getStoragePersistenceInfo();
+      health.persisted = !!info.persisted;
+      health.usageBytes = Number(info.usageBytes) || 0;
+      health.quotaBytes = Number(info.quotaBytes) || 0;
+    } catch (e) {}
+    if (!health.dbOpen) {
+      const name = health.protocol === 'file:' ? 'SecurityError' : (health.errorName || 'OPEN_FAILED');
+      health.hint = describeStorageError(name);
+      health.errorName = health.errorName || name;
+    } else if (health.quotaBytes > 0 && health.usageBytes / health.quotaBytes > 0.9) {
+      health.hint = '存储配额已用超过 90%，继续缓存可能写入失败';
+    }
+    return health;
   }
 
   async function clearKokoroCache() {
@@ -1295,8 +1408,18 @@
             st.put(r);
           }
         });
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { reject(new Error('写入 IndexedDB 失败')); };
+        tx.oncomplete = function () {
+          dbLastError = null;
+          resolve();
+        };
+        tx.onerror = function () {
+          noteStorageError(tx.error, 'WRITE_FAILED');
+          reject(new Error('写入 IndexedDB 失败：' + describeStorageError((tx.error && tx.error.name) || 'WRITE_FAILED')));
+        };
+        tx.onabort = function () {
+          noteStorageError(tx.error, 'WRITE_FAILED');
+          reject(new Error('写入 IndexedDB 被中止：' + describeStorageError((tx.error && tx.error.name) || 'WRITE_FAILED')));
+        };
       });
     }
     return records.length;
@@ -3017,6 +3140,8 @@
     getKokoroRuntimeInfo: getKokoroRuntimeInfo,
     ensurePersistentStorage: ensurePersistentStorage,
     getStoragePersistenceInfo: getStoragePersistenceInfo,
+    getStorageHealth: getStorageHealth,
+    describeStorageError: describeStorageError,
     synthesizeKokoroAudio: synthesizeKokoroAudio,
     makeCacheKey: makeCacheKey,
     makeSingleDictCacheKey: makeSingleDictCacheKey,

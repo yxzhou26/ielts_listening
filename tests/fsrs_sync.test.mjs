@@ -360,6 +360,22 @@ test('AudioEngine rejects key/line mismatches before spending a request', async 
   assert.equal(calls, 0);
 });
 
+test('AudioEngine storage health reports IndexedDB availability and failure hints', async () => {
+  assert.match(AudioEngine.describeStorageError('QuotaExceededError'), /空间不足/);
+  assert.match(AudioEngine.describeStorageError('SecurityError'), /file:\/\//);
+  assert.match(AudioEngine.describeStorageError('NO_INDEXEDDB'), /不支持 IndexedDB/);
+  assert.equal(AudioEngine.describeStorageError(''), '本地存储不可用');
+
+  const h = await AudioEngine.getStorageHealth();
+  assert.equal(typeof h.dbOpen, 'boolean');
+  assert.equal(typeof h.errorCount, 'number');
+  assert.equal(typeof h.memCount, 'number');
+  // Node 环境没有 indexedDB：必须给出可读原因，而不是静默返回 0
+  assert.equal(h.indexedDbAvailable, false);
+  assert.equal(h.dbOpen, false);
+  assert.match(h.hint, /IndexedDB/);
+});
+
 test('AudioEngine Aisoui error body surfaces as readable status-mapped message', async () => {
   const cfg = { apiKey: 'sk-live-bad', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
   const mockFetch = async () => ({

@@ -1617,12 +1617,23 @@
   async function refreshAiCacheInfo() {
     const el = qs('#ai-cache-info');
     if (!el) return;
-    const cnt = await AudioEng.getCachedClipCount();
-    const pInfo = await AudioEng.getStoragePersistenceInfo();
-    const mb = pInfo.usageBytes > 0 ? ((pInfo.usageBytes / 1048576).toFixed(1) + ' MB') : '';
-    const pBadge = pInfo.persisted ? '🔒 持久存储已锁定 · ' : '💾 ';
-    el.textContent = pBadge + '本地 IndexedDB 已永久缓存 ' + cnt + ' 条音频' +
-      (mb ? ('（占用 ' + mb + '，刷新/重开无需重新生成）') : '（重复复习不消耗任何算力/API额度）');
+    const h = await AudioEng.getStorageHealth();
+    const mb = h.usageBytes > 0 ? ((h.usageBytes / 1048576).toFixed(1) + ' MB') : '';
+    const quotaMb = h.quotaBytes > 0 ? ((h.quotaBytes / 1073741824).toFixed(1) + ' GB') : '';
+    if (!h.dbOpen) {
+      el.style.color = 'var(--red)';
+      el.textContent = '⚠️ 本地存储不可用（' + (h.errorName || 'UNKNOWN') + '）：' +
+        (h.hint || '音频只存在内存里，刷新后需重新生成') +
+        ' · 本次会话内存中 ' + h.memCount + ' 条';
+      return;
+    }
+    el.style.color = '';
+    const pBadge = h.persisted ? '🔒 持久存储已锁定 · ' : '💾 ';
+    let txt = pBadge + '本地 IndexedDB 已缓存 ' + h.clipCount + ' 条音频' +
+      (mb ? ('（占用 ' + mb + (quotaMb ? ' / 配额 ' + quotaMb : '') + '，刷新/重开无需重新生成）') : '（重复复习不消耗任何算力/API额度）');
+    if (h.hint) txt += ' · ⚠️ ' + h.hint;
+    if (h.errorCount > 0) txt += ' · 本次会话已记录 ' + h.errorCount + ' 次存储异常（未落盘的音频刷新后会重新生成）';
+    el.textContent = txt;
   }
 
   const INIT_UI_KEY = 'ielts_fsrs_init_ui_v1';

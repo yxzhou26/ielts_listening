@@ -109,3 +109,23 @@ const bytes = Uint8Array.from(atob(audio[0].data), (c) => c.charCodeAt(0));
 | 400 参数错误 | 正文超 4000 字，或 `style` 超 120 字 |
 | 429 | 过忙 / 并发限制，退避重试（本项目会自动暂停并倒计时恢复） |
 | 浏览器报 CORS | 预检已开放；若被代理/CDN 改写，检查是否自建了中间层 |
+
+## 7. 「刷新后音源进度归零」怎么查
+
+音源全部存在浏览器 `IndexedDB`（库 `ielts_fsrs_ai_audio_db`，表 `clips`），键形如 `dict|uk|word`（单词 MP3）、`<model>|<voice>|<accent>|<text>`（短语 WAV）。初始化时先 `getAllKeys()` 读一遍，命中就跳过，所以**只要键还在就不会重下**。
+
+刷新后线路2 显示 `0/2897`，说明这些键没读出来，通常是下面几种之一：
+
+1. **写入根本没落盘**（配额不足 / 隐私模式 / 用 `file://` 直接打开页面）。旧版会把写失败静默吞掉，界面上照样显示“已缓存 N/N”，刷新才发现是空的。
+2. **数据被清理**（退出时自动清站点数据、清理软件、浏览器存储压力驱逐）。`navigator.storage.persist()` 没被授予时属于 best-effort 存储，可能被回收。
+3. **换了 origin 或浏览器**（`github.io` 与自定义域名、Chrome 与 Edge、不同电脑）——IndexedDB 按 origin 隔离。
+
+自检一行（DevTools Console）：
+
+```js
+(async () => { const d = await AudioEngine.getStorageHealth(); console.table(d); console.log(AudioEngine.describeStorageError(d.errorName || 'OPEN_FAILED')); })();
+```
+
+`dbOpen` / `clipCount` / `usageBytes` / `quotaBytes` / `persisted` / `errorName` 会直接说明原因。站内「🎙️ 音源配置」底部的缓存信息行现在也会用红字报出同样的结论。
+
+稳妥做法：把「☁️ 同步云端语音」打开，音频分片走你自己的私有 Gist，换设备或被清理后能自动拉回。

@@ -151,6 +151,10 @@ a:hover { text-decoration: underline; }
 
 /* FSRS CARD STAGE */
 .stage-wrap { max-width: 720px; margin: 0 auto; }
+@media (min-width: 1081px) {
+  /* 宽屏下把听写卡放宽，双栏才有意义 */
+  .stage-wrap { max-width: 100%; }
+}
 .queue-bar {
   display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; color: var(--dim); font-family: var(--mono);
 }
@@ -253,10 +257,12 @@ kbd {
 .feedback-box.on { display: block; }
 
 /* 双栏：左侧只听音 + 输入 + 评分，右侧放解析/熟悉度/助记。
-   两栏高度锁定，提交后右侧在自身内滚动，整页不再被顶下去，避免每次提交触发浏览器滚动。*/
+   高度由 JS 按视口实测后写到 --card-grid-h（见 syncCardGridHeight），
+   提交后右侧在自身内滚动，整页不再被顶下去，避免每次提交触发浏览器滚动。*/
 .card-grid {
   display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 18px; align-items: stretch; height: 470px;
+  gap: 18px; align-items: stretch;
+  height: var(--card-grid-h, 470px);
 }
 .card-main {
   min-width: 0; display: flex; flex-direction: column; overflow-y: auto;

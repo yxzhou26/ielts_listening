@@ -646,6 +646,33 @@
     }
   }
 
+  let cardGridResizeTimer = null;
+
+  // 按视口实测给听写卡双栏定高：卡片顶部以下的可用高度即两栏高度，
+  // 这样提交前后高度不变，浏览器不会因为内容变长而自动滚动。
+  function syncCardGridHeight() {
+    if (typeof window === 'undefined') return;
+    const grid = qs('.card-grid');
+    if (!grid) return;
+    if (window.matchMedia && window.matchMedia('(max-width: 1080px)').matches) {
+      grid.style.height = '';
+      grid.style.removeProperty('--card-grid-h');
+      return;
+    }
+    const top = Math.max(0, grid.getBoundingClientRect().top);
+    const avail = Math.floor(window.innerHeight - top - 20);
+    const h = Math.max(320, Math.min(760, avail));
+    grid.style.height = h + 'px';
+  }
+
+  function scheduleSyncCardGridHeight() {
+    if (cardGridResizeTimer) clearTimeout(cardGridResizeTimer);
+    cardGridResizeTimer = setTimeout(function () {
+      cardGridResizeTimer = null;
+      syncCardGridHeight();
+    }, 120);
+  }
+
   function renderCurrentCard() {
     const stage = qs('#fsrs-stage');
     if (!stage || !currentItem) return;
@@ -755,6 +782,7 @@
       }
     });
     inp.focus();
+    syncCardGridHeight();
   }
 
   function toggleHint() {
@@ -1631,6 +1659,7 @@
     if (sc) sc.classList.add('on');
     if (tb) tb.classList.add('on');
     renderActiveScreen();
+    scheduleSyncCardGridHeight();
   }
 
   function renderActiveScreen() {
@@ -2109,6 +2138,7 @@
   }
 
   function bindGlobalEvents() {
+    window.addEventListener('resize', scheduleSyncCardGridHeight);
     qsa('.nav-tab').forEach(function (tab) {
       tab.onclick = function () { switchScreen(tab.dataset.screen); };
     });

@@ -252,6 +252,35 @@ kbd {
 }
 .feedback-box.on { display: block; }
 
+/* 双栏：左侧只听音 + 输入 + 评分，右侧放解析/熟悉度/助记。
+   两栏高度锁定，提交后右侧在自身内滚动，整页不再被顶下去，避免每次提交触发浏览器滚动。*/
+.card-grid {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px; align-items: stretch; height: 470px;
+}
+.card-main {
+  min-width: 0; display: flex; flex-direction: column; overflow-y: auto;
+  scrollbar-width: thin;
+}
+.card-side { min-width: 0; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.card-side .feedback-box {
+  margin-top: 0; padding-top: 0; border-top: none;
+}
+.card-main-actions { margin-top: auto; padding-top: 6px; }
+.card-main-actions .grade-grid { margin-top: 0; }
+.card-main-actions .retype-box { margin-top: 0; }
+.card-side-placeholder {
+  border: 1px dashed var(--border2); border-radius: 12px; padding: 16px;
+  color: var(--dim); font-size: 12px; display: flex; flex-direction: column; gap: 8px;
+  line-height: 1.7;
+}
+.csh-title { font-family: var(--mono); font-size: 12px; color: var(--text); letter-spacing: 0.3px; }
+@media (max-width: 1080px) {
+  .card-grid { grid-template-columns: 1fr; gap: 14px; height: auto; }
+  .card-main, .card-side { overflow: visible; }
+  .card-main-actions { margin-top: 12px; }
+}
+
 .diff-wrap {
   background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px;
   padding: 12px 14px; margin-bottom: 12px;

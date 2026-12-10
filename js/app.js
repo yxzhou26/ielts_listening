@@ -698,25 +698,36 @@
           '</div>' +
         '</div>' +
         progressStripHtml +
-        '<button class="audio-hero" id="btn-card-play" type="button">' +
-          '<div class="audio-hero-main">🔊 点击听音拼写 <span style="font-size:12px;color:var(--accent);font-family:var(--mono);">[F2 / Tab]</span></div>' +
-          '<div class="audio-hero-sub" id="card-audio-status">倍速 ' + (store.settings.audioRate || 1.25) + 'x · 听到后直接盲打并按 Enter 提交</div>' +
-        '</button>' +
-        '<div class="hint-box" id="card-hint-box">' +
-          (currentItem.p ? '<span class="ipa">/' + esc(currentItem.p) + '/</span>' : '') +
-          '<span>' + esc(currentItem.m || '暂无释义') + '</span>' +
+        '<div class="card-grid">' +
+          '<div class="card-main">' +
+            '<button class="audio-hero" id="btn-card-play" type="button">' +              '<div class="audio-hero-main">🔊 点击听音拼写 <span style="font-size:12px;color:var(--accent);font-family:var(--mono);">[F2 / Tab]</span></div>' +
+              '<div class="audio-hero-sub" id="card-audio-status">倍速 ' + (store.settings.audioRate || 1.25) + 'x · 听到后直接盲打并按 Enter 提交</div>' +
+            '</button>' +
+            '<div class="hint-box" id="card-hint-box">' +
+              (currentItem.p ? '<span class="ipa">/' + esc(currentItem.p) + '/</span>' : '') +
+              '<span>' + esc(currentItem.m || '暂无释义') + '</span>' +
+            '</div>' +
+            '<div class="input-row">' +
+              '<input class="spell-input" id="fsrs-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="听音盲打拼写 (含单复数)...">' +
+              '<button class="btn btn-primary" id="btn-fsrs-submit" type="button">提交</button>' +
+            '</div>' +
+            '<div class="kbd-hint">' +
+              '<span><kbd>Enter</kbd> 提交 / 确认评分</span>' +
+              '<span><kbd>F2</kbd> 或 <kbd>Tab</kbd> 重播</span>' +
+              '<span><kbd>1</kbd>~<kbd>4</kbd> 手动评分</span>' +
+              '<span><kbd>Alt+S</kbd> 秒过归档</span>' +
+            '</div>' +
+            '<div class="card-main-actions" id="fsrs-actions"></div>' +
+          '</div>' +
+          '<div class="card-side">' +
+            '<div class="card-side-placeholder" id="card-side-holder">' +
+              '<div class="csh-title">📋 解析区</div>' +
+              '<div>提交后这里显示：正确拼写 · 音标 · 释义 · 逐字符纠错 · 熟悉度变化 · 助记笔记</div>' +
+              '<div style="color:var(--dim);">左栏只保留听音与评分，所以提交时页面不会往下跳。</div>' +
+            '</div>' +
+            '<div class="feedback-box" id="fsrs-feedback"></div>' +
+          '</div>' +
         '</div>' +
-        '<div class="input-row">' +
-          '<input class="spell-input" id="fsrs-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="听音盲打拼写 (含单复数)...">' +
-          '<button class="btn btn-primary" id="btn-fsrs-submit" type="button">提交</button>' +
-        '</div>' +
-        '<div class="kbd-hint">' +
-          '<span><kbd>Enter</kbd> 提交 / 确认评分</span>' +
-          '<span><kbd>F2</kbd> 或 <kbd>Tab</kbd> 重播</span>' +
-          '<span><kbd>1</kbd>~<kbd>4</kbd> 手动评分</span>' +
-          '<span><kbd>Alt+S</kbd> 秒过归档</span>' +
-        '</div>' +
-        '<div class="feedback-box" id="fsrs-feedback"></div>' +
       '</div>';
 
     AudioEng.setStatusHandler(function (msg, isErr) {
@@ -815,6 +826,8 @@
     const diag = FSRS.diagnoseSpelling(typed, currentItem.w, currentItem.ch);
     const fb = qs('#fsrs-feedback');
     if (!fb) return;
+    const sideHolder = qs('#card-side-holder');
+    if (sideHolder) sideHolder.style.display = 'none';
 
     inp.readOnly = true;
     qs('#btn-fsrs-submit').disabled = true;
@@ -882,8 +895,9 @@
           (cardBackspaces >= 2 ? '<span class="tag">退格 ' + cardBackspaces + ' 次</span>' : '') +
         '</div>' +
         renderFamEvalHtml(evalRes, '') +
-        revealHtml +
-        '<div class="grade-grid">' +
+        revealHtml;
+      const actions = qs('#fsrs-actions');
+      if (actions) actions.innerHTML = '<div class="grade-grid">' +
           '<button class="grade-btn g1' + (recommendedGrade === 1 ? ' rec' : '') + '" data-grade="1" type="button">' +
             (recommendedGrade === 1 ? '<span class="rec-badge">推荐</span>' : '') +
             '<div class="grade-title">[1] 重来</div><div class="grade-ivl">' + previews[1].label + '</div>' +
@@ -935,14 +949,18 @@
         renderDiffHtml(diag.diff) +
         '<div class="diag-tags">' + tagsHtml + '</div>' +
         renderFamEvalHtml(evalRes, '✓ 本词熟悉度与失败进度已自动缓存') +
-        revealHtml +
-        '<div class="retype-box">' +
-          '<div class="retype-title">✍️ 强制肌肉纠错：请盲打一遍正确拼写后按 Enter（本词将在 5 词后再次抽测）</div>' +
-          '<div class="input-row" style="margin-bottom:0;">' +
-            '<input class="spell-input" id="fsrs-retype" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="照着正确拼写敲一遍...">' +
-            '<button class="btn btn-ghost btn-sm" id="btn-retype-skip" type="button">直接进入下一词</button>' +
-          '</div>' +
-        '</div>';
+        revealHtml;
+      const errActions = qs('#fsrs-actions');
+      if (errActions) {
+        errActions.innerHTML =
+          '<div class="retype-box">' +
+            '<div class="retype-title">✍️ 强制肌肉纠错：请盲打一遍正确拼写后按 Enter（本词将在 5 词后再次抽测）</div>' +
+            '<div class="input-row" style="margin-bottom:0;">' +
+              '<input class="spell-input" id="fsrs-retype" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="照着正确拼写敲一遍...">' +
+              '<button class="btn btn-ghost btn-sm" id="btn-retype-skip" type="button">直接进入下一词</button>' +
+            '</div>' +
+          '</div>';
+      }
       fb.classList.add('on');
       bindNoteHandler();
       playCurrentCardAudio(false);

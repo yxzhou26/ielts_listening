@@ -465,6 +465,25 @@ test('AudioEngine regenerateAudio drops the cached clip and synthesizes a fresh 
   assert.ok(dictCalls >= 2);
 });
 
+test('AudioEngine regenerateAudio keeps the previous clip when the upstream fails', async () => {
+  await AudioEngine.clearAudioCache();
+  const wavB64 = Buffer.from(AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 160), 24000)).toString('base64');
+  const cfg = { apiKey: 'sk-live-keep', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
+  const okFetch = async () => ({ ok: true, json: async () => ({ audio: [{ data: wavB64, mimeType: 'audio/wav' }] }) });
+
+  await AudioEngine.synthesizeAiStudioAudio('notice board', cfg, okFetch);
+  const key = AudioEngine.makeCacheKey('notice board', cfg);
+  assert.ok((await AudioEngine.getCachedKeysSet()).has(key));
+
+  // 重新生成失败时，不许把用户手里能听的旧音频弄丢
+  const badFetch = async () => ({ ok: false, status: 503, json: async () => ({ error: '请求过于频繁，请稍后再试' }) });
+  await assert.rejects(
+    () => AudioEngine.regenerateAudio('notice board', 'aistudio', { cfg, fetchImpl: badFetch }),
+    /503/
+  );
+  assert.ok((await AudioEngine.getCachedKeysSet()).has(key), '旧音频必须保留，重听仍然可用');
+});
+
 test('AudioEngine Aisoui error body surfaces as readable status-mapped message', async () => {
   await AudioEngine.clearAudioCache();
   const cfg = { apiKey: 'sk-live-bad', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };

@@ -1798,18 +1798,21 @@
     };
   }
 
-  async function synthesizeAiStudioAudio(cleanedText, cfgOverride, fetchImpl) {
+  async function synthesizeAiStudioAudio(cleanedText, cfgOverride, fetchImpl, opts) {
     const cfg = cfgOverride || loadAiStudioConfig();
     if (!cfg.apiKey) throw new Error('MISSING_API_KEY');
+    const force = !!(opts && opts.force);
     const cacheKey = makeCacheKey(cleanedText, cfg);
 
-    const cached = await cacheGet(cacheKey);
-    if (cached && cached.buffer) {
-      return { buffer: cached.buffer, mimeType: cached.mimeType || 'audio/wav', fromCache: true };
-    }
+    if (!force) {
+      const cached = await cacheGet(cacheKey);
+      if (cached && cached.buffer) {
+        return { buffer: cached.buffer, mimeType: cached.mimeType || 'audio/wav', fromCache: true };
+      }
 
-    if (inflightMap.has(cacheKey)) {
-      return inflightMap.get(cacheKey);
+      if (inflightMap.has(cacheKey)) {
+        return inflightMap.get(cacheKey);
+      }
     }
 
     const promise = (async function () {
@@ -1828,11 +1831,11 @@
       return { buffer: playable.buffer, mimeType: playable.mimeType, fromCache: false };
     })();
 
-    inflightMap.set(cacheKey, promise);
+    if (!force) inflightMap.set(cacheKey, promise);
     try {
       return await promise;
     } finally {
-      inflightMap.delete(cacheKey);
+      if (!force) inflightMap.delete(cacheKey);
     }
   }
 
@@ -2889,10 +2892,8 @@
       if (!cfg.apiKey) throw new Error('请先在「音源配置」里填好 API Key');
       const mismatch = keyProviderMismatch(cfg);
       if (mismatch) throw new Error('Key 与线路不匹配：' + mismatch);
-      await cacheDelete(makeCacheKey(cleaned, cfg));
-      await cacheDelete(makePhraseFallbackCacheKey(cleaned));
-      clearPhraseFallbackUrl(cleaned);
-      const res = await synthesizeAiStudioAudio(cleaned, cfg, o.fetchImpl);
+      // 不先删旧音频：合成成功才会覆盖，失败时原来的缓存仍可正常重听
+      const res = await synthesizeAiStudioAudio(cleaned, cfg, o.fetchImpl, { force: true });
       return { buffer: res.buffer, mimeType: res.mimeType, source: 'gemini' };
     }
 
@@ -3124,6 +3125,29 @@
             notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
             return false;
           }
+        }
+
+        // 正式音频不在缓存里时，先看兜底音频/已保存的直链：
+        // 「重听」只是播一遍，不该为了听一遍再花 Token 重新合成一次。
+        const cachedFb = await cacheGet(makePhraseFallbackCacheKey(cleaned));
+        if (myId !== speakSeq) return false;
+        if (cachedFb && cachedFb.buffer) {
+          const fbBlobUrl = URL.createObjectURL(new Blob([cachedFb.buffer], { type: cachedFb.mimeType || 'audio/mpeg' }));
+          const fbRes = await playRemoteAudio(fbBlobUrl, '词典/有道英音 (兜底音频 · 需要可点「重新生成语音」升级)', rate, myId, function () {
+            URL.revokeObjectURL(fbBlobUrl);
+          }, fireStart);
+          if (fbRes === 'ended') return true;
+          if (fbRes === 'cancelled') return false;
+          if (fbRes === 'blocked') {
+            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+            return false;
+          }
+        }
+        const savedFbUrl = audioUrls[cleaned];
+        if (savedFbUrl) {
+          const urlRes = await playRemoteAudio(savedFbUrl, '词典/有道英音 (直链兜底 · 需要可点「重新生成语音」升级)', rate, myId, null, fireStart);
+          if (urlRes === 'ended') return true;
+          if (urlRes === 'cancelled') return false;
         }
 
         let needFallback = false;

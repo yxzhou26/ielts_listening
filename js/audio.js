@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261210d';
+  const ASSET_VER = '20261210i';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -1285,6 +1285,11 @@
 
   async function clearAudioCache() {
     memAudioCache.clear();
+    // 直链记录也是「音源」的一部分：清了音频却留着直链，会把死链当成已就绪
+    audioUrls = {};
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(AURL_CACHE_KEY);
+    } catch (e) {}
     const db = await openAudioDb();
     if (!db) return;
     return new Promise(function (resolve) {
@@ -2107,14 +2112,20 @@
 
     const pendingSingles = [];
     let cachedSingles = 0;
+    let readySingles = 0; // 已有可播放直链（词典/有道）：无需每轮重拉
     if (useSingle) {
       for (let i = 0; i < partitioned.singles.length; i++) {
         const item = partitioned.singles[i];
         const sgKey = useKokoroSingles
           ? makeKokoroCacheKey(item.text, kCfg)
           : makeSingleDictCacheKey(item.text);
-        if (existingKeys.has(sgKey)) cachedSingles++;
-        else pendingSingles.push(item);
+        if (existingKeys.has(sgKey)) {
+          cachedSingles++;
+        } else if (!useKokoroSingles && audioUrls[item.text]) {
+          readySingles++;
+        } else {
+          pendingSingles.push(item);
+        }
       }
     }
 
@@ -2139,7 +2150,8 @@
     lanes.single.concurrency = sgConc;
     lanes.single.total = useSingle ? partitioned.singles.length : 0;
     lanes.single.cached = cachedSingles;
-    lanes.single.processed = cachedSingles;
+    lanes.single.processed = cachedSingles + readySingles;
+    lanes.single.youdaoReady = readySingles;
     lanes.single.status = useSingle ? (pendingSingles.length ? 'running' : 'done') : 'idle';
     lanes.single.currentWord = pendingSingles.length ? pendingSingles[0].text : '';
     lanes.single.currentChap = pendingSingles.length ? pendingSingles[0].ch : '';
@@ -2994,7 +3006,24 @@
   }
 
   async function playSingleWordCachedChain(cleaned, rate, myId, fireStart) {
-    notifyStatus('📖 单词免AI额度 · 正在读取缓存/词典/有道英音…');
+    // 先纯读缓存：命中就走本地，不提示"正在读取词典/有道"，也不再发任何请求
+    const preKey = makeSingleDictCacheKey(cleaned);
+    const preCached = await cacheGet(preKey);
+    if (myId !== speakSeq) return 'stop';
+    if (preCached && preCached.buffer) {
+      const preBlobUrl = URL.createObjectURL(new Blob([preCached.buffer], { type: preCached.mimeType || 'audio/mpeg' }));
+      const preRes = await playRemoteAudio(preBlobUrl, '词典/有道英音 (已缓存 · 0 请求)', rate, myId, function () {
+        URL.revokeObjectURL(preBlobUrl);
+      }, fireStart);
+      if (preRes === 'ended') return 'ended';
+      if (preRes === 'cancelled') return 'stop';
+      if (preRes === 'blocked') {
+        notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+        return 'stop';
+      }
+    }
+
+    notifyStatus('📖 单词免AI额度 · 正在读取词典/有道英音…');
     const cachedDict = await fetchAndCacheSingleWordAudio(cleaned);
     if (myId !== speakSeq) return 'stop';
     if (cachedDict && cachedDict.buffer) {

@@ -484,6 +484,43 @@ test('AudioEngine regenerateAudio keeps the previous clip when the upstream fail
   assert.ok((await AudioEngine.getCachedKeysSet()).has(key), '旧音频必须保留，重听仍然可用');
 });
 
+test('AudioEngine does not re-fetch single words that already have a playable URL', async () => {
+  await AudioEngine.clearAudioCache();
+  const urlOnlyFetch = async (url) => {
+    if (url.includes('api.dictionaryapi.dev')) {
+      return { ok: true, json: async () => ([{ phonetics: [{ audio: 'https://dict.youdao.com/dictvoice?audio=zucchini&type=2' }] }]) };
+    }
+    // 音频二进制被 CORS/403 拦掉，只剩直链可用
+    return { ok: false, status: 403, arrayBuffer: async () => new ArrayBuffer(0) };
+  };
+
+  await AudioEngine.startCorpusInit({
+    wordsList: [{ w: 'zucchini', ch: '3.2' }],
+    initType: 'singles',
+    phraseProvider: 'aistudio',
+    singleConcurrency: 1,
+    fetchImpl: urlOnlyFetch
+  });
+  let st = AudioEngine.getCorpusInitState();
+  assert.equal(st.lanes.single.cached, 0);
+  assert.equal(st.lanes.single.youdaoReady, 1, '只剩直链的词应记为已就绪');
+
+  // 第二轮：既然已经有可播放直链，就一个请求都不该再发
+  let calls = 0;
+  const countingFetch = async () => { calls++; throw new Error('should not fetch again'); };
+  await AudioEngine.startCorpusInit({
+    wordsList: [{ w: 'zucchini', ch: '3.2' }],
+    initType: 'singles',
+    phraseProvider: 'aistudio',
+    singleConcurrency: 1,
+    fetchImpl: countingFetch
+  });
+  st = AudioEngine.getCorpusInitState();
+  assert.equal(calls, 0, '有直链的单词不该每轮重拉');
+  assert.equal(st.lanes.single.youdaoReady, 1);
+  assert.equal(st.lanes.single.sessionAdded, 0);
+});
+
 test('AudioEngine Aisoui error body surfaces as readable status-mapped message', async () => {
   await AudioEngine.clearAudioCache();
   const cfg = { apiKey: 'sk-live-bad', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };

@@ -618,6 +618,34 @@
     });
   }
 
+  let regenBusy = false;
+
+  async function regenerateCurrentAudio() {
+    if (!currentItem || regenBusy) return;
+    if (typeof AudioEng.regenerateAudio !== 'function') return;
+    regenBusy = true;
+    const statusEl = qs('#card-audio-status');
+    const setStatus = function (msg, color) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.style.color = color;
+    };
+    try {
+      setStatus('🔄 正在重新生成「' + currentItem.w + '」的语音…', 'var(--dim)');
+      const res = await AudioEng.regenerateAudio(currentItem.w, store.settings.audioVoice || 'tts');
+      setStatus('✓ 已重新生成' + (res && res.source ? ('（' + res.source + '）') : '') + ' · 正在播放', 'var(--green)');
+      // 用 speak 直接播放：不算一次「重听」，避免影响熟悉度评分
+      AudioEng.speak(currentItem.w, {
+        rate: store.settings.audioRate || 1.25,
+        voice: store.settings.audioVoice || 'tts'
+      });
+    } catch (err) {
+      setStatus('✗ 重新生成失败：' + ((err && err.message) || err), 'var(--red)');
+    } finally {
+      regenBusy = false;
+    }
+  }
+
   function renderCurrentCard() {
     const stage = qs('#fsrs-stage');
     if (!stage || !currentItem) return;
@@ -665,6 +693,7 @@
           '<span class="tag">Ch ' + esc(currentItem.ch) + '</span>' +
           '<div class="card-top-right">' +
             '<button class="btn btn-ghost btn-sm" id="btn-card-hint" type="button">👁 提示释义 [H]</button>' +
+            '<button class="btn btn-ghost btn-sm" id="btn-card-regen" type="button" title="删掉这条词的本地音频缓存，按当前音源重新合成">🔄 重新生成语音</button>' +
             '<button class="btn btn-ghost btn-sm" id="btn-card-sieve" type="button" title="已经完全反射的简单词直接归档，不占复习配额">⚡ 太熟归档 [Alt+S]</button>' +
           '</div>' +
         '</div>' +
@@ -699,6 +728,8 @@
     });
 
     qs('#btn-card-play').onclick = function () { playCurrentCardAudio(true); qs('#fsrs-input').focus(); };
+    const regenBtn = qs('#btn-card-regen');
+    if (regenBtn) regenBtn.onclick = function () { regenerateCurrentAudio(); };
     qs('#btn-card-hint').onclick = toggleHint;
     qs('#btn-card-sieve').onclick = quickArchiveCurrent;
     qs('#btn-fsrs-submit').onclick = submitCurrentAnswer;
@@ -816,6 +847,7 @@
           '<span class="wr-label">英文</span>' +
           '<span class="word-reveal-main">' + esc(currentItem.w) + '</span>' +
           '<button class="btn btn-ghost btn-sm" id="btn-reveal-play" type="button">🔊 听读音</button>' +
+          '<button class="btn btn-ghost btn-sm" id="btn-reveal-regen" type="button" title="重新合成这条音频">🔄 重生成</button>' +
         '</div>' +
         '<div class="wr-line">' +
           '<span class="wr-label">读音</span>' +
@@ -943,6 +975,12 @@
     if (revPlayBtn) {
       revPlayBtn.onclick = function () {
         playCurrentCardAudio(false);
+      };
+    }
+    const revRegenBtn = qs('#btn-reveal-regen');
+    if (revRegenBtn) {
+      revRegenBtn.onclick = function () {
+        regenerateCurrentAudio();
       };
     }
     const noteInp = qs('#fsrs-note-inp');
@@ -1749,9 +1787,11 @@
 
   function formatLaneStatusText(lane, isAi) {
     if (!lane || !lane.enabled) return '当前范围未启用';
-    if (lane.status === 'waiting') return '⏱️ 限频倒计时 ' + lane.waitSeconds + 's…';
+    if (lane.status === 'waiting') {
+      return '⏱️ 自动重试倒计时 ' + lane.waitSeconds + 's…' + (lane.retryNote ? (' · ' + lane.retryNote) : '');
+    }
     if (lane.status === 'fallback') {
-      const head = lane.currentWord ? ('🔄 Gemini额度已满 · 词典英音兜底中: ' + lane.currentWord) : '🔄 正在用词典/有道英音并行兜底…';
+      const head = lane.currentWord ? ('🔄 ' + (lane.errorMsg ? '已切词典兜底' : 'Gemini额度已满') + ' · 词典英音兜底中: ' + lane.currentWord) : '🔄 正在用词典/有道英音并行兜底…';
       return head + ' · ' + lane.active + ' 线程';
     }
     if (lane.status === 'quota_daily') {

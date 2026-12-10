@@ -376,7 +376,97 @@ test('AudioEngine storage health reports IndexedDB availability and failure hint
   assert.match(h.hint, /IndexedDB/);
 });
 
+test('AudioEngine classifies 503/429/401 errors and backs off exponentially', () => {
+  assert.equal(AudioEngine.classifyTtsError({ status: 503, message: '请求过于频繁，请稍后再试' }), 'rate_limit');
+  assert.equal(AudioEngine.classifyTtsError({ status: 429, message: 'requests per day exceeded' }), 'quota_daily');
+  assert.equal(AudioEngine.classifyTtsError({ status: 429, message: 'rate limited' }), 'rate_limit');
+  assert.equal(AudioEngine.classifyTtsError({ status: 500 }), 'transient');
+  assert.equal(AudioEngine.classifyTtsError({ status: 0 }), 'transient');
+  assert.equal(AudioEngine.classifyTtsError({}), 'transient');
+  assert.equal(AudioEngine.classifyTtsError({ status: 401, message: 'API Key 无效' }), 'fatal');
+  assert.equal(AudioEngine.classifyTtsError({ status: 402 }), 'fatal');
+
+  const d1 = AudioEngine.nextRetryDelayMs(1, { status: 503 }, 100);
+  const d5 = AudioEngine.nextRetryDelayMs(5, { status: 503 }, 100);
+  assert.ok(d1 >= 100 && d1 <= 900, 'first retry ~base + jitter');
+  assert.ok(d5 >= 1600 && d5 <= 2400, 'later retries back off further');
+  assert.ok(AudioEngine.nextRetryDelayMs(9, { status: 503 }, 100000) <= 120800, 'retry delay must be capped');
+});
+
+test('AudioEngine keeps the AI lane alive through 503s by retrying until success', async () => {
+  await AudioEngine.clearAudioCache();
+  const wavB64 = Buffer.from(AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 200), 24000)).toString('base64');
+  let calls = 0;
+  const mockFetch = async (url) => {
+    assert.equal(url, 'https://api.aisoui.com/v1/audio/speech');
+    calls++;
+    if (calls <= 2) {
+      return { ok: false, status: 503, json: async () => ({ error: '请求过于频繁，请稍后再试' }) };
+    }
+    return { ok: true, json: async () => ({ audio: [{ data: wavB64, mimeType: 'audio/wav' }] }) };
+  };
+  const cfg = {
+    apiKey: 'sk-live-retry',
+    provider: 'aisoui',
+    model: 'gemini-3.8-flash-tts',
+    voiceName: 'Kore',
+    accent: 'uk'
+  };
+
+  await AudioEngine.startCorpusInit({
+    cfg,
+    wordsList: [{ w: 'notice board' }],
+    initType: 'phrases',
+    phraseProvider: 'aistudio',
+    batchSize: 1,
+    aiConcurrency: 1,
+    retryBaseMs: 15,
+    fetchImpl: mockFetch
+  });
+
+  const st = AudioEngine.getCorpusInitState();
+  assert.equal(calls, 3, 'two 503s then one success');
+  assert.equal(st.lanes.ai.status, 'done', '503 must not kill the lane');
+  const keys = await AudioEngine.getCachedKeysSet();
+  assert.ok(keys.has(AudioEngine.makeCacheKey('notice board', cfg)), 'clip cached after retry');
+});
+
+test('AudioEngine regenerateAudio drops the cached clip and synthesizes a fresh one', async () => {
+  await AudioEngine.clearAudioCache();
+  const wavB64 = Buffer.from(AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 180), 24000)).toString('base64');
+  let calls = 0;
+  const mockFetch = async () => {
+    calls++;
+    return { ok: true, json: async () => ({ audio: [{ data: wavB64, mimeType: 'audio/wav' }] }) };
+  };
+  const cfg = { apiKey: 'sk-live-regen', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
+
+  const first = await AudioEngine.regenerateAudio('notice board', 'aistudio', { cfg, fetchImpl: mockFetch });
+  assert.equal(first.source, 'gemini');
+  assert.equal(calls, 1);
+
+  // 第二次「重新生成」必须重新请求上游，说明旧缓存确实被清掉了
+  const second = await AudioEngine.regenerateAudio('notice board', 'aistudio', { cfg, fetchImpl: mockFetch });
+  assert.equal(second.source, 'gemini');
+  assert.equal(calls, 2);
+
+  // 单个单词走免费词典，同样先删缓存再重拉
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, ...new Array(240).fill(0x11)]).buffer;
+  let dictCalls = 0;
+  const dictMock = async (url) => {
+    dictCalls++;
+    if (url.includes('api.dictionaryapi.dev')) {
+      return { ok: true, json: async () => ([{ phonetics: [{ audio: 'https://example.com/mp3/bananas.mp3' }] }]) };
+    }
+    return { ok: true, headers: { get: () => 'audio/mpeg' }, arrayBuffer: async () => fakeMp3.slice(0) };
+  };
+  const word = await AudioEngine.regenerateAudio('bananas', 'aistudio', { fetchImpl: dictMock });
+  assert.equal(word.source, 'dict');
+  assert.ok(dictCalls >= 2);
+});
+
 test('AudioEngine Aisoui error body surfaces as readable status-mapped message', async () => {
+  await AudioEngine.clearAudioCache();
   const cfg = { apiKey: 'sk-live-bad', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
   const mockFetch = async () => ({
     ok: false,

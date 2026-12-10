@@ -107,7 +107,7 @@ const bytes = Uint8Array.from(atob(audio[0].data), (c) => c.charCodeAt(0));
 | 402 `insufficient_balance` | 余额不足（最低充值 ¥50，1:1 到账），换 Key 或充值 |
 | 404 `model not found` | 用了显示名或 Google 专属模型，Aisoui 只认平台 ID |
 | 400 参数错误 | 正文超 4000 字，或 `style` 超 120 字 |
-| 429 | 过忙 / 并发限制，退避重试（本项目会自动暂停并倒计时恢复） |
+| 429 / 503 `请求过于频繁` | 上游限频或过载。已内置自动重试：指数退避（3s→120s 封顶）+ 抖动，整条线不会退出；连续 12 次失败才临时切词典兜底，并每 60s（逐次翻倍、上限 5min）探测上游恢复后自动切回 |
 | 浏览器报 CORS | 预检已开放；若被代理/CDN 改写，检查是否自建了中间层 |
 
 ## 7. 「刷新后音源进度归零」怎么查
@@ -129,3 +129,17 @@ const bytes = Uint8Array.from(atob(audio[0].data), (c) => c.charCodeAt(0));
 `dbOpen` / `clipCount` / `usageBytes` / `quotaBytes` / `persisted` / `errorName` 会直接说明原因。站内「🎙️ 音源配置」底部的缓存信息行现在也会用红字报出同样的结论。
 
 稳妥做法：把「☁️ 同步云端语音」打开，音频分片走你自己的私有 Gist，换设备或被清理后能自动拉回。
+
+## 8. 单条音频重新生成
+
+听写页面（「听音拼写」卡片右上角与解析区）都有 **🔄 重新生成语音** 按钮：删除这条音频的缓存（短语含 `fallback|` 与有道 URL 记录，单词含 `dict|` 记录），再按当前音源合成一次并立即播放。
+
+调用方式（浏览器 Console 亦可）：
+
+```js
+await AudioEngine.regenerateAudio('a great variety of', 'aistudio'); // 短语 → 当前线路 TTS
+await AudioEngine.regenerateAudio('bananas', 'aistudio');             // 单词 → 免费词典/有道
+await AudioEngine.regenerateAudio('hostel', 'kokoro');                // Kokoro 本地
+```
+
+注意：短语重新生成会真实消耗 Token；单词走词典/有道不花钱。

@@ -1908,6 +1908,32 @@
     return m ? Math.max(5, Math.ceil(parseFloat(m[1]))) : 20;
   }
 
+  // 上游抖动（503/502/504/429/网络中断）不能把整条线打死：
+  // 分类 → 退避重试 → 连续失败才降级成词典兜底，并继续轮询等恢复。
+  const RETRYABLE_STATUS = { 408: 1, 425: 1, 429: 1, 500: 1, 502: 1, 503: 1, 504: 1 };
+  const MAX_TASK_ATTEMPTS = 8;
+  const MAX_CONSECUTIVE_ERRORS = 12;
+
+  function classifyTtsError(err) {
+    const status = Number(err && err.status) || 0;
+    const msg = String((err && err.message) || '');
+    if (status === 429 && isDailyQuotaError(err)) return 'quota_daily';
+    if (status === 503 || status === 429 || /请求过于频繁|too many requests|rate limit|overloaded|servers? (?:is )?busy|繁忙/i.test(msg)) {
+      return 'rate_limit';
+    }
+    if (RETRYABLE_STATUS[status]) return 'transient';
+    if (!status) return 'transient'; // 断网、CORS 抖动、超时都没有 status
+    if (status === 400 || status === 401 || status === 402 || status === 403 || status === 404) return 'fatal';
+    return 'transient';
+  }
+
+  function nextRetryDelayMs(attempt, err, baseMsOverride) {
+    const hinted = parseRetrySeconds(err);
+    const baseMs = Number(baseMsOverride) > 0 ? Number(baseMsOverride) : (Math.min(Math.max(3, hinted), 20) * 1000);
+    const expMs = Math.min(120000, baseMs * Math.pow(2, Math.min(Math.max(attempt - 1, 0), 4)));
+    return expMs + Math.floor(Math.random() * 800);
+  }
+
   function pauseCorpusInit() {
     initAbortFlag = true;
     if (initState.running) {
@@ -2139,10 +2165,36 @@
     }
 
     const aiTasks = buildAiTaskQueue(pendingPhrases, mode, batchSize);
+    const retryBaseMs = Number(o.retryBaseMs) > 0 ? Number(o.retryBaseMs) : 0;
     let aiPauseUntilMs = 0;
     let aiCooldownPromise = null;
     let aiStopped = false;
     let aiFallbackMode = false;
+    let aiConsecutiveErrors = 0;
+    let aiProbeAtMs = 0;
+    let aiProbeDelayMs = 60000;
+    let aiRetryNote = '';
+
+    // 进入兜底但仍然定期探测上游是否恢复（不要求用户手动重跑）
+    const enterAiFallback = function (message, canProbe) {
+      aiFallbackMode = true;
+      aiPauseUntilMs = 0;
+      initState.lanes.ai.status = 'fallback';
+      initState.lanes.ai.errorMsg = message || '';
+      aiProbeAtMs = canProbe ? Date.now() + aiProbeDelayMs : 0;
+    };
+
+    // 探测命中：退出兜底、放一条任务重新走 AI
+    const maybeResumeAiLane = function () {
+      if (!aiFallbackMode || !aiProbeAtMs || Date.now() < aiProbeAtMs) return;
+      aiFallbackMode = false;
+      aiProbeAtMs = 0;
+      aiConsecutiveErrors = 0;
+      aiProbeDelayMs = Math.min(aiProbeDelayMs * 2, 300000);
+      initState.lanes.ai.status = 'running';
+      initState.lanes.ai.errorMsg = '上游恢复探测中…';
+      aiRetryNote = '';
+    };
 
     const markOverwrittenFallback = function (text) {
       const fbKey = makePhraseFallbackCacheKey(text);
@@ -2312,6 +2364,7 @@
           let countedActive = false;
           try {
             while (!initAbortFlag && !aiStopped) {
+              maybeResumeAiLane();
               if (!aiFallbackMode) {
                 if (countedActive && aiPauseUntilMs > Date.now()) {
                   initState.lanes.ai.active = Math.max(0, initState.lanes.ai.active - 1);
@@ -2366,35 +2419,66 @@
                   }
                   markOverwrittenFallback(task.item.text);
                 }
+                aiConsecutiveErrors = 0;
+                aiRetryNote = '';
+                initState.lanes.ai.retryNote = '';
               } catch (err) {
                 if (!initAbortFlag && !aiStopped) {
                   if (task.type === 'batch' && err && err.message === 'BATCH_SPLIT_AMBIGUOUS') {
                     for (let k = task.items.length - 1; k >= 0; k--) {
                       aiTasks.unshift({ type: 'solo', item: task.items[k] });
                     }
-                  } else if (err && err.status === 429) {
-                    if (isDailyQuotaError(err)) {
+                  } else {
+                    const kind = classifyTtsError(err);
+                    const attempts = (task.attempts || 0) + 1;
+                    task.attempts = attempts;
+
+                    if (kind === 'quota_daily') {
                       markGeminiDailyQuotaExhausted(cfg.apiKey, cfg.model);
-                      aiFallbackMode = true;
-                      aiPauseUntilMs = 0;
-                      initState.lanes.ai.status = 'fallback';
-                      initState.lanes.ai.errorMsg = 'Gemini 今日额度已用尽，剩余短语已切换词典/有道英音并行兜底（恢复额度后自动覆盖）';
+                      enterAiFallback('Gemini 今日额度已用尽，剩余短语已切换词典/有道英音并行兜底（恢复额度后自动覆盖）', false);
+                      aiTasks.unshift(task);
+                    } else if (kind === 'fatal') {
+                      // 鉴权/余额/模型不存在：重试没有意义，直接整体切兜底，任务继续推进
+                      enterAiFallback(
+                        'AI 线路不可用（' + ((err && err.message) || '鉴权或余额错误') + '），已切词典/有道英音兜底；修正后重跑会自动用 Gemini 覆盖',
+                        true
+                      );
+                      aiTasks.unshift(task);
+                    } else if (attempts > MAX_TASK_ATTEMPTS) {
+                      // 单条任务重试到顶：降级这一条，别拖死整条线
                       if (task.type === 'batch') {
                         for (let k = task.items.length - 1; k >= 0; k--) {
                           aiTasks.unshift({ type: 'solo', item: task.items[k] });
                         }
                       } else {
-                        aiTasks.unshift(task);
+                        initState.lanes.ai.processed += 1;
+                        initState.lanes.ai.degraded = (initState.lanes.ai.degraded || 0) + 1;
+                        try {
+                          const fb = await fetchAndCachePhraseFallbackAudio(task.item.text, o.fetchImpl);
+                          if (fb && fb.buffer) initState.lanes.ai.fallbackCached += 1;
+                          else if (fb && fb.source === 'youdao_fallback_url') initState.lanes.ai.fallbackReady += 1;
+                        } catch (e2) {}
                       }
-                    } else {
+                    } else if (aiConsecutiveErrors + 1 >= MAX_CONSECUTIVE_ERRORS) {
+                      aiConsecutiveErrors += 1;
+                      enterAiFallback(
+                        '上游持续' + (kind === 'rate_limit' ? '限频/503' : '不稳定') + '（连续 ' + aiConsecutiveErrors +
+                        ' 次失败），先切词典/有道兜底保证可用，稍后会自动探测恢复',
+                        true
+                      );
                       aiTasks.unshift(task);
-                      const sec = parseRetrySeconds(err);
-                      aiPauseUntilMs = Math.max(aiPauseUntilMs, Date.now() + sec * 1000);
+                    } else {
+                      // 轮询重试：退避等待后原任务重新入队，整条线不退出
+                      aiConsecutiveErrors += 1;
+                      aiTasks.unshift(task);
+                      const delayMs = nextRetryDelayMs(attempts, err, retryBaseMs);
+                      aiPauseUntilMs = Math.max(aiPauseUntilMs, Date.now() + delayMs);
+                      aiRetryNote = (kind === 'rate_limit' ? '上游 503/限频' : '网络/上游抖动') +
+                        ' · 第 ' + attempts + '/' + MAX_TASK_ATTEMPTS + ' 次重试，' + Math.ceil(delayMs / 1000) + 's 后继续';
+                      initState.lanes.ai.status = 'waiting';
+                      initState.lanes.ai.retryNote = aiRetryNote;
+                      initState.lanes.ai.errorMsg = '';
                     }
-                  } else {
-                    aiStopped = true;
-                    initState.lanes.ai.status = 'error';
-                    initState.lanes.ai.errorMsg = (err && err.message) || 'AI 请求失败';
                   }
                 }
               }
@@ -2782,6 +2866,48 @@
     return { buffer: null, mimeType: 'audio/mpeg', fromCache: false, source: 'youdao_url', url: yUrl };
   }
 
+  /**
+   * 重新生成单条音频：先删掉它对应的缓存（含词典/有道 URL 记录），再按当前音源重新合成。
+   * 供听写页「重新生成语音」用——某条读错/含糊/上次失败时，不必清空整库。
+   */
+  async function regenerateAudio(rawWord, voiceMode, opts) {
+    const o = opts || {};
+    const cleaned = normalizeTtsText(rawWord);
+    if (!cleaned) throw new Error('EMPTY_TEXT');
+    const mode = voiceMode === 'kokoro' ? 'kokoro' : 'aistudio';
+    const isPhrase = isMultiWordPhrase(cleaned);
+
+    if (mode === 'kokoro') {
+      const kCfg = o.kokoroCfg || loadKokoroConfig();
+      await cacheDelete(makeKokoroCacheKey(cleaned, kCfg));
+      const res = await synthesizeKokoroAudio(cleaned, kCfg, o);
+      return { buffer: res.buffer, mimeType: res.mimeType, source: 'kokoro' };
+    }
+
+    if (isPhrase) {
+      const cfg = o.cfg || loadAiStudioConfig();
+      if (!cfg.apiKey) throw new Error('请先在「音源配置」里填好 API Key');
+      const mismatch = keyProviderMismatch(cfg);
+      if (mismatch) throw new Error('Key 与线路不匹配：' + mismatch);
+      await cacheDelete(makeCacheKey(cleaned, cfg));
+      await cacheDelete(makePhraseFallbackCacheKey(cleaned));
+      clearPhraseFallbackUrl(cleaned);
+      const res = await synthesizeAiStudioAudio(cleaned, cfg, o.fetchImpl);
+      return { buffer: res.buffer, mimeType: res.mimeType, source: 'gemini' };
+    }
+
+    // 单词：走免费词典/有道，清掉缓存与 URL 记录后重拉
+    await cacheDelete(makeSingleDictCacheKey(cleaned));
+    if (audioUrls[cleaned]) {
+      delete audioUrls[cleaned];
+      scheduleSaveAudioUrls();
+    }
+    realFailures.delete(cleaned);
+    const res = await fetchAndCacheSingleWordAudio(cleaned, o.fetchImpl);
+    if (!res || !res.buffer) throw new Error('词典/有道都没返回音频，请稍后再试');
+    return { buffer: res.buffer, mimeType: res.mimeType, source: res.source || 'dict' };
+  }
+
   async function fetchAndCachePhraseFallbackAudio(cleanedText, fetchImpl) {
     const cleaned = String(cleanedText || '').trim();
     if (!cleaned) return null;
@@ -3155,6 +3281,10 @@
     fetchAndCacheYoudaoUkMp3: fetchAndCacheYoudaoUkMp3,
     fetchAndCacheSingleWordAudio: fetchAndCacheSingleWordAudio,
     fetchAndCachePhraseFallbackAudio: fetchAndCachePhraseFallbackAudio,
+    regenerateAudio: regenerateAudio,
+    classifyTtsError: classifyTtsError,
+    nextRetryDelayMs: nextRetryDelayMs,
+    notifyStatus: notifyStatus,
     buildGeminiTtsPrompt: buildGeminiTtsPrompt,
     buildGeminiBatchPrompt: buildGeminiBatchPrompt,
     buildTtsRequest: buildTtsRequest,

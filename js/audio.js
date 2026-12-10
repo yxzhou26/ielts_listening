@@ -160,9 +160,24 @@
     return cloneInitState();
   }
 
+  // 语音线路：google = Google AI Studio 直连（x-goog-api-key）；aisoui = Aisoui 中转（Bearer + /v1/audio/speech）
+  const AISOUI_SPEECH_URL = 'https://api.aisoui.com/v1/audio/speech';
+  const GOOGLE_TTS_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+
+  function inferTtsProvider(apiKey) {
+    return /^sk-/i.test(String(apiKey || '').trim()) ? 'aisoui' : 'google';
+  }
+
+  function resolveTtsProvider(cfg) {
+    const p = cfg && cfg.provider;
+    if (p === 'aisoui' || p === 'google') return p;
+    return inferTtsProvider(cfg && cfg.apiKey);
+  }
+
   function defaultAiStudioConfig() {
     return {
       apiKey: '',
+      provider: 'aisoui',
       model: 'gemini-3.8-flash-tts',
       voiceName: 'Kore',
       accent: 'uk'
@@ -174,8 +189,14 @@
     try {
       if (typeof localStorage === 'undefined') return def;
       const raw = JSON.parse(localStorage.getItem(AISTUDIO_CFG_KEY) || '{}');
+      const apiKey = String(raw.apiKey || '').trim();
+      // 老配置没有 provider 字段：按 Key 形态推断（AIza… → Google 直连，sk-… → Aisoui）
+      const provider = (raw.provider === 'aisoui' || raw.provider === 'google')
+        ? raw.provider
+        : (apiKey ? inferTtsProvider(apiKey) : def.provider);
       return {
-        apiKey: String(raw.apiKey || '').trim(),
+        apiKey: apiKey,
+        provider: provider,
         model: raw.model || def.model,
         voiceName: raw.voiceName || def.voiceName,
         accent: raw.accent === 'au' || raw.accent === 'us' ? raw.accent : 'uk'
@@ -245,13 +266,18 @@
   function saveAiStudioConfig(cfg) {
     const prev = loadAiStudioConfig();
     const def = defaultAiStudioConfig();
+    const apiKey = String((cfg && cfg.apiKey) || '').trim();
+    const explicitProvider = cfg && (cfg.provider === 'aisoui' || cfg.provider === 'google')
+      ? cfg.provider
+      : '';
     const next = {
-      apiKey: String((cfg && cfg.apiKey) || '').trim(),
+      apiKey: apiKey,
+      provider: explicitProvider || (apiKey ? inferTtsProvider(apiKey) : prev.provider),
       model: (cfg && cfg.model) || def.model,
       voiceName: (cfg && cfg.voiceName) || def.voiceName,
       accent: (cfg && (cfg.accent === 'au' || cfg.accent === 'us')) ? cfg.accent : 'uk'
     };
-    if (next.apiKey !== prev.apiKey || next.model !== prev.model) {
+    if (next.apiKey !== prev.apiKey || next.model !== prev.model || next.provider !== prev.provider) {
       clearGeminiDailyQuotaMark();
     }
     try {
@@ -659,6 +685,45 @@
       cleanedItems.join('\n\n...\n\n');
   }
 
+  const AISOUI_ACCENT_STYLE = {
+    uk: 'British accent, clear IELTS pronunciation, moderate pace.',
+    au: 'Australian accent, clear IELTS pronunciation, moderate pace.',
+    us: 'American accent, clear IELTS pronunciation, moderate pace.'
+  };
+  const AISOUI_BATCH_STYLE = ' Say one item at a time with a 1s pause between.';
+  const AISOUI_MAX_CHARS = 3800;
+
+  function aisouiStyleFor(cfg, isBatch) {
+    const base = AISOUI_ACCENT_STYLE[(cfg && cfg.accent) || 'uk'] || AISOUI_ACCENT_STYLE.uk;
+    return isBatch ? base + AISOUI_BATCH_STYLE : base;
+  }
+
+  /**
+   * 统一两条线路的请求描述：
+   * - google 直连要用自然语言 prompt（含口音指令）
+   * - aisoui 中转的 /v1/audio/speech 只吃正文 text + style 指令，正文里不能混说明句
+   */
+  function buildTtsRequest(cleanedText, cfg, isBatch) {
+    const items = isBatch ? (cleanedText || []) : null;
+    return {
+      provider: resolveTtsProvider(cfg),
+      prompt: isBatch
+        ? buildGeminiBatchPrompt(items, cfg.accent)
+        : buildGeminiTtsPrompt(cleanedText, cfg.accent),
+      text: isBatch ? items.join('\n\n') : String(cleanedText || ''),
+      style: aisouiStyleFor(cfg, isBatch)
+    };
+  }
+
+  function extractApiErrorText(errJson, fallback) {
+    if (!errJson) return fallback;
+    if (typeof errJson === 'string') return errJson;
+    if (typeof errJson.error === 'string') return errJson.error;
+    if (errJson.error && typeof errJson.error.message === 'string') return errJson.error.message;
+    if (typeof errJson.message === 'string') return errJson.message;
+    return fallback;
+  }
+
   function base64ToBytes(b64) {
     const clean = String(b64 || '').replace(/\s+/g, '');
     if (typeof Buffer !== 'undefined' && typeof atob === 'undefined') {
@@ -713,6 +778,48 @@
   function isRiffWav(bytes) {
     return bytes.byteLength >= 12 &&
       bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+  }
+
+  // Aisoui 配音返回完整 WAV（Base64）：采样率/声道写在 fmt 块，PCM 在 data 块，
+  // 不能假定「24kHz 单声道 + 44 字节头」，否则批量切分会整体跑偏。
+  function parseWavPcm(bytes) {
+    if (!isRiffWav(bytes) || bytes.byteLength < 44) return null;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let off = 12;
+    let sampleRate = 0;
+    let channels = 1;
+    let dataOff = -1;
+    let dataLen = 0;
+    while (off + 8 <= bytes.byteLength) {
+      const id = String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]);
+      const size = view.getUint32(off + 4, true);
+      const body = off + 8;
+      if (id === 'fmt ' && body + 16 <= bytes.byteLength) {
+        channels = view.getUint16(body + 2, true) || 1;
+        sampleRate = view.getUint32(body + 4, true) || 0;
+      } else if (id === 'data') {
+        dataOff = body;
+        dataLen = Math.min(size, bytes.byteLength - body);
+        break;
+      }
+      off = body + size + (size % 2);
+    }
+    if (dataOff < 0 || dataLen < 2) return null;
+
+    let pcm = bytes.subarray(dataOff, dataOff + (dataLen & ~1));
+    if (channels > 1) {
+      const frames = Math.floor(pcm.byteLength / 2 / channels);
+      const src = new DataView(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+      const out = new Uint8Array(frames * 2);
+      const dst = new DataView(out.buffer);
+      for (let i = 0; i < frames; i++) {
+        let sum = 0;
+        for (let c = 0; c < channels; c++) sum += src.getInt16((i * channels + c) * 2, true);
+        dst.setInt16(i * 2, Math.max(-32768, Math.min(32767, Math.round(sum / channels))), true);
+      }
+      pcm = out;
+    }
+    return { pcm: pcm, sampleRate: sampleRate || 24000 };
   }
 
   function computeFrameRms(pcmBytes, sampleRate) {
@@ -1448,13 +1555,13 @@
     return [cfg.model, cfg.voiceName, cfg.accent, String(cleanedText || '').toLowerCase()].join('|');
   }
 
-  async function callGeminiTtsApi(promptText, cfg, fetchImpl) {
+  async function callGeminiTtsApi(req, cfg, fetchImpl) {
+    if (resolveTtsProvider(cfg) === 'aisoui') return callAisouiSpeechApi(req, cfg, fetchImpl);
     const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) throw new Error('FETCH_UNAVAILABLE');
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-      encodeURIComponent(cfg.model) + ':generateContent';
+    const url = GOOGLE_TTS_BASE + encodeURIComponent(cfg.model) + ':generateContent';
     const body = {
-      contents: [{ parts: [{ text: promptText }] }],
+      contents: [{ parts: [{ text: req.prompt }] }],
       generationConfig: {
         responseModalities: ['AUDIO'],
         speechConfig: {
@@ -1478,7 +1585,8 @@
       let detail = 'HTTP ' + res.status;
       try {
         const errJson = await res.json();
-        if (errJson && errJson.error && errJson.error.message) detail += ': ' + errJson.error.message;
+        const msg = extractApiErrorText(errJson, '');
+        if (msg) detail += ': ' + msg;
       } catch (e) {}
       const err = new Error(detail);
       err.status = res.status;
@@ -1500,6 +1608,53 @@
     return audioPart;
   }
 
+  // Aisoui 中转：POST https://api.aisoui.com/v1/audio/speech
+  // 鉴权只认 Authorization: Bearer sk-live-…（x-goog-api-key 无效）
+  // 成功返回 { audio: [{ data: '<WAV Base64>', ... }], modelId, transcript, cost, promptTokens, completionTokens }
+  async function callAisouiSpeechApi(req, cfg, fetchImpl) {
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) throw new Error('FETCH_UNAVAILABLE');
+    const payload = {
+      model: cfg.model,
+      text: String(req.text || ''),
+      voice: cfg.voiceName || 'Kore'
+    };
+    if (req.style) payload.style = req.style;
+
+    const res = await f(AISOUI_SPEECH_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + String(cfg.apiKey || '').trim()
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      let detail = 'HTTP ' + res.status;
+      try {
+        const errJson = await res.json();
+        const msg = extractApiErrorText(errJson, '');
+        if (msg) detail += ': ' + msg;
+      } catch (e) {}
+      const err = new Error(detail);
+      err.status = res.status;
+      throw err;
+    }
+
+    const data = await res.json();
+    const list = data && Array.isArray(data.audio) ? data.audio : [];
+    const first = list[0] || {};
+    const b64 = first.data || first.base64 || first.b64_json ||
+      (data && typeof data.data === 'string' ? data.data : '');
+    if (!b64) throw new Error('NO_AUDIO_IN_RESPONSE');
+    return {
+      data: b64,
+      mimeType: first.mimeType || first.mime_type || (data && data.mimeType) || 'audio/wav',
+      transcript: (data && data.transcript) || ''
+    };
+  }
+
   async function synthesizeAiStudioAudio(cleanedText, cfgOverride, fetchImpl) {
     const cfg = cfgOverride || loadAiStudioConfig();
     if (!cfg.apiKey) throw new Error('MISSING_API_KEY');
@@ -1515,8 +1670,8 @@
     }
 
     const promise = (async function () {
-      const promptText = buildGeminiTtsPrompt(cleanedText, cfg.accent);
-      const audioPart = await callGeminiTtsApi(promptText, cfg, fetchImpl);
+      const req = buildTtsRequest(cleanedText, cfg, false);
+      const audioPart = await callGeminiTtsApi(req, cfg, fetchImpl);
       const playable = toPlayableAudio(audioPart.data, audioPart.mimeType || audioPart.mime_type);
       await cachePut({
         key: cacheKey,
@@ -1547,13 +1702,34 @@
       return [one];
     }
 
-    const promptText = buildGeminiBatchPrompt(cleanedItems, cfg.accent);
-    const audioPart = await callGeminiTtsApi(promptText, cfg, fetchImpl);
+    const req = buildTtsRequest(cleanedItems, cfg, true);
+    // Aisoui 单人正文上限 4000 字：超长批次退化为逐条合成，避免整批吃 400
+    if (req.provider === 'aisoui' && req.text.length > AISOUI_MAX_CHARS) {
+      const out = [];
+      for (let i = 0; i < cleanedItems.length; i++) {
+        const one = await synthesizeAiStudioAudio(cleanedItems[i], cfg, fetchImpl);
+        out.push({
+          key: makeCacheKey(cleanedItems[i], cfg),
+          buffer: one.buffer,
+          mimeType: one.mimeType,
+          createdAt: Date.now()
+        });
+      }
+      return out;
+    }
+
+    const audioPart = await callGeminiTtsApi(req, cfg, fetchImpl);
     const mime = audioPart.mimeType || audioPart.mime_type || '';
-    const sr = parseSampleRate(mime);
+    let sr = parseSampleRate(mime);
     let bytes = base64ToBytes(audioPart.data);
-    if (isRiffWav(bytes) && bytes.byteLength > 44) {
-      bytes = bytes.subarray(44);
+    if (isRiffWav(bytes)) {
+      const parsed = parseWavPcm(bytes);
+      if (parsed) {
+        bytes = parsed.pcm;
+        sr = parsed.sampleRate || sr;
+      } else if (bytes.byteLength > 44) {
+        bytes = bytes.subarray(44);
+      }
     }
 
     const slices = splitBatchPcm(bytes, sr, cleanedItems.length);
@@ -1705,7 +1881,9 @@
     const cfg = o.cfg || loadAiStudioConfig();
     const kCfg = o.kokoroCfg || loadKokoroConfig();
     if (initType !== 'singles' && phraseProvider === 'aistudio' && !cfg.apiKey) {
-      throw new Error('请先填写并保存 Google AI Studio API Key');
+      throw new Error(resolveTtsProvider(cfg) === 'aisoui'
+        ? '请先填写并保存 Aisoui API Key（sk-live-…）'
+        : '请先填写并保存 Google AI Studio API Key（AIza…）');
     }
 
     ensurePersistentStorage();
@@ -2834,6 +3012,10 @@
     fetchAndCachePhraseFallbackAudio: fetchAndCachePhraseFallbackAudio,
     buildGeminiTtsPrompt: buildGeminiTtsPrompt,
     buildGeminiBatchPrompt: buildGeminiBatchPrompt,
+    buildTtsRequest: buildTtsRequest,
+    resolveTtsProvider: resolveTtsProvider,
+    inferTtsProvider: inferTtsProvider,
+    parseWavPcm: parseWavPcm,
     pcmToWavBuffer: pcmToWavBuffer,
     trimPcmSilence: trimPcmSilence,
     splitBatchPcm: splitBatchPcm,

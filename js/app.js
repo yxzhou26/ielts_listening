@@ -1604,7 +1604,7 @@
       audioInfo.style.color = 'var(--dim)';
       audioInfo.textContent = shards > 0
         ? ('已关联 ' + shards + ' 个云端语音分片 Gist' + (lastCloudAudioCount ? (' · 云端共 ' + lastCloudAudioCount + ' 条') : ''))
-        : '开启后，生成的 AI Studio 语音会自动压缩分片上传到私有 Gist。';
+        : '开启后，生成的 Gemini TTS 语音会自动压缩分片上传到私有 Gist。';
     }
     modal.classList.add('on');
   }
@@ -1648,6 +1648,38 @@
     } catch (e) {}
   }
 
+  function applyAiProviderUi() {
+    const sel = qs('#ai-provider-sel');
+    const provider = sel && (sel.value === 'google' || sel.value === 'aisoui') ? sel.value : 'aisoui';
+    const modelSel = qs('#ai-model-sel');
+    if (modelSel) {
+      let firstVisible = null;
+      Array.prototype.forEach.call(modelSel.options, function (opt) {
+        const scope = opt.getAttribute('data-provider') || 'any';
+        const visible = scope === 'any' || scope === provider;
+        opt.hidden = !visible;
+        opt.disabled = !visible;
+        if (visible && !firstVisible) firstVisible = opt;
+      });
+      const cur = modelSel.options[modelSel.selectedIndex];
+      if (!cur || cur.disabled) {
+        const preferred = provider === 'aisoui'
+          ? Array.prototype.find.call(modelSel.options, function (o) {
+            return o.value === 'gemini-3.8-flash-tts';
+          })
+          : null;
+        const target = preferred || firstVisible;
+        if (target) modelSel.value = target.value;
+      }
+    }
+    const keyInp = qs('#ai-key-inp');
+    if (keyInp) {
+      keyInp.placeholder = provider === 'aisoui'
+        ? '粘贴 Aisoui API Key (sk-live-...)'
+        : '粘贴 Gemini API Key (AIza...)';
+    }
+  }
+
   function openAiStudioModal() {
     const modal = qs('#modal-aistudio');
     if (!modal) return;
@@ -1659,9 +1691,11 @@
 
     const cfg = AudioEng.loadAiStudioConfig();
     qs('#ai-key-inp').value = cfg.apiKey || '';
+    qs('#ai-provider-sel').value = cfg.provider === 'google' ? 'google' : 'aisoui';
     qs('#ai-accent-sel').value = cfg.accent || 'uk';
     qs('#ai-voice-sel').value = cfg.voiceName || 'Kore';
     qs('#ai-model-sel').value = cfg.model || 'gemini-3.8-flash-tts';
+    applyAiProviderUi();
     qs('#ai-test-status').textContent = '';
     refreshAiCacheInfo();
     modal.classList.add('on');
@@ -2188,18 +2222,23 @@
     const readAiForm = function () {
       return {
         apiKey: qs('#ai-key-inp').value.trim(),
+        provider: qs('#ai-provider-sel').value,
         accent: qs('#ai-accent-sel').value,
         voiceName: qs('#ai-voice-sel').value,
         model: qs('#ai-model-sel').value
       };
     };
 
+    if (qs('#ai-provider-sel')) qs('#ai-provider-sel').onchange = applyAiProviderUi;
+
     qs('#btn-save-ai').onclick = function () {
       const cfg = AudioEng.saveAiStudioConfig(readAiForm());
       const st = qs('#ai-test-status');
       if (!cfg.apiKey) {
         st.style.color = 'var(--red)';
-        st.textContent = '✗ 请先粘贴 Google AI Studio API Key';
+        st.textContent = cfg.provider === 'aisoui'
+          ? '✗ 请先粘贴 Aisoui API Key（sk-live-…）'
+          : '✗ 请先粘贴 Google AI Studio API Key（AIza…）';
         return;
       }
       store.settings.audioVoice = 'aistudio';
@@ -2207,7 +2246,8 @@
       qs('#cfg-voice').value = 'aistudio';
       persistStore(false);
       st.style.color = 'var(--green)';
-      st.textContent = '✓ 已保存并切换为 ' + cfg.model + ' (' + cfg.voiceName + ' · ' + cfg.accent.toUpperCase() + ')';
+      st.textContent = '✓ 已保存并切换为 ' + (cfg.provider === 'aisoui' ? 'Aisoui 中转' : 'Google 直连') +
+        ' · ' + cfg.model + ' (' + cfg.voiceName + ' · ' + cfg.accent.toUpperCase() + ')';
       refreshAiInitBanner();
       if (currentItem) playCurrentCardAudio(false);
     };

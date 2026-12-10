@@ -241,6 +241,124 @@ test('AudioEngine synthesizeAiStudioAudio calls Gemini TTS REST API, converts PC
   assert.equal(second.buffer.byteLength, 48);
 });
 
+test('AudioEngine routes sk-live keys to Aisoui /v1/audio/speech and caches the returned WAV', async () => {
+  await AudioEngine.clearAudioCache();
+  const wavB64 = Buffer.from(AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 150), 24000)).toString('base64');
+  let fetchCount = 0;
+  let captured = null;
+
+  const mockFetch = async (url, opts) => {
+    fetchCount++;
+    captured = { url, headers: opts.headers, body: JSON.parse(opts.body) };
+    return { ok: true, json: async () => ({ audio: [{ data: wavB64, mimeType: 'audio/wav' }] }) };
+  };
+
+  const cfg = {
+    apiKey: 'sk-live-test',
+    provider: 'aisoui',
+    model: 'gemini-3.8-flash-tts',
+    voiceName: 'Kore',
+    accent: 'uk'
+  };
+
+  const first = await AudioEngine.synthesizeAiStudioAudio('a great variety of', cfg, mockFetch);
+
+  assert.equal(fetchCount, 1);
+  assert.equal(captured.url, 'https://api.aisoui.com/v1/audio/speech');
+  assert.equal(captured.headers.Authorization, 'Bearer sk-live-test');
+  assert.equal(captured.headers['x-goog-api-key'], undefined);
+  assert.equal(captured.body.model, 'gemini-3.8-flash-tts');
+  assert.equal(captured.body.text, 'a great variety of');
+  assert.equal(captured.body.voice, 'Kore');
+  assert.match(captured.body.style, /British/);
+  assert.equal(first.fromCache, false);
+  assert.equal(first.mimeType, 'audio/wav');
+
+  // 同一条内容必须命中缓存，不再打上游
+  const second = await AudioEngine.synthesizeAiStudioAudio('a great variety of', cfg, mockFetch);
+  assert.equal(fetchCount, 1);
+  assert.equal(second.fromCache, true);
+});
+
+test('AudioEngine Aisoui batch splits WAV PCM by silence and requests 1s item pauses', async () => {
+  await AudioEngine.clearAudioCache();
+  const sr = 24000;
+  const gap = new Uint8Array(Math.floor(sr * 0.6) * 2);
+  const batchPcm = concatUint8([
+    gap,
+    makeSyntheticTonePcm(sr, 350),
+    gap,
+    makeSyntheticTonePcm(sr, 380),
+    gap,
+    makeSyntheticTonePcm(sr, 360),
+    gap
+  ]);
+  const wavB64 = Buffer.from(AudioEngine.pcmToWavBuffer(batchPcm, sr)).toString('base64');
+
+  let captured = null;
+  const mockFetch = async (url, opts) => {
+    captured = { url, body: JSON.parse(opts.body) };
+    return { ok: true, json: async () => ({ audio: [{ data: wavB64, mimeType: 'audio/wav' }] }) };
+  };
+
+  const cfg = {
+    apiKey: 'sk-live-batch',
+    provider: 'aisoui',
+    model: 'gemini-3.8-flash-tts',
+    voiceName: 'Puck',
+    accent: 'au'
+  };
+  const items = ['notice board', 'natural habitat', 'give sb. A sack'];
+  const saved = await AudioEngine.synthesizeAiStudioBatch(items, cfg, mockFetch);
+
+  assert.equal(captured.url, 'https://api.aisoui.com/v1/audio/speech');
+  assert.match(captured.body.text, /notice board[\s\S]*natural habitat[\s\S]*give sb\. A sack/);
+  assert.match(captured.body.style, /Australian/);
+  assert.match(captured.body.style, /pause/i);
+  assert.ok(captured.body.style.length <= 120, 'Aisoui style 上限 120 字');
+  assert.equal(saved.length, 3);
+
+  const keys = await AudioEngine.getCachedKeysSet();
+  for (const item of items) {
+    assert.ok(keys.has(AudioEngine.makeCacheKey(item, cfg)), `missing cache for ${item}`);
+  }
+});
+
+test('AudioEngine infers TTS provider from key shape and keeps Google payload shape', () => {
+  assert.equal(AudioEngine.inferTtsProvider('sk-live-abc'), 'aisoui');
+  assert.equal(AudioEngine.inferTtsProvider('AIzaSyABC'), 'google');
+  assert.equal(AudioEngine.resolveTtsProvider({ apiKey: 'sk-live-abc' }), 'aisoui');
+  assert.equal(AudioEngine.resolveTtsProvider({ apiKey: 'AIzaSyABC' }), 'google');
+  assert.equal(AudioEngine.resolveTtsProvider({ apiKey: 'AIzaSyABC', provider: 'aisoui' }), 'aisoui');
+
+  const aisouiReq = AudioEngine.buildTtsRequest('natural habitat', { model: 'gemini-3.8-flash-tts', accent: 'uk', provider: 'aisoui' }, false);
+  assert.equal(aisouiReq.provider, 'aisoui');
+  assert.equal(aisouiReq.text, 'natural habitat', 'Aisoui 正文不能混入口音说明句');
+  assert.match(aisouiReq.style, /British/);
+
+  const googleReq = AudioEngine.buildTtsRequest('natural habitat', { model: 'gemini-2.5-flash-preview-tts', accent: 'uk' }, false);
+  assert.equal(googleReq.provider, 'google');
+  assert.match(googleReq.prompt, /British accent: natural habitat/);
+});
+
+test('AudioEngine Aisoui error body surfaces as readable status-mapped message', async () => {
+  const cfg = { apiKey: 'sk-live-bad', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
+  const mockFetch = async () => ({
+    ok: false,
+    status: 401,
+    json: async () => ({ error: 'API Key 无效或已吊销，请在控制台重新创建' })
+  });
+  await assert.rejects(
+    () => AudioEngine.synthesizeAiStudioAudio('notice board', cfg, mockFetch),
+    (err) => {
+      assert.equal(err.status, 401);
+      assert.match(err.message, /401/);
+      assert.match(err.message, /API Key 无效/);
+      return true;
+    }
+  );
+});
+
 function makeSyntheticTonePcm(sampleRate, durationMs, amp = 8000) {
   const samples = Math.floor(sampleRate * (durationMs / 1000));
   const buf = new ArrayBuffer(samples * 2);

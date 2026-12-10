@@ -31,7 +31,7 @@
       <div class="init-banner" id="ai-init-banner">
         <div class="init-banner-top">
           <span class="init-title" id="banner-init-title">🚀 双线路并行音源就绪度：0 / 5208 词 (0%)</span>
-          <span class="init-meta" id="banner-init-sub">AI Studio 短语线 + 词典/有道英音单词线 多线程同时初始化</span>
+          <span class="init-meta" id="banner-init-sub">Gemini 短语线 + 词典/有道英音单词线 多线程同时初始化</span>
           <div class="init-actions">
             <button class="btn btn-primary btn-sm" id="btn-banner-init" type="button">🚀 双线路并行初始化</button>
             <button class="btn btn-ghost btn-sm" id="btn-banner-cfg" type="button">⚙️ 音源与并发设置</button>
@@ -100,7 +100,7 @@
           <select class="ctrl-select" id="cfg-voice">
             <option value="tts" selected>英音合成/有道</option>
             <option value="real">词典真人</option>
-            <option value="aistudio">✨ Gemini 3.8 / AI Studio 短语 + 词典单词（推荐）</option>
+            <option value="aistudio">✨ Gemini 3.8 TTS 短语 + 词典单词（推荐）</option>
             <option value="kokoro">🆓 Kokoro 本地英音 (备选离线)</option>
           </select>
           <button class="btn btn-ghost btn-sm" id="btn-open-aistudio" type="button" title="配置 Gemini 3.8 TTS API Key 与并发初始化">🎙️ 音源配置</button>
@@ -229,21 +229,29 @@
     </div>
     <div class="modal-body">
       <div class="modal-sec">
-        <h4>第一步：填入 Google AI Studio API Key（推荐 · 支持英/澳/美多口音）</h4>
+        <h4>第一步：选择接口线路并填入 API Key（推荐 Aisoui 中转 · 国内直连）</h4>
         <ol>
-          <li>打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 登录并创建一个 Key。</li>
-          <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>。</li>
+          <li><b>Aisoui 中转</b>：在 <a href="https://aisoui.com/dashboard" target="_blank" rel="noopener">aisoui.com 控制台 ↗</a> 的「API 密钥」里创建 <code>sk-live-…</code>。对外地址 <code>https://api.aisoui.com/v1</code>，配音走 <code>POST /v1/audio/speech</code>（本页已内置，不需要自己搭代理）。</li>
+          <li><b>Google 直连</b>：打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 创建 <code>AIza…</code> Key。</li>
+          <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>（请求只直接发往所选线路的官方域名）。</li>
           <li><b>省额度智能分流</b>：仅 <b>≥ 2 个词的短语</b>（全库 2,311 条）走 Gemini 3.8 TTS 合成自然连读；单个单词自动走免费词典真人 MP3 + 有道英音缓存至 <code>IndexedDB</code>，可自动上传至你的私有 Secret Gist。</li>
         </ol>
         <div class="token-row">
-          <input class="token-inp" id="ai-key-inp" type="password" placeholder="粘贴 Gemini API Key (AIza...)">
+          <input class="token-inp" id="ai-key-inp" type="password" placeholder="粘贴 Aisoui API Key (sk-live-...)">
           <button class="btn btn-ghost btn-sm" id="btn-toggle-ai-key" type="button">显示</button>
         </div>
       </div>
 
       <div class="modal-sec">
-        <h4>第二步：选择雅思口音、音色与 Gemini 3.8 模型</h4>
+        <h4>第二步：选择接口线路、雅思口音、音色与 TTS 模型</h4>
         <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="ctrl-item" style="justify-content:space-between;">
+            <label for="ai-provider-sel">接口线路</label>
+            <select class="ctrl-select" id="ai-provider-sel" style="min-width:260px;">
+              <option value="aisoui">🌐 Aisoui 中转 · sk-live-… (国内直连 · 推荐)</option>
+              <option value="google">🔗 Google AI Studio 直连 · AIza…</option>
+            </select>
+          </div>
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="ai-accent-sel">考场口音</label>
             <select class="ctrl-select" id="ai-accent-sel" style="min-width:260px;">
@@ -266,15 +274,15 @@
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="ai-model-sel">TTS 模型</label>
             <select class="ctrl-select" id="ai-model-sel" style="min-width:260px;">
-              <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (最新 3.8 旗舰 · 拟真度最高 · 推荐)</option>
-              <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (3.8 极速轻量 · 批量初始化推荐)</option>
-              <option value="gemini-3.1-flash-tts-preview">gemini-3.1-flash-tts-preview (3.1 轻量预览版)</option>
-              <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (2.5 经典版 · 稳定兼容)</option>
-              <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts (2.5 Pro · 高表现力)</option>
+              <option value="gemini-3.8-flash-tts" data-provider="any">gemini-3.8-flash-tts (最新 3.8 旗舰 · 拟真度最高 · 推荐)</option>
+              <option value="gemini-3.8-flash-lite-tts" data-provider="any">gemini-3.8-flash-lite-tts (3.8 极速轻量 · 批量初始化推荐)</option>
+              <option value="gemini-3.1-flash-tts-preview" data-provider="google">gemini-3.1-flash-tts-preview (3.1 轻量预览版 · 仅 Google 直连)</option>
+              <option value="gemini-2.5-flash-preview-tts" data-provider="google">gemini-2.5-flash-preview-tts (2.5 经典版 · 仅 Google 直连)</option>
+              <option value="gemini-2.5-pro-preview-tts" data-provider="google">gemini-2.5-pro-preview-tts (2.5 Pro · 仅 Google 直连)</option>
             </select>
           </div>
         </div>
-        <p style="font-size:12px;color:var(--dim);margin:8px 0 0;">提示：各模型每日额度独立计算，额度满时可随时在 <code>gemini-3.8-flash-tts</code> 与 <code>gemini-3.8-flash-lite-tts</code> 间无缝切换，也可自动由词典/有道英音兜底。</p>
+        <p style="font-size:12px;color:var(--dim);margin:8px 0 0;">提示：Aisoui 配音只有 <code>gemini-3.8-flash-tts</code> 与 <code>gemini-3.8-flash-lite-tts</code> 两档，按 Token 计费（约 ¥0.004 / 1K 输入、¥0.071 / 1K 输出），失败不扣费；Google 直连则是官方每日额度。</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;">
           <button class="btn btn-primary btn-sm" id="btn-save-ai" type="button">保存并启用 Gemini TTS 音源</button>
           <button class="btn btn-ghost btn-sm" id="btn-test-ai" type="button">🔊 试听吞音短语 ("a great variety of")</button>
@@ -292,7 +300,7 @@
             <label for="ai-init-provider">短语引擎 (线路1)</label>
             <select class="ctrl-select" id="ai-init-provider" style="min-width:260px;">
               <option value="auto" selected>跟随当前音源 (Gemini 或 Kokoro)</option>
-              <option value="aistudio">✨ Google AI Studio Gemini</option>
+              <option value="aistudio">✨ Aisoui 中转 / Google 直连 Gemini TTS</option>
               <option value="kokoro">🆓 Kokoro-82M 本地免费英音 (备选)</option>
             </select>
           </div>

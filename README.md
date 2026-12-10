@@ -17,8 +17,9 @@
    - 拼错后提供逐字符 Diff 纠错 + 错误类型诊断（单复数漏错 / 双写字母 / 吞音短语），强制盲打纠错一遍并 5 词后回炉重测；支持为顽固词写 1 句助记笔记。
 5. **GitHub Gist 免费云端同步 (`js/sync.js`)**
    - 只需输入仅含 `gist` 权限的 GitHub Token，进度自动同步到个人私有 Secret Gist，支持卡片级时间戳智能合并，换电脑/手机/平板自动找回进度。
-6. **Google AI Studio 真人级音源 (`js/audio.js`)**
-   - **省额度智能分流**：仅 **≥ 2 个词的短语**（全库 2,311 条）使用 Google AI Studio Gemini TTS (`gemini-2.5-flash-preview-tts` / `pro`) 合成自然连读；单个单词（2,897 词）自动走免费词典真人 MP3（或本地英音）并缓存在浏览器 `IndexedDB`，重复复习 0 额度消耗。
+6. **Gemini 3.8 真人级音源 · 双线路 (`js/audio.js`)**
+   - **两条线路二选一**：**Aisoui 中转**（`sk-live-…`，`POST https://api.aisoui.com/v1/audio/speech`，国内直连、按 Token 计费、失败不扣费）或 **Google AI Studio 直连**（`AIza…`，`x-goog-api-key` 调 `:generateContent`，走官方每日额度）。设置面板里选线路即可，Key 形态变化时自动推断。详见 [接入说明](docs/aisoui-tts.md)。
+   - **省额度智能分流**：仅 **≥ 2 个词的短语**（全库 2,311 条）使用 Gemini 3.8 TTS (`gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts`) 合成自然连读；单个单词（2,897 词）自动走免费词典真人 MP3（或本地英音）并缓存在浏览器 `IndexedDB`，重复复习 0 额度消耗。
    - 支持 **「一键初始化短语/单词音源」**（批量合成 + 智能静音切分 + 断点续传 + 频率限制自动倒计时恢复），并支持打包导出/导入 `.icpack` 离线音源包。
    - **云端自动同步语音**：连接 GitHub Gist 后，生成的语音会自动经 16kHz IMA-ADPCM 压缩分片上传到你的私有 Secret Gist（API Key 仍只存本机），换电脑/手机/iPad 登录同一个 Token 自动拉取恢复，无需重复生成。
 

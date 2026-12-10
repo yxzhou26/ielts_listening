@@ -101,6 +101,7 @@ const bytes = Uint8Array.from(atob(audio[0].data), (c) => c.charCodeAt(0));
 
 | 现象 | 原因 / 处理 |
 | --- | --- |
+| 400 `API key not valid. Please pass a valid API key.` | 这句是 **Google** 的报错。两种可能：① 页面还在跑旧版脚本（缓存），请求仍旧发往 Google；② 「接口线路」选成了 Google 直连，却粘了 Aisoui 的 `sk-live-…`。强刷页面（Ctrl/Cmd+Shift+R）并确线路选「Aisoui 中转」；新版脚本遇到 Key/线路不匹配会在本地直接拦下并说明原因。 |
 | 401 `API Key 无效或已吊销` | 没带 `Bearer`、Key 复制错、或用了 `x-goog-api-key` |
 | 403 | Key 权限不够（只读 Key 不能调配音），创建时选「标准」或「完全访问」 |
 | 402 `insufficient_balance` | 余额不足（最低充值 ¥50，1:1 到账），换 Key 或充值 |

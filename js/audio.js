@@ -174,6 +174,21 @@
     return inferTtsProvider(cfg && cfg.apiKey);
   }
 
+  // Key 形态与所选线路互相冲突时，直接把话说明白：
+  // 否则 sk-live-… 被发到 Google 只会得到一句 "API key not valid"（HTTP 400），很难反应过来是线路选错了。
+  function keyProviderMismatch(cfg) {
+    const key = String((cfg && cfg.apiKey) || '').trim();
+    if (!key) return '';
+    const provider = resolveTtsProvider(cfg);
+    if (provider === 'google' && /^sk-/i.test(key)) {
+      return 'sk-… 是 Aisoui 中转密钥，请把「接口线路」切到「Aisoui 中转」';
+    }
+    if (provider === 'aisoui' && /^AIza/i.test(key)) {
+      return 'AIza… 是 Google 直连密钥，请把「接口线路」切到「Google AI Studio 直连」';
+    }
+    return '';
+  }
+
   function defaultAiStudioConfig() {
     return {
       apiKey: '',
@@ -1556,6 +1571,8 @@
   }
 
   async function callGeminiTtsApi(req, cfg, fetchImpl) {
+    const mismatch = keyProviderMismatch(cfg);
+    if (mismatch) throw new Error('Key 与线路不匹配：' + mismatch);
     if (resolveTtsProvider(cfg) === 'aisoui') return callAisouiSpeechApi(req, cfg, fetchImpl);
     const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) throw new Error('FETCH_UNAVAILABLE');
@@ -1587,6 +1604,9 @@
         const errJson = await res.json();
         const msg = extractApiErrorText(errJson, '');
         if (msg) detail += ': ' + msg;
+        if (/API key not valid|API_KEY_INVALID/i.test(msg)) {
+          detail += '（该错误来自 Google：Key 本身无效，或把 Aisoui 的 sk- 密钥发到了 Google 线路）';
+        }
       } catch (e) {}
       const err = new Error(detail);
       err.status = res.status;
@@ -3015,6 +3035,7 @@
     buildTtsRequest: buildTtsRequest,
     resolveTtsProvider: resolveTtsProvider,
     inferTtsProvider: inferTtsProvider,
+    keyProviderMismatch: keyProviderMismatch,
     parseWavPcm: parseWavPcm,
     pcmToWavBuffer: pcmToWavBuffer,
     trimPcmSilence: trimPcmSilence,

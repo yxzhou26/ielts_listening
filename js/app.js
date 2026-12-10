@@ -2241,6 +2241,12 @@
           : '✗ 请先粘贴 Google AI Studio API Key（AIza…）';
         return;
       }
+      const mismatch = AudioEng.keyProviderMismatch(cfg);
+      if (mismatch) {
+        st.style.color = 'var(--red)';
+        st.textContent = '✗ Key 与线路不匹配：' + mismatch;
+        return;
+      }
       store.settings.audioVoice = 'aistudio';
       store.settings.updatedAt = Date.now();
       qs('#cfg-voice').value = 'aistudio';

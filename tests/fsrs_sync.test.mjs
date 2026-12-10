@@ -341,6 +341,25 @@ test('AudioEngine infers TTS provider from key shape and keeps Google payload sh
   assert.match(googleReq.prompt, /British accent: natural habitat/);
 });
 
+test('AudioEngine rejects key/line mismatches before spending a request', async () => {
+  assert.match(AudioEngine.keyProviderMismatch({ apiKey: 'sk-live-x', provider: 'google' }), /Aisoui 中转/);
+  assert.match(AudioEngine.keyProviderMismatch({ apiKey: 'AIzaSyX', provider: 'aisoui' }), /Google AI Studio 直连/);
+  assert.equal(AudioEngine.keyProviderMismatch({ apiKey: 'sk-live-x', provider: 'aisoui' }), '');
+  assert.equal(AudioEngine.keyProviderMismatch({ apiKey: 'AIzaSyX', provider: 'google' }), '');
+  assert.equal(AudioEngine.keyProviderMismatch({ apiKey: 'sk-live-x' }), '');
+  assert.equal(AudioEngine.keyProviderMismatch({ apiKey: 'AIzaSyX' }), '');
+
+  // sk- 密钥 + Google 线路：必须本地拦下，不能把请求发到 Google 换回一句 "API key not valid"
+  let calls = 0;
+  const mockFetch = async () => { calls++; return { ok: true, json: async () => ({}) }; };
+  const badCfg = { apiKey: 'sk-live-mismatch', provider: 'google', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
+  await assert.rejects(
+    () => AudioEngine.synthesizeAiStudioAudio('notice board', badCfg, mockFetch),
+    /Key 与线路不匹配/
+  );
+  assert.equal(calls, 0);
+});
+
 test('AudioEngine Aisoui error body surfaces as readable status-mapped message', async () => {
   const cfg = { apiKey: 'sk-live-bad', provider: 'aisoui', model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' };
   const mockFetch = async () => ({

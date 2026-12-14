@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261210m';
+  const ASSET_VER = '20261214a';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -1206,6 +1206,51 @@
         resolve(Array.from(memAudioCache.values()));
       }
     });
+  }
+
+  async function getCachedRecordsByKeys(keys) {
+    const cleanKeys = Array.from(new Set((Array.isArray(keys) ? keys : []).filter(Boolean)));
+    if (!cleanKeys.length) return [];
+
+    const out = [];
+    const missingFromMem = [];
+    for (let i = 0; i < cleanKeys.length; i++) {
+      const k = cleanKeys[i];
+      const m = memAudioCache.get(k);
+      if (m && m.buffer) out.push(m);
+      else missingFromMem.push(k);
+    }
+    if (!missingFromMem.length) return out;
+
+    const db = await openAudioDb();
+    if (!db) return out;
+
+    const chunkSize = 200;
+    for (let i = 0; i < missingFromMem.length; i += chunkSize) {
+      const chunk = missingFromMem.slice(i, i + chunkSize);
+      const batchRes = await new Promise(function (resolve) {
+        const found = [];
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const st = tx.objectStore(IDB_STORE);
+          for (let j = 0; j < chunk.length; j++) {
+            const req = st.get(chunk[j]);
+            req.onsuccess = function () {
+              if (req.result && req.result.buffer) found.push(req.result);
+            };
+          }
+          tx.oncomplete = function () { resolve(found); };
+          tx.onerror = function () { resolve(found); };
+          tx.onabort = function () { resolve(found); };
+        } catch (e) {
+          resolve(found);
+        }
+      });
+      for (let j = 0; j < batchRes.length; j++) {
+        out.push(batchRes[j]);
+      }
+    }
+    return out;
   }
 
   async function getCachedClipCount() {
@@ -3407,6 +3452,7 @@
     synthesizeAiStudioBatch: synthesizeAiStudioBatch,
     getCachedKeysSet: getCachedKeysSet,
     getAllCachedRecords: getAllCachedRecords,
+    getCachedRecordsByKeys: getCachedRecordsByKeys,
     putCachedRecordsBatch: putCachedRecordsBatch,
     getCachedClipCount: getCachedClipCount,
     clearAudioCache: clearAudioCache,

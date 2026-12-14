@@ -1361,3 +1361,148 @@ test('AudioEngine defaults to gemini-3.8-flash-tts, supports 3.8 Flash & Flash-L
 
   AudioEngine.clearGeminiDailyQuotaMark();
 });
+
+test('AudioEngine getCachedRecordsByKeys returns only requested keys', async () => {
+  await AudioEngine.clearAudioCache();
+  const wav = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 120, 8000), 24000);
+  await AudioEngine.putCachedRecordsBatch([
+    { key: 'k_alpha', mimeType: 'audio/wav', buffer: wav },
+    { key: 'k_beta', mimeType: 'audio/wav', buffer: wav },
+    { key: 'k_gamma', mimeType: 'audio/wav', buffer: wav }
+  ]);
+  const res = await AudioEngine.getCachedRecordsByKeys(['k_alpha', 'k_gamma', 'k_missing', 'k_alpha']);
+  const gotKeys = res.map(r => r.key).sort();
+  assert.deepEqual(gotKeys, ['k_alpha', 'k_gamma']);
+});
+
+test('SyncManager syncAudioWithGist uses raw_url, caches index by updated_at, skips full scan on 0-diff, and uploads concurrently', async () => {
+  await AudioEngine.clearAudioCache();
+  Sync.clearAudioCloudMeta();
+
+  const wav = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 140, 8000), 24000);
+  const clipA = AudioEngine.encodeClipForCloud({ key: 'gemini-3.8-flash-tts|Kore|uk|alpha phrase', mimeType: 'audio/wav', buffer: wav });
+  const clipB = AudioEngine.encodeClipForCloud({ key: 'gemini-3.8-flash-tts|Kore|uk|beta phrase', mimeType: 'audio/wav', buffer: wav });
+
+  const shardJsonA = JSON.stringify([clipA]);
+  const shardJsonB = JSON.stringify([clipB]);
+  const indexJson1 = JSON.stringify({ version: 1, shards: { 'shard-01.json': [clipA.k] } });
+  const indexJson2 = JSON.stringify({ version: 1, shards: { 'shard-01.json': [clipB.k] } });
+
+  let fullGistGetCount = 0;
+  let rawIndexGetCount = 0;
+  let rawShardGetCount = 0;
+  let postInFlight = 0;
+  let peakPostInFlight = 0;
+
+  const gistsList = [
+    {
+      id: 'fast_gid_1',
+      updated_at: '2026-12-14T10:00:00Z',
+      files: {
+        'ielts-fsrs-audio-index.json': { raw_url: 'https://raw.example/fast_gid_1/index.json' },
+        'shard-01.json': { raw_url: 'https://raw.example/fast_gid_1/shard-01.json' }
+      }
+    },
+    {
+      id: 'fast_gid_2',
+      updated_at: '2026-12-14T10:00:01Z',
+      files: {
+        'ielts-fsrs-audio-index.json': { raw_url: 'https://raw.example/fast_gid_2/index.json' },
+        'shard-01.json': { raw_url: 'https://raw.example/fast_gid_2/shard-01.json' }
+      }
+    }
+  ];
+
+  let nextPostId = 1;
+  const mockFetch = async (url, opts) => {
+    const method = (opts && opts.method) || 'GET';
+    if (url.includes('/gists?per_page=100') && method === 'GET') {
+      return { ok: true, json: async () => gistsList };
+    }
+    if (url.endsWith('/index.json')) {
+      rawIndexGetCount++;
+      assert.ok(!opts || !opts.headers || !opts.headers.Authorization, 'raw_url fetch must not send Authorization header');
+      const txt = url.includes('fast_gid_1') ? indexJson1 : indexJson2;
+      return { ok: true, text: async () => txt };
+    }
+    if (url.endsWith('/shard-01.json')) {
+      rawShardGetCount++;
+      const txt = url.includes('fast_gid_1') ? shardJsonA : shardJsonB;
+      return { ok: true, text: async () => txt };
+    }
+    if (/\/gists\/[^/?]+$/.test(url) && method === 'GET') {
+      fullGistGetCount++;
+      throw new Error('Should not fall back to full GET /gists/{id} when raw_url succeeds: ' + url);
+    }
+    if (url.endsWith('/gists') && method === 'POST') {
+      postInFlight++;
+      peakPostInFlight = Math.max(peakPostInFlight, postInFlight);
+      await new Promise(r => setTimeout(r, 25));
+      postInFlight--;
+      const body = JSON.parse(opts.body);
+      const id = 'new_fast_gid_' + (nextPostId++);
+      return {
+        ok: true,
+        json: async () => ({
+          id,
+          updated_at: '2026-12-14T10:05:00Z',
+          files: body.files
+        })
+      };
+    }
+    throw new Error('Unexpected fetch ' + method + ' ' + url);
+  };
+
+  let fullScanCalls = 0;
+  let targetedReadCalls = 0;
+  let lastTargetedKeys = [];
+  const instrumentedAudio = Object.assign({}, AudioEngine, {
+    getAllCachedRecords: async () => {
+      fullScanCalls++;
+      return AudioEngine.getAllCachedRecords();
+    },
+    getCachedRecordsByKeys: async (keys) => {
+      targetedReadCalls++;
+      lastTargetedKeys = keys.slice();
+      return AudioEngine.getCachedRecordsByKeys(keys);
+    }
+  });
+
+  // 1. First sync: pulls indexes + shards via raw_url (0 full GET /gists/{id} calls) and 0 full IDB scans
+  const res1 = await Sync.syncAudioWithGist({ token: 'ghp_fast' }, Sync.createEmptyStore(), instrumentedAudio, { fetchImpl: mockFetch });
+  assert.equal(res1.downloaded, 2);
+  assert.equal(res1.uploaded, 0);
+  assert.equal(fullGistGetCount, 0, 'must never call full GET /gists/{id} when raw_url is present');
+  assert.equal(rawIndexGetCount, 2);
+  assert.equal(rawShardGetCount, 2);
+  assert.equal(fullScanCalls, 0, 'must not full-scan IndexedDB on 0-diff sync');
+  assert.equal(targetedReadCalls, 0);
+
+  // 2. Second sync with unchanged updated_at: 0 raw_url index requests, 0 shard downloads, 0 IDB scans
+  const res2 = await Sync.syncAudioWithGist({ token: 'ghp_fast' }, res1.store, instrumentedAudio, { fetchImpl: mockFetch });
+  assert.equal(res2.downloaded, 0);
+  assert.equal(res2.uploaded, 0);
+  assert.equal(rawIndexGetCount, 2, 'unchanged updated_at must hit metadata cache without refetching index');
+  assert.equal(rawShardGetCount, 2);
+  assert.equal(fullScanCalls, 0);
+
+  // 3. Delta upload: add >1200 large clips (~15 shards => 2 new Gists) to trigger concurrent POST uploads + targeted key lookup
+  const bigTone = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 120, 8000), 24000);
+  const newClips = [];
+  for (let i = 0; i < 1205; i++) {
+    newClips.push({ key: 'gemini-3.8-flash-tts|Kore|uk|bulk_' + i, mimeType: 'audio/wav', buffer: bigTone });
+  }
+  await AudioEngine.putCachedRecordsBatch(newClips);
+
+  // Pretend existing 2 gists are full (10 shards each) via metaCache or test with fresh store without old gists for concurrent POST verification
+  Sync.clearAudioCloudMeta();
+  gistsList.length = 0;
+  const res3 = await Sync.syncAudioWithGist({ token: 'ghp_fast' }, Sync.createEmptyStore(), instrumentedAudio, { fetchImpl: mockFetch });
+  assert.equal(fullScanCalls, 0, 'must use getCachedRecordsByKeys instead of getAllCachedRecords');
+  assert.equal(targetedReadCalls, 1);
+  assert.equal(lastTargetedKeys.length, 1207); // 2 downloaded earlier + 1205 newly added
+  assert.equal(res3.uploaded, 1207);
+  assert.ok(peakPostInFlight >= 2, `Expected concurrent POST uploads >= 2, got ${peakPostInFlight}`);
+
+  Sync.clearAudioCloudMeta();
+});

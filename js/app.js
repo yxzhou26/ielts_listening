@@ -38,6 +38,7 @@
   let prefetchTimer = null;
   let isSyncing = false;
   let isAudioSyncing = false;
+  let audioSyncStatusText = '';
   let lastAudioSyncAdded = 0;
   let lastCloudAudioCount = 0;
   let activeScreen = 'review';
@@ -147,7 +148,7 @@
       return;
     }
     if (isAudioSyncing) {
-      updateSyncPill('⏳ 同步语音中…', '');
+      updateSyncPill(audioSyncStatusText ? ('⏳ ' + audioSyncStatusText) : '⏳ 同步语音中…', '');
       return;
     }
     if (ghCfg.lastSyncAt) {
@@ -165,7 +166,7 @@
     if (!ghCfg.token || !ghCfg.autoSync) return;
     if (syncTimer) clearTimeout(syncTimer);
     syncTimer = setTimeout(function () {
-      runCloudSync(false);
+      runCloudSync(false, { syncAudio: false });
     }, immediate ? 200 : 4000);
   }
 
@@ -180,11 +181,14 @@
   async function runAudioCloudSync(showInfo) {
     if (!ghCfg.token || !ghCfg.syncAudio || isAudioSyncing) return;
     isAudioSyncing = true;
+    audioSyncStatusText = '同步语音中…';
     refreshSyncPillFromCfg();
     const audioInfo = qs('#gh-audio-sync-info');
     try {
       const res = await Sync.syncAudioWithGist(ghCfg, store, AudioEng, {
         onProgress: function (msg) {
+          audioSyncStatusText = msg || '同步语音中…';
+          refreshSyncPillFromCfg();
           if (showInfo && audioInfo) {
             audioInfo.style.color = 'var(--dim)';
             audioInfo.textContent = '⏳ ' + msg;
@@ -203,6 +207,7 @@
       ghCfg.lastSyncAt = Date.now();
       Sync.saveGhConfig(ghCfg);
       isAudioSyncing = false;
+      audioSyncStatusText = '';
       refreshSyncPillFromCfg();
       if (res.downloaded > 0) {
         await refreshAiCacheInfo();
@@ -214,6 +219,7 @@
       }
     } catch (err) {
       isAudioSyncing = false;
+      audioSyncStatusText = '';
       refreshSyncPillFromCfg();
       if (showInfo && audioInfo) {
         audioInfo.style.color = 'var(--red)';
@@ -222,10 +228,11 @@
     }
   }
 
-  async function runCloudSync(showInfo) {
+  async function runCloudSync(showInfo, opts) {
     if (!ghCfg.token || isSyncing) return;
     isSyncing = true;
     refreshSyncPillFromCfg();
+    const shouldSyncAudio = opts && typeof opts.syncAudio === 'boolean' ? opts.syncAudio : !!showInfo;
     try {
       const res = await Sync.syncWithGist(ghCfg, store, 'bidirectional');
       store = res.store;
@@ -244,7 +251,7 @@
         }
       }
       renderActiveScreen();
-      if (ghCfg.syncAudio) {
+      if (ghCfg.syncAudio && shouldSyncAudio) {
         runAudioCloudSync(showInfo);
       }
     } catch (err) {
@@ -2093,7 +2100,7 @@
 
     if (ghCfg.token && ghCfg.syncAudio && st.sessionAdded > lastAudioSyncAdded) {
       const isFinalStop = st.status === 'paused' || st.status === 'done' || st.status === 'quota_daily' || st.status === 'error';
-      if (st.sessionAdded - lastAudioSyncAdded >= 60 || isFinalStop) {
+      if (st.sessionAdded - lastAudioSyncAdded >= 200 || isFinalStop) {
         lastAudioSyncAdded = st.sessionAdded;
         runAudioCloudSync(false);
       }
@@ -2441,7 +2448,7 @@
       }
     };
 
-    qs('#btn-gh-sync-now').onclick = function () { runCloudSync(true); };
+    qs('#btn-gh-sync-now').onclick = function () { runCloudSync(true, { syncAudio: true }); };
     qs('#btn-gh-sync-audio').onclick = function () { runAudioCloudSync(true); };
     qs('#gh-sync-audio-chk').onchange = function (e) {
       ghCfg.syncAudio = !!e.target.checked;
@@ -2451,6 +2458,7 @@
     qs('#btn-gh-disconnect').onclick = function () {
       ghCfg = { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
       Sync.saveGhConfig(ghCfg);
+      if (Sync.clearAudioCloudMeta) Sync.clearAudioCloudMeta();
       lastCloudAudioCount = 0;
       qs('#gh-token-inp').value = '';
       refreshSyncPillFromCfg();
@@ -2610,7 +2618,7 @@
 
     // Auto pull & merge on startup if cloud sync is configured
     if (ghCfg.token && ghCfg.autoSync) {
-      runCloudSync(false);
+      runCloudSync(false, { syncAudio: true });
     }
   }
 

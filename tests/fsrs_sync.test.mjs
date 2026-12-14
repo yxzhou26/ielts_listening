@@ -8,14 +8,14 @@ const FSRS = require('../js/fsrs.js');
 const Sync = require('../js/sync.js');
 const AudioEngine = require('../js/audio.js');
 
-test('Corpus integrity: 32 chapters and 5015 streamlined deduplicated words loaded', () => {
+test('Corpus integrity: 32 chapters and 4927 streamlined deduplicated words loaded', () => {
   const chs = Object.keys(VOCAB);
   assert.equal(chs.length, 32);
   for (const ch of chs) {
     assert.ok(VOCAB[ch].length > 0, `Chapter ${ch} must remain non-empty`);
   }
   const total = chs.reduce((sum, ch) => sum + VOCAB[ch].length, 0);
-  assert.equal(total, 5015);
+  assert.equal(total, 4927);
   assert.equal(CHAPTER_GROUPS.length, 4);
 
   const norm = w => String(w || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/=.*$/, '').replace(/\s+/g, ' ').trim();
@@ -46,6 +46,14 @@ test('Corpus integrity: 32 chapters and 5015 streamlined deduplicated words load
   // Merged variants must still accept both spellings
   assert.equal(FSRS.isSpellingMatch('sun cream', 'sun cream=suncream'), true);
   assert.equal(FSRS.isSpellingMatch('suncream', 'sun cream=suncream'), true);
+
+  // Redundant wrappers must be pruned while cores and idiom exceptions remain
+  for (const dropped of ['in chemistry lab', 'on small scale', 'per day', 'eastern beach', 'side entrance', 'local walking club', 'academic teaching staff', 'be out of temper']) {
+    assert.equal(normSet.has(dropped), false, `Redundant wrapper still present: ${dropped}`);
+  }
+  for (const kept of ['chemistry lab', 'small scale', 'at least', 'on foot', 'main course', 'current account', 'underground railway', 'out of temper', 'side effects', 'front desk', 'high seasons']) {
+    assert.equal(normSet.has(kept), true, `Expected core or semantic exception missing: ${kept}`);
+  }
 });
 
 test('FSRS retrievability and interval math invariants', () => {

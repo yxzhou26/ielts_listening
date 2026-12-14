@@ -144,13 +144,134 @@ function cleanVocab() {
     }
   }
 
-  const finalNodes = [];
+  const afterPluralNodes = [];
   let pluralDropped = 0;
   for (const node of keptList) {
     if (pluralDropSet.has(node.nk)) {
       pluralDropped++;
       continue;
     }
+    afterPluralNodes.push(node);
+  }
+
+  // Step 5: Rule-based pruning of redundant preposition, locative, generic-modifier, and shell wrappers
+  const KEEP_WRAPPER_EXCEPTIONS = new Set([
+    'at least', 'on foot', 'for sale', 'on sale', 'out of temper',
+    'to some degree', 'up to date', 'out on loan', 'in advance',
+    'in circulation', 'out circulation', 'be allergic to sth.',
+    'main course', 'underground railway', 'second-hand',
+    'central park', 'central station', 'central heating', 'overhead view', 'mid-range',
+    'side effects', 'front desk', 'high seasons',
+    'current account', 'extra charge', 'good value', 'good steering',
+    'total block', 'high wind', 'high rank', 'high protein', 'poor quality'
+  ]);
+
+  const PREP_WRAPPERS = new Set(['in', 'on', 'at', 'under', 'off', 'out', 'per', 'inside', 'outside', 'be']);
+  const ART_WORDS = new Set(['the', 'a', 'an']);
+  const LOCATIVE_WRAPPERS = new Set([
+    'north', 'south', 'east', 'west', 'northern', 'southern', 'eastern', 'western',
+    'side', 'back', 'front', 'rear', 'top', 'bottom', 'upper', 'lower',
+    'inner', 'outer', 'outdoor', 'indoor', 'underground', 'main',
+    'first', 'second', 'third', 'fourth'
+  ]);
+  const ORDINAL_FLOOR = new Set(['first', 'second', 'third', 'fourth']);
+  const GENERIC_MOD_WRAPPERS = new Set([
+    'local', 'current', 'previous', 'extra', 'free', 'big', 'good',
+    'short', 'long', 'total', 'high', 'low'
+  ]);
+  const SHELL_PHRASE_PAIRS = new Map([
+    ['academic teaching staff', 'teaching staff'],
+    ['family ticket type', 'family ticket'],
+    ['subject access guide', 'subject access'],
+    ['special feature', 'feature'],
+    ['general english practice', 'general english'],
+    ['organic food vegetable', 'organic food']
+  ]);
+
+  const postPluralSet = new Set(afterPluralNodes.map(n => n.nk));
+  function singularizeToken(t) {
+    if (t.length >= 4 && t.endsWith('ies')) return t.slice(0, -3) + 'y';
+    if (t.length >= 4 && /(sh|ch|x|z|s)es$/.test(t)) return t.slice(0, -2);
+    if (t.length >= 4 && t.endsWith('s') && !t.endsWith('ss')) return t.slice(0, -1);
+    return t;
+  }
+  function findExistingCore(rest) {
+    if (!rest) return '';
+    if (postPluralSet.has(rest)) return rest;
+    const ws = rest.split(' ');
+    const last = ws[ws.length - 1];
+    const altPlural = [...ws.slice(0, -1), last + 's'].join(' ');
+    if (postPluralSet.has(altPlural)) return altPlural;
+    const altSing = [...ws.slice(0, -1), singularizeToken(last)].join(' ');
+    if (postPluralSet.has(altSing)) return altSing;
+    return '';
+  }
+
+  let prepDropped = 0;
+  let locativeDropped = 0;
+  let genericModDropped = 0;
+  let shellDropped = 0;
+  const prunedExamples = { prep: [], locative: [], genericMod: [], shell: [] };
+  const finalNodes = [];
+
+  for (const node of afterPluralNodes) {
+    const k = node.nk;
+    const ws = k.replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+    if (ws.length < 2 || KEEP_WRAPPER_EXCEPTIONS.has(k)) {
+      finalNodes.push(node);
+      continue;
+    }
+
+    // Rule D: Exact same-meaning shells
+    if (SHELL_PHRASE_PAIRS.has(k) && postPluralSet.has(SHELL_PHRASE_PAIRS.get(k))) {
+      shellDropped++;
+      prunedExamples.shell.push(node.entry.w + ' -> ' + SHELL_PHRASE_PAIRS.get(k));
+      continue;
+    }
+
+    const first = ws[0];
+    const restTokens = ws.slice(1);
+    const rest = restTokens.join(' ');
+
+    // Rule A: Preposition / 'per' / 'be' wrappers
+    if (PREP_WRAPPERS.has(first)) {
+      let core = '';
+      if (first === 'be' && k === 'be prone to' && postPluralSet.has('prone')) {
+        core = 'prone';
+      } else {
+        core = findExistingCore(rest);
+        if (!core && restTokens.length >= 2 && ART_WORDS.has(restTokens[0])) {
+          core = findExistingCore(restTokens.slice(1).join(' '));
+        }
+      }
+      if (core && core !== k) {
+        prepDropped++;
+        prunedExamples.prep.push(node.entry.w + ' -> ' + core);
+        continue;
+      }
+    }
+
+    // Rule B: Directional / Positional / Floor-Ordinal wrappers
+    if (LOCATIVE_WRAPPERS.has(first)) {
+      const okLoc = !ORDINAL_FLOOR.has(first) || rest === 'floor';
+      const core = okLoc ? findExistingCore(rest) : '';
+      if (core && core !== k) {
+        locativeDropped++;
+        prunedExamples.locative.push(node.entry.w + ' -> ' + core);
+        continue;
+      }
+    }
+
+    // Rule C: Generic Determiner/Qualifier wrappers
+    if (GENERIC_MOD_WRAPPERS.has(first)) {
+      const core = findExistingCore(rest);
+      if (core && core !== k) {
+        genericModDropped++;
+        prunedExamples.genericMod.push(node.entry.w + ' -> ' + core);
+        continue;
+      }
+    }
+
     finalNodes.push(node);
   }
 
@@ -195,8 +316,13 @@ function cleanVocab() {
     spaceMerged,
     variantMerged,
     pluralDropped,
+    prepDropped,
+    locativeDropped,
+    genericModDropped,
+    shellDropped,
     phrases,
-    singles
+    singles,
+    prunedExamples
   }, null, 2));
 }
 

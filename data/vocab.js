@@ -8769,16 +8769,6 @@
       "m": "学校体育馆"
     },
     {
-      "w": "local school stadium",
-      "p": "ˈləʊkl̩ skuːl ˈsteɪdɪəm",
-      "m": "地方学校体育馆"
-    },
-    {
-      "w": "outdoor activities",
-      "p": "ˈaʊtdɔː ækˈtɪvətiz",
-      "m": "户外活动"
-    },
-    {
       "w": "college ground",
       "p": "ˈkɒlɪdʒ ɡraʊnd",
       "m": "大学的地面"
@@ -8889,11 +8879,6 @@
       "m": "生物活动"
     },
     {
-      "w": "local river",
-      "p": "ˈləʊkl̩ ˈrɪvə",
-      "m": "当地河流"
-    },
-    {
       "w": "specialised microscope",
       "p": "<specialised> ˈmaɪkrəskəʊp",
       "m": "专用显微镜"
@@ -8924,11 +8909,6 @@
       "m": "产品缺陷"
     },
     {
-      "w": "low salary",
-      "p": "ləʊ ˈsæləri",
-      "m": "低工资"
-    },
-    {
       "w": "bad surroundings",
       "p": "bæd səˈraʊndɪŋz",
       "m": "环境差"
@@ -8949,11 +8929,6 @@
       "m": "发动机类型"
     },
     {
-      "w": "family ticket type",
-      "p": "ˈfæmli ˈtɪkɪt taɪp",
-      "m": "家庭套票"
-    },
-    {
       "w": "road sign",
       "p": "rəʊd saɪn",
       "m": "道路标志"
@@ -8972,11 +8947,6 @@
       "w": "library books",
       "p": "ˈlaɪbrəri bʊks",
       "m": "图书馆的书"
-    },
-    {
-      "w": "previous lectures",
-      "p": "ˈpriːvɪəs ˈlektʃəz",
-      "m": "之前的讲座"
     },
     {
       "w": "permanent records",
@@ -9137,11 +9107,6 @@
       "w": "damp soil",
       "p": "dæmp sɔɪl",
       "m": "湿土"
-    },
-    {
-      "w": "free parking",
-      "p": "friː ˈpɑːkɪŋ",
-      "m": "免费停车"
     },
     {
       "w": "natural gas",
@@ -9489,11 +9454,6 @@
       "m": "有机食品"
     },
     {
-      "w": "good advertising",
-      "p": "ɡʊd ˈædvətaɪzɪŋ",
-      "m": "好广告"
-    },
-    {
       "w": "ancient mirror",
       "p": "ˈeɪnʃənt ˈmɪrə",
       "m": "古镜"
@@ -9509,19 +9469,9 @@
       "m": "采集时间"
     },
     {
-      "w": "side door",
-      "p": "saɪd dɔː",
-      "m": "侧门"
-    },
-    {
       "w": "traditional definition",
       "p": "trəˈdɪʃn̩əl ˌdefɪˈnɪʃn̩",
       "m": "传统定义"
-    },
-    {
-      "w": "current position",
-      "p": "ˈkʌrənt pəˈzɪʃn̩",
-      "m": "当前位置"
     },
     {
       "w": "car wash",
@@ -9669,11 +9619,6 @@
       "m": "广泛的教育活动"
     },
     {
-      "w": "current subject",
-      "p": "ˈkʌrənt sʌbˈdʒekt",
-      "m": "当前主题"
-    },
-    {
       "w": "home welcome",
       "p": "həʊm ˈwelkəm",
       "m": "欢迎回家"
@@ -9819,11 +9764,6 @@
       "m": "盐贸易"
     },
     {
-      "w": "high absence rate",
-      "p": "haɪ ˈæbsəns reɪt",
-      "m": "高缺勤率"
-    },
-    {
       "w": "missed work",
       "p": "mɪst ˈwɜːk",
       "m": "错过工作"
@@ -9859,11 +9799,6 @@
       "m": "不带家具的公寓"
     },
     {
-      "w": "upper level",
-      "p": "ˈʌpə ˈlevl̩",
-      "m": "上一级"
-    },
-    {
       "w": "modern language",
       "p": "ˈmɒdn̩ ˈlæŋɡwɪdʒ",
       "m": "现代语言"
@@ -9897,11 +9832,6 @@
       "w": "New Year's Day",
       "p": "njuː ˈjiəz ˈdeɪ",
       "m": "新年"
-    },
-    {
-      "w": "free entry",
-      "p": "friː ˈentri",
-      "m": "自由进入"
     },
     {
       "w": "historical fans",
@@ -10042,11 +9972,6 @@
       "w": "small taxi hiring",
       "p": "smɔːl ˈtæksi ˈhaɪərɪŋ",
       "m": "小出租车招聘"
-    },
-    {
-      "w": "organic food vegetable",
-      "p": "ɔːˈɡænɪk fuːd ˈvedʒɪtəbl̩",
-      "m": "有机食品蔬菜"
     },
     {
       "w": "overseas expansion opportunities",
@@ -10274,11 +10199,6 @@
       "m": "砂基"
     },
     {
-      "w": "high protection",
-      "p": "haɪ prəˈtekʃn̩",
-      "m": "高保护"
-    },
-    {
       "w": "fiber diet",
       "p": "ˈfaɪbə ˈdaɪət",
       "m": "膳食纤维"
@@ -10434,11 +10354,6 @@
       "m": "目标读者"
     },
     {
-      "w": "previous reports",
-      "p": "ˈpriːvɪəs rɪˈpɔːts",
-      "m": "以前的报告"
-    },
-    {
       "w": "purpose of essay",
       "p": "ˈpɜːpəs əv eˈseɪ",
       "m": "论文目的"
@@ -10569,11 +10484,6 @@
       "w": "academic system",
       "p": "ˌækəˈdemɪk ˈsɪstəm",
       "m": "学术系统"
-    },
-    {
-      "w": "academic teaching staff",
-      "p": "ˌækəˈdemɪk ˈtiːtʃɪŋ stɑːf",
-      "m": "教学人员"
     },
     {
       "w": "accommodation expense",
@@ -10921,11 +10831,6 @@
       "m": "对。。。过敏"
     },
     {
-      "w": "be out of temper",
-      "p": "bi ˈaʊt əv ˈtempə",
-      "m": "生气"
-    },
-    {
       "w": "bed sheet",
       "p": "bed ʃiːt",
       "m": "床单"
@@ -10934,11 +10839,6 @@
       "w": "bed linen",
       "p": "bed ˈlɪnɪn",
       "m": "床单"
-    },
-    {
-      "w": "be prone to",
-      "p": "bi prəʊn tuː",
-      "m": "易于"
     },
     {
       "w": "beginning course",
@@ -11950,11 +11850,6 @@
       "m": "鹰路"
     },
     {
-      "w": "eastern beach",
-      "p": "ˈiːstən biːtʃ",
-      "m": "东海滩"
-    },
-    {
       "w": "eat harmful insects",
       "p": "iːt ˈhɑːmfəl ˈɪnsekts",
       "m": "吃有害昆虫"
@@ -12187,11 +12082,6 @@
       "m": "小费"
     },
     {
-      "w": "extra workload",
-      "p": "ˈekstrə ˈwɜːkləʊd",
-      "m": "额外工作量"
-    },
-    {
       "w": "ethical film",
       "p": "ˈeθɪkl̩ fɪlm",
       "m": "伦理片"
@@ -12405,11 +12295,6 @@
       "w": "fire management",
       "p": "ˈfaɪə ˈmænɪdʒmənt",
       "m": "火灾防范"
-    },
-    {
-      "w": "first floor",
-      "p": "ˈfɜːst flɔː",
-      "m": "二楼(英),一楼(美)"
     },
     {
       "w": "first name",
@@ -12634,11 +12519,6 @@
       "m": "普通英语"
     },
     {
-      "w": "general English practice",
-      "p": "ˈdʒenr̩əl ˈɪŋɡlɪʃ ˈpræktɪs",
-      "m": "普通英语练习"
-    },
-    {
       "w": "general health",
       "p": "ˈdʒenr̩əl helθ",
       "m": "总体健康"
@@ -12752,11 +12632,6 @@
       "w": "good eyesight",
       "p": "ɡʊd ˈaɪsaɪt",
       "m": "视力好"
-    },
-    {
-      "w": "good shoes",
-      "p": "ɡʊd ʃuːz",
-      "m": "运动鞋"
     },
     {
       "w": "good steering",
@@ -13124,16 +12999,6 @@
       "w": "in advance",
       "p": "ɪn ədˈvɑːns",
       "m": "预先"
-    },
-    {
-      "w": "in chemistry lab",
-      "p": "ɪn ˈkemɪstri læb",
-      "m": "在化学实验室"
-    },
-    {
-      "w": "in circles",
-      "p": "ɪn ˈsɜːkl̩z",
-      "m": "在剧场中圆形的位置"
     },
     {
       "w": "in circulation",
@@ -13528,39 +13393,14 @@
       "m": "生活费"
     },
     {
-      "w": "local walking club",
-      "p": "ˈləʊkl̩ ˈwɔːkɪŋ klʌb",
-      "m": "当地徒步俱乐部"
-    },
-    {
       "w": "local history",
       "p": "ˈləʊkl̩ ˈhɪstr̩i",
       "m": "当地历史"
     },
     {
-      "w": "local industry",
-      "p": "ˈləʊkl̩ ˈɪndəstri",
-      "m": "当地工业"
-    },
-    {
       "w": "local pet shop",
       "p": "ˈləʊkl̩ pet ʃɒp",
       "m": "当地宠物店"
-    },
-    {
-      "w": "local product",
-      "p": "ˈləʊkl̩ ˈprɒdʌkt",
-      "m": "当地产品"
-    },
-    {
-      "w": "local resident",
-      "p": "ˈləʊkl̩ ˈrezɪdənt",
-      "m": "当地居民"
-    },
-    {
-      "w": "local school",
-      "p": "ˈləʊkl̩ skuːl",
-      "m": "当地学校"
     },
     {
       "w": "local shop",
@@ -13571,11 +13411,6 @@
       "w": "local student",
       "p": "ˈləʊkl̩ ˈstjuːdnt",
       "m": "当地学生"
-    },
-    {
-      "w": "local tribes",
-      "p": "ˈləʊkl̩ traɪbz",
-      "m": "当地部落"
     },
     {
       "w": "lock all windows",
@@ -13606,11 +13441,6 @@
       "w": "love story",
       "p": "ˈlʌv ˈstɔːri",
       "m": "爱情片"
-    },
-    {
-      "w": "low nutrition",
-      "p": "ləʊ njuːˈtrɪʃn̩",
-      "m": "低营养"
     },
     {
       "w": "low-frequency noise",
@@ -13661,26 +13491,6 @@
       "w": "main course",
       "p": "meɪn kɔːs",
       "m": "主菜"
-    },
-    {
-      "w": "main entrance",
-      "p": "meɪn ɪnˈtrɑːns",
-      "m": "主入口，主入口处"
-    },
-    {
-      "w": "main hall",
-      "p": "meɪn hɔːl",
-      "m": "主厅"
-    },
-    {
-      "w": "main kitchen",
-      "p": "meɪn ˈkɪtʃən",
-      "m": "主厨房"
-    },
-    {
-      "w": "main library",
-      "p": "meɪn ˈlaɪbrəri",
-      "m": "主要图书馆"
     },
     {
       "w": "make an appointment",
@@ -14098,11 +13908,6 @@
       "m": "自给自足"
     },
     {
-      "w": "off campus",
-      "p": "ɒf ˈkæmpəs",
-      "m": "校外"
-    },
-    {
       "w": "office assistant",
       "p": "ˈɒfɪs əˈsɪstənt",
       "m": "办公室助手"
@@ -14130,11 +13935,6 @@
   ],
   "5.3-8": [
     {
-      "w": "on campus",
-      "p": "ɒn ˈkæmpəs",
-      "m": "在学校"
-    },
-    {
       "w": "on foot",
       "p": "ɒn fʊt",
       "m": "步行"
@@ -14143,11 +13943,6 @@
       "w": "on sale",
       "p": "ɒn seɪl",
       "m": "热卖，打折"
-    },
-    {
-      "w": "on small scale",
-      "p": "ɒn smɔːl skeɪl",
-      "m": "小范围地"
     },
     {
       "w": "one-way ticket",
@@ -14248,11 +14043,6 @@
       "w": "out on loan",
       "p": "ˈaʊt ɒn ləʊn",
       "m": "借出的（书，CD等）"
-    },
-    {
-      "w": "outside activity",
-      "p": "ˌaʊtˈsaɪd ækˈtɪvəti",
-      "m": "户外活动"
     },
     {
       "w": "overall aim of the health club",
@@ -14363,31 +14153,6 @@
       "w": "payment method",
       "p": "ˈpeɪmənt ˈmeθəd",
       "m": "付款方式"
-    },
-    {
-      "w": "per day",
-      "p": "pɜː ˈdeɪ",
-      "m": "每天"
-    },
-    {
-      "w": "per month",
-      "p": "pɜː mʌnθ",
-      "m": "每月"
-    },
-    {
-      "w": "per person",
-      "p": "pɜː ˈpɜːsn̩",
-      "m": "每人"
-    },
-    {
-      "w": "per week",
-      "p": "pɜː wiːk",
-      "m": "每周"
-    },
-    {
-      "w": "per year",
-      "p": "pɜː ˈjiə",
-      "m": "每年"
     },
     {
       "w": "permit required",
@@ -14593,21 +14358,6 @@
       "w": "President's suite",
       "p": "ˈprezədənts swiːt",
       "m": "总统套房"
-    },
-    {
-      "w": "previous data",
-      "p": "ˈpriːvɪəs ˈdeɪtə",
-      "m": "原来的数据"
-    },
-    {
-      "w": "previous insurance company",
-      "p": "ˈpriːvɪəs ɪnˈʃʊərəns ˈkʌmpəni",
-      "m": "原来的保险公司"
-    },
-    {
-      "w": "previous result",
-      "p": "ˈpriːvɪəs rɪˈzʌlt",
-      "m": "原来的结果"
     },
     {
       "w": "previous studies",
@@ -15272,11 +15022,6 @@
       "m": "容纳观众人数"
     },
     {
-      "w": "second floor",
-      "p": "ˈsekənd flɔː",
-      "m": "二楼"
-    },
-    {
       "w": "second-hand textbooks",
       "p": "ˈsekənd hænd ˈteksbʊks",
       "m": "二手教材"
@@ -15884,11 +15629,6 @@
       "m": "钱包的材料"
     },
     {
-      "w": "subject access guide",
-      "p": "sʌbˈdʒekt ˈækses ɡaɪd",
-      "m": "主题索引"
-    },
-    {
       "w": "subject access",
       "p": "sʌbˈdʒekt ˈækses",
       "m": "主题索引"
@@ -16171,11 +15911,6 @@
       "m": "耕地"
     },
     {
-      "w": "third floor",
-      "p": "ˈθɜːd flɔː",
-      "m": "三楼"
-    },
-    {
       "w": "third-year student",
       "p": "<third-year> ˈstjuːdnt",
       "m": "大三学生"
@@ -16234,11 +15969,6 @@
       "w": "too much work",
       "p": "tuː ˈmʌtʃ ˈwɜːk",
       "m": "工作负荷大"
-    },
-    {
-      "w": "top shelf",
-      "p": "tɒp ʃelf",
-      "m": "最高的架子"
     },
     {
       "w": "top ten",
@@ -16356,19 +16086,9 @@
       "m": "电视访谈"
     },
     {
-      "w": "under pressure",
-      "p": "ˈʌndə ˈpreʃə",
-      "m": "有压力"
-    },
-    {
       "w": "undergo processing",
       "p": "ˌʌndəˈɡəʊ ˈprəʊsesɪŋ",
       "m": "进行处理"
-    },
-    {
-      "w": "underground car park",
-      "p": "ˈʌndəɡraʊnd kɑː pɑːk",
-      "m": "地下停车场"
     },
     {
       "w": "underground railway",
@@ -18350,11 +18070,6 @@
       "m": "花束"
     },
     {
-      "w": "total deposit",
-      "p": "ˈtəʊtl̩ dɪˈpɒzɪt",
-      "m": "整体押金"
-    },
-    {
       "w": "delivery fee",
       "p": "dɪˈlɪvəri fiː",
       "m": "快递费用"
@@ -18403,11 +18118,6 @@
       "w": "branch manager",
       "p": "brɑːntʃ ˈmænɪdʒə",
       "m": "部门经理"
-    },
-    {
-      "w": "side entrance",
-      "p": "saɪd ɪnˈtrɑːns",
-      "m": "侧门"
     },
     {
       "w": "client engineer",
@@ -18473,11 +18183,6 @@
       "w": "daytime temperature",
       "p": "ˈdeɪtaɪm ˈtemprətʃə",
       "m": "日间温度"
-    },
-    {
-      "w": "outdoor swimming pool",
-      "p": "ˈaʊtdɔː ˈswɪmɪŋ puːl",
-      "m": "露天泳池"
     },
     {
       "w": "coral reef",
@@ -18585,11 +18290,6 @@
       "m": "更新护照"
     },
     {
-      "w": "current address",
-      "p": "ˈkʌrənt əˈdres",
-      "m": "当前住址"
-    },
-    {
       "w": "flower shop",
       "p": "ˈflaʊə ʃɒp",
       "m": "花店"
@@ -18610,11 +18310,6 @@
       "m": "特殊需求"
     },
     {
-      "w": "back row",
-      "p": "ˈbæk raʊ",
-      "m": "后排"
-    },
-    {
       "w": "furniture designers",
       "p": "ˈfɜːnɪtʃə dɪˈzaɪnəz",
       "m": "家具设计师"
@@ -18628,11 +18323,6 @@
       "w": "preferred occupation",
       "p": "prɪˈfɜːd ˌɒkjʊˈpeɪʃn̩",
       "m": "首选职业"
-    },
-    {
-      "w": "previous major",
-      "p": "ˈpriːvɪəs ˈmeɪdʒə",
-      "m": "原专业"
     },
     {
       "w": "previous working experience",
@@ -18695,19 +18385,9 @@
       "m": "现代作家"
     },
     {
-      "w": "long stick",
-      "p": "ˈlɒŋ stɪk",
-      "m": "长棍子"
-    },
-    {
       "w": "extra room",
       "p": "ˈekstrə ruːm",
       "m": "额外房间"
-    },
-    {
-      "w": "short time",
-      "p": "ʃɔːt ˈtaɪm",
-      "m": "短时间"
     },
     {
       "w": "required date",
@@ -18738,11 +18418,6 @@
       "w": "job requirement",
       "p": "dʒɒb rɪˈkwaɪəmənt",
       "m": "工作需要"
-    },
-    {
-      "w": "current occupation",
-      "p": "ˈkʌrənt ˌɒkjʊˈpeɪʃn̩",
-      "m": "当前工作"
     },
     {
       "w": "length of stay",
@@ -18920,11 +18595,6 @@
       "m": "授课地点"
     },
     {
-      "w": "total payment",
-      "p": "ˈtəʊtl̩ ˈpeɪmənt",
-      "m": "总费用"
-    },
-    {
       "w": "vegetarian food",
       "p": "ˌvedʒɪˈteərɪən fuːd",
       "m": "素食"
@@ -18950,11 +18620,6 @@
       "m": "一种冰箱型号"
     },
     {
-      "w": "on the rack",
-      "p": "ɒn ðə ræk",
-      "m": "在架子上"
-    },
-    {
       "w": "long strap",
       "p": "ˈlɒŋ stræp",
       "m": "长带子"
@@ -18963,11 +18628,6 @@
       "w": "leather jacket",
       "p": "ˈleðə ˈdʒækɪt",
       "m": "皮夹克"
-    },
-    {
-      "w": "total value",
-      "p": "ˈtəʊtl̩ ˈvæljuː",
-      "m": "总价值"
     },
     {
       "w": "public outskirts",
@@ -19020,11 +18680,6 @@
       "m": "钱的价值"
     },
     {
-      "w": "in transit",
-      "p": "ɪn ˈtrænsɪt",
-      "m": "转机中"
-    },
-    {
       "w": "length of waiting",
       "p": "leŋθ əv ˈweɪtɪŋ",
       "m": "等待时间"
@@ -19033,11 +18688,6 @@
       "w": "electronic game centre",
       "p": "ˌɪlekˈtrɒnɪk ɡeɪm ˈsentə",
       "m": "电玩中心"
-    },
-    {
-      "w": "free recipe",
-      "p": "friː ˈresəpi",
-      "m": "免费配方"
     },
     {
       "w": "Asian cooking class",
@@ -19065,11 +18715,6 @@
       "m": "基本套餐"
     },
     {
-      "w": "good performance",
-      "p": "ɡʊd pəˈfɔːməns",
-      "m": "好的表现"
-    },
-    {
       "w": "public show",
       "p": "ˈpʌblɪk ʃəʊ",
       "m": "公开表演"
@@ -19093,11 +18738,6 @@
       "w": "coastal roads",
       "p": "ˈkəʊstl̩ rəʊdz",
       "m": "沿海公路"
-    },
-    {
-      "w": "extra transportation cost",
-      "p": "ˈekstrə ˌtrænspɔːˈteɪʃn̩ kɒst",
-      "m": "额外的运输成本"
     },
     {
       "w": "personal use",
@@ -19602,11 +19242,6 @@
       "m": "城市公园"
     },
     {
-      "w": "special feature",
-      "p": "ˈspeʃl̩ ˈfiːtʃə",
-      "m": "特点"
-    },
-    {
       "w": "unaccompanied children",
       "p": "ˌʌnəˈkʌmpənɪd ˈtʃɪldrən",
       "m": "无人陪伴儿童"
@@ -19732,11 +19367,6 @@
       "m": "自助餐厅"
     },
     {
-      "w": "local hero",
-      "p": "ˈləʊkl̩ ˈhɪərəʊ",
-      "m": "当地的英雄"
-    },
-    {
       "w": "European painting",
       "p": "ˌjʊərəˈpɪən ˈpeɪntɪŋ",
       "m": "欧洲画作"
@@ -19842,11 +19472,6 @@
       "m": "防晒霜"
     },
     {
-      "w": "local museum",
-      "p": "ˈləʊkl̩ mjuːˈzɪəm",
-      "m": "当地博物馆"
-    },
-    {
       "w": "secondary project",
       "p": "ˈsekəndri prəˈdʒekt",
       "m": "次要项目"
@@ -19855,11 +19480,6 @@
       "w": "late afternoon",
       "p": "leɪt ˌɑːftəˈnuːn",
       "m": "傍晚"
-    },
-    {
-      "w": "back entrance",
-      "p": "ˈbæk ɪnˈtrɑːns",
-      "m": "后门"
     },
     {
       "w": "emergency button",
@@ -19920,11 +19540,6 @@
       "w": "budget trip",
       "p": "ˈbʌdʒət trɪp",
       "m": "预订旅行"
-    },
-    {
-      "w": "long vacation",
-      "p": "ˈlɒŋ vəˈkeɪʃn̩",
-      "m": "长假期"
     },
     {
       "w": "store room",
@@ -20020,11 +19635,6 @@
       "w": "government fund",
       "p": "ˈɡʌvənmənt fʌnd",
       "m": "政府资金"
-    },
-    {
-      "w": "local community",
-      "p": "ˈləʊkl̩ kəˈmjuːnɪti",
-      "m": "当地居民"
     },
     {
       "w": "control room",
@@ -20257,11 +19867,6 @@
       "m": "心脏监视器"
     },
     {
-      "w": "free massage",
-      "p": "friː ˈmæsɑːʒ",
-      "m": "免费按摩"
-    },
-    {
       "w": "water bottle",
       "p": "ˈwɔːtə ˈbɒtl̩",
       "m": "水瓶"
@@ -20477,11 +20082,6 @@
       "m": "校医院"
     },
     {
-      "w": "local owners",
-      "p": "ˈləʊkl̩ ˈəʊnəz",
-      "m": "当地所有者"
-    },
-    {
       "w": "clothes manufacturing",
       "p": "kləʊðz ˌmænjʊˈfæktʃərɪŋ",
       "m": "服装制作"
@@ -20510,11 +20110,6 @@
       "w": "gift shop",
       "p": "ɡɪft ʃɒp",
       "m": "礼品店"
-    },
-    {
-      "w": "free locker",
-      "p": "friː ˈlɒkə",
-      "m": "免费储物柜"
     },
     {
       "w": "personal belongings",
@@ -21084,11 +20679,6 @@
       "m": "照片统计"
     },
     {
-      "w": "extra time",
-      "p": "ˈekstrə ˈtaɪm",
-      "m": "额外时间"
-    },
-    {
       "w": "communication system",
       "p": "kəˌmjuːnɪˈkeɪʃn̩ ˈsɪstəm",
       "m": "通信系统"
@@ -21539,11 +21129,6 @@
       "m": "无化学反应"
     },
     {
-      "w": "current material",
-      "p": "ˈkʌrənt məˈtɪərɪəl",
-      "m": "现有材料"
-    },
-    {
       "w": "brief notes",
       "p": "briːf nəʊts",
       "m": "简要记录"
@@ -21782,11 +21367,6 @@
       "w": "job responsibilities",
       "p": "dʒɒb rɪˌspɒnsəˈbɪlɪtɪz",
       "m": "工作责任"
-    },
-    {
-      "w": "local faculty",
-      "p": "ˈləʊkl̩ ˈfæklti",
-      "m": "当地部门"
     },
     {
       "w": "material background",
@@ -24261,11 +23841,6 @@
       "m": "分发装置，分配器"
     },
     {
-      "w": "low impact",
-      "p": "ləʊ ɪmˈpækt",
-      "m": "小冲击"
-    },
-    {
       "w": "alternative energy",
       "p": "ɔːlˈtɜːnətɪv ˈenədʒi",
       "m": "新能源"
@@ -24331,11 +23906,6 @@
       "m": "无变化"
     },
     {
-      "w": "extra resources",
-      "p": "ˈekstrə rɪˈzɔːsɪz",
-      "m": "额外资源"
-    },
-    {
       "w": "chewing gum",
       "p": "ˈtʃuːɪŋ ɡʌm",
       "m": "口香糖"
@@ -24344,11 +23914,6 @@
       "w": "water pipes",
       "p": "ˈwɔːtə paɪps",
       "m": "水管"
-    },
-    {
-      "w": "big company",
-      "p": "bɪɡ ˈkʌmpəni",
-      "m": "大公司"
     },
     {
       "w": "road building",
@@ -24364,11 +23929,6 @@
       "w": "goat skin",
       "p": "ɡəʊt skɪn",
       "m": "山羊皮"
-    },
-    {
-      "w": "high temperatures",
-      "p": "haɪ ˈtemprətʃəz",
-      "m": "高温度"
     },
     {
       "w": "land bridge",

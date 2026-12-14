@@ -1506,3 +1506,113 @@ test('SyncManager syncAudioWithGist uses raw_url, caches index by updated_at, sk
 
   Sync.clearAudioCloudMeta();
 });
+
+test('SyncManager syncAudioWithGist pipelines downloads before all indexes finish, prioritizes queue keys, and filters obsolete models', async () => {
+  await AudioEngine.clearAudioCache();
+  Sync.clearAudioCloudMeta();
+
+  const wav = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 120, 8000), 24000);
+  const clipNewA = AudioEngine.encodeClipForCloud({ key: 'gemini-3.8-flash-tts|Kore|uk|today phrase', mimeType: 'audio/wav', buffer: wav });
+  const clipNewB = AudioEngine.encodeClipForCloud({ key: 'gemini-3.8-flash-tts|Kore|uk|later phrase', mimeType: 'audio/wav', buffer: wav });
+  const clipDict = AudioEngine.encodeClipForCloud({ key: 'dict|uk|airport', mimeType: 'audio/wav', buffer: wav });
+  const clipOldKokoro = AudioEngine.encodeClipForCloud({ key: 'kokoro2|bf_emma|old phrase', mimeType: 'audio/wav', buffer: wav });
+  const clipOld25 = AudioEngine.encodeClipForCloud({ key: 'gemini-2.5-flash-preview-tts|Kore|uk|old25', mimeType: 'audio/wav', buffer: wav });
+
+  const gistsList = [
+    {
+      id: 'pipe_fast_gid',
+      updated_at: '2026-12-14T11:00:00Z',
+      files: {
+        'ielts-fsrs-audio-index.json': { raw_url: 'https://raw.example/pipe_fast/index.json' },
+        'shard-later.json': { raw_url: 'https://raw.example/pipe_fast/shard-later.json' },
+        'shard-priority.json': { raw_url: 'https://raw.example/pipe_fast/shard-priority.json' },
+        'shard-old.json': { raw_url: 'https://raw.example/pipe_fast/shard-old.json' }
+      }
+    },
+    {
+      id: 'pipe_slow_gid',
+      updated_at: '2026-12-14T11:00:01Z',
+      files: {
+        'ielts-fsrs-audio-index.json': { raw_url: 'https://raw.example/pipe_slow/index.json' },
+        'shard-dict.json': { raw_url: 'https://raw.example/pipe_slow/shard-dict.json' }
+      }
+    }
+  ];
+
+  const events = [];
+  let slowIndexFinished = false;
+  let shardDownloadedWhileSlowIndexPending = false;
+  let oldShardRequested = false;
+
+  const mockFetch = async (url) => {
+    if (url.includes('/gists?per_page=100')) {
+      return { ok: true, json: async () => gistsList };
+    }
+    if (url.endsWith('/pipe_fast/index.json')) {
+      return {
+        ok: true,
+        text: async () => JSON.stringify({
+          version: 1,
+          shards: {
+            'shard-later.json': [clipNewB.k],
+            'shard-priority.json': [clipNewA.k],
+            'shard-old.json': [clipOldKokoro.k, clipOld25.k]
+          }
+        })
+      };
+    }
+    if (url.endsWith('/pipe_slow/index.json')) {
+      await new Promise(r => setTimeout(r, 90));
+      slowIndexFinished = true;
+      return {
+        ok: true,
+        text: async () => JSON.stringify({
+          version: 1,
+          shards: { 'shard-dict.json': [clipDict.k] }
+        })
+      };
+    }
+    if (url.endsWith('/shard-priority.json')) {
+      if (!slowIndexFinished) shardDownloadedWhileSlowIndexPending = true;
+      events.push('shard-priority');
+      return { ok: true, text: async () => JSON.stringify([clipNewA]) };
+    }
+    if (url.endsWith('/shard-later.json')) {
+      if (!slowIndexFinished) shardDownloadedWhileSlowIndexPending = true;
+      events.push('shard-later');
+      return { ok: true, text: async () => JSON.stringify([clipNewB]) };
+    }
+    if (url.endsWith('/shard-dict.json')) {
+      events.push('shard-dict');
+      return { ok: true, text: async () => JSON.stringify([clipDict]) };
+    }
+    if (url.endsWith('/shard-old.json')) {
+      oldShardRequested = true;
+      return { ok: true, text: async () => JSON.stringify([clipOldKokoro, clipOld25]) };
+    }
+    throw new Error('Unexpected URL ' + url);
+  };
+
+  let callbackFired = false;
+  const res = await Sync.syncAudioWithGist({ token: 'ghp_pipe' }, Sync.createEmptyStore(), AudioEngine, {
+    fetchImpl: mockFetch,
+    priorityKeys: new Set([clipNewA.k]),
+    keyFilter: k => k.startsWith('dict|uk|') || k.startsWith('gemini-3.8-flash-tts|Kore|uk|'),
+    onShardDownloaded: () => { callbackFired = true; }
+  });
+
+  assert.equal(shardDownloadedWhileSlowIndexPending, true, 'must stream-download fast gist shards before slow index finishes');
+  assert.equal(oldShardRequested, false, 'must skip downloading shards containing only obsolete models');
+  assert.equal(res.skippedOldModel, 2);
+  assert.equal(res.downloaded, 3);
+  assert.equal(res.uploaded, 0);
+  assert.equal(res.totalCloudClips, 5, 'remoteKeys still tracks skipped keys so they are never re-uploaded');
+  assert.equal(callbackFired, true);
+  assert.equal(events[0], 'shard-priority', 'priority shard must be popped ahead of non-priority shards');
+
+  const cached = await AudioEngine.getCachedKeysSet();
+  assert.ok(cached.has(clipNewA.k) && cached.has(clipNewB.k) && cached.has(clipDict.k));
+  assert.ok(!cached.has(clipOldKokoro.k) && !cached.has(clipOld25.k));
+
+  Sync.clearAudioCloudMeta();
+});

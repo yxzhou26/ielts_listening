@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261214a';
+  const ASSET_VER = '20261214b';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -1494,7 +1494,7 @@
         const st = tx.objectStore(IDB_STORE);
         chunk.forEach(function (r) {
           if (r && r.key) {
-            memAudioCache.set(r.key, r);
+            setMemCache(r.key, r);
             st.put(r);
           }
         });
@@ -1695,7 +1695,12 @@
     return out;
   }
 
+  const IS_LITTLE_ENDIAN = (new Uint8Array(new Uint16Array([1]).buffer))[0] === 1;
+
   function int16ToLeBytes(samples) {
+    if (IS_LITTLE_ENDIAN && samples instanceof Int16Array) {
+      return new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength);
+    }
     const bytes = new Uint8Array(samples.length * 2);
     const view = new DataView(bytes.buffer);
     for (let i = 0; i < samples.length; i++) {

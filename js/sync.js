@@ -13,8 +13,8 @@
   const MAX_SHARD_CLIPS = 120;
   const MAX_SHARD_CHARS = 900000;
   const MAX_SHARDS_PER_GIST = 10;
-  const INDEX_CONCURRENCY = 6;
-  const DOWNLOAD_CONCURRENCY = 6;
+  const INDEX_CONCURRENCY = 10;
+  const DOWNLOAD_CONCURRENCY = 12;
   const UPLOAD_CONCURRENCY = 3;
   let audioCloudMetaMem = {};
 
@@ -127,18 +127,19 @@
 
   function loadGhConfig() {
     try {
-      if (typeof localStorage === 'undefined') return { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
+      if (typeof localStorage === 'undefined') return { token: '', gistId: '', autoSync: true, syncAudio: true, syncAudioCurrentOnly: true, lastSyncAt: 0, username: '' };
       const raw = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
       return {
         token: raw.token || '',
         gistId: raw.gistId || '',
         autoSync: raw.autoSync !== false,
         syncAudio: raw.syncAudio !== false,
+        syncAudioCurrentOnly: raw.syncAudioCurrentOnly !== false,
         lastSyncAt: Number(raw.lastSyncAt) || 0,
         username: raw.username || ''
       };
     } catch (e) {
-      return { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
+      return { token: '', gistId: '', autoSync: true, syncAudio: true, syncAudioCurrentOnly: true, lastSyncAt: 0, username: '' };
     }
   }
 
@@ -522,6 +523,9 @@
     const o = opts || {};
     const fetchImpl = o.fetchImpl;
     const onProgress = typeof o.onProgress === 'function' ? o.onProgress : function () {};
+    const keyFilter = typeof o.keyFilter === 'function' ? o.keyFilter : null;
+    const priorityKeys = (o.priorityKeys && typeof o.priorityKeys.has === 'function') ? o.priorityKeys : null;
+    const onShardDownloaded = typeof o.onShardDownloaded === 'function' ? o.onShardDownloaded : null;
     const token = String(ghCfg.token).trim();
     const store = normalizeStore(localStore);
 
@@ -551,23 +555,207 @@
     const idList = Array.from(discoveredIds);
     const gistStateById = {};
     const staleGids = [];
+    const remoteKeys = new Set();
+    const skippedOldModelKeys = new Set();
+
+    const downloadQueue = [];
+    let totalQueuedShards = 0;
+    let doneShards = 0;
+    let downloaded = 0;
+    let indexesFinished = false;
+    let activeDownloaders = 0;
+    let downloadIdleResolve = null;
+    let downloadIdlePromise = null;
+    let downloadErr = null;
+
+    let writeBuffer = [];
+    let writeChain = Promise.resolve();
+    const scheduleFlush = function (force) {
+      if (!writeBuffer.length) return writeChain;
+      if (!force && writeBuffer.length < 80) return writeChain;
+      const batch = writeBuffer;
+      writeBuffer = [];
+      writeChain = writeChain.then(async function () {
+        await audioEngine.putCachedRecordsBatch(batch);
+        if (onShardDownloaded) {
+          try { onShardDownloaded({ downloaded: downloaded, totalShards: totalQueuedShards, doneShards: doneShards }); } catch (e) {}
+        }
+      });
+      return writeChain;
+    };
+
+    const fullGistPromises = {};
+    const getFullGistFiles = function (gid) {
+      if (!fullGistPromises[gid]) {
+        fullGistPromises[gid] = apiJsonWithRetry('https://api.github.com/gists/' + encodeURIComponent(gid), {
+          method: 'GET',
+          headers: ghHeaders(token),
+          cache: 'no-store'
+        }, fetchImpl).then(function (gd) {
+          return (gd && gd.files) || {};
+        });
+      }
+      return fullGistPromises[gid];
+    };
+
+    const popBestTask = function () {
+      if (!downloadQueue.length) return null;
+      let bestIdx = 0;
+      let bestPri = downloadQueue[0].priority || 0;
+      for (let i = 1; i < downloadQueue.length; i++) {
+        const p = downloadQueue[i].priority || 0;
+        if (p > bestPri) {
+          bestPri = p;
+          bestIdx = i;
+        }
+      }
+      const task = downloadQueue[bestIdx];
+      downloadQueue.splice(bestIdx, 1);
+      return task;
+    };
+
+    const processShardTask = async function (task) {
+      let fObj = task.fileObj;
+      let rawShard = '';
+      if (fObj && !fObj.truncated && typeof fObj.content === 'string') {
+        rawShard = fObj.content;
+      } else if (fObj && fObj.raw_url) {
+        try {
+          rawShard = await fetchRawText(fObj.raw_url, fetchImpl);
+        } catch (e) { rawShard = ''; }
+      }
+      if (!rawShard) {
+        const fullFiles = await getFullGistFiles(task.gid);
+        fObj = fullFiles[task.sName];
+        if (!fObj) { doneShards++; return; }
+        rawShard = await readGistFileContent(fObj, fetchImpl);
+      }
+
+      const arr = JSON.parse(rawShard || '[]');
+      if (Array.isArray(arr)) {
+        const shardDecoded = [];
+        for (let j = 0; j < arr.length; j++) {
+          const wire = arr[j];
+          if (!wire || !wire.k) continue;
+          remoteKeys.add(wire.k);
+          if (keyFilter && !keyFilter(wire.k)) {
+            if (!localKeys.has(wire.k)) skippedOldModelKeys.add(wire.k);
+            continue;
+          }
+          if (!localKeys.has(wire.k)) {
+            localKeys.add(wire.k);
+            shardDecoded.push(audioEngine.decodeClipFromCloud(wire));
+            if (shardDecoded.length % 40 === 0) {
+              await new Promise(function (resolve) { setTimeout(resolve, 0); });
+            }
+          }
+        }
+        if (shardDecoded.length) {
+          for (let j = 0; j < shardDecoded.length; j++) {
+            writeBuffer.push(shardDecoded[j]);
+          }
+          downloaded += shardDecoded.length;
+          scheduleFlush(false);
+        }
+      }
+      doneShards++;
+      onProgress('并发拉取云语音分片 ' + doneShards + '/' + totalQueuedShards + ' (' + downloaded + ' 条)…');
+    };
+
+    const runDownloadWorker = async function () {
+      try {
+        while (true) {
+          const task = popBestTask();
+          if (!task) break;
+          await processShardTask(task);
+        }
+      } catch (err) {
+        if (!downloadErr) downloadErr = err;
+      } finally {
+        activeDownloaders--;
+        if (downloadQueue.length > 0 && activeDownloaders < DOWNLOAD_CONCURRENCY) {
+          pumpDownloaders();
+        } else if (activeDownloaders === 0 && downloadQueue.length === 0 && indexesFinished && downloadIdleResolve) {
+          downloadIdleResolve();
+          downloadIdleResolve = null;
+        }
+      }
+    };
+
+    const pumpDownloaders = function () {
+      while (downloadQueue.length > 0 && activeDownloaders < DOWNLOAD_CONCURRENCY) {
+        activeDownloaders++;
+        runDownloadWorker();
+      }
+      if (activeDownloaders === 0 && downloadQueue.length === 0 && indexesFinished && downloadIdleResolve) {
+        downloadIdleResolve();
+        downloadIdleResolve = null;
+      }
+    };
+
+    const waitForAllDownloads = function () {
+      if (activeDownloaders === 0 && downloadQueue.length === 0 && indexesFinished) {
+        return Promise.resolve();
+      }
+      if (!downloadIdlePromise) {
+        downloadIdlePromise = new Promise(function (resolve) {
+          downloadIdleResolve = resolve;
+        });
+      }
+      return downloadIdlePromise;
+    };
+
+    const enqueueGistShards = function (gs, deferPump) {
+      const shardNames = Object.keys(gs.shards || {});
+      for (let s = 0; s < shardNames.length; s++) {
+        const sName = shardNames[s];
+        const keysInShard = Array.isArray(gs.shards[sName]) ? gs.shards[sName] : [];
+        let missingWanted = false;
+        let priorityHits = 0;
+        for (let kIdx = 0; kIdx < keysInShard.length; kIdx++) {
+          const rk = keysInShard[kIdx];
+          remoteKeys.add(rk);
+          if (!localKeys.has(rk)) {
+            if (keyFilter && !keyFilter(rk)) {
+              skippedOldModelKeys.add(rk);
+            } else {
+              missingWanted = true;
+              if (priorityKeys && priorityKeys.has(rk)) priorityHits++;
+            }
+          }
+        }
+        if (missingWanted) {
+          totalQueuedShards++;
+          downloadQueue.push({
+            gid: gs.id,
+            sName: sName,
+            fileObj: (gs.files && gs.files[sName]) || null,
+            priority: priorityHits
+          });
+        }
+      }
+      if (!deferPump) pumpDownloaders();
+    };
 
     for (let i = 0; i < idList.length; i++) {
       const gid = idList[i];
       const listItem = listById[gid];
       const cached = metaCache[gid];
       if (cached && cached.shards && listItem && listItem.updatedAt && cached.updatedAt === listItem.updatedAt) {
-        gistStateById[gid] = {
+        const gs = {
           id: gid,
           updatedAt: cached.updatedAt,
           shards: cached.shards,
           shardCount: Object.keys(cached.shards).length,
           files: listItem.files || {}
         };
+        gistStateById[gid] = gs;
+        enqueueGistShards(gs, true);
       } else {
         staleGids.push(gid);
       }
     }
+    pumpDownloaders();
 
     if (staleGids.length) {
       let idxDone = 0;
@@ -619,101 +807,32 @@
         if (updatedAt) {
           metaCache[gid] = { updatedAt: updatedAt, shards: shardsMap };
         }
-        gistStateById[gid] = {
+        const gs = {
           id: gid,
           updatedAt: updatedAt,
           shards: shardsMap,
           shardCount: Object.keys(shardsMap).length,
           files: files
         };
+        gistStateById[gid] = gs;
         idxDone++;
-        onProgress('同步云端语音索引 ' + idxDone + '/' + staleGids.length + '…');
+        onProgress('同步索引 ' + idxDone + '/' + staleGids.length + (totalQueuedShards ? (' · 并发拉取分片 ' + doneShards + '/' + totalQueuedShards) : '…'));
+        enqueueGistShards(gs, false);
       });
       saveAudioCloudMeta(metaCache);
     }
 
-    const gistStates = [];
-    const remoteKeys = new Set();
-    const neededShardTasks = [];
+    indexesFinished = true;
+    pumpDownloaders();
+    await waitForAllDownloads();
+    if (downloadErr) throw downloadErr;
+    await scheduleFlush(true);
+    await writeChain;
 
+    const gistStates = [];
     for (let i = 0; i < idList.length; i++) {
       const gs = gistStateById[idList[i]];
-      if (!gs) continue;
-      gistStates.push(gs);
-      const shardNames = Object.keys(gs.shards || {});
-      for (let s = 0; s < shardNames.length; s++) {
-        const sName = shardNames[s];
-        const keysInShard = Array.isArray(gs.shards[sName]) ? gs.shards[sName] : [];
-        let missingAny = false;
-        for (let kIdx = 0; kIdx < keysInShard.length; kIdx++) {
-          const rk = keysInShard[kIdx];
-          remoteKeys.add(rk);
-          if (!localKeys.has(rk)) missingAny = true;
-        }
-        if (missingAny) {
-          neededShardTasks.push({
-            gid: gs.id,
-            sName: sName,
-            fileObj: (gs.files && gs.files[sName]) || null
-          });
-        }
-      }
-    }
-
-    let downloaded = 0;
-    if (neededShardTasks.length) {
-      const fullGistPromises = {};
-      const getFullGistFiles = function (gid) {
-        if (!fullGistPromises[gid]) {
-          fullGistPromises[gid] = apiJsonWithRetry('https://api.github.com/gists/' + encodeURIComponent(gid), {
-            method: 'GET',
-            headers: ghHeaders(token),
-            cache: 'no-store'
-          }, fetchImpl).then(function (gd) {
-            return (gd && gd.files) || {};
-          });
-        }
-        return fullGistPromises[gid];
-      };
-
-      let doneShards = 0;
-      await runPool(neededShardTasks, DOWNLOAD_CONCURRENCY, async function (task) {
-        let fObj = task.fileObj;
-        let rawShard = '';
-        if (fObj && !fObj.truncated && typeof fObj.content === 'string') {
-          rawShard = fObj.content;
-        } else if (fObj && fObj.raw_url) {
-          try {
-            rawShard = await fetchRawText(fObj.raw_url, fetchImpl);
-          } catch (e) { rawShard = ''; }
-        }
-        if (!rawShard) {
-          const fullFiles = await getFullGistFiles(task.gid);
-          fObj = fullFiles[task.sName];
-          if (!fObj) { doneShards++; return; }
-          rawShard = await readGistFileContent(fObj, fetchImpl);
-        }
-
-        const arr = JSON.parse(rawShard || '[]');
-        if (Array.isArray(arr)) {
-          const shardDecoded = [];
-          for (let j = 0; j < arr.length; j++) {
-            const wire = arr[j];
-            if (!wire || !wire.k) continue;
-            remoteKeys.add(wire.k);
-            if (!localKeys.has(wire.k)) {
-              localKeys.add(wire.k);
-              shardDecoded.push(audioEngine.decodeClipFromCloud(wire));
-            }
-          }
-          if (shardDecoded.length) {
-            await audioEngine.putCachedRecordsBatch(shardDecoded);
-            downloaded += shardDecoded.length;
-          }
-        }
-        doneShards++;
-        onProgress('并发拉取云语音分片 ' + doneShards + '/' + neededShardTasks.length + ' (' + downloaded + ' 条)…');
-      });
+      if (gs) gistStates.push(gs);
     }
 
     // Zero-scan delta diff: identify missing remote keys solely from localKeys set
@@ -851,6 +970,7 @@
     return {
       uploaded: uploaded,
       downloaded: downloaded,
+      skippedOldModel: skippedOldModelKeys.size,
       totalCloudClips: remoteKeys.size,
       gistIds: store.audioCloud.gistIds,
       store: store

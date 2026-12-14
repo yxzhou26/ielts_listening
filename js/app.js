@@ -178,14 +178,59 @@
     }, delayMs || 5000);
   }
 
+  function buildCloudAudioSyncFilters() {
+    const aiCfg = AudioEng.loadAiStudioConfig();
+    const kCfg = AudioEng.loadKokoroConfig();
+    const isKokoro = store.settings && store.settings.audioVoice === 'kokoro';
+
+    const priorityKeys = new Set();
+    if (Array.isArray(queue) && queue.length) {
+      for (let i = 0; i < queue.length; i++) {
+        const item = queue[i];
+        const norm = item && item.w ? AudioEng.normalizeTtsText(item.w) : '';
+        if (!norm) continue;
+        if (AudioEng.isMultiWordPhrase(norm)) {
+          priorityKeys.add(isKokoro ? AudioEng.makeKokoroCacheKey(norm, kCfg) : AudioEng.makeCacheKey(norm, aiCfg));
+        } else {
+          priorityKeys.add(isKokoro ? AudioEng.makeKokoroCacheKey(norm, kCfg) : AudioEng.makeSingleDictCacheKey(norm));
+        }
+      }
+    }
+
+    let keyFilter = null;
+    if (ghCfg.syncAudioCurrentOnly !== false) {
+      const modelPrefix = isKokoro
+        ? ('kokoro2|' + (kCfg.voice || 'bf_emma') + '|')
+        : AudioEng.makeCacheKey('', aiCfg);
+      keyFilter = function (k) {
+        if (!k) return false;
+        return k.indexOf('dict|uk|') === 0 || k.indexOf(modelPrefix) === 0;
+      };
+    }
+
+    return { priorityKeys: priorityKeys, keyFilter: keyFilter };
+  }
+
   async function runAudioCloudSync(showInfo) {
     if (!ghCfg.token || !ghCfg.syncAudio || isAudioSyncing) return;
     isAudioSyncing = true;
     audioSyncStatusText = '同步语音中…';
     refreshSyncPillFromCfg();
     const audioInfo = qs('#gh-audio-sync-info');
+    const filters = buildCloudAudioSyncFilters();
+    let lastLiveRefreshMs = 0;
     try {
       const res = await Sync.syncAudioWithGist(ghCfg, store, AudioEng, {
+        keyFilter: filters.keyFilter,
+        priorityKeys: filters.priorityKeys,
+        onShardDownloaded: function () {
+          const nowMs = Date.now();
+          if (nowMs - lastLiveRefreshMs >= 1200) {
+            lastLiveRefreshMs = nowMs;
+            refreshAiCacheInfo();
+            refreshAiInitBanner();
+          }
+        },
         onProgress: function (msg) {
           audioSyncStatusText = msg || '同步语音中…';
           refreshSyncPillFromCfg();
@@ -215,7 +260,8 @@
       }
       if (showInfo && audioInfo) {
         audioInfo.style.color = 'var(--green)';
-        audioInfo.textContent = '✓ 云端语音已同步：上传 ' + res.uploaded + ' 条 · 拉取 ' + res.downloaded + ' 条 · 云端共 ' + res.totalCloudClips + ' 条（' + res.gistIds.length + ' 个分片库）';
+        const skipTxt = res.skippedOldModel > 0 ? ('（跳过 ' + res.skippedOldModel + ' 条旧模型提速）') : '';
+        audioInfo.textContent = '✓ 云端语音已同步：上传 ' + res.uploaded + ' 条 · 拉取 ' + res.downloaded + ' 条 · 云端共 ' + res.totalCloudClips + ' 条（' + res.gistIds.length + ' 个分片库）' + skipTxt;
       }
     } catch (err) {
       isAudioSyncing = false;
@@ -1682,6 +1728,8 @@
     qs('#gh-token-inp').value = ghCfg.token || '';
     const chk = qs('#gh-sync-audio-chk');
     if (chk) chk.checked = ghCfg.syncAudio !== false;
+    const curChk = qs('#gh-sync-current-model-chk');
+    if (curChk) curChk.checked = ghCfg.syncAudioCurrentOnly !== false;
     const info = qs('#gh-sync-info');
     if (ghCfg.token && ghCfg.gistId) {
       info.style.color = 'var(--green)';
@@ -2434,7 +2482,8 @@
         store = res.store;
         Sync.saveLocalStore(store);
         const keepAudioSync = qs('#gh-sync-audio-chk') ? qs('#gh-sync-audio-chk').checked : (ghCfg.syncAudio !== false);
-        ghCfg = { token: token, gistId: res.gistId, autoSync: true, syncAudio: keepAudioSync, lastSyncAt: Date.now(), username: res.username };
+        const keepCurOnly = qs('#gh-sync-current-model-chk') ? qs('#gh-sync-current-model-chk').checked : (ghCfg.syncAudioCurrentOnly !== false);
+        ghCfg = { token: token, gistId: res.gistId, autoSync: true, syncAudio: keepAudioSync, syncAudioCurrentOnly: keepCurOnly, lastSyncAt: Date.now(), username: res.username };
         Sync.saveGhConfig(ghCfg);
         refreshSyncPillFromCfg();
         info.style.color = 'var(--green)';
@@ -2455,8 +2504,15 @@
       Sync.saveGhConfig(ghCfg);
       if (ghCfg.syncAudio && ghCfg.token) runAudioCloudSync(true);
     };
+    if (qs('#gh-sync-current-model-chk')) {
+      qs('#gh-sync-current-model-chk').onchange = function (e) {
+        ghCfg.syncAudioCurrentOnly = !!e.target.checked;
+        Sync.saveGhConfig(ghCfg);
+        if (ghCfg.syncAudio && ghCfg.token) runAudioCloudSync(true);
+      };
+    }
     qs('#btn-gh-disconnect').onclick = function () {
-      ghCfg = { token: '', gistId: '', autoSync: true, syncAudio: true, lastSyncAt: 0, username: '' };
+      ghCfg = { token: '', gistId: '', autoSync: true, syncAudio: true, syncAudioCurrentOnly: true, lastSyncAt: 0, username: '' };
       Sync.saveGhConfig(ghCfg);
       if (Sync.clearAudioCloudMeta) Sync.clearAudioCloudMeta();
       lastCloudAudioCount = 0;

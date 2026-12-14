@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thoughts Memo · 雅思听力 FSRS 语料库</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
-  <link rel="stylesheet" href="css/styles.css?v=20261214a">
+  <link rel="stylesheet" href="css/styles.css?v=20261214b">
 </head>
 <body>
 <div class="app">
@@ -189,6 +189,10 @@
         <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text);cursor:pointer;">
           <input type="checkbox" id="gh-sync-audio-chk" checked>
           <span>自动将生成的 AI 语音压缩分片上传/拉取到私有 Gist（API Key 仍仅存本机）</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--dim);cursor:pointer;">
+          <input type="checkbox" id="gh-sync-current-model-chk" checked>
+          <span>仅拉取当前音源模型 + 单词词典（跳过旧 Kokoro / 废弃模型，拉取大幅提速）</span>
         </label>
         <div class="status-msg" id="gh-sync-info"></div>
         <div class="status-msg" id="gh-audio-sync-info" style="color:var(--dim);"></div>
@@ -412,10 +416,10 @@
   </div>
 </div>
 
-<script src="data/vocab.js?v=20261214a"></script>
-<script src="js/fsrs.js?v=20261214a"></script>
-<script src="js/sync.js?v=20261214a"></script>
-<script src="js/audio.js?v=20261214a"></script>
-<script src="js/app.js?v=20261214a"></script>
+<script src="data/vocab.js?v=20261214b"></script>
+<script src="js/fsrs.js?v=20261214b"></script>
+<script src="js/sync.js?v=20261214b"></script>
+<script src="js/audio.js?v=20261214b"></script>
+<script src="js/app.js?v=20261214b"></script>
 </body>
 </html>

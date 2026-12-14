@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thoughts Memo · 雅思听力 FSRS 语料库</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
-  <link rel="stylesheet" href="css/styles.css?v=20261214b">
+  <link rel="stylesheet" href="css/styles.css?v=20261215a">
 </head>
 <body>
 <div class="app">
@@ -30,7 +30,7 @@
     <section class="screen on" id="sc-review">
       <div class="init-banner" id="ai-init-banner">
         <div class="init-banner-top">
-          <span class="init-title" id="banner-init-title">🚀 双线路并行音源就绪度：0 / 5208 词 (0%)</span>
+          <span class="init-title" id="banner-init-title">🚀 双线路并行音源就绪度：0 / 5015 词 (0%)</span>
           <span class="init-meta" id="banner-init-sub">Gemini 短语线 + 词典/有道英音单词线 多线程同时初始化</span>
           <div class="init-actions">
             <button class="btn btn-primary btn-sm" id="btn-banner-init" type="button">🚀 双线路并行初始化</button>
@@ -238,7 +238,7 @@
           <li><b>Aisoui 中转</b>：在 <a href="https://aisoui.com/dashboard" target="_blank" rel="noopener">aisoui.com 控制台 ↗</a> 的「API 密钥」里创建 <code>sk-live-…</code>。对外地址 <code>https://api.aisoui.com/v1</code>，配音走 <code>POST /v1/audio/speech</code>（本页已内置，不需要自己搭代理）。</li>
           <li><b>Google 直连</b>：打开 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio API Key 页面 ↗</a> 创建 <code>AIza…</code> Key。</li>
           <li>API Key 仅保存在本机 <code>localStorage</code>，<b>不会上传到 GitHub Gist 或任何第三方服务器</b>（请求只直接发往所选线路的官方域名）。</li>
-          <li><b>省额度智能分流</b>：仅 <b>≥ 2 个词的短语</b>（全库 2,311 条）走 Gemini 3.8 TTS 合成自然连读；单个单词自动走免费词典真人 MP3 + 有道英音缓存至 <code>IndexedDB</code>，可自动上传至你的私有 Secret Gist。</li>
+          <li><b>省额度智能分流</b>：仅 <b>≥ 2 个词的短语</b>（精简全库 2,281 条）走 Gemini 3.8 TTS 合成自然连读；单个单词自动走免费词典真人 MP3 + 有道英音缓存至 <code>IndexedDB</code>，可自动上传至你的私有 Secret Gist。</li>
         </ol>
         <div class="token-row">
           <input class="token-inp" id="ai-key-inp" type="password" placeholder="粘贴 Aisoui API Key (sk-live-...)">
@@ -311,10 +311,10 @@
           <div class="ctrl-item" style="justify-content:space-between;">
             <label for="ai-init-scope">初始化范围</label>
             <select class="ctrl-select" id="ai-init-scope" style="min-width:260px;">
-              <option value="dual_all" selected>🚀 全库并行 (短语 2,311 + 单词 2,897 = 5,208 词)</option>
+              <option value="dual_all" selected>🚀 全库并行 (短语 2,281 + 单词 2,734 = 5,015 词)</option>
               <option value="dual_core">⚡ 核心章节并行 (Ch5+Ch3 短语 + 单词)</option>
-              <option value="phrases_all">✨ 仅全库短语 (≥2词 · 2,311条)</option>
-              <option value="singles_dict">📖 仅全部单词 (2,897词)</option>
+              <option value="phrases_all">✨ 仅全库短语 (≥2词 · 2,281条)</option>
+              <option value="singles_dict">📖 仅全部单词 (2,734词)</option>
             </select>
           </div>
           <div class="ctrl-item" style="justify-content:space-between;">
@@ -361,10 +361,12 @@
           <button class="btn btn-primary btn-sm" id="btn-start-init" type="button">🚀 开始 / 继续并行初始化</button>
           <button class="btn btn-ghost btn-sm" id="btn-pause-init" type="button" disabled>⏸ 暂停</button>
           <button class="btn btn-ghost btn-sm" id="btn-export-icpack" type="button">📦 导出音源包 (.icpack)</button>
+          <button class="btn btn-ghost btn-sm" id="btn-export-cdn-pack" type="button" title="按 IMA-ADPCM 4.5倍无损感压缩，可直接用 publish-cdn-audio.mjs 发布到 GitHub Pages CDN">🌐 导出 CDN 压缩包 (.icpack)</button>
           <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
             📥 导入音源包 (.icpack)<input type="file" id="inp-import-icpack" accept=".icpack" style="display:none;">
           </label>
         </div>
+        <div class="status-msg" id="cdn-audio-status" style="color:var(--dim);margin-top:8px;">正在检测 GitHub Pages CDN 静态音频库…</div>
       </div>
 
       <div class="modal-sec">
@@ -416,10 +418,10 @@
   </div>
 </div>
 
-<script src="data/vocab.js?v=20261214b"></script>
-<script src="js/fsrs.js?v=20261214b"></script>
-<script src="js/sync.js?v=20261214b"></script>
-<script src="js/audio.js?v=20261214b"></script>
-<script src="js/app.js?v=20261214b"></script>
+<script src="data/vocab.js?v=20261215a"></script>
+<script src="js/fsrs.js?v=20261215a"></script>
+<script src="js/sync.js?v=20261215a"></script>
+<script src="js/audio.js?v=20261215a"></script>
+<script src="js/app.js?v=20261215a"></script>
 </body>
 </html>

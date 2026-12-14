@@ -8,12 +8,44 @@ const FSRS = require('../js/fsrs.js');
 const Sync = require('../js/sync.js');
 const AudioEngine = require('../js/audio.js');
 
-test('Corpus integrity: 32 chapters and 5873 words loaded', () => {
+test('Corpus integrity: 32 chapters and 5015 streamlined deduplicated words loaded', () => {
   const chs = Object.keys(VOCAB);
   assert.equal(chs.length, 32);
+  for (const ch of chs) {
+    assert.ok(VOCAB[ch].length > 0, `Chapter ${ch} must remain non-empty`);
+  }
   const total = chs.reduce((sum, ch) => sum + VOCAB[ch].length, 0);
-  assert.equal(total, 5873);
+  assert.equal(total, 5015);
   assert.equal(CHAPTER_GROUPS.length, 4);
+
+  const norm = w => String(w || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/=.*$/, '').replace(/\s+/g, ' ').trim();
+  const normSet = new Set();
+  const noSpaceSet = new Set();
+  for (const ch of chs) {
+    for (const item of VOCAB[ch]) {
+      const nk = norm(item.w);
+      const nsk = nk.replace(/[\s-]+/g, '');
+      assert.equal(normSet.has(nk), false, `Duplicate normalized entry found: ${nk}`);
+      assert.equal(noSpaceSet.has(nsk), false, `Duplicate space/no-space entry found: ${nk}`);
+      normSet.add(nk);
+      noSpaceSet.add(nsk);
+    }
+  }
+
+  const PLURAL_EXCEPTIONS = new Set(['wood', 'initial', 'firm', 'commercial', 'household', 'variable', 'individual', 'professional', 'passage', 'road runner']);
+  for (const base of normSet) {
+    if (PLURAL_EXCEPTIONS.has(base)) continue;
+    if (/^[a-z]+(?: [a-z]+)*$/.test(base)) {
+      assert.equal(normSet.has(base + 's'), false, `Redundant +s plural still present: ${base} / ${base}s`);
+      assert.equal(normSet.has(base + 'es'), false, `Redundant +es plural still present: ${base} / ${base}es`);
+      if (base.endsWith('y') && base.length > 2 && !/[aeiou]y$/.test(base)) {
+        assert.equal(normSet.has(base.slice(0, -1) + 'ies'), false, `Redundant -ies plural still present: ${base}`);
+      }
+    }
+  }
+  // Merged variants must still accept both spellings
+  assert.equal(FSRS.isSpellingMatch('sun cream', 'sun cream=suncream'), true);
+  assert.equal(FSRS.isSpellingMatch('suncream', 'sun cream=suncream'), true);
 });
 
 test('FSRS retrievability and interval math invariants', () => {
@@ -1615,4 +1647,117 @@ test('SyncManager syncAudioWithGist pipelines downloads before all indexes finis
   assert.ok(!cached.has(clipOldKokoro.k) && !cached.has(clipOld25.k));
 
   Sync.clearAudioCloudMeta();
+});
+
+test('AudioEngine compressed .icpack packs IMA-ADPCM >3x smaller and unpacks back to valid WAV', () => {
+  const wav1 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 600, 9000), 24000);
+  const wav2 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 500, 8500), 24000);
+  const recs = [
+    { key: 'gemini-3.8-flash-tts|Kore|uk|a great variety of', mimeType: 'audio/wav', buffer: wav1 },
+    { key: 'gemini-3.8-flash-tts|Kore|uk|notice board', mimeType: 'audio/wav', buffer: wav2 }
+  ];
+  const rawPack = AudioEngine.packClipsToBuffer(recs);
+  const cmpPack = AudioEngine.packClipsToBuffer(recs, { compress: true });
+  assert.ok(cmpPack.byteLength * 3 < rawPack.byteLength, `Expected >3x compression, got raw=${rawPack.byteLength} vs cmp=${cmpPack.byteLength}`);
+
+  const unpacked = AudioEngine.unpackClipsFromBuffer(cmpPack);
+  assert.equal(unpacked.length, 2);
+  assert.equal(unpacked[0].mimeType, 'audio/wav');
+  const h0 = String.fromCharCode(...new Uint8Array(unpacked[0].buffer, 0, 4));
+  assert.equal(h0, 'RIFF');
+  assert.ok(unpacked[0].buffer.byteLength > 44);
+});
+
+test('AudioEngine findBestCachedGeminiClip prioritizes active and highest Gemini model versions', async () => {
+  await AudioEngine.clearAudioCache();
+  const wav25 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 120, 4000), 24000);
+  const wav38Lite = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 130, 5000), 24000);
+  const wav38 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 140, 6000), 24000);
+
+  await AudioEngine.putCachedRecordsBatch([
+    { key: 'gemini-2.5-flash-preview-tts|Kore|uk|notice board', mimeType: 'audio/wav', buffer: wav25 },
+    { key: 'gemini-3.8-flash-lite-tts|Puck|au|notice board', mimeType: 'audio/wav', buffer: wav38Lite }
+  ]);
+
+  // Even if preferred config points to gemini-3.8-flash-tts (missing), fallback finds 3.8-flash-lite over 2.5
+  const pick1 = await AudioEngine.findBestCachedGeminiClip('notice board', { model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' });
+  assert.ok(pick1);
+  assert.equal(pick1.model, 'gemini-3.8-flash-lite-tts');
+
+  // Once 3.8-flash-tts is cached, it wins over 3.8-flash-lite
+  await AudioEngine.putCachedRecordsBatch([
+    { key: 'gemini-3.8-flash-tts|Kore|uk|notice board', mimeType: 'audio/wav', buffer: wav38 }
+  ]);
+  const pick2 = await AudioEngine.findBestCachedGeminiClip('notice board', { model: 'gemini-3.8-flash-tts', voiceName: 'Kore', accent: 'uk' });
+  assert.ok(pick2);
+  assert.equal(pick2.model, 'gemini-3.8-flash-tts');
+});
+
+test('AudioEngine syncAudioFromCdn and fetchCdnClipOnDemand load manifest, prioritize queue, and cache packs', async () => {
+  await AudioEngine.clearAudioCache();
+  const wavP1 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 200, 8000), 24000);
+  const wavP2 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 220, 8500), 24000);
+  const k1 = 'gemini-3.8-flash-tts|Kore|uk|solar panel';
+  const k2 = 'gemini-3.8-flash-tts|Kore|uk|plastic bag';
+  const k3 = 'dict|uk|airport';
+
+  const pack1 = AudioEngine.packClipsToBuffer([{ key: k1, mimeType: 'audio/wav', buffer: wavP1 }], { compress: true });
+  const pack2 = AudioEngine.packClipsToBuffer([
+    { key: k2, mimeType: 'audio/wav', buffer: wavP2 },
+    { key: k3, mimeType: 'audio/wav', buffer: wavP1 }
+  ], { compress: true });
+
+  const manifest = {
+    version: 1,
+    updatedAt: '2026-12-15T00:00:00Z',
+    packs: [
+      { file: 'pack-01.icpack', bytes: pack1.byteLength, count: 1, keys: [k1] },
+      { file: 'pack-02.icpack', bytes: pack2.byteLength, count: 2, keys: [k2, k3] }
+    ]
+  };
+
+  const fetchedPacks = [];
+  const mockFetch = async (url) => {
+    if (url.includes('manifest.json')) {
+      return { ok: true, json: async () => manifest };
+    }
+    if (url.includes('pack-01.icpack')) {
+      fetchedPacks.push('pack-01');
+      return { ok: true, arrayBuffer: async () => pack1.slice(0) };
+    }
+    if (url.includes('pack-02.icpack')) {
+      fetchedPacks.push('pack-02');
+      return { ok: true, arrayBuffer: async () => pack2.slice(0) };
+    }
+    throw new Error('Unexpected CDN fetch: ' + url);
+  };
+
+  const syncRes = await AudioEngine.syncAudioFromCdn({
+    baseUrl: 'https://cdn.example/audio/',
+    forceReload: true,
+    concurrency: 1,
+    priorityKeys: new Set([k2]),
+    fetchImpl: mockFetch
+  });
+
+  assert.equal(syncRes.loadedPacks, 2);
+  assert.equal(syncRes.downloaded, 3);
+  assert.equal(syncRes.geminiPhraseCount, 2);
+  assert.equal(syncRes.singleWordCount, 1);
+  assert.equal(fetchedPacks[0], 'pack-02', 'pack containing priorityKeys must download first');
+
+  // Re-running sync must download 0 packs because everything is now cached
+  fetchedPacks.length = 0;
+  const syncRes2 = await AudioEngine.syncAudioFromCdn({
+    baseUrl: 'https://cdn.example/audio/',
+    fetchImpl: mockFetch
+  });
+  assert.equal(syncRes2.loadedPacks, 0);
+  assert.equal(fetchedPacks.length, 0);
+
+  // On-demand fetch works after clearing cache
+  await AudioEngine.clearAudioCache();
+  const rec = await AudioEngine.fetchCdnClipOnDemand(k1, { autoLoadManifest: false, fetchImpl: mockFetch });
+  assert.ok(rec && rec.buffer);
+  assert.equal(rec.mimeType, 'audio/wav');
 });

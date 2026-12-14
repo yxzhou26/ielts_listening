@@ -59,16 +59,6 @@
       "m": "青年旅社"
     },
     {
-      "w": "qualifications",
-      "p": "ˌkwɒlɪfɪˈkeɪʃn̩z",
-      "m": "资格"
-    },
-    {
-      "w": "accommodation",
-      "p": "əˌkɒməˈdeɪʃn̩",
-      "m": "住宿"
-    },
-    {
       "w": "photography",
       "p": "fəˈtɒɡrəfi",
       "m": "摄影"
@@ -107,21 +97,6 @@
       "w": "citizens",
       "p": "ˈsɪtɪzənz",
       "m": "公民"
-    },
-    {
-      "w": "rubbish",
-      "p": "ˈrʌbɪʃ",
-      "m": "垃圾"
-    },
-    {
-      "w": "drawbacks",
-      "p": "ˈdrɔːbæks",
-      "m": "缺点"
-    },
-    {
-      "w": "stress",
-      "p": "stres",
-      "m": "压力"
     },
     {
       "w": "diving",
@@ -167,11 +142,6 @@
       "w": "reputation",
       "p": "ˌrepjʊˈteɪʃn̩",
       "m": "声誉"
-    },
-    {
-      "w": "approach",
-      "p": "əˈprəʊtʃ",
-      "m": "方法"
     },
     {
       "w": "dismissal",
@@ -264,11 +234,6 @@
       "m": "安全"
     },
     {
-      "w": "community",
-      "p": "kəˈmjuːnɪti",
-      "m": "社区"
-    },
-    {
       "w": "validity",
       "p": "vəˈlɪdɪti",
       "m": "有效性"
@@ -277,11 +242,6 @@
       "w": "observer",
       "p": "əbˈzɜːvə",
       "m": "观察者"
-    },
-    {
-      "w": "accident",
-      "p": "ˈæksɪdənt",
-      "m": "事故"
     },
     {
       "w": "testimony",
@@ -367,11 +327,6 @@
       "w": "refreshments",
       "p": "rɪˈfreʃmənts",
       "m": "点心，小吃"
-    },
-    {
-      "w": "innovation",
-      "p": "ˌɪnəˈveɪʃn̩",
-      "m": "创新"
     },
     {
       "w": "term",
@@ -484,11 +439,6 @@
       "m": "许可"
     },
     {
-      "w": "grammar",
-      "p": "ˈɡræmə",
-      "m": "语法"
-    },
-    {
       "w": "interruption",
       "p": "ˌɪntəˈrʌpʃn̩",
       "m": "中断"
@@ -574,11 +524,6 @@
       "m": "文档"
     },
     {
-      "w": "tutorial",
-      "p": "tjuːˈtɔːrɪəl",
-      "m": "教程"
-    },
-    {
       "w": "journalism",
       "p": "ˈdʒɜːnəlɪzəm",
       "m": "新闻"
@@ -587,11 +532,6 @@
       "w": "theme",
       "p": "θiːm",
       "m": "主题"
-    },
-    {
-      "w": "juniors",
-      "p": "ˈdʒuːnɪəz",
-      "m": "大三"
     },
     {
       "w": "teenagers",
@@ -609,19 +549,9 @@
       "m": "理发师"
     },
     {
-      "w": "ingredients",
-      "p": "ɪnˈɡriːdɪənts",
-      "m": "成分"
-    },
-    {
       "w": "core",
       "p": "kɔː",
       "m": "核心"
-    },
-    {
-      "w": "massage",
-      "p": "ˈmæsɑːʒ",
-      "m": "按摩"
     },
     {
       "w": "ancestor",
@@ -684,19 +614,9 @@
       "m": "氧"
     },
     {
-      "w": "discussion",
-      "p": "dɪˈskʌʃn̩",
-      "m": "讨论"
-    },
-    {
       "w": "meetings",
       "p": "ˈmiːtɪŋz",
       "m": "会议"
-    },
-    {
-      "w": "admission",
-      "p": "ədˈmɪʃn̩",
-      "m": "入场，承认"
     },
     {
       "w": "bookshop",
@@ -734,11 +654,6 @@
       "m": "爱斯基摩人"
     },
     {
-      "w": "steel",
-      "p": "stiːl",
-      "m": "钢"
-    },
-    {
       "w": "athlete",
       "p": "ˈæθliːt",
       "m": "运动员"
@@ -757,11 +672,6 @@
       "w": "mud",
       "p": "mʌd",
       "m": "泥浆"
-    },
-    {
-      "w": "waitress",
-      "p": "ˈweɪtrɪs",
-      "m": "女服务员"
     },
     {
       "w": "proof",
@@ -809,7 +719,7 @@
       "m": "豌豆"
     },
     {
-      "w": "fertilizer",
+      "w": "fertilizer=fertiliser",
       "p": "ˈfɜːtəlaɪzə",
       "m": "肥料"
     },
@@ -817,16 +727,6 @@
       "w": "porcelain",
       "p": "ˈpɔːsəlɪn",
       "m": "瓷器"
-    },
-    {
-      "w": "cattle",
-      "p": "ˈkætl̩",
-      "m": "牛"
-    },
-    {
-      "w": "crops",
-      "p": "krɒps",
-      "m": "作物"
     },
     {
       "w": "production",
@@ -849,7 +749,7 @@
       "m": "风车"
     },
     {
-      "w": "labor",
+      "w": "labor=labour",
       "p": "ˈleɪbə",
       "m": "劳动"
     },
@@ -889,11 +789,6 @@
       "m": "确认"
     },
     {
-      "w": "discussion",
-      "p": "dɪˈskʌʃn̩",
-      "m": "讨论"
-    },
-    {
       "w": "representative",
       "p": "ˌreprɪˈzentətɪv",
       "m": "代表"
@@ -922,11 +817,6 @@
       "w": "failure",
       "p": "ˈfeɪljə",
       "m": "失败"
-    },
-    {
-      "w": "volunteers",
-      "p": "ˌvɒlənˈtɪəz",
-      "m": "志愿者"
     },
     {
       "w": "voicemail",
@@ -989,21 +879,6 @@
       "m": "理工的"
     },
     {
-      "w": "hectares",
-      "p": "ˈhekteəz",
-      "m": "公顷"
-    },
-    {
-      "w": "community",
-      "p": "kəˈmjuːnɪti",
-      "m": "社区"
-    },
-    {
-      "w": "kangaroo",
-      "p": "ˌkæŋɡəˈruː",
-      "m": "袋鼠"
-    },
-    {
       "w": "laundry",
       "p": "ˈlɔːndri",
       "m": "洗衣"
@@ -1022,16 +897,6 @@
       "w": "battle",
       "p": "ˈbætl̩",
       "m": "战争"
-    },
-    {
-      "w": "textbook",
-      "p": "ˈteksbʊk",
-      "m": "教材"
-    },
-    {
-      "w": "grams",
-      "p": "ɡræmz",
-      "m": "克"
     },
     {
       "w": "preservation",
@@ -1089,16 +954,6 @@
       "m": "基金"
     },
     {
-      "w": "personnel",
-      "p": "ˌpɜːsəˈnel",
-      "m": "人员"
-    },
-    {
-      "w": "reputation",
-      "p": "ˌrepjʊˈteɪʃn̩",
-      "m": "声誉"
-    },
-    {
       "w": "nerve",
       "p": "nɜːv",
       "m": "神经"
@@ -1129,11 +984,6 @@
       "m": "珠宝"
     },
     {
-      "w": "teenagers",
-      "p": "ˈtiːneɪdʒəz",
-      "m": "青少年"
-    },
-    {
       "w": "diet",
       "p": "ˈdaɪət",
       "m": "饮食"
@@ -1157,11 +1007,6 @@
       "w": "sightseeing",
       "p": "ˈsaɪtsiːɪŋ",
       "m": "观光"
-    },
-    {
-      "w": "composers",
-      "p": "kəmˈpəʊzəz",
-      "m": "作曲家"
     },
     {
       "w": "cabin",
@@ -1234,19 +1079,9 @@
       "m": "蜗牛"
     },
     {
-      "w": "habitat",
-      "p": "ˈhæbɪtæt",
-      "m": "栖息"
-    },
-    {
       "w": "indicator",
       "p": "ˈɪndɪkeɪtə",
       "m": "指示器"
-    },
-    {
-      "w": "speech",
-      "p": "spiːtʃ",
-      "m": "演讲"
     },
     {
       "w": "fishery",
@@ -1284,11 +1119,6 @@
       "m": "摩擦"
     },
     {
-      "w": "stuff",
-      "p": "stʌf",
-      "m": "东西"
-    },
-    {
       "w": "apron",
       "p": "ˈeɪprən",
       "m": "围裙"
@@ -1297,11 +1127,6 @@
       "w": "sunglasses",
       "p": "ˈsʌnɡlæsɪz",
       "m": "太阳镜"
-    },
-    {
-      "w": "suncream",
-      "p": "ˈsʌnkriːm",
-      "m": "防晒霜"
     },
     {
       "w": "celebrations",
@@ -1344,11 +1169,6 @@
       "m": "盆地"
     },
     {
-      "w": "whales",
-      "p": "weɪlz",
-      "m": "鲸"
-    },
-    {
       "w": "nationality",
       "p": "ˌnæʃəˈnælɪti",
       "m": "国籍"
@@ -1357,16 +1177,6 @@
       "w": "absence",
       "p": "ˈæbsəns",
       "m": "缺席"
-    },
-    {
-      "w": "factors",
-      "p": "ˈfæktəz",
-      "m": "因素"
-    },
-    {
-      "w": "genders",
-      "p": "ˈdʒendəz",
-      "m": "性别"
     },
     {
       "w": "outcomes",
@@ -1387,11 +1197,6 @@
       "w": "generalization",
       "p": "ˌdʒenr̩əlaɪˈzeɪʃn̩",
       "m": "概括，总结性"
-    },
-    {
-      "w": "documents",
-      "p": "ˈdɒkjʊments",
-      "m": "文件"
     },
     {
       "w": "vegetation",
@@ -1484,11 +1289,6 @@
       "m": "拥塞"
     },
     {
-      "w": "categories",
-      "p": "ˈkætɪɡərɪz",
-      "m": "类别"
-    },
-    {
       "w": "twilight",
       "p": "ˈtwaɪlaɪt",
       "m": "黄昏，暮光"
@@ -1497,11 +1297,6 @@
       "w": "farmhouse",
       "p": "ˈfɑːmhaʊs",
       "m": "农舍"
-    },
-    {
-      "w": "passport",
-      "p": "ˈpɑːspɔːt",
-      "m": "护照"
     },
     {
       "w": "windsurfing",
@@ -1537,11 +1332,6 @@
       "w": "determination",
       "p": "dɪˌtɜːmɪˈneɪʃn̩",
       "m": "决定"
-    },
-    {
-      "w": "labour",
-      "p": "ˈleɪbə",
-      "m": "劳动"
     },
     {
       "w": "camel",
@@ -1609,11 +1399,6 @@
       "m": "垃圾箱"
     },
     {
-      "w": "wedding",
-      "p": "ˈwedɪŋ",
-      "m": "婚礼"
-    },
-    {
       "w": "sauna",
       "p": "ˈsaʊnə",
       "m": "桑拿"
@@ -1624,11 +1409,6 @@
       "m": "纪录片"
     },
     {
-      "w": "landscape",
-      "p": "ˈlændskeɪp",
-      "m": "景观"
-    },
-    {
       "w": "helmet",
       "p": "ˈhelmɪt",
       "m": "头盔"
@@ -1637,11 +1417,6 @@
       "w": "bronze",
       "p": "brɒnz",
       "m": "青铜"
-    },
-    {
-      "w": "facilities",
-      "p": "fəˈsɪlɪtɪz",
-      "m": "设施"
     },
     {
       "w": "calorie",
@@ -1664,19 +1439,9 @@
       "m": "灭绝"
     },
     {
-      "w": "fossils",
-      "p": "ˈfɒsl̩z",
-      "m": "化石"
-    },
-    {
       "w": "moa",
       "p": "ˈməʊə",
       "m": "恐鸟"
-    },
-    {
-      "w": "attitude",
-      "p": "ˈætɪtjuːd",
-      "m": "态度"
     },
     {
       "w": "wreckage",
@@ -1729,11 +1494,6 @@
       "m": "文学"
     },
     {
-      "w": "irrigation",
-      "p": "ˌɪrɪˈɡeɪʃn̩",
-      "m": "灌溉"
-    },
-    {
       "w": "degradation",
       "p": "ˌdeɡrəˈdeɪʃn̩",
       "m": "降解"
@@ -1752,11 +1512,6 @@
       "w": "humidity",
       "p": "hjuːˈmɪdɪti",
       "m": "湿度"
-    },
-    {
-      "w": "fishery",
-      "p": "ˈfɪʃəri",
-      "m": "渔业"
     },
     {
       "w": "contaminants",
@@ -1822,11 +1577,6 @@
       "w": "bridge",
       "p": "brɪdʒ",
       "m": "桥"
-    },
-    {
-      "w": "concrete",
-      "p": "ˈkɒŋkriːt",
-      "m": "混凝土"
     }
   ],
   "3.3-1": [
@@ -2056,11 +1806,6 @@
       "m": "文章，用品"
     },
     {
-      "w": "aspirin",
-      "p": "ˈæsprɪn",
-      "m": "阿司匹林"
-    },
-    {
       "w": "assignment",
       "p": "əˈsaɪnmənt",
       "m": "作业"
@@ -2084,11 +1829,6 @@
       "w": "author",
       "p": "ˈɔːθə",
       "m": "作者"
-    },
-    {
-      "w": "authority",
-      "p": "ɔːˈθɒrəti",
-      "m": "权威"
     },
     {
       "w": "average",
@@ -2146,11 +1886,6 @@
       "m": "绷带"
     },
     {
-      "w": "bands",
-      "p": "bændz",
-      "m": "乐队"
-    },
-    {
       "w": "bank",
       "p": "bæŋk",
       "m": "银行"
@@ -2171,11 +1906,6 @@
       "m": "地下室"
     },
     {
-      "w": "bases",
-      "p": "ˈbeɪsiːz",
-      "m": "底部，基地"
-    },
-    {
       "w": "basis",
       "p": "ˈbeɪsɪs",
       "m": "基础"
@@ -2184,11 +1914,6 @@
       "w": "bath",
       "p": "bɑːθ",
       "m": "洗澡"
-    },
-    {
-      "w": "batteries",
-      "p": "ˈbætriz",
-      "m": "电池"
     },
     {
       "w": "battery",
@@ -2226,19 +1951,9 @@
       "m": "卧室"
     },
     {
-      "w": "bed sheet",
-      "p": "bed ʃiːt",
-      "m": "床单"
-    },
-    {
       "w": "bedsit",
       "p": "ˌbedˈsɪt",
       "m": "小套房"
-    },
-    {
-      "w": "behaviors",
-      "p": "bɪˈheɪvjəz",
-      "m": "行为，态度"
     },
     {
       "w": "belt",
@@ -2351,11 +2066,6 @@
       "m": "砖"
     },
     {
-      "w": "bridge",
-      "p": "brɪdʒ",
-      "m": "桥"
-    },
-    {
       "w": "brochures",
       "p": "ˈbrəʊʃəz",
       "m": "小册子"
@@ -2423,11 +2133,6 @@
       "m": "剑桥"
     },
     {
-      "w": "camel",
-      "p": "ˈkæməl",
-      "m": "骆驼"
-    },
-    {
       "w": "camera",
       "p": "ˈkæmərə",
       "m": "相机"
@@ -2446,11 +2151,6 @@
       "w": "candidate",
       "p": "ˈkændɪdət",
       "m": "候选人，考生"
-    },
-    {
-      "w": "candle",
-      "p": "ˈkændl̩",
-      "m": "蜡烛"
     },
     {
       "w": "canteen",
@@ -2533,11 +2233,6 @@
       "m": "世纪"
     },
     {
-      "w": "certificate",
-      "p": "səˈtɪfɪkeɪt",
-      "m": "证书"
-    },
-    {
       "w": "chair",
       "p": "tʃeə",
       "m": "椅子"
@@ -2586,11 +2281,6 @@
       "w": "chat",
       "p": "tʃæt",
       "m": "聊天"
-    },
-    {
-      "w": "checklist",
-      "p": "ˈtʃeklɪst",
-      "m": "核对清单"
     },
     {
       "w": "checks",
@@ -2681,11 +2371,6 @@
       "w": "client",
       "p": "ˈklaɪənt",
       "m": "客户"
-    },
-    {
-      "w": "cliffs",
-      "p": "klɪfs",
-      "m": "悬崖，峭壁"
     },
     {
       "w": "climate",
@@ -2823,11 +2508,6 @@
       "m": "证实，确认"
     },
     {
-      "w": "congestion",
-      "p": "kənˈdʒestʃən",
-      "m": "拥挤"
-    },
-    {
       "w": "conqueror",
       "p": "ˈkɒŋkərə",
       "m": "征服者"
@@ -2863,19 +2543,9 @@
       "m": "消费"
     },
     {
-      "w": "contact",
-      "p": "ˈkɒntækt",
-      "m": "接触"
-    },
-    {
       "w": "container",
       "p": "kənˈteɪnə",
       "m": "容器"
-    },
-    {
-      "w": "contaminants",
-      "p": "kənˈtæmɪnənts",
-      "m": "污染物"
     },
     {
       "w": "contamination",
@@ -2883,24 +2553,9 @@
       "m": "污染=pollution"
     },
     {
-      "w": "content",
-      "p": "kənˈtent",
-      "m": "内容"
-    },
-    {
       "w": "continent",
       "p": "ˈkɒntɪnənt",
       "m": "洲"
-    },
-    {
-      "w": "contract",
-      "p": "kənˈtrækt",
-      "m": "合同，印花税"
-    },
-    {
-      "w": "contracts",
-      "p": "kənˈtrækts",
-      "m": "合同，契约"
     },
     {
       "w": "controversy",
@@ -2956,11 +2611,6 @@
       "w": "cot",
       "p": "kɒt",
       "m": "轻便小床"
-    },
-    {
-      "w": "cottage",
-      "p": "ˈkɒtɪdʒ",
-      "m": "农舍，小屋"
     },
     {
       "w": "cough",
@@ -3041,11 +2691,6 @@
       "w": "cup",
       "p": "kʌp",
       "m": "杯子"
-    },
-    {
-      "w": "cupboard",
-      "p": "ˈkʌbəd",
-      "m": "橱柜"
     },
     {
       "w": "curtain",
@@ -3155,11 +2800,6 @@
       "m": "发送，送货"
     },
     {
-      "w": "demonstration",
-      "p": "ˌdemənˈstreɪʃn̩",
-      "m": "示威，演示"
-    },
-    {
       "w": "dentist",
       "p": "ˈdentɪst",
       "m": "牙医"
@@ -3168,11 +2808,6 @@
       "w": "department",
       "p": "dɪˈpɑːtmənt",
       "m": "系，商店"
-    },
-    {
-      "w": "deposit",
-      "p": "dɪˈpɒzɪt",
-      "m": "押金"
     },
     {
       "w": "depth",
@@ -3225,24 +2860,9 @@
       "m": "日记"
     },
     {
-      "w": "dictation",
-      "p": "dɪkˈteɪʃn̩",
-      "m": "听写"
-    },
-    {
-      "w": "diet",
-      "p": "ˈdaɪət",
-      "m": "饮食"
-    },
-    {
       "w": "dining",
       "p": "ˈdaɪnɪŋ",
       "m": "吃饭"
-    },
-    {
-      "w": "dinner",
-      "p": "ˈdɪnə",
-      "m": "晚餐，正餐"
     },
     {
       "w": "dioxide",
@@ -3283,11 +2903,6 @@
       "w": "discomfort",
       "p": "dɪsˈkʌmfət",
       "m": "不适的地方"
-    },
-    {
-      "w": "discos",
-      "p": "ˈdɪskəʊz",
-      "m": "迪斯科"
     },
     {
       "w": "discount",
@@ -3335,11 +2950,6 @@
       "m": "文件"
     },
     {
-      "w": "documentary",
-      "p": "ˌdɒkjʊˈmentəri",
-      "m": "纪录片，文献片"
-    },
-    {
       "w": "donation",
       "p": "dəʊˈneɪʃn̩",
       "m": "捐款"
@@ -3348,11 +2958,6 @@
       "w": "donkey",
       "p": "ˈdɒŋki",
       "m": "驴"
-    },
-    {
-      "w": "draft",
-      "p": "drɑːft",
-      "m": "草稿，汇票"
     },
     {
       "w": "drama",
@@ -3403,11 +3008,6 @@
       "w": "due",
       "p": "djuː",
       "m": "应付的"
-    },
-    {
-      "w": "duration",
-      "p": "djʊˈreɪʃn̩",
-      "m": "持续"
     },
     {
       "w": "dust",
@@ -3600,11 +3200,6 @@
       "m": "运动，练习"
     },
     {
-      "w": "exhibition",
-      "p": "ˌeksɪˈbɪʃn̩",
-      "m": "展览"
-    },
-    {
       "w": "existence",
       "p": "ɪɡˈzɪstəns",
       "m": "存在"
@@ -3650,11 +3245,6 @@
       "m": "博览会"
     },
     {
-      "w": "exposure",
-      "p": "ɪkˈspəʊʒə",
-      "m": "曝光"
-    },
-    {
       "w": "extension",
       "p": "ɪkˈstenʃn̩",
       "m": "分机，延期"
@@ -3680,11 +3270,6 @@
       "w": "faculty",
       "p": "ˈfæklti",
       "m": "系"
-    },
-    {
-      "w": "failure",
-      "p": "ˈfeɪljə",
-      "m": "失败"
     },
     {
       "w": "falcon",
@@ -3742,11 +3327,6 @@
       "m": "特点"
     },
     {
-      "w": "feedback",
-      "p": "ˈfiːdbæk",
-      "m": "反馈，返回"
-    },
-    {
       "w": "fellowship",
       "p": "ˈfeləʊʃɪp",
       "m": "奖学金，伙伴关系"
@@ -3755,11 +3335,6 @@
       "w": "female",
       "p": "ˈfiːmeɪl",
       "m": "女性"
-    },
-    {
-      "w": "ferries",
-      "p": "ˈferɪz",
-      "m": "摆渡，渡轮"
     },
     {
       "w": "festival",
@@ -3867,11 +3442,6 @@
       "m": "森林"
     },
     {
-      "w": "forestry",
-      "p": "ˈfɒrəstri",
-      "m": "林学，森林学"
-    },
-    {
       "w": "form",
       "p": "ˈfɔːm",
       "m": "表格"
@@ -3882,11 +3452,6 @@
       "m": "公式"
     },
     {
-      "w": "fortnight",
-      "p": "ˈfɔːtnaɪt",
-      "m": "两周，十四天"
-    },
-    {
       "w": "fortune",
       "p": "ˈfɔːtʃuːn",
       "m": "财产，运气"
@@ -3895,11 +3460,6 @@
       "w": "foyer",
       "p": "ˈfɔɪeɪ",
       "m": "门厅"
-    },
-    {
-      "w": "freedom",
-      "p": "ˈfriːdəm",
-      "m": "自由"
     },
     {
       "w": "freezer",
@@ -4002,18 +3562,8 @@
       "m": "年级，成绩"
     },
     {
-      "w": "grades",
-      "p": "ɡreɪdz",
-      "m": "年级，成绩"
-    },
-    {
       "w": "graduate",
       "p": "ˈɡrædʒʊeɪt",
-      "m": "毕业生"
-    },
-    {
-      "w": "graduates",
-      "p": "ˈɡrædʒʊeɪts",
       "m": "毕业生"
     },
     {
@@ -4067,11 +3617,6 @@
       "m": "家伙"
     },
     {
-      "w": "gym",
-      "p": "dʒɪm",
-      "m": "体育馆"
-    },
-    {
       "w": "habit",
       "p": "ˈhæbɪt",
       "m": "习惯"
@@ -4085,11 +3630,6 @@
       "w": "handball",
       "p": "ˈhændbɔːl",
       "m": "手球"
-    },
-    {
-      "w": "handbooks",
-      "p": "ˈhændbʊks",
-      "m": "手册"
     },
     {
       "w": "handling",
@@ -4152,11 +3692,6 @@
       "m": "英雄"
     },
     {
-      "w": "heroes",
-      "p": "ˈhɪərəʊz",
-      "m": "英雄"
-    },
-    {
       "w": "heroine",
       "p": "ˈherəʊɪn",
       "m": "女主人公"
@@ -4177,11 +3712,6 @@
       "m": "暗示"
     },
     {
-      "w": "hints",
-      "p": "hɪnts",
-      "m": "暗示"
-    },
-    {
       "w": "historian",
       "p": "hɪˈstɔːrɪən",
       "m": "历史学家"
@@ -4189,11 +3719,6 @@
     {
       "w": "hit",
       "p": "hɪt",
-      "m": "引起注意的东西，技巧"
-    },
-    {
-      "w": "hits",
-      "p": "hɪts",
       "m": "引起注意的东西，技巧"
     },
     {
@@ -4339,11 +3864,6 @@
       "m": "内陆"
     },
     {
-      "w": "insect",
-      "p": "ˈɪnsekt",
-      "m": "昆虫"
-    },
-    {
       "w": "insomnia",
       "p": "ɪnˈsɒmnɪə",
       "m": "失眠"
@@ -4399,16 +3919,6 @@
       "m": "调查人"
     },
     {
-      "w": "investment",
-      "p": "ɪnˈvestmənt",
-      "m": "投资"
-    },
-    {
-      "w": "irrigation",
-      "p": "ˌɪrɪˈɡeɪʃn̩",
-      "m": "灌溉"
-    },
-    {
       "w": "island",
       "p": "ˈaɪlənd",
       "m": "岛屿"
@@ -4427,11 +3937,6 @@
       "w": "jacket",
       "p": "ˈdʒækɪt",
       "m": "夹克"
-    },
-    {
-      "w": "jam",
-      "p": "dʒæm",
-      "m": "堵塞"
     },
     {
       "w": "jaw",
@@ -4509,11 +4014,6 @@
       "m": "厨房"
     },
     {
-      "w": "kits",
-      "p": "kɪts",
-      "m": "工具箱"
-    },
-    {
       "w": "knife",
       "p": "naɪf",
       "m": "刀"
@@ -4547,16 +4047,6 @@
       "w": "land",
       "p": "lænd",
       "m": "土地"
-    },
-    {
-      "w": "landmark",
-      "p": "ˈlændmɑːk",
-      "m": "标志性建筑，路标"
-    },
-    {
-      "w": "landscape",
-      "p": "ˈlændskeɪp",
-      "m": "风景"
     },
     {
       "w": "language",
@@ -4812,11 +4302,6 @@
       "w": "maturity",
       "p": "məˈtjʊərɪti",
       "m": "成熟"
-    },
-    {
-      "w": "maximum",
-      "p": "ˈmæksɪməm",
-      "m": "最大"
     },
     {
       "w": "meal",
@@ -5081,11 +4566,6 @@
       "m": "护士"
     },
     {
-      "w": "nursery",
-      "p": "ˈnɜːsəri",
-      "m": "幼儿园"
-    },
-    {
       "w": "nursing",
       "p": "ˈnɜːsɪŋ",
       "m": "护理"
@@ -5104,16 +4584,6 @@
       "w": "objective",
       "p": "əbˈdʒektɪv",
       "m": "目的，目标"
-    },
-    {
-      "w": "occasion",
-      "p": "əˈkeɪʒn̩",
-      "m": "场合，时机"
-    },
-    {
-      "w": "occupant",
-      "p": "ˈɒkjʊpənt",
-      "m": "占有人，居住者"
     },
     {
       "w": "ocean",
@@ -5271,11 +4741,6 @@
       "m": "病人"
     },
     {
-      "w": "payment",
-      "p": "ˈpeɪmənt",
-      "m": "报酬，付款"
-    },
-    {
       "w": "pedestrian",
       "p": "pɪˈdestrɪən",
       "m": "行人"
@@ -5361,11 +4826,6 @@
       "m": "照片"
     },
     {
-      "w": "photograph",
-      "p": "ˈfəʊtəɡrɑːf",
-      "m": "照片"
-    },
-    {
       "w": "physician",
       "p": "fɪˈzɪʃn̩",
       "m": "内科医生"
@@ -5379,11 +4839,6 @@
       "w": "pianist",
       "p": "ˈpɪənɪst",
       "m": "钢琴家"
-    },
-    {
-      "w": "piano",
-      "p": "pɪˈænəʊ",
-      "m": "钢琴"
     },
     {
       "w": "picnic",
@@ -5423,16 +4878,6 @@
     {
       "w": "plan",
       "p": "plæn",
-      "m": "计划"
-    },
-    {
-      "w": "planners",
-      "p": "ˈplænəz",
-      "m": "计划者"
-    },
-    {
-      "w": "plans",
-      "p": "plænz",
       "m": "计划"
     },
     {
@@ -5533,11 +4978,6 @@
   ],
   "3.3-7": [
     {
-      "w": "potteries",
-      "p": "ˈpɒtərɪz",
-      "m": "陶器"
-    },
-    {
       "w": "power",
       "p": "ˈpaʊə",
       "m": "权力，能源"
@@ -5578,11 +5018,6 @@
       "m": "演讲，陈述"
     },
     {
-      "w": "preservation",
-      "p": "ˌprezəˈveɪʃn̩",
-      "m": "保存"
-    },
-    {
       "w": "president",
       "p": "ˈprezɪdənt",
       "m": "总统，校长，总裁"
@@ -5621,16 +5056,6 @@
       "w": "product",
       "p": "ˈprɒdʌkt",
       "m": "产品"
-    },
-    {
-      "w": "production",
-      "p": "prəˈdʌkʃn̩",
-      "m": "生产"
-    },
-    {
-      "w": "professors",
-      "p": "prəˈfesəz",
-      "m": "教授"
     },
     {
       "w": "profit",
@@ -5708,11 +5133,6 @@
       "m": "质量"
     },
     {
-      "w": "quantity",
-      "p": "ˈkwɒntɪti",
-      "m": "数量"
-    },
-    {
       "w": "quarter",
       "p": "ˈkwɔːtə",
       "m": "四分之一"
@@ -5731,11 +5151,6 @@
       "w": "radiator",
       "p": "ˈreɪdɪeɪtə",
       "m": "冷却器，电暖炉"
-    },
-    {
-      "w": "radio",
-      "p": "ˈreɪdɪəʊ",
-      "m": "收音机"
     },
     {
       "w": "railway",
@@ -5771,11 +5186,6 @@
       "w": "rate",
       "p": "reɪt",
       "m": "比例，比率"
-    },
-    {
-      "w": "rats",
-      "p": "ræts",
-      "m": "老鼠"
     },
     {
       "w": "ray",
@@ -5863,18 +5273,8 @@
       "m": "地区"
     },
     {
-      "w": "regulation",
-      "p": "ˌreɡjʊˈleɪʃn̩",
-      "m": "规章制度"
-    },
-    {
       "w": "relation",
       "p": "rɪˈleɪʃn̩",
-      "m": "关系"
-    },
-    {
-      "w": "relationship",
-      "p": "rɪˈleɪʃnʃɪp",
       "m": "关系"
     },
     {
@@ -6018,11 +5418,6 @@
       "m": "骑手"
     },
     {
-      "w": "riders",
-      "p": "ˈraɪdəz",
-      "m": "骑手"
-    },
-    {
       "w": "risk",
       "p": "rɪsk",
       "m": "冒险"
@@ -6054,11 +5449,6 @@
     }
   ],
   "3.3-8": [
-    {
-      "w": "roommates",
-      "p": "ˈruːˌmets",
-      "m": "室友"
-    },
     {
       "w": "route",
       "p": "ruːt",
@@ -6092,11 +5482,6 @@
     {
       "w": "salad",
       "p": "ˈsæləd",
-      "m": "沙拉"
-    },
-    {
-      "w": "salads",
-      "p": "ˈsælədz",
       "m": "沙拉"
     },
     {
@@ -6147,11 +5532,6 @@
     {
       "w": "scandal",
       "p": "ˈskændl̩",
-      "m": "丑闻"
-    },
-    {
-      "w": "scandals",
-      "p": "ˈskændl̩z",
       "m": "丑闻"
     },
     {
@@ -6247,11 +5627,6 @@
     {
       "w": "selection",
       "p": "sɪˈlekʃn̩",
-      "m": "选择"
-    },
-    {
-      "w": "selections",
-      "p": "sɪˈlekʃn̩z",
       "m": "选择"
     },
     {
@@ -6540,11 +5915,6 @@
       "m": "赞助者"
     },
     {
-      "w": "spoons",
-      "p": "spuːnz",
-      "m": "汤匙"
-    },
-    {
       "w": "sportsman",
       "p": "ˈspɔːtsmən",
       "m": "男运动员"
@@ -6725,16 +6095,6 @@
       "m": "导师"
     },
     {
-      "w": "supports",
-      "p": "səˈpɔːts",
-      "m": "支撑，支柱"
-    },
-    {
-      "w": "surface",
-      "p": "ˈsɜːfɪs",
-      "m": "表面"
-    },
-    {
       "w": "surgeon",
       "p": "ˈsɜːdʒən",
       "m": "外科医生"
@@ -6767,11 +6127,6 @@
     {
       "w": "switch",
       "p": "swɪtʃ",
-      "m": "开关"
-    },
-    {
-      "w": "switches",
-      "p": "ˈswɪtʃɪz",
       "m": "开关"
     },
     {
@@ -6845,11 +6200,6 @@
       "w": "jargon",
       "p": "ˈdʒɑːɡən",
       "m": "行话，黑话"
-    },
-    {
-      "w": "term",
-      "p": "tɜːm",
-      "m": "学期，术语"
     },
     {
       "w": "technology",
@@ -6972,11 +6322,6 @@
       "m": "潮水"
     },
     {
-      "w": "tides",
-      "p": "taɪdz",
-      "m": "潮水"
-    },
-    {
       "w": "tile",
       "p": "taɪl",
       "m": "瓦"
@@ -7072,11 +6417,6 @@
       "m": "塔"
     },
     {
-      "w": "town",
-      "p": "taʊn",
-      "m": "小镇"
-    },
-    {
       "w": "track",
       "p": "træk",
       "m": "轨迹"
@@ -7147,11 +6487,6 @@
       "m": "贡品"
     },
     {
-      "w": "tributes",
-      "p": "ˈtrɪbjuːts",
-      "m": "贡品"
-    },
-    {
       "w": "Trinity",
       "p": "ˈtrɪnɪti",
       "m": "三一学院"
@@ -7172,11 +6507,6 @@
       "m": "管子，地铁"
     },
     {
-      "w": "tunnels",
-      "p": "ˈtʌnl̩z",
-      "m": "隧道，地道"
-    },
-    {
       "w": "tuition",
       "p": "tjuːˈɪʃn̩",
       "m": "学费"
@@ -7184,11 +6514,6 @@
     {
       "w": "tune",
       "p": "tjuːn",
-      "m": "曲调"
-    },
-    {
-      "w": "tunes",
-      "p": "tjuːnz",
       "m": "曲调"
     },
     {
@@ -7252,11 +6577,6 @@
       "m": "价值"
     },
     {
-      "w": "particulars",
-      "p": "pəˈtɪkjʊləz",
-      "m": "详细情况，特色"
-    },
-    {
       "w": "variety",
       "p": "vəˈraɪəti",
       "m": "种类"
@@ -7297,11 +6617,6 @@
       "m": "醋"
     },
     {
-      "w": "visa",
-      "p": "ˈviːzə",
-      "m": "签证"
-    },
-    {
       "w": "visitor",
       "p": "ˈvɪzɪtə",
       "m": "访问者"
@@ -7319,11 +6634,6 @@
     {
       "w": "volunteer",
       "p": "ˌvɒlənˈtɪə",
-      "m": "志愿者"
-    },
-    {
-      "w": "volunteers",
-      "p": "ˌvɒlənˈtɪəz",
       "m": "志愿者"
     },
     {
@@ -7412,11 +6722,6 @@
       "m": "天气"
     },
     {
-      "w": "weeds",
-      "p": "wiːdz",
-      "m": "杂草，野草"
-    },
-    {
       "w": "week",
       "p": "wiːk",
       "m": "星期"
@@ -7467,11 +6772,6 @@
       "m": "宽度"
     },
     {
-      "w": "willows",
-      "p": "ˈwɪləʊz",
-      "m": "柳，柳木"
-    },
-    {
       "w": "wind",
       "p": "wɪnd",
       "m": "风"
@@ -7485,11 +6785,6 @@
       "w": "word",
       "p": "ˈwɜːd",
       "m": "单词"
-    },
-    {
-      "w": "workforce",
-      "p": "ˈwɜːkfɔːs",
-      "m": "劳动力"
     },
     {
       "w": "working",
@@ -7569,11 +6864,6 @@
       "m": "声乐的"
     },
     {
-      "w": "complex",
-      "p": "ˈkɒmpleks",
-      "m": "复杂的"
-    },
-    {
       "w": "stable",
       "p": "ˈsteɪbl̩",
       "m": "稳定的"
@@ -7607,11 +6897,6 @@
       "w": "thriving",
       "p": "ˈθraɪvɪŋ",
       "m": "兴旺的"
-    },
-    {
-      "w": "objective",
-      "p": "əbˈdʒektɪv",
-      "m": "客观的"
     },
     {
       "w": "enthusiastic",
@@ -7704,11 +6989,6 @@
       "m": "多产的"
     },
     {
-      "w": "standard",
-      "p": "ˈstændəd",
-      "m": "标准的"
-    },
-    {
       "w": "automatic",
       "p": "ˌɔːtəˈmætɪk",
       "m": "自动的"
@@ -7722,11 +7002,6 @@
       "w": "agricultural",
       "p": "ˌæɡrɪˈkʌltʃrəl",
       "m": "农业的"
-    },
-    {
-      "w": "extinct",
-      "p": "ɪkˈstɪŋt",
-      "m": "灭绝的"
     },
     {
       "w": "ideal",
@@ -7779,19 +7054,9 @@
       "m": "地下的"
     },
     {
-      "w": "medium",
-      "p": "ˈmiːdɪəm",
-      "m": "中等的，半生熟的"
-    },
-    {
       "w": "accountable",
       "p": "əˈkaʊntəbl̩",
       "m": "负责的"
-    },
-    {
-      "w": "commercial",
-      "p": "kəˈmɜːʃl̩",
-      "m": "商业的"
     },
     {
       "w": "reflective",
@@ -7831,24 +7096,9 @@
       "m": "学术的"
     },
     {
-      "w": "accessible",
-      "p": "əkˈsesəbl̩",
-      "m": "可接近的"
-    },
-    {
-      "w": "accountable",
-      "p": "əˈkaʊntəbl̩",
-      "m": "负有责任的"
-    },
-    {
       "w": "accurate",
       "p": "ˈækjərət",
       "m": "正确无误的"
-    },
-    {
-      "w": "additional",
-      "p": "əˈdɪʃn̩əl",
-      "m": "额外的"
     },
     {
       "w": "adequate",
@@ -7906,11 +7156,6 @@
       "m": "气愤的，生气的"
     },
     {
-      "w": "applied",
-      "p": "əˈplaɪd",
-      "m": "应用的"
-    },
-    {
       "w": "archaeological",
       "p": "ˌɑːkiəˈlɒdʒɪkl̩",
       "m": "考古学的"
@@ -7934,11 +7179,6 @@
       "w": "atmospheric",
       "p": "ˌætməsˈferɪk",
       "m": "大气的"
-    },
-    {
-      "w": "attentive",
-      "p": "əˈtentɪv",
-      "m": "注意的"
     },
     {
       "w": "audio",
@@ -7969,11 +7209,6 @@
       "w": "bald",
       "p": "bɔːld",
       "m": "光秃的"
-    },
-    {
-      "w": "barren",
-      "p": "ˈbærən",
-      "m": "贫瘠的"
     },
     {
       "w": "basic",
@@ -8051,11 +7286,6 @@
       "m": "儿童的"
     },
     {
-      "w": "classical",
-      "p": "ˈkl̩æsɪkl",
-      "m": "古典的"
-    },
-    {
       "w": "clean",
       "p": "kliːn",
       "m": "干净的"
@@ -8084,16 +7314,6 @@
       "w": "comfortable",
       "p": "ˈkʌmftəbl̩",
       "m": "舒适的"
-    },
-    {
-      "w": "common",
-      "p": "ˈkɒmən",
-      "m": "普通的"
-    },
-    {
-      "w": "commonsense",
-      "p": "ˌkɑːmənˈsens",
-      "m": "有常识的"
     },
     {
       "w": "complete",
@@ -8136,11 +7356,6 @@
       "m": "昂贵的，费钱的"
     },
     {
-      "w": "cream",
-      "p": "kriːm",
-      "m": "奶油色的"
-    },
-    {
       "w": "critical",
       "p": "ˈkrɪtɪkl̩",
       "m": "批评的"
@@ -8159,11 +7374,6 @@
       "w": "curly",
       "p": "ˈkɜːli",
       "m": "卷发的"
-    },
-    {
-      "w": "current",
-      "p": "ˈkʌrənt",
-      "m": "目前的"
     },
     {
       "w": "daily",
@@ -8199,11 +7409,6 @@
       "w": "detailed",
       "p": "ˈdiːteɪld",
       "m": "细节的"
-    },
-    {
-      "w": "different",
-      "p": "ˈdɪfrənt",
-      "m": "不同的"
     },
     {
       "w": "direct",
@@ -8251,16 +7456,6 @@
       "m": "教育的"
     },
     {
-      "w": "effective",
-      "p": "ɪˈfektɪv",
-      "m": "有效的"
-    },
-    {
-      "w": "efficient",
-      "p": "ɪˈfɪʃnt",
-      "m": "有效率的"
-    },
-    {
       "w": "elementary",
       "p": "ˌelɪˈmentəri",
       "m": "初级的"
@@ -8276,19 +7471,9 @@
       "m": "广泛的，大的"
     },
     {
-      "w": "enthusiastic",
-      "p": "ɪnˌθjuːzɪˈæstɪk",
-      "m": "热情的"
-    },
-    {
       "w": "environmental",
       "p": "ɪnˌvaɪərənˈmentl̩",
       "m": "环境的"
-    },
-    {
-      "w": "essential",
-      "p": "ɪˈsenʃl̩",
-      "m": "基本的"
     },
     {
       "w": "excited",
@@ -8329,11 +7514,6 @@
       "w": "extra",
       "p": "ˈekstrə",
       "m": "额外的"
-    },
-    {
-      "w": "fair",
-      "p": "feə",
-      "m": "美丽的，公平的"
     },
     {
       "w": "fake",
@@ -8523,19 +7703,9 @@
       "m": "非法的"
     },
     {
-      "w": "immune",
-      "p": "ɪˈmjuːn",
-      "m": "免疫的"
-    },
-    {
       "w": "important",
       "p": "ɪmˈpɔːtnt",
       "m": "重要的"
-    },
-    {
-      "w": "impossible",
-      "p": "ɪmˈpɒsəbl̩",
-      "m": "不可能的"
     },
     {
       "w": "inaccurate",
@@ -8723,16 +7893,6 @@
       "m": "现代的"
     },
     {
-      "w": "musical",
-      "p": "ˈmjuːzɪkl̩",
-      "m": "音乐的"
-    },
-    {
-      "w": "natural",
-      "p": "ˈnætʃrəl",
-      "m": "自然的"
-    },
-    {
       "w": "negative",
       "p": "ˈneɡətɪv",
       "m": "消极的"
@@ -8771,16 +7931,6 @@
       "w": "northern",
       "p": "ˈnɔːðən",
       "m": "北方的"
-    },
-    {
-      "w": "objective",
-      "p": "əbˈdʒektɪv",
-      "m": "客观的"
-    },
-    {
-      "w": "occupational",
-      "p": "ˌɒkjʊˈpeɪʃnəl",
-      "m": "职业的"
     },
     {
       "w": "Olympic",
@@ -9100,11 +8250,6 @@
       "m": "自给自足的"
     },
     {
-      "w": "self-sufficient",
-      "p": "self səˈfɪʃnt",
-      "m": "自给自足的"
-    },
-    {
       "w": "senior",
       "p": "ˈsiːnɪə",
       "m": "高级的"
@@ -9235,11 +8380,6 @@
       "m": "特别的，专门的"
     },
     {
-      "w": "species",
-      "p": "ˈspiːʃiːz",
-      "m": "种类，物种"
-    },
-    {
       "w": "specific",
       "p": "spəˈsɪfɪk",
       "m": "特别的"
@@ -9248,16 +8388,6 @@
       "w": "spiral",
       "p": "ˈspaɪərəl",
       "m": "螺旋的"
-    },
-    {
-      "w": "stable",
-      "p": "ˈsteɪbl̩",
-      "m": "稳定的"
-    },
-    {
-      "w": "steady",
-      "p": "ˈstedi",
-      "m": "稳定的"
     },
     {
       "w": "stout",
@@ -9270,16 +8400,6 @@
       "m": "紧张的"
     },
     {
-      "w": "stressful",
-      "p": "ˈstresfl̩",
-      "m": "压力的"
-    },
-    {
-      "w": "stretching",
-      "p": "ˈstretʃɪŋ",
-      "m": "伸展的"
-    },
-    {
       "w": "strong",
       "p": "strɒŋ",
       "m": "强壮的"
@@ -9288,16 +8408,6 @@
       "w": "stronger",
       "p": "ˈstrɒŋɡə",
       "m": "更强的"
-    },
-    {
-      "w": "subjective",
-      "p": "səbˈdʒektɪv",
-      "m": "主观的"
-    },
-    {
-      "w": "successful",
-      "p": "səkˈsesfəl",
-      "m": "成功的"
     },
     {
       "w": "sufficient",
@@ -9365,11 +8475,6 @@
       "m": "没有说服力的"
     },
     {
-      "w": "underground",
-      "p": "ˈʌndəɡraʊnd",
-      "m": "地下的"
-    },
-    {
       "w": "unfair",
       "p": "ˌʌnˈfeə",
       "m": "不公平的"
@@ -9408,11 +8513,6 @@
       "w": "useful",
       "p": "ˈjuːsfəl",
       "m": "有用 的"
-    },
-    {
-      "w": "useless",
-      "p": "ˈjuːsləs",
-      "m": "没用的"
     },
     {
       "w": "usual",
@@ -9512,11 +8612,6 @@
       "m": "直接地"
     },
     {
-      "w": "effectively",
-      "p": "ɪˈfektɪvli",
-      "m": "有效地"
-    },
-    {
       "w": "efficiently",
       "p": "ɪˈfɪʃntli",
       "m": "有效率地"
@@ -9574,7 +8669,7 @@
       "m": "付款基础"
     },
     {
-      "w": "life span",
+      "w": "life span=lifespan",
       "p": "laɪf spæn",
       "m": "寿命"
     },
@@ -9742,11 +8837,6 @@
       "w": "automatic gear type",
       "p": "ˌɔːtəˈmætɪk ɡɪə taɪp",
       "m": "自动挡类型"
-    },
-    {
-      "w": "training courses",
-      "p": "ˈtreɪnɪŋ ˈkɔːsɪz",
-      "m": "培训课程"
     },
     {
       "w": "different weather conditions",
@@ -10444,7 +9534,7 @@
       "m": "年费"
     },
     {
-      "w": "fund raising",
+      "w": "fund raising=fundraising",
       "p": "fʌnd ˈreɪzɪŋ",
       "m": "筹集资金"
     },
@@ -10509,11 +9599,6 @@
       "m": "航空摄影"
     },
     {
-      "w": "language barriers",
-      "p": "ˈlæŋɡwɪdʒ ˈbæriəz",
-      "m": "语言障碍"
-    },
-    {
       "w": "gold coast",
       "p": "ɡəʊld kəʊst",
       "m": "黄金海岸"
@@ -10524,7 +9609,7 @@
       "m": "溜冰场"
     },
     {
-      "w": "horsehair",
+      "w": "horsehair=horse hair",
       "p": "ˈhɔːsheə",
       "m": "马毛"
     },
@@ -10597,11 +9682,6 @@
       "w": "water fee",
       "p": "ˈwɔːtə fiː",
       "m": "水费"
-    },
-    {
-      "w": "soil samples",
-      "p": "sɔɪl ˈsɑːmpl̩z",
-      "m": "土壤样品"
     },
     {
       "w": "beach liens",
@@ -10919,11 +9999,6 @@
       "m": "公共部门"
     },
     {
-      "w": "problem solving",
-      "p": "ˈprɒbləm ˈsɒlvɪŋ",
-      "m": "解决问题"
-    },
-    {
       "w": "essay writing",
       "p": "eˈseɪ ˈraɪtɪŋ",
       "m": "论文写作"
@@ -11089,11 +10164,6 @@
       "m": "职业治疗"
     },
     {
-      "w": "personal tutor system",
-      "p": "ˈpɜːsənl̩ ˈtjuːtə ˈsɪstəm",
-      "m": "个人导师制"
-    },
-    {
       "w": "ancient shells",
       "p": "ˈeɪnʃənt ʃelz",
       "m": "古贝壳"
@@ -11152,11 +10222,6 @@
       "w": "camping information",
       "p": "ˈkæmpɪŋ ˌɪnfəˈmeɪʃn̩",
       "m": "露营信息"
-    },
-    {
-      "w": "department stores",
-      "p": "dɪˈpɑːtmənt stɔːz",
-      "m": "百货商店"
     },
     {
       "w": "public transport",
@@ -11324,7 +10389,7 @@
       "m": "防护服"
     },
     {
-      "w": "triangle shaped",
+      "w": "triangle shaped=triangle-shaped",
       "p": "ˈtraɪæŋɡl̩ ʃeɪpt",
       "m": "三角形"
     },
@@ -11332,11 +10397,6 @@
       "w": "night club",
       "p": "naɪt klʌb",
       "m": "夜总会"
-    },
-    {
-      "w": "taster sessions",
-      "p": "ˈteɪstə ˈseʃn̩z",
-      "m": "品酒师会议，试听课"
     },
     {
       "w": "safety skills",
@@ -11496,11 +10556,6 @@
       "m": "急转弯"
     },
     {
-      "w": "abilities",
-      "p": "əˈbɪlətiz",
-      "m": "能力（复数）"
-    },
-    {
       "w": "academic English",
       "p": "ˌækəˈdemɪk ˈɪŋɡlɪʃ",
       "m": "学术英语"
@@ -11534,11 +10589,6 @@
       "w": "accommodation form",
       "p": "əˌkɒməˈdeɪʃn̩ ˈfɔːm",
       "m": "住宿单"
-    },
-    {
-      "w": "accountants",
-      "p": "əˈkaʊntənts",
-      "m": "会计"
     },
     {
       "w": "action plan",
@@ -11596,11 +10646,6 @@
       "m": "授课目标"
     },
     {
-      "w": "aims",
-      "p": "eɪmz",
-      "m": "目标"
-    },
-    {
       "w": "air pollution",
       "p": "eə pəˈluːʃn̩",
       "m": "空气污染"
@@ -11624,11 +10669,6 @@
       "w": "alarm system",
       "p": "əˈlɑːm ˈsɪstəm",
       "m": "警报系统"
-    },
-    {
-      "w": "alternative energies",
-      "p": "ɔːlˈtɜːnətɪv ˈenədʒɪz",
-      "m": "可替代能源"
     },
     {
       "w": "ATM",
@@ -11674,11 +10714,6 @@
       "w": "antibiotics and acid",
       "p": "ˌæntibaɪˈɒtɪks ənd ˈæsɪd",
       "m": "抗生素和酸"
-    },
-    {
-      "w": "appearances",
-      "p": "əˈpɪərənsɪz",
-      "m": "外貌"
     },
     {
       "w": "apple juice",
@@ -11791,11 +10826,6 @@
       "m": "不足之处"
     },
     {
-      "w": "awards",
-      "p": "əˈwɔːdz",
-      "m": "奖励"
-    },
-    {
       "w": "atmospheric pollution",
       "p": "ˌætməsˈferɪk pəˈluːʃn̩",
       "m": "大气污染"
@@ -11814,16 +10844,6 @@
       "w": "average ability",
       "p": "ˈævərɪdʒ əˈbɪləti",
       "m": "平均能力"
-    },
-    {
-      "w": "bricks",
-      "p": "brɪks",
-      "m": "砖"
-    },
-    {
-      "w": "bowls",
-      "p": "bəʊlz",
-      "m": "碗"
     },
     {
       "w": "Bachelor's degree",
@@ -11926,11 +10946,6 @@
       "m": "入门课程"
     },
     {
-      "w": "belts",
-      "p": "belts",
-      "m": "带子，腰带"
-    },
-    {
       "w": "biological clock",
       "p": "ˌbaɪəˈlɒdʒɪkl̩ ˈklɒk",
       "m": "生物钟"
@@ -11959,11 +10974,6 @@
       "w": "black velvet",
       "p": "blæk ˈvelvɪt",
       "m": "黑天鹅绒"
-    },
-    {
-      "w": "blocks",
-      "p": "ˈblɒks",
-      "m": "街区"
     },
     {
       "w": "blood flow",
@@ -12004,11 +11014,6 @@
       "w": "book reservation",
       "p": "bʊk ˌrezəˈveɪʃn̩",
       "m": "预订书"
-    },
-    {
-      "w": "bones",
-      "p": "bəʊnz",
-      "m": "骨头"
     },
     {
       "w": "bowling alley",
@@ -12068,11 +11073,6 @@
       "m": "姐夫，妹夫"
     },
     {
-      "w": "buses",
-      "p": "ˈbʌsɪz",
-      "m": "公共汽车"
-    },
-    {
       "w": "bus pass",
       "p": "bʌs pɑːs",
       "m": "月票"
@@ -12118,11 +11118,6 @@
       "m": "出差"
     },
     {
-      "w": "cages",
-      "p": "ˈkeɪdʒɪz",
-      "m": "笼子"
-    },
-    {
       "w": "cabin keys",
       "p": "ˈkæbɪn kiːz",
       "m": "小屋钥匙"
@@ -12146,11 +11141,6 @@
       "w": "campus crime",
       "p": "ˈkæmpəs kraɪm",
       "m": "校园犯罪"
-    },
-    {
-      "w": "candles",
-      "p": "ˈkændl̩z",
-      "m": "蜡烛"
     },
     {
       "w": "cannot meet the deadline",
@@ -12208,11 +11198,6 @@
       "m": "个案分析"
     },
     {
-      "w": "case studies",
-      "p": "keɪs ˈstʌdɪz",
-      "m": "个案分析"
-    },
-    {
       "w": "choices for facilities",
       "p": "ˈtʃɔɪsɪz fə fəˈsɪlɪtɪz",
       "m": "设施选择"
@@ -12241,11 +11226,6 @@
       "w": "casual wear",
       "p": "ˈkæʒʊəl weə",
       "m": "休闲服"
-    },
-    {
-      "w": "charges",
-      "p": "ˈtʃɑːdʒɪz",
-      "m": "收费"
     },
     {
       "w": "cater to",
@@ -12383,19 +11363,9 @@
       "m": "城市俯视图"
     },
     {
-      "w": "commuters",
-      "p": "kəˈmjuːtəz",
-      "m": "通勤者"
-    },
-    {
       "w": "class representative",
       "p": "klɑːs ˌreprɪˈzentətɪv",
       "m": "班级代表"
-    },
-    {
-      "w": "conquerors",
-      "p": "ˈkɒŋkərəz",
-      "m": "征服者"
     },
     {
       "w": "cleaning equipment",
@@ -12413,11 +11383,6 @@
       "m": "清晰论证"
     },
     {
-      "w": "classmates",
-      "p": "ˈklɑːsmeɪts",
-      "m": "同学"
-    },
-    {
       "w": "coarse texture",
       "p": "kɔːs ˈtekstʃə",
       "m": "质地粗糙"
@@ -12426,11 +11391,6 @@
       "w": "comfortable clothes",
       "p": "ˈkʌmftəbl̩ kləʊðz",
       "m": "舒服的衣服"
-    },
-    {
-      "w": "colleagues",
-      "p": "ˈkɒliːɡz",
-      "m": "同事"
     },
     {
       "w": "clock watch",
@@ -12498,14 +11458,9 @@
       "m": "师生公用的休息室"
     },
     {
-      "w": "common sense",
+      "w": "common sense=commonsense",
       "p": "ˈkɒmən sens",
       "m": "常识"
-    },
-    {
-      "w": "communication skills",
-      "p": "kəˌmjuːnɪˈkeɪʃn̩ skɪlz",
-      "m": "交流技巧"
     },
     {
       "w": "communication strategies",
@@ -12516,11 +11471,6 @@
       "w": "communication technology",
       "p": "kəˌmjuːnɪˈkeɪʃn̩ tekˈnɒlədʒi",
       "m": "通信技术"
-    },
-    {
-      "w": "conference reports",
-      "p": "ˈkɒnfərəns rɪˈpɔːts",
-      "m": "会议报告"
     },
     {
       "w": "contact list",
@@ -12600,7 +11550,7 @@
       "m": "筹资"
     },
     {
-      "w": "cost effective",
+      "w": "cost effective=cost-effective",
       "p": "kɒst ɪˈfektɪv",
       "m": "性价比较高"
     },
@@ -12608,11 +11558,6 @@
       "w": "cost of living",
       "p": "kɒst əv ˈlɪvɪŋ",
       "m": "生活开销"
-    },
-    {
-      "w": "costume party",
-      "p": "ˈkɒstjuːm ˈpɑːti",
-      "m": "化装晚会"
     },
     {
       "w": "cough mixture",
@@ -12653,11 +11598,6 @@
       "w": "credit card",
       "p": "ˈkredɪt kɑːd",
       "m": "信用卡"
-    },
-    {
-      "w": "creeks",
-      "p": "kriːks",
-      "m": "小溪"
     },
     {
       "w": "crime awareness",
@@ -12715,11 +11655,6 @@
       "m": "经过切割和抛光的"
     },
     {
-      "w": "damages",
-      "p": "ˈdæmɪdʒɪz",
-      "m": "损害"
-    },
-    {
       "w": "dark clothes",
       "p": "dɑːk kləʊðz",
       "m": "深色衣服"
@@ -12775,16 +11710,6 @@
       "m": "白班"
     },
     {
-      "w": "debts",
-      "p": "dets",
-      "m": "债"
-    },
-    {
-      "w": "decades",
-      "p": "ˈdekeɪdz",
-      "m": "十年"
-    },
-    {
       "w": "decayed teeth",
       "p": "dɪˈkeɪd tiːθ",
       "m": "蛀牙"
@@ -12830,11 +11755,6 @@
       "m": "台灯"
     },
     {
-      "w": "details",
-      "p": "ˈdiːteɪlz",
-      "m": "细节"
-    },
-    {
       "w": "detective film",
       "p": "dɪˈtektɪv fɪlm",
       "m": "侦探片"
@@ -12863,11 +11783,6 @@
       "w": "dining room",
       "p": "ˈdaɪnɪŋ ruːm",
       "m": "餐厅"
-    },
-    {
-      "w": "diseases",
-      "p": "dɪˈziːzɪz",
-      "m": "疾病"
     },
     {
       "w": "distant deadline",
@@ -12935,11 +11850,6 @@
       "m": "上门服务"
     },
     {
-      "w": "drugs",
-      "p": "ˈdrʌɡz",
-      "m": "药品"
-    },
-    {
       "w": "double lock",
       "p": "ˈdʌbl̩ lɒk",
       "m": "反锁"
@@ -12950,7 +11860,7 @@
       "m": "配有一张双人床的房间"
     },
     {
-      "w": "double grill",
+      "w": "double grill=double-grill",
       "p": "ˈdʌbl̩ ɡrɪl",
       "m": "双层烤架，双格栅"
     },
@@ -12995,11 +11905,6 @@
       "m": "彩排"
     },
     {
-      "w": "disputes",
-      "p": "dɪˈspjuːts",
-      "m": "争论"
-    },
-    {
       "w": "drinking machine",
       "p": "ˈdrɪŋkɪŋ məˈʃiːn",
       "m": "饮水机"
@@ -13023,11 +11928,6 @@
       "w": "driving license",
       "p": "ˈdraɪvɪŋ ˈlaɪsns",
       "m": "驾照"
-    },
-    {
-      "w": "directors",
-      "p": "dɪˈrektəz",
-      "m": "董事"
     },
     {
       "w": "drop-off site",
@@ -13172,11 +12072,6 @@
       "m": "能源业"
     },
     {
-      "w": "engineers",
-      "p": "ˌendʒɪˈnɪəz",
-      "m": "工程师"
-    },
-    {
       "w": "engineering room",
       "p": "ˌendʒɪˈnɪərɪŋ ruːm",
       "m": "工程室"
@@ -13307,11 +12202,6 @@
       "m": "眼科医生"
     },
     {
-      "w": "eye contacts",
-      "p": "aɪ ˈkɒntækts",
-      "m": "目光交流"
-    },
-    {
       "w": "essay plan",
       "p": "eˈseɪ plæn",
       "m": "提纲，论文计划"
@@ -13357,11 +12247,6 @@
       "m": "姓"
     },
     {
-      "w": "family relationship",
-      "p": "ˈfæmli rɪˈleɪʃnʃɪp",
-      "m": "家庭关系"
-    },
-    {
       "w": "fancy dress",
       "p": "ˈfænsi dres",
       "m": "奇装异服"
@@ -13375,11 +12260,6 @@
       "w": "fancy dress party",
       "p": "ˈfænsi dres ˈpɑːti",
       "m": "化装舞会"
-    },
-    {
-      "w": "falcons",
-      "p": "ˈfɔːlkənz",
-      "m": "隼"
     },
     {
       "w": "farewell party",
@@ -13744,11 +12624,6 @@
       "m": "发电"
     },
     {
-      "w": "gas station",
-      "p": "ɡæs ˈsteɪʃn̩",
-      "m": "加油站"
-    },
-    {
       "w": "general election",
       "p": "ˈdʒenr̩əl ɪˈlekʃn̩",
       "m": "大选，普选"
@@ -13959,11 +12834,6 @@
       "m": "健身房会员"
     },
     {
-      "w": "hens",
-      "p": "henz",
-      "m": "母鸡"
-    },
-    {
       "w": "high wind",
       "p": "haɪ wɪnd",
       "m": "大风"
@@ -14087,11 +12957,6 @@
       "w": "heat indicator",
       "p": "hiːt ˈɪndɪkeɪtə",
       "m": "热度指示"
-    },
-    {
-      "w": "horse hair",
-      "p": "hɔːs heə",
-      "m": "马毛"
     },
     {
       "w": "horse riding",
@@ -14231,19 +13096,9 @@
       "m": "冰壶运动"
     },
     {
-      "w": "ice pack",
-      "p": "aɪs pæk",
-      "m": "冰袋"
-    },
-    {
       "w": "ice skating",
       "p": "aɪs ˈskeɪtɪŋ",
       "m": "滑冰"
-    },
-    {
-      "w": "identities",
-      "p": "aɪˈdentɪtɪz",
-      "m": "身份"
     },
     {
       "w": "identity card",
@@ -14346,24 +13201,9 @@
       "m": "疫苗注射"
     },
     {
-      "w": "institutes",
-      "p": "ˈɪnstɪtjuːts",
-      "m": "机构"
-    },
-    {
-      "w": "institutions",
-      "p": "ˌɪnstɪˈtjuːʃn̩z",
-      "m": "机构"
-    },
-    {
       "w": "insects haunting",
       "p": "ˈɪnsekts ˈhɔːntɪŋ",
       "m": "闹昆虫"
-    },
-    {
-      "w": "instructors",
-      "p": "ɪnˈstrʌktəz",
-      "m": "教练"
     },
     {
       "w": "instruction of handbook",
@@ -14379,11 +13219,6 @@
       "w": "interpersonal skills",
       "p": "ˌɪntəˈpɜːsənl̩ skɪlz",
       "m": "人际交往能力"
-    },
-    {
-      "w": "insurance companies",
-      "p": "ɪnˈʃʊərəns ˈkʌmpənɪz",
-      "m": "保险公司"
     },
     {
       "w": "insurance company",
@@ -14436,11 +13271,6 @@
       "m": "国际学生"
     },
     {
-      "w": "internet access",
-      "p": "ˈɪntənet ˈækses",
-      "m": "互联网接口"
-    },
-    {
       "w": "internet cafe",
       "p": "ˈɪntənet ˈkæfeɪ",
       "m": "网吧"
@@ -14449,11 +13279,6 @@
       "w": "internet system",
       "p": "ˈɪntənet ˈsɪstəm",
       "m": "互联网系统"
-    },
-    {
-      "w": "investigators",
-      "p": "ɪnˈvestɪɡeɪtəz",
-      "m": "调查者"
     },
     {
       "w": "irrigable land",
@@ -14471,19 +13296,9 @@
       "m": "求职面试"
     },
     {
-      "w": "jaws",
-      "p": "dʒɔːz",
-      "m": "下巴"
-    },
-    {
       "w": "joint membership",
       "p": "dʒɔɪnt ˈmembəʃɪp",
       "m": "联合会员资格"
-    },
-    {
-      "w": "keepers",
-      "p": "ˈkiːpəz",
-      "m": "看守的人"
     },
     {
       "w": "jump the queue",
@@ -14521,11 +13336,6 @@
       "m": "接待处钥匙"
     },
     {
-      "w": "keywords",
-      "p": "ˈkiːwɜːdz",
-      "m": "关键词"
-    },
-    {
       "w": "kick sb. out of work",
       "p": "ˈkɪk <sb>. ˈaʊt əv ˈwɜːk",
       "m": "解雇"
@@ -14554,11 +13364,6 @@
       "w": "kitchen utensils",
       "p": "ˈkɪtʃən juːˈtensɪlz",
       "m": "厨房器皿"
-    },
-    {
-      "w": "lamps",
-      "p": "læmps",
-      "m": "灯"
     },
     {
       "w": "listening tapescript",
@@ -14614,11 +13419,6 @@
       "w": "last name",
       "p": "lɑːst ˈneɪm",
       "m": "姓"
-    },
-    {
-      "w": "lawyers",
-      "p": "ˈlɔːjəz",
-      "m": "律师"
     },
     {
       "w": "layout of resume",
@@ -14691,11 +13491,6 @@
       "m": "寿险"
     },
     {
-      "w": "lights",
-      "p": "laɪts",
-      "m": "灯"
-    },
-    {
       "w": "link to",
       "p": "lɪŋk tuː",
       "m": "关于"
@@ -14731,11 +13526,6 @@
       "w": "living expenses",
       "p": "ˈlɪvɪŋ ɪkˈspensɪz",
       "m": "生活费"
-    },
-    {
-      "w": "loans",
-      "p": "ləʊnz",
-      "m": "贷款"
     },
     {
       "w": "local walking club",
@@ -14786,11 +13576,6 @@
       "w": "local tribes",
       "p": "ˈləʊkl̩ traɪbz",
       "m": "当地部落"
-    },
-    {
-      "w": "lookout points",
-      "p": "ˈlʊkaʊt pɔɪnts",
-      "m": "观看景点"
     },
     {
       "w": "lock all windows",
@@ -14861,11 +13646,6 @@
       "w": "maid servant",
       "p": "meɪd ˈsɜːvənt",
       "m": "女佣人"
-    },
-    {
-      "w": "mails",
-      "p": "meɪlz",
-      "m": "邮件"
     },
     {
       "w": "mailing list",
@@ -15098,11 +13878,6 @@
       "m": "可乘坐一定英里数的火车票"
     },
     {
-      "w": "miles",
-      "p": "maɪlz",
-      "m": "英里"
-    },
-    {
       "w": "military museum",
       "p": "ˈmɪlɪtri mjuːˈzɪəm",
       "m": "军事博物馆"
@@ -15116,11 +13891,6 @@
       "w": "millions of",
       "p": "ˈmɪlɪənz ɒv",
       "m": "上百万的"
-    },
-    {
-      "w": "mountains",
-      "p": "ˈmaʊntɪnz",
-      "m": "山"
     },
     {
       "w": "mineral water",
@@ -15141,11 +13911,6 @@
       "w": "mobile phone",
       "p": "ˈməʊbaɪl fəʊn",
       "m": "手机"
-    },
-    {
-      "w": "Modern Languages",
-      "p": "ˈmɒdn̩ ˈlæŋɡwɪdʒɪz",
-      "m": "现代语言(建筑物的名称)"
     },
     {
       "w": "modern management hotel",
@@ -15213,11 +13978,6 @@
       "m": "乐器"
     },
     {
-      "w": "notice board",
-      "p": "ˈnəʊtɪs bɔːd",
-      "m": "布告栏"
-    },
-    {
       "w": "name badge",
       "p": "ˈneɪm bædʒ",
       "m": "写有名字的胸牌"
@@ -15251,11 +14011,6 @@
       "w": "new technologies",
       "p": "njuː tekˈnɒlədʒɪz",
       "m": "新科技"
-    },
-    {
-      "w": "nights",
-      "p": "naɪts",
-      "m": "夜"
     },
     {
       "w": "night shift",
@@ -15465,11 +14220,6 @@
       "m": "有机纤维"
     },
     {
-      "w": "organic food",
-      "p": "ɔːˈɡænɪk fuːd",
-      "m": "有机食物"
-    },
-    {
       "w": "organic material",
       "p": "ɔːˈɡænɪk məˈtɪərɪəl",
       "m": "有机材料"
@@ -15540,11 +14290,6 @@
       "m": "搭便车旅行"
     },
     {
-      "w": "packages",
-      "p": "ˈpækɪdʒɪz",
-      "m": "包裹"
-    },
-    {
       "w": "package tour",
       "p": "ˈpækɪdʒ tʊə",
       "m": "全包游"
@@ -15565,19 +14310,9 @@
       "m": "嬉水池"
     },
     {
-      "w": "pages",
-      "p": "ˈpeɪdʒɪz",
-      "m": "页"
-    },
-    {
       "w": "pal group relationship",
       "p": "pæl ɡruːp rɪˈleɪʃnʃɪp",
       "m": "伙伴关系"
-    },
-    {
-      "w": "palaces",
-      "p": "ˈpælɪsɪz",
-      "m": "宫殿"
     },
     {
       "w": "palm tree",
@@ -15680,11 +14415,6 @@
       "m": "博士Doctor of Philosophy"
     },
     {
-      "w": "philosophers",
-      "p": "fɪˈlɒsəfəz",
-      "m": "哲学家"
-    },
-    {
       "w": "phone bill",
       "p": "fəʊn bɪl",
       "m": "电话费，电话账单"
@@ -15770,11 +14500,6 @@
       "m": "种植园"
     },
     {
-      "w": "plastic bags",
-      "p": "ˈplæstɪk bæɡz",
-      "m": "塑料袋"
-    },
-    {
       "w": "plastic collection",
       "p": "ˈplæstɪk kəˈlekʃn̩",
       "m": "回收塑料"
@@ -15853,11 +14578,6 @@
       "w": "practical skills",
       "p": "ˈpræktɪkl̩ skɪlz",
       "m": "实用技能"
-    },
-    {
-      "w": "precautions",
-      "p": "prɪˈkɔːʃn̩z",
-      "m": "预防措施"
     },
     {
       "w": "precious stone",
@@ -15960,11 +14680,6 @@
       "m": "项目大纲"
     },
     {
-      "w": "profits",
-      "p": "ˈprɒfɪts",
-      "m": "利润"
-    },
-    {
       "w": "psychological patients",
       "p": "ˌsaɪkəˈlɒdʒɪkl̩ ˈpeɪʃnts",
       "m": "有心理疾病的人"
@@ -15973,11 +14688,6 @@
       "w": "psychological course",
       "p": "ˌsaɪkəˈlɒdʒɪkl̩ kɔːs",
       "m": "心理课"
-    },
-    {
-      "w": "public transport",
-      "p": "ˈpʌblɪk ˈtrænspɔːt",
-      "m": "公交"
     },
     {
       "w": "public awareness",
@@ -16132,11 +14842,6 @@
       "m": "到达目的地"
     },
     {
-      "w": "readers",
-      "p": "ˈriːdəz",
-      "m": "读者"
-    },
-    {
       "w": "reading habits",
       "p": "ˈriːdɪŋ ˈhæbɪts",
       "m": "阅读习惯"
@@ -16252,11 +14957,6 @@
       "m": "定期召开的会议"
     },
     {
-      "w": "regulations",
-      "p": "ˌreɡjʊˈleɪʃn̩z",
-      "m": "规则"
-    },
-    {
       "w": "reinforced by wood and steel",
       "p": "ˌriːɪnˈfɔːst baɪ wʊd ənd stiːl",
       "m": "由木头和钢材加固"
@@ -16300,11 +15000,6 @@
       "w": "research findings",
       "p": "rɪˈsɜːtʃ ˈfaɪndɪŋz",
       "m": "研究结果"
-    },
-    {
-      "w": "research methods",
-      "p": "rɪˈsɜːtʃ ˈmeθədz",
-      "m": "科研方法，搜集数据的方式"
     },
     {
       "w": "research opportunities",
@@ -16352,11 +15047,6 @@
       "m": "资源共享"
     },
     {
-      "w": "resources room",
-      "p": "rɪˈzɔːsɪz ruːm",
-      "m": "资源中心"
-    },
-    {
       "w": "respect the local environment",
       "p": "rɪˈspekt ðə ˈləʊkl̩ ɪnˈvaɪərənmənt",
       "m": "保护当地环境"
@@ -16395,11 +15085,6 @@
       "w": "Rose Lane",
       "p": "rəʊz leɪn",
       "m": "玫瑰小巷"
-    },
-    {
-      "w": "robots",
-      "p": "ˈrəʊbɒts",
-      "m": "机器人"
     },
     {
       "w": "rock salt",
@@ -16477,11 +15162,6 @@
       "m": "行车隧道"
     },
     {
-      "w": "rural area",
-      "p": "ˈrʊərəl ˈeəriə",
-      "m": "乡下地区"
-    },
-    {
       "w": "role of staff",
       "p": "rəʊl əv stɑːf",
       "m": "员工的角色"
@@ -16499,11 +15179,6 @@
     {
       "w": "safety helmet",
       "p": "ˈseɪfti ˈhelmɪt",
-      "m": "安全头盔"
-    },
-    {
-      "w": "safety helmets",
-      "p": "ˈseɪfti ˈhelmɪts",
       "m": "安全头盔"
     },
     {
@@ -16565,11 +15240,6 @@
       "w": "scientific research",
       "p": "ˌsaɪənˈtɪfɪk rɪˈsɜːtʃ",
       "m": "科学研究"
-    },
-    {
-      "w": "scores",
-      "p": "skɔːz",
-      "m": "分数"
     },
     {
       "w": "sea otter",
@@ -16675,11 +15345,6 @@
       "w": "sensible exercise",
       "p": "ˈsensəbl̩ ˈeksəsaɪz",
       "m": "合适的运动"
-    },
-    {
-      "w": "sentences",
-      "p": "ˈsentənsɪz",
-      "m": "句子"
     },
     {
       "w": "service manager",
@@ -16827,11 +15492,6 @@
       "w": "small scar on his chin",
       "p": "smɔːl skɑːr ɒn ɪz tʃɪn",
       "m": "他下巴上的小伤疤"
-    },
-    {
-      "w": "smoke alarms",
-      "p": "sməʊk əˈlɑːmz",
-      "m": "烟雾警报"
     },
     {
       "w": "social activities",
@@ -16989,11 +15649,6 @@
       "m": "花销计划"
     },
     {
-      "w": "spiders",
-      "p": "ˈspaɪdəz",
-      "m": "蜘蛛"
-    },
-    {
       "w": "spinose plants",
       "p": "<spinose> plɑːnts",
       "m": "有刺的植物"
@@ -17034,11 +15689,6 @@
       "m": "书库体系"
     },
     {
-      "w": "stacks",
-      "p": "stæks",
-      "m": "书库"
-    },
-    {
       "w": "standard of education",
       "p": "ˈstændəd əv ˌedʒʊˈkeɪʃn̩",
       "m": "教育标准"
@@ -17049,11 +15699,6 @@
       "m": "标准间"
     },
     {
-      "w": "stars",
-      "p": "stɑːz",
-      "m": "星"
-    },
-    {
       "w": "starter project",
       "p": "ˈstɑːtə prəˈdʒekt",
       "m": "初始项目"
@@ -17062,11 +15707,6 @@
       "w": "starting point",
       "p": "ˈstɑːtɪŋ pɔɪnt",
       "m": "起始点"
-    },
-    {
-      "w": "states",
-      "p": "steɪts",
-      "m": "州，状态"
     },
     {
       "w": "steak set",
@@ -17109,11 +15749,6 @@
       "m": "腹肌练习"
     },
     {
-      "w": "stones",
-      "p": "stəʊnz",
-      "m": "石头"
-    },
-    {
       "w": "storage space",
       "p": "ˈstɔːrɪdʒ speɪs",
       "m": "存储空间"
@@ -17124,19 +15759,9 @@
       "m": "仓库和寺庙"
     },
     {
-      "w": "stories",
-      "p": "ˈstɔːrɪz",
-      "m": "故事"
-    },
-    {
       "w": "story conference",
       "p": "ˈstɔːri ˈkɒnfərəns",
       "m": "故事会"
-    },
-    {
-      "w": "stress levels",
-      "p": "stres ˈlevl̩z",
-      "m": "压力程度"
     },
     {
       "w": "stress management",
@@ -17244,11 +15869,6 @@
       "m": "学习技巧"
     },
     {
-      "w": "styles",
-      "p": "staɪlz",
-      "m": "风格"
-    },
-    {
       "w": "stuffed nose",
       "p": "stʌft nəʊz",
       "m": "鼻子不通"
@@ -17304,7 +15924,7 @@
       "m": "防晒"
     },
     {
-      "w": "sun cream",
+      "w": "sun cream=suncream",
       "p": "sʌn kriːm",
       "m": "防晒霜"
     },
@@ -17352,11 +15972,6 @@
       "w": "TA",
       "p": "tɑː",
       "m": "助教teaching assistant"
-    },
-    {
-      "w": "tablets",
-      "p": "ˈtæblɪts",
-      "m": "药片"
     },
     {
       "w": "take notes",
@@ -17447,11 +16062,6 @@
       "w": "temple wall",
       "p": "ˈtempl̩ wɔːl",
       "m": "寺庙的墙"
-    },
-    {
-      "w": "temples",
-      "p": "ˈtempl̩z",
-      "m": "寺庙"
     },
     {
       "w": "tennis club",
@@ -17626,16 +16236,6 @@
       "m": "工作负荷大"
     },
     {
-      "w": "tomatoes",
-      "p": "təˈmɑːtəʊz",
-      "m": "西红柿"
-    },
-    {
-      "w": "tones",
-      "p": "təʊnz",
-      "m": "语调"
-    },
-    {
       "w": "top shelf",
       "p": "tɒp ʃelf",
       "m": "最高的架子"
@@ -17649,11 +16249,6 @@
       "w": "touching rocks",
       "p": "ˈtʌtʃɪŋ rɒks",
       "m": "接触岩石"
-    },
-    {
-      "w": "tour guide",
-      "p": "tʊə ɡaɪd",
-      "m": "导游"
     },
     {
       "w": "tourism organization",
@@ -17866,11 +16461,6 @@
       "m": "录像作业"
     },
     {
-      "w": "video recording",
-      "p": "ˈvɪdɪəʊ rɪˈkɔːdɪŋ",
-      "m": "录像"
-    },
-    {
       "w": "video signal",
       "p": "ˈvɪdɪəʊ ˈsɪɡnəl",
       "m": "录像信号"
@@ -17904,11 +16494,6 @@
       "w": "violent crimes",
       "p": "ˈvaɪələnt kraɪmz",
       "m": "暴力犯罪"
-    },
-    {
-      "w": "volcanic dust",
-      "p": "vɒlˈkænɪk dʌst",
-      "m": "火山灰"
     },
     {
       "w": "warm bath",
@@ -17979,11 +16564,6 @@
       "w": "weaving blanket",
       "p": "ˈwiːvɪŋ ˈblæŋkɪt",
       "m": "编辑毯子"
-    },
-    {
-      "w": "water fee",
-      "p": "ˈwɔːtə fiː",
-      "m": "水费"
     },
     {
       "w": "water heater",
@@ -19173,11 +17753,6 @@
       "m": "紧张，压力"
     },
     {
-      "w": "stressful",
-      "p": "ˈstresfl̩",
-      "m": "紧张的"
-    },
-    {
       "w": "stiff",
       "p": "stɪf",
       "m": "硬的"
@@ -19335,26 +17910,6 @@
       "m": "导航"
     },
     {
-      "w": "demonstration",
-      "p": "ˌdemənˈstreɪʃn̩",
-      "m": "演示"
-    },
-    {
-      "w": "candles",
-      "p": "ˈkændl̩z",
-      "m": "蜡烛"
-    },
-    {
-      "w": "canteen",
-      "p": "kænˈtiːn",
-      "m": "食堂"
-    },
-    {
-      "w": "intermediate",
-      "p": "ˌɪntəˈmiːdɪət",
-      "m": "中级的"
-    },
-    {
       "w": "vegetarian",
       "p": "ˌvedʒɪˈteərɪən",
       "m": "素食主义者"
@@ -19370,19 +17925,9 @@
       "m": "直升机"
     },
     {
-      "w": "donations",
-      "p": "dəʊˈneɪʃn̩z",
-      "m": "捐赠"
-    },
-    {
       "w": "moonlight",
       "p": "ˈmuːnlaɪt",
       "m": "月光"
-    },
-    {
-      "w": "mid-range",
-      "p": "ˈmɪˌdrendʒ",
-      "m": "中等距离"
     },
     {
       "w": "warehouse",
@@ -19390,54 +17935,9 @@
       "m": "仓库"
     },
     {
-      "w": "double-grill",
-      "p": "<double-grill>",
-      "m": "双层烤架"
-    },
-    {
       "w": "researcher",
       "p": "rɪˈsɜːtʃə",
       "m": "研究员"
-    },
-    {
-      "w": "website",
-      "p": "ˈwebsaɪt",
-      "m": "网站"
-    },
-    {
-      "w": "charge",
-      "p": "tʃɑːdʒ",
-      "m": "充电，冲锋，费用"
-    },
-    {
-      "w": "access",
-      "p": "ˈækses",
-      "m": "使用"
-    },
-    {
-      "w": "bills",
-      "p": "bɪlz",
-      "m": "账单"
-    },
-    {
-      "w": "waitress",
-      "p": "ˈweɪtrɪs",
-      "m": "女服务生"
-    },
-    {
-      "w": "excursion",
-      "p": "ɪkˈskɜːʃn̩",
-      "m": "远足"
-    },
-    {
-      "w": "duration",
-      "p": "djʊˈreɪʃn̩",
-      "m": "持续"
-    },
-    {
-      "w": "elevator",
-      "p": "ˈelɪveɪtə",
-      "m": "电梯"
     },
     {
       "w": "postage",
@@ -19445,34 +17945,14 @@
       "m": "邮费"
     },
     {
-      "w": "signature",
-      "p": "ˈsɪɡnətʃə",
-      "m": "签字"
-    },
-    {
       "w": "liberty",
       "p": "ˈlɪbəti",
       "m": "自由"
     },
     {
-      "w": "adventure",
-      "p": "ədˈventʃə",
-      "m": "冒险"
-    },
-    {
-      "w": "automatic",
-      "p": "ˌɔːtəˈmætɪk",
-      "m": "自动的"
-    },
-    {
       "w": "painkillers",
       "p": "ˈpeɪnkɪləz",
       "m": "止痛药"
-    },
-    {
-      "w": "sailing",
-      "p": "ˈseɪlɪŋ",
-      "m": "远航"
     },
     {
       "w": "keyboard",
@@ -19490,19 +17970,9 @@
       "m": "令人愉快的，好玩的"
     },
     {
-      "w": "snowboarding",
+      "w": "snowboarding=snow boarding",
       "p": "<snowboarding>",
       "m": "滑雪"
-    },
-    {
-      "w": "landscape",
-      "p": "ˈlændskeɪp",
-      "m": "风景"
-    },
-    {
-      "w": "helmet",
-      "p": "ˈhelmɪt",
-      "m": "头盔"
     },
     {
       "w": "mask",
@@ -19510,34 +17980,14 @@
       "m": "面具"
     },
     {
-      "w": "moderate",
-      "p": "ˈmɒdəreɪt",
-      "m": "温和的，中度的"
-    },
-    {
       "w": "ladder",
       "p": "ˈlædə",
       "m": "梯子"
     },
     {
-      "w": "concentration",
-      "p": "ˌkɒnsənˈtreɪʃn̩",
-      "m": "注意力"
-    },
-    {
-      "w": "categories",
-      "p": "ˈkætɪɡərɪz",
-      "m": "分类，类别"
-    },
-    {
       "w": "variable",
       "p": "ˈveərɪəbl̩",
       "m": "变化的"
-    },
-    {
-      "w": "sauna",
-      "p": "ˈsaʊnə",
-      "m": "桑拿"
     },
     {
       "w": "child-minding",
@@ -19550,11 +18000,6 @@
       "m": "球拍"
     },
     {
-      "w": "coach",
-      "p": "kəʊtʃ",
-      "m": "车厢"
-    },
-    {
       "w": "handles",
       "p": "ˈhændl̩z",
       "m": "把手"
@@ -19565,24 +18010,9 @@
       "m": "尼龙"
     },
     {
-      "w": "package",
-      "p": "ˈpækɪdʒ",
-      "m": "(话费，旅游等)套餐"
-    },
-    {
       "w": "receipt",
       "p": "rɪˈsiːt",
       "m": "收据"
-    },
-    {
-      "w": "waterfall",
-      "p": "ˈwɔːtəfɔːl",
-      "m": "瀑布"
-    },
-    {
-      "w": "partner",
-      "p": "ˈpɑːtnə",
-      "m": "伙伴"
     },
     {
       "w": "voucher",
@@ -19590,59 +18020,9 @@
       "m": "代金券"
     },
     {
-      "w": "gym",
-      "p": "dʒɪm",
-      "m": "健身房"
-    },
-    {
-      "w": "laptop",
-      "p": "ˈlæptɒp",
-      "m": "笔记本电脑"
-    },
-    {
-      "w": "yoga",
-      "p": "ˈjəʊɡə",
-      "m": "瑜伽"
-    },
-    {
-      "w": "knife",
-      "p": "naɪf",
-      "m": "刀"
-    },
-    {
-      "w": "neck",
-      "p": "nek",
-      "m": "脖子"
-    },
-    {
-      "w": "mat",
-      "p": "mæt",
-      "m": "垫子"
-    },
-    {
-      "w": "container",
-      "p": "kənˈteɪnə",
-      "m": "容器"
-    },
-    {
-      "w": "buffet",
-      "p": "ˈbʊfeɪ",
-      "m": "自助餐"
-    },
-    {
       "w": "enlargement",
       "p": "ɪnˈlɑːdʒmənt",
       "m": "扩大"
-    },
-    {
-      "w": "studio",
-      "p": "ˈstjuːdɪəʊ",
-      "m": "工作室"
-    },
-    {
-      "w": "critic",
-      "p": "ˈkrɪtɪk",
-      "m": "批评家"
     },
     {
       "w": "zoom",
@@ -19660,39 +18040,14 @@
       "m": "基础设施"
     },
     {
-      "w": "electricity",
-      "p": "ɪˌlekˈtrɪsɪti",
-      "m": "电"
-    },
-    {
       "w": "resort",
       "p": "rɪˈzɔːt",
       "m": "旅游胜地"
     },
     {
-      "w": "infection",
-      "p": "ɪnˈfekʃn̩",
-      "m": "传染，感染"
-    },
-    {
-      "w": "fountain",
-      "p": "ˈfaʊntɪn",
-      "m": "喷泉"
-    },
-    {
       "w": "vest",
       "p": "vest",
       "m": "马甲"
-    },
-    {
-      "w": "qualification",
-      "p": "ˌkwɒlɪfɪˈkeɪʃn̩",
-      "m": "资格"
-    },
-    {
-      "w": "poverty",
-      "p": "ˈpɒvəti",
-      "m": "贫穷"
     },
     {
       "w": "expectation",
@@ -19710,11 +18065,6 @@
       "m": "字体"
     },
     {
-      "w": "reliable",
-      "p": "rɪˈlaɪəbl̩",
-      "m": "可靠的"
-    },
-    {
       "w": "violin",
       "p": "ˌvaɪəˈlɪn",
       "m": "小提琴"
@@ -19728,11 +18078,6 @@
       "w": "outfit",
       "p": "ˈaʊtfɪt",
       "m": "服装"
-    },
-    {
-      "w": "shade",
-      "p": "ʃeɪd",
-      "m": "阴影，树荫"
     },
     {
       "w": "myth",
@@ -19790,16 +18135,6 @@
       "m": "害虫"
     },
     {
-      "w": "laundry",
-      "p": "ˈlɔːndri",
-      "m": "洗衣"
-    },
-    {
-      "w": "survey",
-      "p": "səˈveɪ",
-      "m": "调查"
-    },
-    {
       "w": "rape",
       "p": "reɪp",
       "m": "强奸"
@@ -19830,29 +18165,9 @@
       "m": "象征主义，象征意义"
     },
     {
-      "w": "mud",
-      "p": "mʌd",
-      "m": "泥土"
-    },
-    {
-      "w": "certificate",
-      "p": "səˈtɪfɪkeɪt",
-      "m": "证书"
-    },
-    {
       "w": "liquids",
       "p": "ˈlɪkwɪdz",
       "m": "液体"
-    },
-    {
-      "w": "plastic",
-      "p": "ˈplæstɪk",
-      "m": "塑料"
-    },
-    {
-      "w": "storage",
-      "p": "ˈstɔːrɪdʒ",
-      "m": "存储"
     },
     {
       "w": "Sweden",
@@ -19870,19 +18185,9 @@
       "m": "社交"
     },
     {
-      "w": "lemon",
-      "p": "ˈlemən",
-      "m": "柠檬"
-    },
-    {
       "w": "congratulations",
       "p": "kənˌɡrætʃʊˈleɪʃn̩z",
       "m": "祝贺"
-    },
-    {
-      "w": "pump",
-      "p": "pʌmp",
-      "m": "泵"
     },
     {
       "w": "mirror",
@@ -19890,34 +18195,9 @@
       "m": "镜子"
     },
     {
-      "w": "map",
-      "p": "mæp",
-      "m": "地图"
-    },
-    {
       "w": "birdwatching",
       "p": "ˈbɜːdwɒtʃəɪŋ",
       "m": "观鸟"
-    },
-    {
-      "w": "identification",
-      "p": "aɪˌdentɪfɪˈkeɪʃn̩",
-      "m": "识别"
-    },
-    {
-      "w": "judo",
-      "p": "ˈdʒuːdəʊ",
-      "m": "柔道"
-    },
-    {
-      "w": "orientation",
-      "p": "ˌɔːrɪenˈteɪʃn̩",
-      "m": "新生入学会"
-    },
-    {
-      "w": "instructor",
-      "p": "ɪnˈstrʌktə",
-      "m": "教练"
     },
     {
       "w": "waterproof",
@@ -19935,24 +18215,9 @@
       "m": "有裂缝的"
     },
     {
-      "w": "spa",
-      "p": "spɑː",
-      "m": "水疗，温泉疗养地"
-    },
-    {
-      "w": "calendar",
-      "p": "ˈkælɪndə",
-      "m": "日历"
-    },
-    {
       "w": "napkin",
       "p": "ˈnæpkɪn",
       "m": "餐巾"
-    },
-    {
-      "w": "vacancy",
-      "p": "ˈveɪkənsi",
-      "m": "空缺"
     },
     {
       "w": "clerical",
@@ -19960,19 +18225,9 @@
       "m": "文书的"
     },
     {
-      "w": "sector",
-      "p": "ˈsektə",
-      "m": "部门"
-    },
-    {
       "w": "complicated",
       "p": "ˈkɒmplɪkeɪtɪd",
       "m": "复杂的"
-    },
-    {
-      "w": "administrative",
-      "p": "ədˈmɪnɪstrətɪv",
-      "m": "行政的"
     },
     {
       "w": "spreadsheet",
@@ -20050,29 +18305,9 @@
       "m": "居住，占据"
     },
     {
-      "w": "date of birth",
-      "p": "deɪt əv bɜːθ",
-      "m": "生日"
-    },
-    {
-      "w": "internet cafe",
-      "p": "ˈɪntənet ˈkæfeɪ",
-      "m": "网吧"
-    },
-    {
       "w": "type of insurance",
       "p": "taɪp əv ɪnˈʃʊərəns",
       "m": "保险类型"
-    },
-    {
-      "w": "fish tank",
-      "p": "fɪʃ tæŋk",
-      "m": "鱼缸"
-    },
-    {
-      "w": "snow boarding",
-      "p": "snəʊ ˈbɔːdɪŋ",
-      "m": "滑雪板"
     },
     {
       "w": "membership limitation",
@@ -20080,19 +18315,9 @@
       "m": "会员限制"
     },
     {
-      "w": "planning meeting",
-      "p": "ˈplænɪŋ ˈmiːtɪŋ",
-      "m": "计划会议"
-    },
-    {
       "w": "drama workshop",
       "p": "ˈdrɑːmə ˈwɜːkʃɒp",
       "m": "戏剧社"
-    },
-    {
-      "w": "outdoor activities",
-      "p": "ˈaʊtdɔː ækˈtɪvətiz",
-      "m": "户外活动"
     },
     {
       "w": "group deposit",
@@ -20180,11 +18405,6 @@
       "m": "部门经理"
     },
     {
-      "w": "house insurance",
-      "p": "ˈhaʊs ɪnˈʃʊərəns",
-      "m": "房屋保险"
-    },
-    {
       "w": "side entrance",
       "p": "saɪd ɪnˈtrɑːns",
       "m": "侧门"
@@ -20198,11 +18418,6 @@
       "w": "post office",
       "p": "pəʊst ˈɒfɪs",
       "m": "邮局"
-    },
-    {
-      "w": "horse riding",
-      "p": "hɔːs ˈraɪdɪŋ",
-      "m": "骑马"
     },
     {
       "w": "office furniture",
@@ -20225,29 +18440,9 @@
       "m": "保暖服"
     },
     {
-      "w": "free entry",
-      "p": "friː ˈentri",
-      "m": "免门票"
-    },
-    {
-      "w": "toy factory",
-      "p": "tɔɪ ˈfæktəri",
-      "m": "玩具厂"
-    },
-    {
-      "w": "large slide",
-      "p": "lɑːdʒ slaɪd",
-      "m": "大滑梯"
-    },
-    {
       "w": "petrol station",
       "p": "ˈpetrəl ˈsteɪʃn̩",
       "m": "加油站"
-    },
-    {
-      "w": "evening appointment",
-      "p": "ˈiːvn̩ɪŋ əˈpɔɪntmənt",
-      "m": "晚间约会"
     },
     {
       "w": "employment medical certificate",
@@ -20265,19 +18460,9 @@
       "m": "运动伤害"
     },
     {
-      "w": "heart disease",
-      "p": "hɑːt dɪˈziːz",
-      "m": "心脏病"
-    },
-    {
       "w": "space museum",
       "p": "speɪs mjuːˈzɪəm",
       "m": "太空博物馆"
-    },
-    {
-      "w": "sun cream",
-      "p": "sʌn kriːm",
-      "m": "防晒霜"
     },
     {
       "w": "personal attention",
@@ -20285,44 +18470,14 @@
       "m": "个人注意力"
     },
     {
-      "w": "paddling pool",
-      "p": "ˈpædl̩ɪŋ puːl",
-      "m": "嬉水池"
-    },
-    {
-      "w": "central heating",
-      "p": "ˈsentrəl ˈhiːtɪŋ",
-      "m": "中央供暖"
-    },
-    {
-      "w": "bank statement",
-      "p": "bæŋk ˌsteɪtmənt",
-      "m": "银行账单"
-    },
-    {
-      "w": "book reservation",
-      "p": "bʊk ˌrezəˈveɪʃn̩",
-      "m": "典藏"
-    },
-    {
       "w": "daytime temperature",
       "p": "ˈdeɪtaɪm ˈtemprətʃə",
       "m": "日间温度"
     },
     {
-      "w": "cable car",
-      "p": "ˈkeɪbl̩ kɑː",
-      "m": "缆车"
-    },
-    {
       "w": "outdoor swimming pool",
       "p": "ˈaʊtdɔː ˈswɪmɪŋ puːl",
       "m": "露天泳池"
-    },
-    {
-      "w": "baseball coach",
-      "p": "ˈbeɪsbɔːl kəʊtʃ",
-      "m": "棒球教练"
     },
     {
       "w": "coral reef",
@@ -20340,34 +18495,14 @@
       "m": "维护家园"
     },
     {
-      "w": "town hall",
-      "p": "taʊn hɔːl",
-      "m": "市政大厅"
-    },
-    {
       "w": "good value",
       "p": "ɡʊd ˈvæljuː",
       "m": "实惠"
     },
     {
-      "w": "ice pack",
-      "p": "aɪs pæk",
-      "m": "冰袋"
-    },
-    {
-      "w": "alarm system",
-      "p": "əˈlɑːm ˈsɪstəm",
-      "m": "警报系统"
-    },
-    {
       "w": "order section",
       "p": "ˈɔːdə ˈsekʃn̩",
       "m": "订单管理部"
-    },
-    {
-      "w": "walking boots",
-      "p": "ˈwɔːkɪŋ buːts",
-      "m": "登山靴"
     },
     {
       "w": "advanced level",
@@ -20383,11 +18518,6 @@
       "w": "washing staff",
       "p": "ˈwɒʃɪŋ stɑːf",
       "m": "裁员，洗衣工"
-    },
-    {
-      "w": "home welcome",
-      "p": "həʊm ˈwelkəm",
-      "m": "宾至如归，家庭欢迎"
     },
     {
       "w": "evening meals",
@@ -20415,11 +18545,6 @@
       "m": "名片"
     },
     {
-      "w": "service manager",
-      "p": "ˈsɜːvɪs ˈmænɪdʒə",
-      "m": "服务部经理"
-    },
-    {
       "w": "private company",
       "p": "ˈpraɪvɪt ˈkʌmpəni",
       "m": "私人企业"
@@ -20430,19 +18555,9 @@
       "m": "银色包裹"
     },
     {
-      "w": "family photo",
-      "p": "ˈfæmli ˈfəʊtəʊ",
-      "m": "家庭照片"
-    },
-    {
       "w": "energy saving",
       "p": "ˈenədʒi ˈseɪvɪŋ",
       "m": "节能"
-    },
-    {
-      "w": "driving license",
-      "p": "ˈdraɪvɪŋ ˈlaɪsns",
-      "m": "驾照"
     },
     {
       "w": "job title",
@@ -20490,11 +18605,6 @@
       "m": "金星"
     },
     {
-      "w": "film festival",
-      "p": "fɪlm ˈfestɪvl̩",
-      "m": "电影节"
-    },
-    {
       "w": "special requirement",
       "p": "ˈspeʃl̩ rɪˈkwaɪəmənt",
       "m": "特殊需求"
@@ -20503,11 +18613,6 @@
       "w": "back row",
       "p": "ˈbæk raʊ",
       "m": "后排"
-    },
-    {
-      "w": "dark trousers",
-      "p": "dɑːk ˈtraʊzəz",
-      "m": "深色裤子"
     },
     {
       "w": "furniture designers",
@@ -20535,21 +18640,6 @@
       "m": "先前工作经验"
     },
     {
-      "w": "decoration balloons",
-      "p": "ˌdekəˈreɪʃn̩ bəˈluːnz",
-      "m": "装饰气球"
-    },
-    {
-      "w": "vegetable burger",
-      "p": "ˈvedʒɪtəbl̩ ˈbɜːɡə",
-      "m": "蔬菜汉堡包"
-    },
-    {
-      "w": "safety regulations",
-      "p": "ˈseɪfti ˌreɡjʊˈleɪʃn̩z",
-      "m": "安全守则"
-    },
-    {
       "w": "return tickets",
       "p": "rɪˈtɜːn ˈtɪkɪts",
       "m": "回程票"
@@ -20568,21 +18658,6 @@
       "w": "garden room",
       "p": "ˈɡɑːdn̩ ruːm",
       "m": "花房"
-    },
-    {
-      "w": "sleeping bag",
-      "p": "ˈsliːpɪŋ bæɡ",
-      "m": "睡袋"
-    },
-    {
-      "w": "isolated spot",
-      "p": "ˈaɪsəleɪtɪd spɒt",
-      "m": "隔离点"
-    },
-    {
-      "w": "washing machine",
-      "p": "ˈwɒʃɪŋ məˈʃiːn",
-      "m": "洗衣机"
     },
     {
       "w": "car number",
@@ -20625,24 +18700,9 @@
       "m": "长棍子"
     },
     {
-      "w": "free parking",
-      "p": "friː ˈpɑːkɪŋ",
-      "m": "免费停车"
-    },
-    {
-      "w": "weekly return",
-      "p": "ˈwiːkli rɪˈtɜːn",
-      "m": "周回报"
-    },
-    {
       "w": "extra room",
       "p": "ˈekstrə ruːm",
       "m": "额外房间"
-    },
-    {
-      "w": "bank transfer",
-      "p": "bæŋk ˈtrænsfɜː",
-      "m": "银行转账"
     },
     {
       "w": "short time",
@@ -20720,11 +18780,6 @@
       "m": "家用"
     },
     {
-      "w": "safety check",
-      "p": "ˈseɪfti tʃek",
-      "m": "安全检查"
-    },
-    {
       "w": "preferred equipment",
       "p": "prɪˈfɜːd ɪˈkwɪpmənt",
       "m": "偏爱的装备"
@@ -20755,11 +18810,6 @@
       "m": "会员号码"
     },
     {
-      "w": "organic food",
-      "p": "ɔːˈɡænɪk fuːd",
-      "m": "有机食物"
-    },
-    {
       "w": "sports equipment",
       "p": "spɔːts ɪˈkwɪpmənt",
       "m": "体育装备"
@@ -20773,16 +18823,6 @@
       "w": "fresh products",
       "p": "freʃ ˈprɒdʌkts",
       "m": "新鲜产品"
-    },
-    {
-      "w": "organic farming",
-      "p": "ɔːˈɡænɪk ˈfɑːmɪŋ",
-      "m": "有机农业"
-    },
-    {
-      "w": "cycling route",
-      "p": "ˈsaɪkl̩ɪŋ ruːt",
-      "m": "骑行路线"
     },
     {
       "w": "language skill",
@@ -20823,11 +18863,6 @@
       "w": "friendly faces",
       "p": "ˈfrendli ˈfeɪsɪz",
       "m": "和善的面孔"
-    },
-    {
-      "w": "no nuts",
-      "p": "nəʊ nʌts",
-      "m": "不要坚果"
     },
     {
       "w": "grocery stores",
@@ -20913,11 +18948,6 @@
       "w": "top mount",
       "p": "tɒp maʊnt",
       "m": "一种冰箱型号"
-    },
-    {
-      "w": "financial loss",
-      "p": "faɪˈnænʃl̩ lɒs",
-      "m": "金融损失"
     },
     {
       "w": "on the rack",
@@ -21050,11 +19080,6 @@
       "m": "声乐班"
     },
     {
-      "w": "course fee",
-      "p": "kɔːs fiː",
-      "m": "课程费用"
-    },
-    {
       "w": "personal tutor",
       "p": "ˈpɜːsənl̩ ˈtjuːtə",
       "m": "私人老师，个人辅导老师"
@@ -21070,11 +19095,6 @@
       "m": "沿海公路"
     },
     {
-      "w": "changing room",
-      "p": "ˈtʃeɪndʒɪŋ ruːm",
-      "m": "更衣室"
-    },
-    {
       "w": "extra transportation cost",
       "p": "ˈekstrə ˌtrænspɔːˈteɪʃn̩ kɒst",
       "m": "额外的运输成本"
@@ -21083,21 +19103,6 @@
       "w": "personal use",
       "p": "ˈpɜːsənl̩ ˈjuːs",
       "m": "个人使用"
-    },
-    {
-      "w": "baseball coach",
-      "p": "ˈbeɪsbɔːl kəʊtʃ",
-      "m": "棒球教练"
-    },
-    {
-      "w": "side gate",
-      "p": "saɪd ɡeɪt",
-      "m": "侧门"
-    },
-    {
-      "w": "central heating",
-      "p": "ˈsentrəl ˈhiːtɪŋ",
-      "m": "中央供暖"
     },
     {
       "w": "green ride",
@@ -21130,19 +19135,9 @@
       "m": "代理商代表"
     },
     {
-      "w": "interpersonal skills",
-      "p": "ˌɪntəˈpɜːsənl̩ skɪlz",
-      "m": "人际交往能力"
-    },
-    {
       "w": "computer literate",
       "p": "kəmˈpjuːtə ˈlɪtərət",
       "m": "精通计算机"
-    },
-    {
-      "w": "customer service",
-      "p": "ˈkʌstəmə ˈsɜːvɪs",
-      "m": "客户服务"
     },
     {
       "w": "season ticket",
@@ -21162,11 +19157,6 @@
       "m": "独木舟"
     },
     {
-      "w": "labels",
-      "p": "ˈleɪbl̩z",
-      "m": "标签"
-    },
-    {
       "w": "luxury",
       "p": "ˈlʌkʃəri",
       "m": "奢华"
@@ -21175,26 +19165,6 @@
       "w": "lock-up",
       "p": "ˈlɒkʌp",
       "m": "带锁的"
-    },
-    {
-      "w": "ferries",
-      "p": "ˈferɪz",
-      "m": "轮渡"
-    },
-    {
-      "w": "comfortable",
-      "p": "ˈkʌmftəbl̩",
-      "m": "舒适的"
-    },
-    {
-      "w": "preservation",
-      "p": "ˌprezəˈveɪʃn̩",
-      "m": "保留，保存"
-    },
-    {
-      "w": "authority",
-      "p": "ɔːˈθɒrəti",
-      "m": "权威"
     },
     {
       "w": "flamingo",
@@ -21207,39 +19177,14 @@
       "m": "踪迹"
     },
     {
-      "w": "altitude",
-      "p": "ˈæltɪtjuːd",
-      "m": "高度"
-    },
-    {
-      "w": "vegetation",
-      "p": "ˌvedʒɪˈteɪʃn̩",
-      "m": "植被"
-    },
-    {
       "w": "calligraphy",
       "p": "kəˈlɪɡrəfi",
       "m": "书法"
     },
     {
-      "w": "layout",
-      "p": "ˈleɪaʊt",
-      "m": "布局"
-    },
-    {
       "w": "format",
       "p": "ˈfɔːmæt",
       "m": "格式"
-    },
-    {
-      "w": "flooding",
-      "p": "ˈflʌdɪŋ",
-      "m": "泛滥"
-    },
-    {
-      "w": "rural",
-      "p": "ˈrʊərəl",
-      "m": "乡下的"
     },
     {
       "w": "hard-working",
@@ -21277,19 +19222,9 @@
       "m": "审核"
     },
     {
-      "w": "acknowledgement",
-      "p": "əkˈnɒlɪdʒmənt",
-      "m": "鸣谢"
-    },
-    {
       "w": "wildlife",
       "p": "ˈwaɪldlaɪf",
       "m": "野生动物"
-    },
-    {
-      "w": "hostel",
-      "p": "ˈhɒstl̩",
-      "m": "旅店"
     },
     {
       "w": "water-ride",
@@ -21312,16 +19247,6 @@
       "m": "委员会"
     },
     {
-      "w": "off-peak",
-      "p": "ˈɒf piːk",
-      "m": "非高峰的"
-    },
-    {
-      "w": "towel",
-      "p": "ˈtaʊəl",
-      "m": "毛巾"
-    },
-    {
       "w": "all-in",
       "p": "ˈɔːlˈɪn",
       "m": "包括一切的"
@@ -21337,19 +19262,9 @@
       "m": "适合上路的"
     },
     {
-      "w": "overfill",
-      "p": "ˈəʊvəˌfɪl",
-      "m": "填满"
-    },
-    {
       "w": "archaeology",
       "p": "ˌɑːkiˈɒlədʒi",
       "m": "考古学"
-    },
-    {
-      "w": "classification",
-      "p": "ˌklæsɪfɪˈkeɪʃn̩",
-      "m": "分类"
     },
     {
       "w": "coursework",
@@ -21362,24 +19277,9 @@
       "m": "蔓越莓"
     },
     {
-      "w": "documentary",
-      "p": "ˌdɒkjʊˈmentəri",
-      "m": "纪录片"
-    },
-    {
       "w": "dustbin",
       "p": "ˈdʌstbɪn",
       "m": "垃圾箱"
-    },
-    {
-      "w": "garbage",
-      "p": "ˈɡɑːbɪdʒ",
-      "m": "垃圾"
-    },
-    {
-      "w": "dirt",
-      "p": "dɜːt",
-      "m": "灰尘"
     },
     {
       "w": "fernery",
@@ -21390,21 +19290,6 @@
       "w": "corrections",
       "p": "kəˈrekʃn̩z",
       "m": "改正"
-    },
-    {
-      "w": "theoretical",
-      "p": "θɪəˈretɪkl̩",
-      "m": "理论的"
-    },
-    {
-      "w": "region",
-      "p": "ˈriːdʒən",
-      "m": "地区"
-    },
-    {
-      "w": "assignment",
-      "p": "əˈsaɪnmənt",
-      "m": "作业"
     },
     {
       "w": "miniature",
@@ -21422,16 +19307,6 @@
       "m": "草地"
     },
     {
-      "w": "digestive",
-      "p": "dɪˈdʒestɪv",
-      "m": "消化的"
-    },
-    {
-      "w": "fertilizer",
-      "p": "ˈfɜːtəlaɪzə",
-      "m": "肥料"
-    },
-    {
       "w": "rabbit",
       "p": "ˈræbɪt",
       "m": "兔子"
@@ -21440,11 +19315,6 @@
       "w": "trash",
       "p": "træʃ",
       "m": "垃圾"
-    },
-    {
-      "w": "nutrition",
-      "p": "njuːˈtrɪʃn̩",
-      "m": "营养"
     },
     {
       "w": "aging",
@@ -21457,11 +19327,6 @@
       "m": "温室"
     },
     {
-      "w": "habitat",
-      "p": "ˈhæbɪtæt",
-      "m": "栖息地"
-    },
-    {
       "w": "procedure",
       "p": "prəˈsiːdʒə",
       "m": "程序"
@@ -21472,29 +19337,14 @@
       "m": "预算"
     },
     {
-      "w": "proposal",
-      "p": "prəˈpəʊzl̩",
-      "m": "提议"
-    },
-    {
       "w": "pavement",
       "p": "ˈpeɪvmənt",
       "m": "路面，人行道"
     },
     {
-      "w": "restriction",
-      "p": "rɪˈstrɪkʃn̩",
-      "m": "限制"
-    },
-    {
       "w": "cookery",
       "p": "ˈkʊkəri",
       "m": "烹饪"
-    },
-    {
-      "w": "calorie",
-      "p": "ˈkæləri",
-      "m": "卡路里"
     },
     {
       "w": "noticeable",
@@ -21507,11 +19357,6 @@
       "m": "能见度"
     },
     {
-      "w": "congestion",
-      "p": "kənˈdʒestʃən",
-      "m": "拥塞"
-    },
-    {
       "w": "fume",
       "p": "fjuːm",
       "m": "烟雾"
@@ -21520,11 +19365,6 @@
       "w": "modify",
       "p": "ˈmɒdɪfaɪ",
       "m": "修改"
-    },
-    {
-      "w": "fortune",
-      "p": "ˈfɔːtʃuːn",
-      "m": "财富"
     },
     {
       "w": "reptile",
@@ -21627,11 +19467,6 @@
       "m": "报刊杂志店"
     },
     {
-      "w": "promotion",
-      "p": "prəˈməʊʃn̩",
-      "m": "促销活动"
-    },
-    {
       "w": "transformation",
       "p": "ˌtrænsfəˈmeɪʃn̩",
       "m": "转型，转变"
@@ -21642,19 +19477,9 @@
       "m": "请愿书"
     },
     {
-      "w": "occasional",
-      "p": "əˈkeɪʒənl̩",
-      "m": "偶然的"
-    },
-    {
       "w": "boundary",
       "p": "ˈbaʊndri",
       "m": "边界"
-    },
-    {
-      "w": "visible",
-      "p": "ˈvɪzəbl̩",
-      "m": "可见"
     },
     {
       "w": "maze",
@@ -21677,24 +19502,9 @@
       "m": "园丁"
     },
     {
-      "w": "scheme",
-      "p": "skiːm",
-      "m": "方案"
-    },
-    {
       "w": "warden",
       "p": "ˈwɔːdn̩",
       "m": "看守"
-    },
-    {
-      "w": "minority",
-      "p": "maɪˈnɒrɪti",
-      "m": "少数"
-    },
-    {
-      "w": "supportive",
-      "p": "səˈpɔːtɪv",
-      "m": "支持的"
     },
     {
       "w": "fantastic",
@@ -21702,29 +19512,14 @@
       "m": "神奇的，极好的"
     },
     {
-      "w": "destinations",
-      "p": "ˌdestɪˈneɪʃn̩z",
-      "m": "目的地"
-    },
-    {
       "w": "fascinating",
       "p": "ˈfæsɪneɪtɪŋ",
       "m": "迷人的"
     },
     {
-      "w": "option",
-      "p": "ˈɒpʃn̩",
-      "m": "选项"
-    },
-    {
       "w": "supplement",
       "p": "ˈsʌplɪment",
       "m": "补充"
-    },
-    {
-      "w": "alternative",
-      "p": "ɔːlˈtɜːnətɪv",
-      "m": "替代的"
     },
     {
       "w": "parliament",
@@ -21797,11 +19592,6 @@
       "m": "热带的"
     },
     {
-      "w": "grateful",
-      "p": "ˈɡreɪtfəl",
-      "m": "感激的"
-    },
-    {
       "w": "solar pump",
       "p": "ˈsəʊlə pʌmp",
       "m": "太阳能泵"
@@ -21810,11 +19600,6 @@
       "w": "urban garden",
       "p": "ˈɜːbən ˈɡɑːdn̩",
       "m": "城市公园"
-    },
-    {
-      "w": "visitor centre",
-      "p": "ˈvɪzɪtə ˈsentə",
-      "m": "访客中心"
     },
     {
       "w": "special feature",
@@ -21837,19 +19622,9 @@
       "m": "赛车"
     },
     {
-      "w": "comment card",
-      "p": "ˈkɒment kɑːd",
-      "m": "意见卡"
-    },
-    {
       "w": "booking form",
       "p": "ˈbʊkɪŋ ˈfɔːm",
       "m": "预订表格"
-    },
-    {
-      "w": "cabin keys",
-      "p": "ˈkæbɪn kiːz",
-      "m": "客舱钥匙"
     },
     {
       "w": "room services",
@@ -21927,19 +19702,9 @@
       "m": "展览者入口"
     },
     {
-      "w": "arm badge",
-      "p": "ɑːm bædʒ",
-      "m": "袖标，手环"
-    },
-    {
       "w": "academic record",
       "p": "ˌækəˈdemɪk rɪˈkɔːd",
       "m": "学术记录"
-    },
-    {
-      "w": "class representative",
-      "p": "klɑːs ˌreprɪˈzentətɪv",
-      "m": "班级代表"
     },
     {
       "w": "local artists",
@@ -21952,16 +19717,6 @@
       "m": "摆渡船"
     },
     {
-      "w": "traffic jam",
-      "p": "ˈtræfɪk dʒæm",
-      "m": "堵车"
-    },
-    {
-      "w": "traffic lights",
-      "p": "ˈtræfɪk laɪts",
-      "m": "交通灯"
-    },
-    {
       "w": "calling fee",
       "p": "ˈkɔːlɪŋ fiː",
       "m": "电话费"
@@ -21970,16 +19725,6 @@
       "w": "computer breakdown",
       "p": "kəmˈpjuːtə ˈbreɪkdaʊn",
       "m": "电脑死机"
-    },
-    {
-      "w": "express trains",
-      "p": "ɪkˈspres treɪnz",
-      "m": "高速列车"
-    },
-    {
-      "w": "high winds",
-      "p": "haɪ wɪndz",
-      "m": "疾风"
     },
     {
       "w": "self-cafeteria",
@@ -22012,24 +19757,9 @@
       "m": "电影区"
     },
     {
-      "w": "coffee shop",
-      "p": "ˈkɒfi ʃɒp",
-      "m": "咖啡店"
-    },
-    {
-      "w": "garden tools",
-      "p": "ˈɡɑːdn̩ tuːlz",
-      "m": "园艺工具"
-    },
-    {
       "w": "garden pots",
       "p": "ˈɡɑːdn̩ pɒts",
       "m": "洒水壶，花园罐子"
-    },
-    {
-      "w": "tap water",
-      "p": "tæp ˈwɔːtə",
-      "m": "自来水"
     },
     {
       "w": "professional knowledge",
@@ -22045,11 +19775,6 @@
       "w": "education facilities",
       "p": "ˌedʒʊˈkeɪʃn̩ fəˈsɪlɪtɪz",
       "m": "教育设施"
-    },
-    {
-      "w": "order form",
-      "p": "ˈɔːdə ˈfɔːm",
-      "m": "预订表格"
     },
     {
       "w": "check number",
@@ -22077,16 +19802,6 @@
       "m": "历史展览"
     },
     {
-      "w": "hot meal",
-      "p": "hɒt miːl",
-      "m": "热食"
-    },
-    {
-      "w": "head office",
-      "p": "hed ˈɒfɪs",
-      "m": "总部"
-    },
-    {
       "w": "music room",
       "p": "ˈmjuːzɪk ruːm",
       "m": "音乐室"
@@ -22107,11 +19822,6 @@
       "m": "象棋俱乐部"
     },
     {
-      "w": "monthly magazines",
-      "p": "ˈmʌnθli ˌmæɡəˈziːnz",
-      "m": "月刊"
-    },
-    {
       "w": "animal life",
       "p": "ˈænɪml̩ laɪf",
       "m": "动物生活"
@@ -22125,11 +19835,6 @@
       "w": "annual report",
       "p": "ˈænjuəl rɪˈpɔːt",
       "m": "年度报告"
-    },
-    {
-      "w": "spare socks",
-      "p": "speə ˈsɒks",
-      "m": "备用袜子"
     },
     {
       "w": "total block",
@@ -22157,19 +19862,9 @@
       "m": "后门"
     },
     {
-      "w": "storage space",
-      "p": "ˈstɔːrɪdʒ speɪs",
-      "m": "储物空间"
-    },
-    {
       "w": "emergency button",
       "p": "ɪˈmɜːdʒənsi ˈbʌtn̩",
       "m": "紧急按钮"
-    },
-    {
-      "w": "hot spring",
-      "p": "hɒt sprɪŋ",
-      "m": "温泉"
     },
     {
       "w": "disabled people",
@@ -22187,39 +19882,14 @@
       "m": "最小周期"
     },
     {
-      "w": "health check",
-      "p": "helθ tʃek",
-      "m": "健康检查"
-    },
-    {
-      "w": "sports equipment",
-      "p": "spɔːts ɪˈkwɪpmənt",
-      "m": "体育装备"
-    },
-    {
-      "w": "town hall",
-      "p": "taʊn hɔːl",
-      "m": "市政大厅"
-    },
-    {
       "w": "baby kangaroo",
       "p": "ˈbeɪbi ˌkæŋɡəˈruː",
       "m": "小袋鼠"
     },
     {
-      "w": "part-time job",
-      "p": "ˈpɑːt taɪm dʒɒb",
-      "m": "业余工作"
-    },
-    {
       "w": "business courses",
       "p": "ˈbɪznəs ˈkɔːsɪz",
       "m": "商科课程"
-    },
-    {
-      "w": "senior staff",
-      "p": "ˈsiːnɪə stɑːf",
-      "m": "高级员工"
     },
     {
       "w": "English channel",
@@ -22247,11 +19917,6 @@
       "m": "旅游信息中心"
     },
     {
-      "w": "travel package",
-      "p": "ˈtrævl̩ ˈpækɪdʒ",
-      "m": "旅行行李"
-    },
-    {
       "w": "budget trip",
       "p": "ˈbʌdʒət trɪp",
       "m": "预订旅行"
@@ -22262,19 +19927,9 @@
       "m": "长假期"
     },
     {
-      "w": "supportive atmosphere",
-      "p": "səˈpɔːtɪv ˈætməsfɪə",
-      "m": "声援气氛"
-    },
-    {
       "w": "store room",
       "p": "stɔː ruːm",
       "m": "储藏室"
-    },
-    {
-      "w": "coffee machine",
-      "p": "ˈkɒfi məˈʃiːn",
-      "m": "咖啡机"
     },
     {
       "w": "front desk",
@@ -22285,11 +19940,6 @@
       "w": "seating area",
       "p": "ˈsiːtɪŋ ˈeəriə",
       "m": "休息区"
-    },
-    {
-      "w": "local residents",
-      "p": "ˈləʊkl̩ ˈrezɪdənts",
-      "m": "当地居民"
     },
     {
       "w": "board games",
@@ -22325,11 +19975,6 @@
       "w": "security officer",
       "p": "sɪˈkjʊərɪti ˈɒfɪsə",
       "m": "安保人员"
-    },
-    {
-      "w": "fire drill",
-      "p": "ˈfaɪə drɪl",
-      "m": "火灾演练"
     },
     {
       "w": "card making",
@@ -22417,11 +20062,6 @@
       "m": "联系电话"
     },
     {
-      "w": "art museum",
-      "p": "ɑːt mjuːˈzɪəm",
-      "m": "艺术博物馆"
-    },
-    {
       "w": "stunning view",
       "p": "ˈstʌnɪŋ vjuː",
       "m": "优美风景"
@@ -22442,44 +20082,14 @@
       "m": "帐篷住宿"
     },
     {
-      "w": "wild animals",
-      "p": "waɪld ˈænɪml̩z",
-      "m": "野生动物"
-    },
-    {
       "w": "stress level",
       "p": "stres ˈlevl̩",
       "m": "压力水平"
     },
     {
-      "w": "fancy dress",
-      "p": "ˈfænsi dres",
-      "m": "炫酷的衣服"
-    },
-    {
-      "w": "family ticket",
-      "p": "ˈfæmli ˈtɪkɪt",
-      "m": "家庭套票"
-    },
-    {
-      "w": "concert room",
-      "p": "kənˈsɜːt ruːm",
-      "m": "小音乐厅"
-    },
-    {
       "w": "weather observing",
       "p": "ˈweðər əbˈzɜːvɪŋ",
       "m": "天气观察"
-    },
-    {
-      "w": "free transportation",
-      "p": "friː ˌtrænspɔːˈteɪʃn̩",
-      "m": "免费交通"
-    },
-    {
-      "w": "fitness centre",
-      "p": "ˈfɪtnəs ˈsentə",
-      "m": "健身中心"
     },
     {
       "w": "thick trousers",
@@ -22535,31 +20145,6 @@
       "w": "food containers",
       "p": "fuːd kənˈteɪnəz",
       "m": "食物容器"
-    },
-    {
-      "w": "good shoes",
-      "p": "ɡʊd ʃuːz",
-      "m": "好鞋"
-    },
-    {
-      "w": "formal clothes",
-      "p": "ˈfɔːml̩ kləʊðz",
-      "m": "正装"
-    },
-    {
-      "w": "dance show",
-      "p": "dɑːns ʃəʊ",
-      "m": "舞蹈表演"
-    },
-    {
-      "w": "delivery note",
-      "p": "dɪˈlɪvəri nəʊt",
-      "m": "交付单"
-    },
-    {
-      "w": "mountain climbing",
-      "p": "ˈmaʊntɪn ˈklaɪmɪŋ",
-      "m": "爬山"
     },
     {
       "w": "coach trip",
@@ -22717,16 +20302,6 @@
       "m": "餐券"
     },
     {
-      "w": "fuel consumption",
-      "p": "ˈfjuːəl kənˈsʌmpʃn̩",
-      "m": "燃料消耗"
-    },
-    {
-      "w": "oil filter",
-      "p": "ɔɪl ˈfɪltə",
-      "m": "油滤器"
-    },
-    {
       "w": "global travel",
       "p": "ˈɡləʊbl̩ ˈtrævl̩",
       "m": "全球旅行"
@@ -22817,11 +20392,6 @@
       "m": "房顶脚手架"
     },
     {
-      "w": "changing room",
-      "p": "ˈtʃeɪndʒɪŋ ruːm",
-      "m": "更衣室"
-    },
-    {
       "w": "hospital comedy",
       "p": "ˈhɒspɪtl̩ ˈkɒmədi",
       "m": "医院喜剧"
@@ -22832,11 +20402,6 @@
       "m": "家庭生活"
     },
     {
-      "w": "science fiction",
-      "p": "ˈsaɪəns ˈfɪkʃn̩",
-      "m": "科幻片"
-    },
-    {
       "w": "heavy stuff",
       "p": "ˈhevi stʌf",
       "m": "重物"
@@ -22845,11 +20410,6 @@
       "w": "business district",
       "p": "ˈbɪznəs ˈdɪstrɪkt",
       "m": "商业区"
-    },
-    {
-      "w": "garden tools",
-      "p": "ˈɡɑːdn̩ tuːlz",
-      "m": "园艺工具"
     },
     {
       "w": "exotic plants",
@@ -22887,34 +20447,14 @@
       "m": "实用元素"
     },
     {
-      "w": "tuition fees",
-      "p": "tjuːˈɪʃn̩ fiːz",
-      "m": "学费"
-    },
-    {
-      "w": "compulsory course",
-      "p": "kəmˈpʌlsəri kɔːs",
-      "m": "必修课"
-    },
-    {
       "w": "agriculture fair",
       "p": "ˈæɡrɪˌkʌltʃə feə",
       "m": "农业集市"
     },
     {
-      "w": "annual report",
-      "p": "ˈænjuəl rɪˈpɔːt",
-      "m": "年报"
-    },
-    {
       "w": "electric card",
       "p": "ɪˈlektrɪk kɑːd",
       "m": "电子卡"
-    },
-    {
-      "w": "solar panels",
-      "p": "ˈsəʊlə ˈpænl̩z",
-      "m": "太阳能板"
     },
     {
       "w": "electric cooker",
@@ -23002,24 +20542,9 @@
       "m": "自行车架"
     },
     {
-      "w": "waiting room",
-      "p": "ˈweɪtɪŋ ruːm",
-      "m": "等候室"
-    },
-    {
       "w": "test room",
       "p": "ˈtest ruːm",
       "m": "考场"
-    },
-    {
-      "w": "meadow campsite",
-      "p": "ˈmedəʊ ˈkæmpsaɪt",
-      "m": "草地露营地"
-    },
-    {
-      "w": "green lounge",
-      "p": "ˈɡriːn laʊndʒ",
-      "m": "绿色的休息室"
     },
     {
       "w": "dinosaur bones",
@@ -23042,16 +20567,6 @@
       "m": "矿产资源"
     },
     {
-      "w": "racing car",
-      "p": "ˈreɪsɪŋ kɑː",
-      "m": "赛车"
-    },
-    {
-      "w": "face painting",
-      "p": "feɪs ˈpeɪntɪŋ",
-      "m": "面部彩绘"
-    },
-    {
       "w": "wood of hazel",
       "p": "wʊd əv ˈheɪzl̩",
       "m": "榛树的木头"
@@ -23060,16 +20575,6 @@
       "w": "building wood",
       "p": "ˈbɪldɪŋ wʊd",
       "m": "建筑木材"
-    },
-    {
-      "w": "heavy stuff",
-      "p": "ˈhevi stʌf",
-      "m": "重的东西"
-    },
-    {
-      "w": "annual report",
-      "p": "ˈænjuəl rɪˈpɔːt",
-      "m": "年度报告"
     },
     {
       "w": "trade journals",
@@ -23125,16 +20630,6 @@
       "w": "formal gardens",
       "p": "ˈfɔːml̩ ˈɡɑːdn̩z",
       "m": "正式花园"
-    },
-    {
-      "w": "wild flowers",
-      "p": "waɪld ˈflaʊəz",
-      "m": "野花"
-    },
-    {
-      "w": "palm trees",
-      "p": "pɑːm triːz",
-      "m": "棕榈树"
     }
   ],
   "11.3": [
@@ -23142,11 +20637,6 @@
       "w": "rangers",
       "p": "ˈreɪndʒəz",
       "m": "护林员"
-    },
-    {
-      "w": "measurement",
-      "p": "ˈmeʒəmənt",
-      "m": "度量，测量"
     },
     {
       "w": "voluntary",
@@ -23159,24 +20649,9 @@
       "m": "暗室"
     },
     {
-      "w": "reflective",
-      "p": "rɪˈflektɪv",
-      "m": "反馈的"
-    },
-    {
       "w": "portfolio",
       "p": "pɔːtˈfəʊlɪəʊ",
       "m": "资料"
-    },
-    {
-      "w": "fireplaces",
-      "p": "ˈfaɪəpleɪsɪz",
-      "m": "壁炉"
-    },
-    {
-      "w": "priority",
-      "p": "praɪˈɒrɪti",
-      "m": "优先"
     },
     {
       "w": "verbalization",
@@ -23194,79 +20669,14 @@
       "m": "蒸发"
     },
     {
-      "w": "hive",
-      "p": "haɪv",
-      "m": "蜂房"
-    },
-    {
-      "w": "conservation",
-      "p": "ˌkɒnsəˈveɪʃn̩",
-      "m": "保护"
-    },
-    {
       "w": "networkers",
       "p": "<networkers>",
       "m": "网络人员"
     },
     {
-      "w": "ecosystem",
-      "p": "ˈiːkəʊsɪstəm",
-      "m": "生态系统"
-    },
-    {
       "w": "flexibility",
       "p": "ˌfleksəˈbɪlɪti",
       "m": "灵活性"
-    },
-    {
-      "w": "forestry",
-      "p": "ˈfɒrəstri",
-      "m": "林业"
-    },
-    {
-      "w": "literature",
-      "p": "ˈlɪtrətʃə",
-      "m": "文学"
-    },
-    {
-      "w": "regulator",
-      "p": "ˈreɡjʊleɪtə",
-      "m": "校准器"
-    },
-    {
-      "w": "hammer",
-      "p": "ˈhæmə",
-      "m": "锤子"
-    },
-    {
-      "w": "incubator",
-      "p": "ˈɪnkjʊbeɪtə",
-      "m": "孵化器"
-    },
-    {
-      "w": "workforce",
-      "p": "ˈwɜːkfɔːs",
-      "m": "工作力"
-    },
-    {
-      "w": "attachment",
-      "p": "əˈtætʃmənt",
-      "m": "附件"
-    },
-    {
-      "w": "stable",
-      "p": "ˈsteɪbl̩",
-      "m": "稳定的，马圈"
-    },
-    {
-      "w": "journal",
-      "p": "ˈdʒɜːnl̩",
-      "m": "杂志"
-    },
-    {
-      "w": "confidence",
-      "p": "ˈkɒnfɪdəns",
-      "m": "信心"
     },
     {
       "w": "craftwork",
@@ -23299,11 +20709,6 @@
       "m": "交配"
     },
     {
-      "w": "fabric",
-      "p": "ˈfæbrɪk",
-      "m": "织物"
-    },
-    {
       "w": "cardiovascular",
       "p": "ˌkɑːdiəʊˈvæskjələ",
       "m": "心血管的"
@@ -23324,19 +20729,9 @@
       "m": "合作的"
     },
     {
-      "w": "simulation",
-      "p": "ˌsɪmjʊˈleɪʃn̩",
-      "m": "仿真，模拟"
-    },
-    {
       "w": "coverage-lettering",
       "p": "<coverage-lettering>",
       "m": "新闻报道字体"
-    },
-    {
-      "w": "precision",
-      "p": "prɪˈsɪʒn̩",
-      "m": "精密度"
     },
     {
       "w": "originality",
@@ -23344,39 +20739,9 @@
       "m": "创意，独创性"
     },
     {
-      "w": "objective",
-      "p": "əbˈdʒektɪv",
-      "m": "客观的"
-    },
-    {
       "w": "pesticide",
       "p": "ˈpestɪsaɪd",
       "m": "杀虫剂"
-    },
-    {
-      "w": "fuels",
-      "p": "ˈfjuːəlz",
-      "m": "燃料"
-    },
-    {
-      "w": "weight",
-      "p": "weɪt",
-      "m": "重量"
-    },
-    {
-      "w": "respondents",
-      "p": "rɪˈspɒndənts",
-      "m": "回复者"
-    },
-    {
-      "w": "relevant",
-      "p": "ˈreləvənt",
-      "m": "相关的"
-    },
-    {
-      "w": "discipline",
-      "p": "ˈdɪsɪplɪn",
-      "m": "学科，纪律"
     },
     {
       "w": "reliance",
@@ -23389,41 +20754,6 @@
       "m": "墨水"
     },
     {
-      "w": "tourists",
-      "p": "ˈtʊərɪsts",
-      "m": "游客"
-    },
-    {
-      "w": "farming",
-      "p": "ˈfɑːmɪŋ",
-      "m": "耕作"
-    },
-    {
-      "w": "sample",
-      "p": "ˈsɑːmpl̩",
-      "m": "样本"
-    },
-    {
-      "w": "village",
-      "p": "ˈvɪlɪdʒ",
-      "m": "村子"
-    },
-    {
-      "w": "occupants",
-      "p": "ˈɒkjʊpənts",
-      "m": "居住者"
-    },
-    {
-      "w": "referee",
-      "p": "ˌrefəˈriː",
-      "m": "裁判"
-    },
-    {
-      "w": "limitations",
-      "p": "ˌlɪmɪˈteɪʃn̩z",
-      "m": "限制"
-    },
-    {
       "w": "connectives",
       "p": "kəˈnektɪvz",
       "m": "连接词"
@@ -23434,39 +20764,14 @@
       "m": "记者"
     },
     {
-      "w": "publication",
-      "p": "ˌpʌblɪˈkeɪʃn̩",
-      "m": "出版物"
-    },
-    {
       "w": "informality",
       "p": "ˌɪnfɔːˈmælɪti",
       "m": "非正式"
     },
     {
-      "w": "informative",
-      "p": "ɪnˈfɔːmətɪv",
-      "m": "告知的"
-    },
-    {
-      "w": "ideal",
-      "p": "aɪˈdɪəl",
-      "m": "理想的"
-    },
-    {
       "w": "ascent",
       "p": "əˈsent",
       "m": "上升"
-    },
-    {
-      "w": "summit",
-      "p": "ˈsʌmɪt",
-      "m": "山峰，首脑会议"
-    },
-    {
-      "w": "firewood",
-      "p": "ˈfaɪəwʊd",
-      "m": "柴火"
     },
     {
       "w": "stormy",
@@ -23519,11 +20824,6 @@
       "m": "对应部分"
     },
     {
-      "w": "sensitive",
-      "p": "ˈsensətɪv",
-      "m": "敏感的"
-    },
-    {
       "w": "adaptation",
       "p": "ˌædæpˈteɪʃn̩",
       "m": "适应"
@@ -23537,16 +20837,6 @@
       "w": "novice",
       "p": "ˈnɒvɪs",
       "m": "新手"
-    },
-    {
-      "w": "potential",
-      "p": "pəˈtenʃl̩",
-      "m": "潜在的"
-    },
-    {
-      "w": "annual",
-      "p": "ˈænjuəl",
-      "m": "每年的"
     },
     {
       "w": "dismissive",
@@ -23584,11 +20874,6 @@
       "m": "荷尔蒙"
     },
     {
-      "w": "squirrel",
-      "p": "ˈskwɪrəl",
-      "m": "松鼠"
-    },
-    {
       "w": "satisfaction",
       "p": "ˌsætɪsˈfækʃn̩",
       "m": "满意度"
@@ -23614,24 +20899,9 @@
       "m": "情节的"
     },
     {
-      "w": "strategy",
-      "p": "ˈstrætədʒi",
-      "m": "策略"
-    },
-    {
-      "w": "diploma",
-      "p": "dɪˈpləʊmə",
-      "m": "文凭"
-    },
-    {
       "w": "profile",
       "p": "ˈprəʊfaɪl",
       "m": "个人简历"
-    },
-    {
-      "w": "awful",
-      "p": "ˈɔːfl̩",
-      "m": "可怕的"
     },
     {
       "w": "syndrome",
@@ -23652,11 +20922,6 @@
       "w": "justice",
       "p": "ˈdʒʌstɪs",
       "m": "正义"
-    },
-    {
-      "w": "heroine",
-      "p": "ˈherəʊɪn",
-      "m": "女主角"
     },
     {
       "w": "guardian",
@@ -23714,21 +20979,6 @@
       "m": "严厉的"
     },
     {
-      "w": "accurate",
-      "p": "ˈækjərət",
-      "m": "准确的"
-    },
-    {
-      "w": "status",
-      "p": "ˈsteɪtəs",
-      "m": "状态"
-    },
-    {
-      "w": "processes",
-      "p": "ˈprəʊsesɪz",
-      "m": "流程"
-    },
-    {
       "w": "rivalry",
       "p": "ˈraɪvəlri",
       "m": "对抗"
@@ -23774,11 +21024,6 @@
       "m": "化学药品"
     },
     {
-      "w": "competitors",
-      "p": "kəmˈpetɪtəz",
-      "m": "竞争者"
-    },
-    {
       "w": "coverage",
       "p": "ˈkʌvərɪdʒ",
       "m": "覆盖范围"
@@ -23789,11 +21034,6 @@
       "m": "图形"
     },
     {
-      "w": "visual",
-      "p": "ˈvɪʒuəl",
-      "m": "视觉的"
-    },
-    {
       "w": "misleading",
       "p": "ˌmɪsˈliːdɪŋ",
       "m": "误导的"
@@ -23802,11 +21042,6 @@
       "w": "versions",
       "p": "ˈvɜːʃn̩z",
       "m": "版本"
-    },
-    {
-      "w": "controversy",
-      "p": "ˈkɒntrəvɜːsi",
-      "m": "争议"
     },
     {
       "w": "ridiculous",
@@ -23844,11 +21079,6 @@
       "m": "期中考试"
     },
     {
-      "w": "data analysis",
-      "p": "ˈdeɪtə əˈnæləsɪs",
-      "m": "数据分析"
-    },
-    {
       "w": "photo statistics",
       "p": "ˈfəʊtəʊ stəˈtɪstɪks",
       "m": "照片统计"
@@ -23884,11 +21114,6 @@
       "m": "之前课程材料"
     },
     {
-      "w": "international reputation",
-      "p": "ˌɪntəˈnæʃn̩əl ˌrepjʊˈteɪʃn̩",
-      "m": "国际声誉"
-    },
-    {
       "w": "history research",
       "p": "ˈhɪstr̩i rɪˈsɜːtʃ",
       "m": "历史调查"
@@ -23914,26 +21139,6 @@
       "m": "电脑技能"
     },
     {
-      "w": "teaching staff",
-      "p": "ˈtiːtʃɪŋ stɑːf",
-      "m": "教职人员"
-    },
-    {
-      "w": "global listening",
-      "p": "ˈɡləʊbl̩ ˈlɪsn̩ɪŋ",
-      "m": "宏观听力"
-    },
-    {
-      "w": "eye contacts",
-      "p": "aɪ ˈkɒntækts",
-      "m": "眼神交流"
-    },
-    {
-      "w": "card catalog",
-      "p": "kɑːd ˈkætəlɒɡ",
-      "m": "卡片目录"
-    },
-    {
       "w": "lack of soil",
       "p": "læk əv sɔɪl",
       "m": "缺土"
@@ -23944,34 +21149,9 @@
       "m": "食物害虫"
     },
     {
-      "w": "environmental damage",
-      "p": "ɪnˌvaɪərənˈmentl̩ ˈdæmɪdʒ",
-      "m": "环境危害"
-    },
-    {
-      "w": "food chain",
-      "p": "fuːd tʃeɪn",
-      "m": "食物链"
-    },
-    {
       "w": "fill in worksheet",
       "p": "fɪl ɪn ˈwɜːkʃiːt",
       "m": "填工作单"
-    },
-    {
-      "w": "model guide",
-      "p": "ˈmɒdl̩ ɡaɪd",
-      "m": "模范导游"
-    },
-    {
-      "w": "video camera",
-      "p": "ˈvɪdɪəʊ ˈkæmərə",
-      "m": "摄像机"
-    },
-    {
-      "w": "measuring equipment",
-      "p": "ˈmeʒərɪŋ ɪˈkwɪpmənt",
-      "m": "测量设备"
     },
     {
       "w": "natural ability",
@@ -23997,11 +21177,6 @@
       "w": "braking system",
       "p": "ˈbreɪkɪŋ ˈsɪstəm",
       "m": "刹车系统"
-    },
-    {
-      "w": "environmental issues",
-      "p": "ɪnˌvaɪərənˈmentl̩ ˈɪʃuːz",
-      "m": "环境问题"
     },
     {
       "w": "management of change",
@@ -24044,11 +21219,6 @@
       "m": "同一水平"
     },
     {
-      "w": "seating capacity",
-      "p": "ˈsiːtɪŋ kəˈpæsɪti",
-      "m": "载客数"
-    },
-    {
       "w": "picture framing",
       "p": "ˈpɪktʃə ˈfreɪmɪŋ",
       "m": "构图"
@@ -24059,24 +21229,9 @@
       "m": "包装材料"
     },
     {
-      "w": "story conference",
-      "p": "ˈstɔːri ˈkɒnfərəns",
-      "m": "故事会议"
-    },
-    {
       "w": "stage production",
       "p": "steɪdʒ prəˈdʌkʃn̩",
       "m": "舞台布置"
-    },
-    {
-      "w": "planning meeting",
-      "p": "ˈplænɪŋ ˈmiːtɪŋ",
-      "m": "计划会议"
-    },
-    {
-      "w": "videotape editor",
-      "p": "ˈvɪdɪəʊteɪp ˈedɪtə",
-      "m": "视频编辑"
     },
     {
       "w": "population movement",
@@ -24114,39 +21269,14 @@
       "m": "网络连接"
     },
     {
-      "w": "professional learning",
-      "p": "prəˈfeʃnəl ˈlɜːnɪŋ",
-      "m": "专业学习"
-    },
-    {
       "w": "in-class simulation",
       "p": "<in-class> ˌsɪmjʊˈleɪʃn̩",
       "m": "课内模拟"
     },
     {
-      "w": "video recording",
-      "p": "ˈvɪdɪəʊ rɪˈkɔːdɪŋ",
-      "m": "视频录制"
-    },
-    {
-      "w": "plastic bottle",
-      "p": "ˈplæstɪk ˈbɒtl̩",
-      "m": "塑料瓶"
-    },
-    {
       "w": "residence hall",
       "p": "ˈrezɪdəns hɔːl",
       "m": "学生宿舍"
-    },
-    {
-      "w": "life science",
-      "p": "laɪf ˈsaɪəns",
-      "m": "生命科学"
-    },
-    {
-      "w": "financial planning",
-      "p": "faɪˈnænʃl̩ ˈplænɪŋ",
-      "m": "金融计划"
     },
     {
       "w": "medical skills",
@@ -24169,16 +21299,6 @@
       "m": "面试问题"
     },
     {
-      "w": "identity card",
-      "p": "aɪˈdentɪti kɑːd",
-      "m": "识别卡"
-    },
-    {
-      "w": "dress code",
-      "p": "dres kəʊd",
-      "m": "着装要求"
-    },
-    {
       "w": "preserve memories",
       "p": "prɪˈzɜːv ˈmemərɪz",
       "m": "保存记忆"
@@ -24199,11 +21319,6 @@
       "m": "个人验证"
     },
     {
-      "w": "local community",
-      "p": "ˈləʊkl̩ kəˈmjuːnɪti",
-      "m": "当地社区"
-    },
-    {
       "w": "storage warehouse",
       "p": "ˈstɔːrɪdʒ ˈweəhaʊs",
       "m": "仓库"
@@ -24219,34 +21334,9 @@
       "m": "创造性想法"
     },
     {
-      "w": "living expenses",
-      "p": "ˈlɪvɪŋ ɪkˈspensɪz",
-      "m": "生活花费"
-    },
-    {
       "w": "survey methods",
       "p": "səˈveɪ ˈmeθədz",
       "m": "调查方式"
-    },
-    {
-      "w": "flour outlet",
-      "p": "ˈflaʊə ˈaʊtlet",
-      "m": "面粉出口"
-    },
-    {
-      "w": "permanent records",
-      "p": "ˈpɜːmənənt rɪˈkɔːdz",
-      "m": "永久记录"
-    },
-    {
-      "w": "optional course",
-      "p": "ˈɒpʃnəl kɔːs",
-      "m": "选修课"
-    },
-    {
-      "w": "drinking machines",
-      "p": "ˈdrɪŋkɪŋ məˈʃiːnz",
-      "m": "饮料机"
     },
     {
       "w": "cash machine",
@@ -24259,34 +21349,14 @@
       "m": "洗衣服务"
     },
     {
-      "w": "photocopy office",
-      "p": "ˈfəʊtəʊkɒpi ˈɒfɪs",
-      "m": "影音室"
-    },
-    {
-      "w": "self-access lab",
-      "p": "<self-access> læb",
-      "m": "自主实验室"
-    },
-    {
       "w": "electronic directory",
       "p": "ˌɪlekˈtrɒnɪk dɪˈrektəri",
       "m": "电子目录"
     },
     {
-      "w": "text structure",
-      "p": "tekst ˈstrʌktʃə",
-      "m": "文章结构"
-    },
-    {
       "w": "digital history",
       "p": "ˈdɪdʒɪtl̩ ˈhɪstr̩i",
       "m": "数码史"
-    },
-    {
-      "w": "media studies",
-      "p": "ˈmiːdɪə ˈstʌdɪz",
-      "m": "媒体学习"
     },
     {
       "w": "natural resources",
@@ -24314,11 +21384,6 @@
       "m": "借书"
     },
     {
-      "w": "compulsory course",
-      "p": "kəmˈpʌlsəri kɔːs",
-      "m": "必修课"
-    },
-    {
       "w": "full-time study",
       "p": "fʊl ˈtaɪm ˈstʌdi",
       "m": "全职学习"
@@ -24344,39 +21409,14 @@
       "m": "清理产品"
     },
     {
-      "w": "placement test",
-      "p": "ˈpleɪsmənt ˈtest",
-      "m": "分班测试"
-    },
-    {
       "w": "company premises",
       "p": "ˈkʌmpəni ˈpremɪsɪz",
       "m": "公司地址"
     },
     {
-      "w": "leisure activities",
-      "p": "ˈleʒə ækˈtɪvətiz",
-      "m": "休闲活动"
-    },
-    {
-      "w": "senior advisor",
-      "p": "ˈsiːnɪə ædˈvaɪzə",
-      "m": "高级顾问"
-    },
-    {
-      "w": "visual aids",
-      "p": "ˈvɪʒuəl eɪdz",
-      "m": "视觉辅助工具"
-    },
-    {
       "w": "fossil remains",
       "p": "ˈfɒsl̩ rɪˈmeɪnz",
       "m": "残存化石"
-    },
-    {
-      "w": "human interference",
-      "p": "ˈhjuːmən ˌɪntəˈfɪərəns",
-      "m": "人为干扰"
     },
     {
       "w": "natural routine work",
@@ -24444,11 +21484,6 @@
       "m": "调查方式"
     },
     {
-      "w": "audio recording",
-      "p": "ˈɔːdiəʊ rɪˈkɔːdɪŋ",
-      "m": "音频录制"
-    },
-    {
       "w": "lack of participation",
       "p": "læk əv pɑ:ˌtɪsɪˈpeɪʃn̩",
       "m": "缺乏参与"
@@ -24489,11 +21524,6 @@
       "m": "太阳能电池板"
     },
     {
-      "w": "sports shoes",
-      "p": "spɔːts ʃuːz",
-      "m": "运动鞋"
-    },
-    {
       "w": "poor paying",
       "p": "pʊə ˈpeɪɪŋ",
       "m": "报酬低的"
@@ -24519,11 +21549,6 @@
       "m": "简要记录"
     },
     {
-      "w": "supportive atmosphere",
-      "p": "səˈpɔːtɪv ˈætməsfɪə",
-      "m": "互助气氛"
-    },
-    {
       "w": "essential training",
       "p": "ɪˈsenʃl̩ ˈtreɪnɪŋ",
       "m": "基本训练"
@@ -24532,11 +21557,6 @@
       "w": "university support staff",
       "p": "ˌjuːnɪˈvɜːsɪti səˈpɔːt stɑːf",
       "m": "大学服务人员"
-    },
-    {
-      "w": "background reading",
-      "p": "ˈbækɡraʊnd ˈriːdɪŋ",
-      "m": "背景阅读"
     },
     {
       "w": "online forum",
@@ -24554,19 +21574,9 @@
       "m": "血压"
     },
     {
-      "w": "stress level",
-      "p": "stres ˈlevl̩",
-      "m": "压力级别"
-    },
-    {
       "w": "school stadiums",
       "p": "skuːl ˈsteɪdɪəmz",
       "m": "校体育馆"
-    },
-    {
-      "w": "school gym",
-      "p": "skuːl dʒɪm",
-      "m": "校健身房"
     },
     {
       "w": "less oxygen",
@@ -24637,16 +21647,6 @@
       "w": "monitoring progress",
       "p": "ˈmɒnɪtərɪŋ prəˈɡres",
       "m": "监管进程"
-    },
-    {
-      "w": "program assessment",
-      "p": "ˈprəʊɡræm əˈsesmənt",
-      "m": "程序评定"
-    },
-    {
-      "w": "team building",
-      "p": "tiːm ˈbɪldɪŋ",
-      "m": "团队建设"
     },
     {
       "w": "budget management",
@@ -24829,11 +21829,6 @@
       "m": "种子发芽"
     },
     {
-      "w": "objective matters",
-      "p": "əbˈdʒektɪv ˈmætəz",
-      "m": "客观的问题"
-    },
-    {
       "w": "housing project",
       "p": "ˈhaʊzɪŋ prəˈdʒekt",
       "m": "住宅项目"
@@ -24847,16 +21842,6 @@
       "w": "book allowance",
       "p": "bʊk əˈlaʊəns",
       "m": "图书津贴"
-    },
-    {
-      "w": "greater utility",
-      "p": "ˈɡreɪtə juːˈtɪlɪti",
-      "m": "更大的效用"
-    },
-    {
-      "w": "unexpected noise",
-      "p": "ˌʌnɪkˈspektɪd nɔɪz",
-      "m": "意想不到的噪音"
     },
     {
       "w": "open day",
@@ -24886,16 +21871,6 @@
   ],
   "11.4": [
     {
-      "w": "code",
-      "p": "kəʊd",
-      "m": "密码"
-    },
-    {
-      "w": "maximum",
-      "p": "ˈmæksɪməm",
-      "m": "最大的，最多的"
-    },
-    {
       "w": "coconut",
       "p": "ˈkəʊkənʌt",
       "m": "椰子"
@@ -24909,26 +21884,6 @@
       "w": "elastic",
       "p": "ɪˈlæstɪk",
       "m": "有弹性的"
-    },
-    {
-      "w": "vertical",
-      "p": "ˈvɜːtɪkl̩",
-      "m": "垂直的"
-    },
-    {
-      "w": "accountable",
-      "p": "əˈkaʊntəbl̩",
-      "m": "有责任的"
-    },
-    {
-      "w": "decisions",
-      "p": "dɪˈsɪʒn̩z",
-      "m": "决定"
-    },
-    {
-      "w": "seasonal",
-      "p": "ˈsiːzənl̩",
-      "m": "季节的"
     },
     {
       "w": "herds",
@@ -24946,11 +21901,6 @@
       "m": "生态水泥"
     },
     {
-      "w": "nuts",
-      "p": "nʌts",
-      "m": "坚果"
-    },
-    {
       "w": "arrows",
       "p": "ˈærəʊz",
       "m": "箭头"
@@ -24966,24 +21916,9 @@
       "m": "集中的"
     },
     {
-      "w": "shipping",
-      "p": "ˈʃɪpɪŋ",
-      "m": "运输"
-    },
-    {
-      "w": "germs",
-      "p": "dʒɜːmz",
-      "m": "细菌"
-    },
-    {
       "w": "corn",
       "p": "kɔːn",
       "m": "玉米"
-    },
-    {
-      "w": "insects",
-      "p": "ˈɪnsekts",
-      "m": "昆虫"
     },
     {
       "w": "coastline",
@@ -24991,19 +21926,9 @@
       "m": "海岸线"
     },
     {
-      "w": "critical",
-      "p": "ˈkrɪtɪkl̩",
-      "m": "批判的，至关重要的"
-    },
-    {
       "w": "cognition",
       "p": "kɒɡˈnɪʃn̩",
       "m": "认识"
-    },
-    {
-      "w": "emotion",
-      "p": "ɪˈməʊʃn̩",
-      "m": "感情，情绪"
     },
     {
       "w": "intelligence",
@@ -25051,19 +21976,9 @@
       "m": "障碍，障碍物"
     },
     {
-      "w": "seminar",
-      "p": "ˈsemɪnɑː",
-      "m": "研讨会"
-    },
-    {
       "w": "drought",
       "p": "ˈdraʊt",
       "m": "干旱"
-    },
-    {
-      "w": "erosion",
-      "p": "ɪˈrəʊʒn̩",
-      "m": "腐蚀"
     },
     {
       "w": "digestion",
@@ -25071,19 +21986,9 @@
       "m": "消化"
     },
     {
-      "w": "furniture",
-      "p": "ˈfɜːnɪtʃə",
-      "m": "家具"
-    },
-    {
       "w": "retail",
       "p": "ˈriːteɪl",
       "m": "零售"
-    },
-    {
-      "w": "maturity",
-      "p": "məˈtjʊərɪti",
-      "m": "成熟"
     },
     {
       "w": "postal",
@@ -25096,29 +22001,9 @@
       "m": "自我评估"
     },
     {
-      "w": "random",
-      "p": "ˈrændəm",
-      "m": "随机的"
-    },
-    {
-      "w": "cost-effective",
-      "p": "<cost-effective>",
-      "m": "性价比高的"
-    },
-    {
       "w": "navigate",
       "p": "ˈnævɪɡeɪt",
       "m": "导航，辨识方向"
-    },
-    {
-      "w": "genetic",
-      "p": "dʒɪˈnetɪk",
-      "m": "基因的"
-    },
-    {
-      "w": "density",
-      "p": "ˈdensɪti",
-      "m": "密度"
     },
     {
       "w": "triangle",
@@ -25126,49 +22011,9 @@
       "m": "三角"
     },
     {
-      "w": "cliffs",
-      "p": "klɪfs",
-      "m": "悬崖"
-    },
-    {
       "w": "comprehension",
       "p": "ˌkɒmprɪˈhenʃn̩",
       "m": "理解"
-    },
-    {
-      "w": "irrigation",
-      "p": "ˌɪrɪˈɡeɪʃn̩",
-      "m": "灌溉"
-    },
-    {
-      "w": "contaminants",
-      "p": "kənˈtæmɪnənts",
-      "m": "污染物"
-    },
-    {
-      "w": "soldiers",
-      "p": "ˈsəʊldʒəz",
-      "m": "士兵"
-    },
-    {
-      "w": "concrete",
-      "p": "ˈkɒŋkriːt",
-      "m": "混凝土"
-    },
-    {
-      "w": "lifespan",
-      "p": "ˈlaɪfspæn",
-      "m": "寿命"
-    },
-    {
-      "w": "therapy",
-      "p": "ˈθerəpi",
-      "m": "疗法理疗"
-    },
-    {
-      "w": "temperature",
-      "p": "ˈtemprətʃə",
-      "m": "温度"
     },
     {
       "w": "fluids",
@@ -25181,29 +22026,9 @@
       "m": "肾"
     },
     {
-      "w": "portable",
-      "p": "ˈpɔːtəbl̩",
-      "m": "便携的"
-    },
-    {
-      "w": "excitement",
-      "p": "ɪkˈsaɪtmənt",
-      "m": "激动"
-    },
-    {
-      "w": "mammal",
-      "p": "ˈmæml̩",
-      "m": "哺乳动物"
-    },
-    {
       "w": "breathe",
       "p": "briːð",
       "m": "呼吸"
-    },
-    {
-      "w": "pollutants",
-      "p": "pəˈluːtənts",
-      "m": "污染物"
     },
     {
       "w": "guidelines",
@@ -25221,19 +22046,9 @@
       "m": "计算器"
     },
     {
-      "w": "perfumes",
-      "p": "pəˈfjuːmz",
-      "m": "香水"
-    },
-    {
       "w": "exploration",
       "p": "ˌekspləˈreɪʃn̩",
       "m": "探索"
-    },
-    {
-      "w": "toothache",
-      "p": "ˈtuːθeɪk",
-      "m": "牙痛"
     },
     {
       "w": "pirates",
@@ -25246,59 +22061,9 @@
       "m": "粉"
     },
     {
-      "w": "cosmetics",
-      "p": "kɒzˈmetɪks",
-      "m": "化妆品"
-    },
-    {
-      "w": "carpets",
-      "p": "ˈkɑːpɪts",
-      "m": "地毯"
-    },
-    {
-      "w": "tunnel",
-      "p": "ˈtʌnl̩",
-      "m": "隧道"
-    },
-    {
-      "w": "packaging",
-      "p": "ˈpækɪdʒɪŋ",
-      "m": "打包"
-    },
-    {
-      "w": "worms",
-      "p": "wɜːmz",
-      "m": "虫子"
-    },
-    {
       "w": "odor",
       "p": "ˈəʊdə",
       "m": "气味"
-    },
-    {
-      "w": "butterflies",
-      "p": "ˈbʌtəflaɪz",
-      "m": "蝴蝶"
-    },
-    {
-      "w": "bacteria",
-      "p": "bækˈtɪəriə",
-      "m": "细菌"
-    },
-    {
-      "w": "protein",
-      "p": "ˈprəʊtiːn",
-      "m": "蛋白质"
-    },
-    {
-      "w": "migration",
-      "p": "maɪˈɡreɪʃn̩",
-      "m": "迁徙"
-    },
-    {
-      "w": "morality",
-      "p": "məˈrælɪti",
-      "m": "道德"
     },
     {
       "w": "situational",
@@ -25306,24 +22071,9 @@
       "m": "环境造成的"
     },
     {
-      "w": "amber",
-      "p": "ˈæmbə",
-      "m": "唬珀"
-    },
-    {
       "w": "tolerance",
       "p": "ˈtɒlərəns",
       "m": "容忍"
-    },
-    {
-      "w": "contribution",
-      "p": "ˌkɒntrɪˈbjuːʃn̩",
-      "m": "贡献"
-    },
-    {
-      "w": "humidity",
-      "p": "hjuːˈmɪdɪti",
-      "m": "潮湿度"
     },
     {
       "w": "tuna",
@@ -25336,11 +22086,6 @@
       "m": "鲤"
     },
     {
-      "w": "cables",
-      "p": "ˈkeɪbl̩z",
-      "m": "电缆"
-    },
-    {
       "w": "oyster",
       "p": "ˈɔɪstə",
       "m": "牡蛎"
@@ -25351,19 +22096,9 @@
       "m": "推测"
     },
     {
-      "w": "relaxation",
-      "p": "ˌriːlækˈseɪʃn̩",
-      "m": "放松"
-    },
-    {
       "w": "literacy",
       "p": "ˈlɪtərəsi",
       "m": "读写能力"
-    },
-    {
-      "w": "predators",
-      "p": "ˈpredətəz",
-      "m": "捕食者"
     },
     {
       "w": "molt",
@@ -25379,11 +22114,6 @@
       "w": "cement",
       "p": "sɪˈment",
       "m": "水泥"
-    },
-    {
-      "w": "peers",
-      "p": "pɪəz",
-      "m": "同龄人"
     },
     {
       "w": "rational",
@@ -25421,11 +22151,6 @@
       "m": "义务"
     },
     {
-      "w": "responsibility",
-      "p": "rɪˌspɒnsəˈbɪlɪti",
-      "m": "责任"
-    },
-    {
       "w": "rags",
       "p": "ræɡz",
       "m": "破布"
@@ -25436,19 +22161,9 @@
       "m": "彩虹"
     },
     {
-      "w": "desert",
-      "p": "ˈdezət",
-      "m": "沙漠"
-    },
-    {
       "w": "lizard",
       "p": "ˈlɪzəd",
       "m": "蜥蜴"
-    },
-    {
-      "w": "institution",
-      "p": "ˌɪnstɪˈtjuːʃn̩",
-      "m": "机构"
     },
     {
       "w": "shrimps",
@@ -25466,24 +22181,9 @@
       "m": "气泡"
     },
     {
-      "w": "passion",
-      "p": "ˈpæʃn̩",
-      "m": "激情"
-    },
-    {
       "w": "responsible",
       "p": "rɪˈspɒnsəbl̩",
       "m": "负责的"
-    },
-    {
-      "w": "landmarks",
-      "p": "ˈlændmɑːks",
-      "m": "路标"
-    },
-    {
-      "w": "robots",
-      "p": "ˈrəʊbɒts",
-      "m": "机器人"
     },
     {
       "w": "psychology",
@@ -25509,26 +22209,6 @@
       "w": "nomad",
       "p": "ˈnəʊmæd",
       "m": "游牧民族"
-    },
-    {
-      "w": "camel",
-      "p": "ˈkæməl",
-      "m": "骆驼"
-    },
-    {
-      "w": "slaves",
-      "p": "sleɪvz",
-      "m": "奴隶"
-    },
-    {
-      "w": "lighting",
-      "p": "ˈlaɪtɪŋ",
-      "m": "灯光"
-    },
-    {
-      "w": "fossil",
-      "p": "ˈfɒsl̩",
-      "m": "化石"
     },
     {
       "w": "repellent",
@@ -25564,16 +22244,6 @@
       "w": "auditory",
       "p": "ˈɔːdɪtəri",
       "m": "听觉的"
-    },
-    {
-      "w": "symptom",
-      "p": "ˈsɪmptəm",
-      "m": "症状"
-    },
-    {
-      "w": "medication",
-      "p": "ˌmedɪˈkeɪʃn̩",
-      "m": "药物，药品，药物治疗"
     },
     {
       "w": "intimate",
@@ -25616,11 +22286,6 @@
       "m": "患自闭症的"
     },
     {
-      "w": "textile",
-      "p": "ˈtekstaɪl",
-      "m": "纺织品，纺织"
-    },
-    {
       "w": "long-lasting",
       "p": "<long-lasting>",
       "m": "持久的"
@@ -25651,39 +22316,9 @@
       "m": "消费者"
     },
     {
-      "w": "cultivation",
-      "p": "ˌkʌltɪˈveɪʃn̩",
-      "m": "栽培"
-    },
-    {
-      "w": "consumption",
-      "p": "kənˈsʌmpʃn̩",
-      "m": "消费"
-    },
-    {
       "w": "accept",
       "p": "əkˈsept",
       "m": "接受"
-    },
-    {
-      "w": "purpose",
-      "p": "ˈpɜːpəs",
-      "m": "目的"
-    },
-    {
-      "w": "rivals",
-      "p": "ˈraɪvəlz",
-      "m": "竞争对手"
-    },
-    {
-      "w": "complex",
-      "p": "ˈkɒmpleks",
-      "m": "复杂的"
-    },
-    {
-      "w": "timber",
-      "p": "ˈtɪmbə",
-      "m": "木材"
     },
     {
       "w": "sustainable",
@@ -25691,19 +22326,9 @@
       "m": "可持续发展的"
     },
     {
-      "w": "microscope",
-      "p": "ˈmaɪkrəskəʊp",
-      "m": "显微镜"
-    },
-    {
       "w": "flavour",
       "p": "ˈfleɪvə",
       "m": "味道"
-    },
-    {
-      "w": "drugs",
-      "p": "ˈdrʌɡz",
-      "m": "药物"
     },
     {
       "w": "whistle",
@@ -25741,26 +22366,6 @@
       "m": "克制的"
     },
     {
-      "w": "documentation",
-      "p": "ˌdɒkjʊmenˈteɪʃn̩",
-      "m": "文档"
-    },
-    {
-      "w": "tutorials",
-      "p": "tjuːˈtɔːrɪəlz",
-      "m": "教程"
-    },
-    {
-      "w": "journalism",
-      "p": "ˈdʒɜːnəlɪzəm",
-      "m": "新闻"
-    },
-    {
-      "w": "depth",
-      "p": "depθ",
-      "m": "深度"
-    },
-    {
       "w": "remember",
       "p": "rɪˈmembə",
       "m": "记得"
@@ -25781,24 +22386,9 @@
       "m": "商业"
     },
     {
-      "w": "standard",
-      "p": "ˈstændəd",
-      "m": "标准（的）"
-    },
-    {
       "w": "Greek",
       "p": "ˈɡriːk",
       "m": "希腊人"
-    },
-    {
-      "w": "dominant",
-      "p": "ˈdɒmɪnənt",
-      "m": "占主导地位的"
-    },
-    {
-      "w": "mixture",
-      "p": "ˈmɪkstʃə",
-      "m": "混合物"
     },
     {
       "w": "hospitality",
@@ -25811,11 +22401,6 @@
       "m": "符号"
     },
     {
-      "w": "critics",
-      "p": "ˈkrɪtɪks",
-      "m": "评论家"
-    },
-    {
       "w": "protected",
       "p": "prəˈtektɪd",
       "m": "受保护的"
@@ -25826,19 +22411,9 @@
       "m": "剌激"
     },
     {
-      "w": "description",
-      "p": "dɪˈskrɪpʃn̩",
-      "m": "描述"
-    },
-    {
       "w": "lonely",
       "p": "ˈləʊnli",
       "m": "孤独的"
-    },
-    {
-      "w": "industrial",
-      "p": "ɪnˈdʌstrɪəl",
-      "m": "工业的"
     },
     {
       "w": "trumpet",
@@ -25854,36 +22429,6 @@
       "w": "magnet",
       "p": "ˈmæɡnɪt",
       "m": "磁铁"
-    },
-    {
-      "w": "pottery",
-      "p": "ˈpɒtəri",
-      "m": "陶器"
-    },
-    {
-      "w": "lions",
-      "p": "ˈlaɪənz",
-      "m": "狮子"
-    },
-    {
-      "w": "emperor",
-      "p": "ˈempərə",
-      "m": "皇帝"
-    },
-    {
-      "w": "feathers",
-      "p": "ˈfeðəz",
-      "m": "羽毛"
-    },
-    {
-      "w": "wealth",
-      "p": "welθ",
-      "m": "财富"
-    },
-    {
-      "w": "taxes",
-      "p": "ˈtæksɪz",
-      "m": "税"
     },
     {
       "w": "saliva",
@@ -25911,11 +22456,6 @@
       "m": "豪华的"
     },
     {
-      "w": "physician",
-      "p": "fɪˈzɪʃn̩",
-      "m": "医师"
-    },
-    {
       "w": "unsanitary",
       "p": "ʌnˈsænətri",
       "m": "不卫生的"
@@ -25926,34 +22466,9 @@
       "m": "爆发"
     },
     {
-      "w": "craft",
-      "p": "krɑːft",
-      "m": "工艺"
-    },
-    {
-      "w": "associations",
-      "p": "əˌsəʊʃiˈeɪʃn̩z",
-      "m": "协会"
-    },
-    {
-      "w": "commercial",
-      "p": "kəˈmɜːʃl̩",
-      "m": "商业的"
-    },
-    {
       "w": "chemist",
       "p": "ˈkemɪst",
       "m": "化学家"
-    },
-    {
-      "w": "acid",
-      "p": "ˈæsɪd",
-      "m": "酸"
-    },
-    {
-      "w": "shelter",
-      "p": "ˈʃeltə",
-      "m": "避难所"
     },
     {
       "w": "nectar",
@@ -25976,39 +22491,14 @@
       "m": "组成"
     },
     {
-      "w": "tropical",
-      "p": "ˈtrɒpɪkl̩",
-      "m": "热带的"
-    },
-    {
       "w": "dense",
       "p": "dens",
       "m": "浓的，茂密的"
     },
     {
-      "w": "session",
-      "p": "ˈseʃn̩",
-      "m": "会议"
-    },
-    {
-      "w": "quantity",
-      "p": "ˈkwɒntɪti",
-      "m": "数量"
-    },
-    {
-      "w": "indication",
-      "p": "ˌɪndɪˈkeɪʃn̩",
-      "m": "指示"
-    },
-    {
       "w": "watermills",
       "p": "ˈwɔːtəmɪlz",
       "m": "水车"
-    },
-    {
-      "w": "windmills",
-      "p": "ˈwɪndmɪlz",
-      "m": "风车"
     },
     {
       "w": "lace",
@@ -26019,11 +22509,6 @@
       "w": "ribbons",
       "p": "ˈrɪbənz",
       "m": "色带，缎带"
-    },
-    {
-      "w": "enormous",
-      "p": "ɪˈnɔːməs",
-      "m": "巨大的，极大的"
     },
     {
       "w": "carts",
@@ -26054,11 +22539,6 @@
       "w": "entrepreneurs",
       "p": "ˌɒntrəprəˈnɜːz",
       "m": "企业家"
-    },
-    {
-      "w": "explosion",
-      "p": "ɪkˈspləʊʒn̩",
-      "m": "爆炸"
     },
     {
       "w": "necessities",
@@ -26101,19 +22581,9 @@
       "m": "谷物"
     },
     {
-      "w": "additional",
-      "p": "əˈdɪʃn̩əl",
-      "m": "额外的"
-    },
-    {
       "w": "initiative",
       "p": "ɪˈnɪʃətɪv",
       "m": "主动权；主动的"
-    },
-    {
-      "w": "original",
-      "p": "əˈrɪdʒn̩əl",
-      "m": "起初的，原创的"
     },
     {
       "w": "colony",
@@ -26136,16 +22606,6 @@
       "m": "喷剂"
     },
     {
-      "w": "stability",
-      "p": "stəˈbɪlɪti",
-      "m": "稳定"
-    },
-    {
-      "w": "calculation",
-      "p": "ˌkælkjʊˈleɪʃn̩",
-      "m": "计算"
-    },
-    {
       "w": "eclipse",
       "p": "ɪˈklɪps",
       "m": "日食，月食"
@@ -26154,11 +22614,6 @@
       "w": "rumor",
       "p": "ˈruːmə",
       "m": "谣言"
-    },
-    {
-      "w": "frustration",
-      "p": "frʌˈstreɪʃn̩",
-      "m": "挫折"
     },
     {
       "w": "claw",
@@ -26171,19 +22626,9 @@
       "m": "靠垫"
     },
     {
-      "w": "damp",
-      "p": "dæmp",
-      "m": "潮湿阴暗的"
-    },
-    {
       "w": "mobility",
       "p": "məʊˈbɪlɪti",
       "m": "活动性"
-    },
-    {
-      "w": "durable",
-      "p": "ˈdjʊərəbl̩",
-      "m": "持久的，耐用的"
     },
     {
       "w": "mechanism",
@@ -26199,11 +22644,6 @@
       "w": "inscription",
       "p": "ɪnˈskrɪpʃn̩",
       "m": "刻字，铭文"
-    },
-    {
-      "w": "apron",
-      "p": "ˈeɪprən",
-      "m": "围裙"
     },
     {
       "w": "automotive",
@@ -26286,34 +22726,14 @@
       "m": "联系，相关"
     },
     {
-      "w": "accessible",
-      "p": "əkˈsesəbl̩",
-      "m": "可接近的"
-    },
-    {
-      "w": "sandal",
-      "p": "ˈsændl̩",
-      "m": "凉鞋"
-    },
-    {
       "w": "horticulture",
       "p": "ˈhɔːtɪkʌltʃə",
       "m": "园艺学，园艺"
     },
     {
-      "w": "artificial",
-      "p": "ˌɑːtɪˈfɪʃl̩",
-      "m": "人工的"
-    },
-    {
       "w": "sweetener",
       "p": "ˈswiːtnə",
       "m": "甜味剂"
-    },
-    {
-      "w": "obesity",
-      "p": "əʊˈbiːsɪti",
-      "m": "肥胖"
     },
     {
       "w": "knitting",
@@ -26326,11 +22746,6 @@
       "m": "维持，维修"
     },
     {
-      "w": "pedestrian",
-      "p": "pɪˈdestrɪən",
-      "m": "行人"
-    },
-    {
       "w": "pavilion",
       "p": "pəˈvɪlɪən",
       "m": "亭子"
@@ -26339,11 +22754,6 @@
       "w": "affordable",
       "p": "əˈfɔːdəbl̩",
       "m": "支付得起的"
-    },
-    {
-      "w": "skeleton",
-      "p": "ˈskelɪtn̩",
-      "m": "骨架"
     },
     {
       "w": "animation",
@@ -26364,11 +22774,6 @@
       "w": "refurbishment",
       "p": "ˌriːˈfɜːbɪʃmənt",
       "m": "翻新，整修"
-    },
-    {
-      "w": "texture",
-      "p": "ˈtekstʃə",
-      "m": "质地，质感"
     },
     {
       "w": "kingfisher",
@@ -26416,11 +22821,6 @@
       "m": "强烈的，极度的，深刻的"
     },
     {
-      "w": "depression",
-      "p": "dɪˈpreʃn̩",
-      "m": "忧郁，沮丧"
-    },
-    {
       "w": "resilience",
       "p": "rɪˈzɪlɪəns",
       "m": "弹性，复原能力"
@@ -26461,11 +22861,6 @@
       "m": "青少年（的）"
     },
     {
-      "w": "barrier",
-      "p": "ˈbæriə",
-      "m": "障碍"
-    },
-    {
       "w": "intense",
       "p": "ɪnˈtens",
       "m": "强烈的"
@@ -26479,11 +22874,6 @@
       "w": "maternity",
       "p": "məˈtɜːnɪti",
       "m": "母亲身份"
-    },
-    {
-      "w": "tractor",
-      "p": "ˈtræktə",
-      "m": "拖拉机"
     },
     {
       "w": "packet",
@@ -26516,16 +22906,6 @@
       "m": "麻类植物"
     },
     {
-      "w": "dominance",
-      "p": "ˈdɒmɪnəns",
-      "m": "主导，占优势"
-    },
-    {
-      "w": "herb",
-      "p": "hɜːb",
-      "m": "草药"
-    },
-    {
       "w": "patio",
       "p": "ˈpætɪəʊ",
       "m": "院子，天井，平台"
@@ -26546,11 +22926,6 @@
       "m": "排放，散发"
     },
     {
-      "w": "extinction",
-      "p": "ɪkˈstɪŋkʃn̩",
-      "m": "灭绝"
-    },
-    {
       "w": "spice",
       "p": "spaɪs",
       "m": "香料"
@@ -26559,11 +22934,6 @@
       "w": "voyage",
       "p": "ˈvɔɪɪdʒ",
       "m": "航海，航行"
-    },
-    {
-      "w": "beach",
-      "p": "biːtʃ",
-      "m": "沙滩"
     },
     {
       "w": "identify",
@@ -26591,29 +22961,9 @@
       "m": "垃圾"
     },
     {
-      "w": "staff",
-      "p": "stɑːf",
-      "m": "员工"
-    },
-    {
-      "w": "bins",
-      "p": "bɪnz",
-      "m": "垃圾箱，垃圾桶"
-    },
-    {
       "w": "lighthouse",
       "p": "ˈlaɪthaʊs",
       "m": "灯塔"
-    },
-    {
-      "w": "cave",
-      "p": "keɪv",
-      "m": "洞穴"
-    },
-    {
-      "w": "entrance",
-      "p": "ɪnˈtrɑːns",
-      "m": "入口"
     },
     {
       "w": "individuals",
@@ -26624,16 +22974,6 @@
       "w": "veterinary",
       "p": "ˈvetrɪnri",
       "m": "兽医"
-    },
-    {
-      "w": "initial",
-      "p": "ɪˈnɪʃl̩",
-      "m": "最初的"
-    },
-    {
-      "w": "placement",
-      "p": "ˈpleɪsmənt",
-      "m": "安置地，住所"
     },
     {
       "w": "lamb",
@@ -26661,39 +23001,14 @@
       "m": "祷告"
     },
     {
-      "w": "carvings",
-      "p": "ˈkɑːvɪŋz",
-      "m": "雕刻品"
-    },
-    {
-      "w": "tribe",
-      "p": "traɪb",
-      "m": "部落"
-    },
-    {
       "w": "turf",
       "p": "tɜːf",
       "m": "草皮，草地"
     },
     {
-      "w": "mental",
-      "p": "ˈmentl̩",
-      "m": "心智的，心理的"
-    },
-    {
-      "w": "setting",
-      "p": "ˈsetɪŋ",
-      "m": "环境，背景"
-    },
-    {
       "w": "prison",
       "p": "ˈprɪzn̩",
       "m": "监狱"
-    },
-    {
-      "w": "patients",
-      "p": "ˈpeɪʃnts",
-      "m": "病人，患者"
     },
     {
       "w": "sufferers",
@@ -26706,44 +23021,9 @@
       "m": "安排"
     },
     {
-      "w": "hobbies",
-      "p": "ˈhɒbɪz",
-      "m": "爱好"
-    },
-    {
-      "w": "refreshments",
-      "p": "rɪˈfreʃmənts",
-      "m": "茶点"
-    },
-    {
-      "w": "design",
-      "p": "dɪˈzaɪn",
-      "m": "设计"
-    },
-    {
-      "w": "owners",
-      "p": "ˈəʊnəz",
-      "m": "业主，拥有者"
-    },
-    {
       "w": "politics",
       "p": "ˈpɒlɪtɪks",
       "m": "政治"
-    },
-    {
-      "w": "servants",
-      "p": "ˈsɜːvənts",
-      "m": "仆人"
-    },
-    {
-      "w": "milk",
-      "p": "mɪlk",
-      "m": "挤奶"
-    },
-    {
-      "w": "dairy",
-      "p": "ˈdeəri",
-      "m": "乳制品"
     },
     {
       "w": "barn",
@@ -26761,16 +23041,6 @@
       "m": "园地"
     },
     {
-      "w": "reviews",
-      "p": "rɪˈvjuːz",
-      "m": "书评，剧评"
-    },
-    {
-      "w": "analysis",
-      "p": "əˈnæləsɪs",
-      "m": "分析"
-    },
-    {
       "w": "plot",
       "p": "plɒt",
       "m": "情节"
@@ -26779,11 +23049,6 @@
       "w": "set",
       "p": "set",
       "m": "布景"
-    },
-    {
-      "w": "costume",
-      "p": "ˈkɒstjuːm",
-      "m": "戏服，演出服装"
     },
     {
       "w": "illustrate",
@@ -26801,11 +23066,6 @@
       "m": "戏剧，剧作"
     },
     {
-      "w": "appeal",
-      "p": "əˈpiːl",
-      "m": "吸引力；吸引人的"
-    },
-    {
       "w": "interpret",
       "p": "ɪnˈtɜːprɪt",
       "m": "理解"
@@ -26816,29 +23076,9 @@
       "m": "大约"
     },
     {
-      "w": "content",
-      "p": "kənˈtent",
-      "m": "内容，主题"
-    },
-    {
-      "w": "fund",
-      "p": "fʌnd",
-      "m": "基金"
-    },
-    {
       "w": "secure",
       "p": "sɪˈkjʊə",
       "m": "牢固的，稳固的"
-    },
-    {
-      "w": "consequences",
-      "p": "ˈkɒnsɪkwənsɪz",
-      "m": "结果"
-    },
-    {
-      "w": "expert",
-      "p": "ˈekspɜːt",
-      "m": "专家"
     },
     {
       "w": "kayak",
@@ -26876,11 +23116,6 @@
       "m": "打击乐器"
     },
     {
-      "w": "parental",
-      "p": "pəˈrentl̩",
-      "m": "父母的"
-    },
-    {
       "w": "mess",
       "p": "mes",
       "m": "杂乱"
@@ -26889,21 +23124,6 @@
       "w": "spectator",
       "p": "spekˈteɪtə",
       "m": "观众"
-    },
-    {
-      "w": "sponsor",
-      "p": "ˈspɒnsə",
-      "m": "资助（者），赞助（者）"
-    },
-    {
-      "w": "panic",
-      "p": "ˈpænɪk",
-      "m": "恐慌"
-    },
-    {
-      "w": "gap",
-      "p": "ɡæp",
-      "m": "缝隙，沟"
     },
     {
       "w": "ultimate",
@@ -26919,11 +23139,6 @@
       "w": "naturalist",
       "p": "ˈnætʃrəlɪst",
       "m": "博物学家"
-    },
-    {
-      "w": "philosopher",
-      "p": "fɪˈlɒsəfə",
-      "m": "哲学家"
     },
     {
       "w": "bizarre",
@@ -26946,11 +23161,6 @@
       "m": "（质量单位）克"
     },
     {
-      "w": "possibility",
-      "p": "ˌpɒsəˈbɪlɪti",
-      "m": "可能性"
-    },
-    {
       "w": "plumber",
       "p": "ˈplʌmə",
       "m": "管道工，水暖工"
@@ -26959,16 +23169,6 @@
       "w": "electrician",
       "p": "ɪˌlekˈtrɪʃn̩",
       "m": "电工，电器技师"
-    },
-    {
-      "w": "vacuum",
-      "p": "ˈvækjʊəm",
-      "m": "真空"
-    },
-    {
-      "w": "dust",
-      "p": "dʌst",
-      "m": "灰尘"
     },
     {
       "w": "turnover",
@@ -26996,24 +23196,9 @@
       "m": "啤酒厂，啤酒公司"
     },
     {
-      "w": "worthwhile",
-      "p": "ˈwɜːθwaɪl",
-      "m": "值得的"
-    },
-    {
       "w": "rewarding",
       "p": "rɪˈwɔːdɪŋ",
       "m": "有回报的"
-    },
-    {
-      "w": "prospect",
-      "p": "prəˈspekt",
-      "m": "前景"
-    },
-    {
-      "w": "innovative",
-      "p": "ˈɪnəveɪtɪv",
-      "m": "创新的，革新的"
     },
     {
       "w": "cricket",
@@ -27039,11 +23224,6 @@
       "w": "maple",
       "p": "ˈmeɪpl̩",
       "m": "枫树"
-    },
-    {
-      "w": "syrup",
-      "p": "ˈsɪrəp",
-      "m": "糖浆"
     },
     {
       "w": "jar",
@@ -27076,11 +23256,6 @@
       "m": "不完全的，部分的"
     },
     {
-      "w": "exposure",
-      "p": "ɪkˈspəʊʒə",
-      "m": "曝光"
-    },
-    {
       "w": "indigenous",
       "p": "ɪnˈdɪdʒɪnəs",
       "m": "本土的，土生土长的"
@@ -27101,39 +23276,14 @@
       "m": "树干"
     },
     {
-      "w": "tube",
-      "p": "tjuːb",
-      "m": "管道"
-    },
-    {
       "w": "bucket",
       "p": "ˈbʌkɪt",
       "m": "水桶"
     },
     {
-      "w": "nutrient",
-      "p": "ˈnjuːtrɪənt",
-      "m": "营养物质"
-    },
-    {
       "w": "pan",
       "p": "pæn",
       "m": "平底锅，烤盘"
-    },
-    {
-      "w": "steam",
-      "p": "stiːm",
-      "m": "蒸汽"
-    },
-    {
-      "w": "complaint",
-      "p": "kəmˈpleɪnt",
-      "m": "n抱怨"
-    },
-    {
-      "w": "comment",
-      "p": "ˈkɒment",
-      "m": "n评论，意见：注释"
     },
     {
       "w": "consideration",
@@ -27144,11 +23294,6 @@
       "w": "reliability",
       "p": "rɪˌlaɪəˈbɪlɪti",
       "m": "n.可靠性"
-    },
-    {
-      "w": "crucial",
-      "p": "ˈkruːʃl̩",
-      "m": "adj. 至关重要的，关键的"
     },
     {
       "w": "dedication",
@@ -27166,11 +23311,6 @@
       "m": "adj.有想象力的"
     },
     {
-      "w": "fundraising",
-      "p": "ˈfənˌdresɪŋ",
-      "m": "n 筹集资金"
-    },
-    {
       "w": "theatrical",
       "p": "θɪˈætrɪkl̩",
       "m": "adj.戏剧的"
@@ -27186,11 +23326,6 @@
       "m": "ad.竞争的"
     },
     {
-      "w": "inspiring",
-      "p": "ɪnˈspaɪərɪŋ",
-      "m": "adj.鼓舞人心的"
-    },
-    {
       "w": "poacher",
       "p": "ˈpəʊtʃə",
       "m": "n偷猎者"
@@ -27204,11 +23339,6 @@
       "w": "enforcement",
       "p": "ɪnˈfɔːsmənt",
       "m": "n实行，强加"
-    },
-    {
-      "w": "vet",
-      "p": "vet",
-      "m": "n兽医"
     },
     {
       "w": "manoeuvre",
@@ -27261,16 +23391,6 @@
       "m": "供给，补给"
     },
     {
-      "w": "resident",
-      "p": "ˈrezɪdənt",
-      "m": "居民"
-    },
-    {
-      "w": "clinic",
-      "p": "ˈklɪnɪk",
-      "m": "诊所"
-    },
-    {
       "w": "curve",
       "p": "kɜːv",
       "m": "（使)弯曲"
@@ -27321,11 +23441,6 @@
       "m": "大使"
     },
     {
-      "w": "impact",
-      "p": "ɪmˈpækt",
-      "m": "影响"
-    },
-    {
       "w": "dramatic",
       "p": "drəˈmætɪk",
       "m": "戏剧的"
@@ -27346,19 +23461,9 @@
       "m": "死亡人数，死亡率"
     },
     {
-      "w": "diary",
-      "p": "ˈdaɪəri",
-      "m": "日记"
-    },
-    {
       "w": "briefcase",
       "p": "ˈbriːfkeɪs",
       "m": "公文包"
-    },
-    {
-      "w": "item",
-      "p": "ˈaɪtəm",
-      "m": "物品，东西"
     },
     {
       "w": "waistcoat",
@@ -27369,16 +23474,6 @@
       "w": "decorative",
       "p": "ˈdekərətɪv",
       "m": "装饰的"
-    },
-    {
-      "w": "stylish",
-      "p": "ˈstaɪlɪʃ",
-      "m": "优雅的，有格调的"
-    },
-    {
-      "w": "profession",
-      "p": "prəˈfeʃn̩",
-      "m": "工作，职业"
     },
     {
       "w": "possession",
@@ -27406,11 +23501,6 @@
       "m": "摄影师"
     },
     {
-      "w": "associate",
-      "p": "əˈsəʊsiət",
-      "m": "准会员：朋友，伙伴"
-    },
-    {
       "w": "pale",
       "p": "peɪl",
       "m": "浅色的：苍白的"
@@ -27419,11 +23509,6 @@
       "w": "signal",
       "p": "ˈsɪɡnəl",
       "m": "信号，显示"
-    },
-    {
-      "w": "reservoir",
-      "p": "ˈrezəvwɑː",
-      "m": "水库"
     },
     {
       "w": "adventurous",
@@ -27451,16 +23536,6 @@
       "m": "难以置信的"
     },
     {
-      "w": "innovation",
-      "p": "ˌɪnəˈveɪʃn̩",
-      "m": "革新，创新"
-    },
-    {
-      "w": "efficient",
-      "p": "ɪˈfɪʃnt",
-      "m": "好用的：效率高的"
-    },
-    {
       "w": "foreseeable",
       "p": "fɔːˈsiːəbl̩",
       "m": "可预见的，可预料的"
@@ -27476,19 +23551,9 @@
       "m": "吹风机"
     },
     {
-      "w": "dictation",
-      "p": "dɪkˈteɪʃn̩",
-      "m": "口述，听写"
-    },
-    {
       "w": "census",
       "p": "ˈsensəs",
       "m": "人口普查，调查"
-    },
-    {
-      "w": "redundant",
-      "p": "rɪˈdʌndənt",
-      "m": "多余的，累赘的"
     },
     {
       "w": "collision",
@@ -27534,11 +23599,6 @@
       "w": "entry",
       "p": "ˈentri",
       "m": "进入：参赛"
-    },
-    {
-      "w": "gallery",
-      "p": "ˈɡæləri",
-      "m": "画廊"
     },
     {
       "w": "interior",
@@ -27611,11 +23671,6 @@
       "m": "批评"
     },
     {
-      "w": "portrait",
-      "p": "ˈpɔːtrɪt",
-      "m": "画像，肖像"
-    },
-    {
       "w": "intricate",
       "p": "ˈɪntrɪkət",
       "m": "错综的，复杂的"
@@ -27629,11 +23684,6 @@
       "w": "solemn",
       "p": "ˈsɒləm",
       "m": "庄严的"
-    },
-    {
-      "w": "lounge",
-      "p": "laʊndʒ",
-      "m": "大厅"
     },
     {
       "w": "acre",
@@ -27676,11 +23726,6 @@
       "m": "自信"
     },
     {
-      "w": "practical",
-      "p": "ˈpræktɪkl̩",
-      "m": "实际的"
-    },
-    {
       "w": "sickness",
       "p": "ˈsɪknəs",
       "m": "生病"
@@ -27721,19 +23766,9 @@
       "m": "有感染力的"
     },
     {
-      "w": "stuff",
-      "p": "stʌf",
-      "m": "东西，物品"
-    },
-    {
       "w": "salmon",
       "p": "ˈsæmən",
       "m": "三文鱼"
-    },
-    {
-      "w": "shellfish",
-      "p": "ˈʃelfɪʃ",
-      "m": "贝类"
     },
     {
       "w": "curry",
@@ -27811,11 +23846,6 @@
       "m": "烧烤"
     },
     {
-      "w": "northern",
-      "p": "ˈnɔːðən",
-      "m": "北方的"
-    },
-    {
       "w": "rectangular",
       "p": "rekˈtæŋɡjʊlə",
       "m": "长方形的"
@@ -27824,11 +23854,6 @@
       "w": "generous",
       "p": "ˈdʒenərəs",
       "m": "慷慨的"
-    },
-    {
-      "w": "vision",
-      "p": "ˈvɪʒn̩",
-      "m": "视野"
     },
     {
       "w": "short-sighted",
@@ -27881,16 +23906,6 @@
       "m": "插画家"
     },
     {
-      "w": "magical",
-      "p": "ˈmædʒɪkl̩",
-      "m": "魔法的"
-    },
-    {
-      "w": "medal",
-      "p": "ˈmedl̩",
-      "m": "奖章"
-    },
-    {
       "w": "poem",
       "p": "ˈpəʊɪm",
       "m": "诗歌"
@@ -27934,11 +23949,6 @@
       "w": "appetising",
       "p": "ˈæpɪtaɪzɪŋ",
       "m": "开胃的"
-    },
-    {
-      "w": "sensitive",
-      "p": "ˈsensətɪv",
-      "m": "敏感的"
     },
     {
       "w": "sensor",
@@ -27986,11 +23996,6 @@
       "m": "外卖"
     },
     {
-      "w": "footwear",
-      "p": "ˈfʊtweə",
-      "m": "鞋"
-    },
-    {
       "w": "trainers",
       "p": "ˈtreɪnəz",
       "m": "运动鞋，训练鞋"
@@ -28036,11 +24041,6 @@
       "m": "令人沮丧的"
     },
     {
-      "w": "permission",
-      "p": "pəˈmɪʃn̩",
-      "m": "许可"
-    },
-    {
       "w": "tag",
       "p": "tæɡ",
       "m": "标签"
@@ -28064,11 +24064,6 @@
       "w": "eye-catching",
       "p": "ˈaɪ kætʃɪŋ",
       "m": "吸引眼球的"
-    },
-    {
-      "w": "attic",
-      "p": "ˈætɪk",
-      "m": "阁楼"
     },
     {
       "w": "toddler",
@@ -28146,11 +24141,6 @@
       "m": "旋转，转动;轮作，轮耕"
     },
     {
-      "w": "intensive",
-      "p": "ɪnˈtensɪv",
-      "m": "强化的;精耕细作的，集约的"
-    },
-    {
       "w": "microscopic",
       "p": "ˌmaɪkrəˈskɒpɪk",
       "m": "微小的，极小的"
@@ -28201,11 +24191,6 @@
       "m": "合成的，人造的"
     },
     {
-      "w": "lorry",
-      "p": "ˈlɒri",
-      "m": "卡车"
-    },
-    {
       "w": "conclusive",
       "p": "kənˈkluːsɪv",
       "m": "结论性的，确凿的"
@@ -28219,11 +24204,6 @@
       "w": "toothpaste",
       "p": "ˈtuːθpeɪst",
       "m": "牙膏"
-    },
-    {
-      "w": "fertiliser=fertilizer",
-      "p": "<fertiliser=fertilizer>",
-      "m": "肥料，化肥"
     },
     {
       "w": "earthworm",
@@ -28296,11 +24276,6 @@
       "m": "路和桥"
     },
     {
-      "w": "high absence rate",
-      "p": "haɪ ˈæbsəns reɪt",
-      "m": "高缺席率"
-    },
-    {
       "w": "persuasive writing",
       "p": "pəˈsweɪsɪv ˈraɪtɪŋ",
       "m": "说服性文章"
@@ -28326,24 +24301,9 @@
       "m": "简单回忆"
     },
     {
-      "w": "information sector",
-      "p": "ˌɪnfəˈmeɪʃn̩ ˈsektə",
-      "m": "信息部门"
-    },
-    {
       "w": "digital store",
       "p": "ˈdɪdʒɪtl̩ stɔː",
       "m": "数码商店"
-    },
-    {
-      "w": "volcanic dust",
-      "p": "vɒlˈkænɪk dʌst",
-      "m": "火山灰"
-    },
-    {
-      "w": "bar code",
-      "p": "bɑː kəʊd",
-      "m": "条形码"
     },
     {
       "w": "climate change",
@@ -28361,11 +24321,6 @@
       "m": "阅读障碍"
     },
     {
-      "w": "low nutrition",
-      "p": "ləʊ njuːˈtrɪʃn̩",
-      "m": "缺乏营养"
-    },
-    {
       "w": "desert habitat",
       "p": "ˈdezət ˈhæbɪtæt",
       "m": "沙漠栖息地"
@@ -28379,21 +24334,6 @@
       "w": "extra resources",
       "p": "ˈekstrə rɪˈzɔːsɪz",
       "m": "额外资源"
-    },
-    {
-      "w": "private property",
-      "p": "ˈpraɪvɪt ˈprɒpəti",
-      "m": "私人财产"
-    },
-    {
-      "w": "fruit growing",
-      "p": "fruːt ˈɡrəʊɪŋ",
-      "m": "果树栽培"
-    },
-    {
-      "w": "specialised software",
-      "p": "<specialised> ˈsɒftweə",
-      "m": "专业软件"
     },
     {
       "w": "chewing gum",
@@ -28411,16 +24351,6 @@
       "m": "大公司"
     },
     {
-      "w": "action plan",
-      "p": "ˈækʃn̩ plæn",
-      "m": "行动计划"
-    },
-    {
-      "w": "window glass",
-      "p": "ˈwɪndəʊ ˈɡlɑːs",
-      "m": "窗玻璃"
-    },
-    {
       "w": "road building",
       "p": "rəʊd ˈbɪldɪŋ",
       "m": "道路建设"
@@ -28429,11 +24359,6 @@
       "w": "knife handle",
       "p": "naɪf ˈhændl̩",
       "m": "刀柄"
-    },
-    {
-      "w": "olive oil",
-      "p": "ˈɒlɪv ɔɪl",
-      "m": "橄榄油"
     },
     {
       "w": "goat skin",
@@ -28449,21 +24374,6 @@
       "w": "land bridge",
       "p": "lænd brɪdʒ",
       "m": "陆桥"
-    },
-    {
-      "w": "fresh meat",
-      "p": "freʃ miːt",
-      "m": "鲜肉"
-    },
-    {
-      "w": "food intake",
-      "p": "fuːd ˈɪnteɪk",
-      "m": "食物摄入"
-    },
-    {
-      "w": "eating pattern",
-      "p": "ˈiːtɪŋ ˈpætn̩",
-      "m": "吃饭习惯"
     },
     {
       "w": "transport museum",
@@ -28486,11 +24396,6 @@
       "m": "购车税"
     },
     {
-      "w": "food chain",
-      "p": "fuːd tʃeɪn",
-      "m": "食物链"
-    },
-    {
       "w": "textile factory",
       "p": "ˈtekstaɪl ˈfæktəri",
       "m": "纺织厂"
@@ -28501,29 +24406,9 @@
       "m": "茶树油"
     },
     {
-      "w": "video cameras",
-      "p": "ˈvɪdɪəʊ ˈkæmərəz",
-      "m": "摄像机"
-    },
-    {
-      "w": "carbon dioxide",
-      "p": "ˈkɑːbən daɪˈɒksaɪd",
-      "m": "二氧化碳"
-    },
-    {
-      "w": "global warming",
-      "p": "ˈɡləʊbl̩ ˈwɔːmɪŋ",
-      "m": "全球变暖"
-    },
-    {
       "w": "online service",
       "p": "ˈɒnˌlaɪn ˈsɜːvɪs",
       "m": "在线服务"
-    },
-    {
-      "w": "social activities",
-      "p": "ˈsəʊʃl̩ ækˈtɪvətiz",
-      "m": "社会活动"
     },
     {
       "w": "further training",
@@ -28536,19 +24421,9 @@
       "m": "国内航线"
     },
     {
-      "w": "traffic flow",
-      "p": "ˈtræfɪk fləʊ",
-      "m": "车流量"
-    },
-    {
       "w": "short stroke",
       "p": "ʃɔːt strəʊk",
       "m": "短笔画"
-    },
-    {
-      "w": "large-scale housing",
-      "p": "ˈlɑːdʒ skeɪl ˈhaʊzɪŋ",
-      "m": "大面积住房区域"
     },
     {
       "w": "group meeting",
@@ -28586,11 +24461,6 @@
       "m": "鱼骨"
     },
     {
-      "w": "triangle-shaped",
-      "p": "<triangle-shaped>",
-      "m": "三角形的"
-    },
-    {
       "w": "absence rate",
       "p": "ˈæbsəns reɪt",
       "m": "缺席率"
@@ -28614,11 +24484,6 @@
       "w": "public square",
       "p": "ˈpʌblɪk skweə",
       "m": "广场"
-    },
-    {
-      "w": "feeding time",
-      "p": "ˈfiːdɪŋ ˈtaɪm",
-      "m": "喂食时间"
     },
     {
       "w": "vertical cabin",
@@ -28651,16 +24516,6 @@
       "m": "印第安部落"
     },
     {
-      "w": "grain pattern",
-      "p": "ɡreɪn ˈpætn̩",
-      "m": "谷物图案"
-    },
-    {
-      "w": "prime motivation",
-      "p": "praɪm ˌməʊtɪˈveɪʃn̩",
-      "m": "主要动机"
-    },
-    {
       "w": "streets and roads",
       "p": "striːts ənd rəʊdz",
       "m": "街道和公路"
@@ -28671,19 +24526,9 @@
       "m": "森林星球"
     },
     {
-      "w": "extra resources",
-      "p": "ˈekstrə rɪˈzɔːsɪz",
-      "m": "额外资源"
-    },
-    {
       "w": "ship building",
       "p": "ʃɪp ˈbɪldɪŋ",
       "m": "造船"
-    },
-    {
-      "w": "natural fiber",
-      "p": "ˈnætʃrəl ˈfaɪbə",
-      "m": "天然纤维"
     },
     {
       "w": "melting pot",
@@ -28724,11 +24569,6 @@
       "w": "law firm",
       "p": "lɔː fɜːm",
       "m": "律师事务所"
-    },
-    {
-      "w": "protective clothing",
-      "p": "prəˈtektɪv ˈkləʊðɪŋ",
-      "m": "防护衣物"
     },
     {
       "w": "market share",
@@ -28911,11 +24751,6 @@
       "m": "盐分含量"
     },
     {
-      "w": "rice cultivation",
-      "p": "raɪs ˌkʌltɪˈveɪʃn̩",
-      "m": "稻株栽培"
-    },
-    {
       "w": "skin of frog",
       "p": "skɪn əv frɒɡ",
       "m": "青蛙的皮肤"
@@ -28931,34 +24766,14 @@
       "m": "开放式房顶"
     },
     {
-      "w": "sand base",
-      "p": "sænd beɪs",
-      "m": "沙基"
-    },
-    {
       "w": "high protein",
       "p": "haɪ ˈprəʊtiːn",
       "m": "高蛋白"
     },
     {
-      "w": "fiber diet",
-      "p": "ˈfaɪbə ˈdaɪət",
-      "m": "纤维食物"
-    },
-    {
-      "w": "constant temperature",
-      "p": "ˈkɒnstənt ˈtemprətʃə",
-      "m": "恒温"
-    },
-    {
       "w": "average size",
       "p": "ˈævərɪdʒ saɪz",
       "m": "平均尺寸"
-    },
-    {
-      "w": "good eyesight",
-      "p": "ɡʊd ˈaɪsaɪt",
-      "m": "好视力"
     },
     {
       "w": "major illness",
@@ -28991,19 +24806,9 @@
       "m": "科学支持"
     },
     {
-      "w": "migration patterns",
-      "p": "maɪˈɡreɪʃn̩ ˈpætn̩z",
-      "m": "迁徙类型"
-    },
-    {
       "w": "preserved remains",
       "p": "prɪˈzɜːvd rɪˈmeɪnz",
       "m": "保留的遗迹"
-    },
-    {
-      "w": "mineral soil",
-      "p": "ˈmɪnərəl sɔɪl",
-      "m": "矿物质土壤"
     },
     {
       "w": "tape measure",
@@ -29041,11 +24846,6 @@
       "m": "消化问题"
     },
     {
-      "w": "red blood cells",
-      "p": "red blʌd selz",
-      "m": "红细胞"
-    },
-    {
       "w": "weight loss",
       "p": "weɪt lɒs",
       "m": "减肥"
@@ -29061,49 +24861,9 @@
       "m": "鸽子和老鼠"
     },
     {
-      "w": "mineral soil",
-      "p": "ˈmɪnərəl sɔɪl",
-      "m": "矿物土壤"
-    },
-    {
-      "w": "still water",
-      "p": "stɪl ˈwɔːtə",
-      "m": "静止的水"
-    },
-    {
       "w": "stored temperature",
       "p": "stɔːd ˈtemprətʃə",
       "m": "储存温度"
-    },
-    {
-      "w": "frozen food",
-      "p": "ˈfrəʊzən fuːd",
-      "m": "冷冻食品"
-    },
-    {
-      "w": "migration patterns",
-      "p": "maɪˈɡreɪʃn̩ ˈpætn̩z",
-      "m": "迁移模式"
-    },
-    {
-      "w": "particular disease",
-      "p": "pəˈtɪkjʊlə dɪˈziːz",
-      "m": "特殊疾病"
-    },
-    {
-      "w": "mission statement",
-      "p": "ˈmɪʃn̩ ˈsteɪtmənt",
-      "m": "使命宣言"
-    },
-    {
-      "w": "administration officer",
-      "p": "ədˌmɪnɪˈstreɪʃn̩ ˈɒfɪsə",
-      "m": "行政官员"
-    },
-    {
-      "w": "machines and robots",
-      "p": "məˈʃiːnz ənd ˈrəʊbɒts",
-      "m": "机器或机器人"
     },
     {
       "w": "smooth ride",
@@ -29116,24 +24876,9 @@
       "m": "橡胶轮胎"
     },
     {
-      "w": "desert locations",
-      "p": "ˈdezət ləʊˈkeɪʃn̩z",
-      "m": "沙漠地区"
-    },
-    {
       "w": "southern Scotland",
       "p": "ˈsʌðən ˈskɒtlənd",
       "m": "南苏格兰"
-    },
-    {
-      "w": "head offices",
-      "p": "hed ˈɒfɪsɪz",
-      "m": "总部办公室"
-    },
-    {
-      "w": "global market",
-      "p": "ˈɡləʊbl̩ ˈmɑːkɪt",
-      "m": "全球市场"
     },
     {
       "w": "safe environment",
@@ -29141,19 +24886,9 @@
       "m": "安全的环境"
     },
     {
-      "w": "feeding time",
-      "p": "ˈfiːdɪŋ ˈtaɪm",
-      "m": "喂食的时候"
-    },
-    {
       "w": "hearing loss",
       "p": "ˈhɪərɪŋ lɒs",
       "m": "听力损失"
-    },
-    {
-      "w": "silver coins",
-      "p": "ˈsɪlvə kɔɪnz",
-      "m": "银币"
     },
     {
       "w": "maintain the gene diversity",
@@ -29169,11 +24904,6 @@
       "w": "transport costs",
       "p": "ˈtrænspɔːt kɒsts",
       "m": "运输成本"
-    },
-    {
-      "w": "ship building",
-      "p": "ʃɪp ˈbɪldɪŋ",
-      "m": "造船业"
     },
     {
       "w": "cleansing properties",
@@ -29194,11 +24924,6 @@
       "w": "multiple tasks",
       "p": "ˈmʌltɪpl̩ tɑːsks",
       "m": "多种工作"
-    },
-    {
-      "w": "nature reserve",
-      "p": "ˈneɪtʃə rɪˈzɜːv",
-      "m": "自然保护区"
     },
     {
       "w": "nesting boxes",
@@ -29264,11 +24989,6 @@
       "w": "mini tractors",
       "p": "mini ˈtræktəz",
       "m": "迷你拖拉机"
-    },
-    {
-      "w": "adventure playground",
-      "p": "ədˈventʃə ˈpleɪɡraʊnd",
-      "m": "冒险乐园"
     },
     {
       "w": "rare breeds",
@@ -29356,11 +25076,6 @@
       "m": "马具"
     },
     {
-      "w": "secondary school",
-      "p": "ˈsekəndri skuːl",
-      "m": "中学"
-    },
-    {
       "w": "bread slicer",
       "p": "bred sˈlaɪsə",
       "m": "面包切片刀"
@@ -29384,11 +25099,6 @@
       "w": "sporty person",
       "p": "ˈspɔːti ˈpɜːsn̩",
       "m": "爱运动的人"
-    },
-    {
-      "w": "sense of achievement",
-      "p": "sens əv əˈtʃiːvmənt",
-      "m": "成就感"
     },
     {
       "w": "life jacket",

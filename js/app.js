@@ -1831,6 +1831,70 @@
     }
   }
 
+  function refreshCdnAudioStatus(extraMsg) {
+    const el = qs('#cdn-audio-status');
+    if (!el || typeof AudioEng.getCdnManifestStats !== 'function') return;
+    const stats = AudioEng.getCdnManifestStats();
+    if (!stats || !stats.loaded || !stats.packCount) {
+      el.style.color = 'var(--dim)';
+      el.textContent = extraMsg || '🌐 GitHub Pages CDN：当前仓库尚未托管静态音频包（导出压缩包或从 Gist 运行 publish-cdn-audio.mjs 后可全球免 Token 秒加载）';
+      return;
+    }
+    el.style.color = 'var(--green)';
+    el.textContent = '🌐 GitHub Pages CDN 已托管 ' + stats.packCount + ' 个分片包（共 ' + stats.totalClips + ' 条 · 含 Gemini 短语 ' + stats.geminiPhraseCount + ' 条 + 单词 ' + stats.singleWordCount + ' 条）' + (extraMsg ? (' · ' + extraMsg) : '');
+  }
+
+  function refreshInitScopeLabels() {
+    const scopeSel = qs('#ai-init-scope');
+    if (!scopeSel) return;
+    const allList = getInitWordsList('dual_all');
+    let phrases = 0;
+    let singles = 0;
+    for (let i = 0; i < allList.length; i++) {
+      if (AudioEng.isMultiWordPhrase(allList[i].text)) phrases++;
+      else singles++;
+    }
+    const coreCount = getInitWordsList('dual_core').length;
+    Array.prototype.forEach.call(scopeSel.options, function (opt) {
+      if (opt.value === 'dual_all') opt.textContent = '🚀 全库并行 (短语 ' + phrases + ' + 单词 ' + singles + ' = ' + (phrases + singles) + ' 词)';
+      else if (opt.value === 'dual_core') opt.textContent = '⚡ 核心章节并行 (Ch5+Ch3 共 ' + coreCount + ' 词)';
+      else if (opt.value === 'phrases_all') opt.textContent = '✨ 仅全库短语 (≥2词 · ' + phrases + '条)';
+      else if (opt.value === 'singles_dict') opt.textContent = '📖 仅全部单词 (' + singles + '词)';
+    });
+  }
+
+  async function runCdnAudioBoot() {
+    if (typeof AudioEng.loadCdnAudioManifest !== 'function') return;
+    const manifest = await AudioEng.loadCdnAudioManifest();
+    refreshCdnAudioStatus();
+    if (!manifest || !manifest.packs || !manifest.packs.length) return;
+    const filters = buildCloudAudioSyncFilters();
+    let lastRefreshMs = 0;
+    try {
+      const res = await AudioEng.syncAudioFromCdn({
+        priorityKeys: filters.priorityKeys,
+        onPackLoaded: function () {
+          const nowMs = Date.now();
+          if (nowMs - lastRefreshMs >= 800) {
+            lastRefreshMs = nowMs;
+            refreshAiCacheInfo();
+            refreshAiInitBanner();
+          }
+        },
+        onProgress: function (msg) {
+          refreshCdnAudioStatus(msg);
+        }
+      });
+      if (res && res.downloaded > 0) {
+        await refreshAiCacheInfo();
+        await refreshAiInitBanner();
+        refreshCdnAudioStatus('本轮秒加载 ' + res.downloaded + ' 条');
+      } else {
+        refreshCdnAudioStatus('本地已全部就绪');
+      }
+    } catch (e) {}
+  }
+
   function openAiStudioModal() {
     const modal = qs('#modal-aistudio');
     if (!modal) return;
@@ -1849,6 +1913,7 @@
     applyAiProviderUi();
     qs('#ai-test-status').textContent = '';
     refreshAiCacheInfo();
+    refreshCdnAudioStatus();
     modal.classList.add('on');
   }
 
@@ -2269,6 +2334,28 @@
       }
     };
 
+    if (qs('#btn-export-cdn-pack')) {
+      qs('#btn-export-cdn-pack').onclick = async function () {
+        const mTxt = qs('#ai-init-progress-txt');
+        try {
+          mTxt.style.color = 'var(--dim)';
+          mTxt.textContent = '⏳ 正在按 IMA-ADPCM 4.5倍压缩生成 CDN 音源包…';
+          const res = await AudioEng.exportAudioCachePack({ compress: true });
+          const url = URL.createObjectURL(res.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ielts-cdn-audio-' + res.count + 'words-' + todayKey() + '.icpack';
+          a.click();
+          URL.revokeObjectURL(url);
+          mTxt.style.color = 'var(--green)';
+          mTxt.textContent = '✓ 已导出 ' + res.count + ' 条压缩音频包（可用 publish-cdn-audio.mjs 发布到 GitHub Pages CDN）';
+        } catch (err) {
+          mTxt.style.color = 'var(--red)';
+          mTxt.textContent = '✗ 导出压缩包失败: ' + err.message;
+        }
+      };
+    }
+
     qs('#inp-import-icpack').onchange = function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2667,10 +2754,12 @@
     refreshSyncPillFromCfg();
     AudioEng.onCorpusInitProgress(updateInitProgressUI);
     bindGlobalEvents();
+    refreshInitScopeLabels();
     if (!restoreSavedSession()) {
       buildTodayQueue();
     }
     refreshAiInitBanner();
+    runCdnAudioBoot();
 
     // Auto pull & merge on startup if cloud sync is configured
     if (ghCfg.token && ghCfg.autoSync) {

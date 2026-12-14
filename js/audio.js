@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261214b';
+  const ASSET_VER = '20261215a';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -1389,8 +1389,9 @@
     });
   }
 
-  // Binary .icpack format: "ICPK" (4B) + headerLen Uint32LE (4B) + JSON index + raw WAV payloads
-  function packClipsToParts(records) {
+  // Binary .icpack format: "ICPK" (4B) + headerLen Uint32LE (4B) + JSON index + payloads (WAV/MP3 or IMA-ADPCM)
+  function packClipsToParts(records, opts) {
+    const compress = !!(opts && opts.compress);
     const encoder = new TextEncoder();
     const index = [];
     const payloadBuffers = [];
@@ -1402,7 +1403,28 @@
       const buf = r.buffer instanceof ArrayBuffer
         ? r.buffer
         : r.buffer.buffer.slice(r.buffer.byteOffset, r.buffer.byteOffset + r.buffer.byteLength);
-      index.push({ key: r.key, mimeType: r.mimeType || 'audio/wav', offset: offset, length: buf.byteLength });
+      const mt = r.mimeType || 'audio/wav';
+      if (compress && mt === 'audio/wav') {
+        try {
+          const extracted = extractPcmFromWav(buf);
+          const dstRate = extracted.sampleRate > 16000 ? 16000 : extracted.sampleRate;
+          const resampled = resampleInt16(extracted.samples, extracted.sampleRate, dstRate);
+          const adpcm = encodeImaAdpcm(resampled);
+          const abuf = adpcm.buffer.slice(adpcm.byteOffset, adpcm.byteOffset + adpcm.byteLength);
+          index.push({
+            key: r.key,
+            mimeType: 'audio/x-ima-adpcm',
+            sr: dstRate,
+            n: resampled.length,
+            offset: offset,
+            length: abuf.byteLength
+          });
+          payloadBuffers.push(abuf);
+          offset += abuf.byteLength;
+          continue;
+        } catch (e) {}
+      }
+      index.push({ key: r.key, mimeType: mt, offset: offset, length: buf.byteLength });
       payloadBuffers.push(buf);
       offset += buf.byteLength;
     }
@@ -1416,8 +1438,8 @@
     return { parts: [preamble].concat(payloadBuffers), count: index.length, totalBytes: preamble.byteLength + offset };
   }
 
-  function packClipsToBuffer(records) {
-    const packed = packClipsToParts(records);
+  function packClipsToBuffer(records, opts) {
+    const packed = packClipsToParts(records, opts);
     const out = new Uint8Array(packed.totalBytes);
     let pos = 0;
     for (let i = 0; i < packed.parts.length; i++) {
@@ -1452,24 +1474,314 @@
       const start = dataStart + entry.offset;
       const end = start + entry.length;
       if (end > buf.byteLength) throw new Error('音源包载荷截断');
-      out.push({
-        key: entry.key,
-        mimeType: entry.mimeType || 'audio/wav',
-        buffer: buf.slice(start, end),
-        createdAt: now
-      });
+      if (entry.mimeType === 'audio/x-ima-adpcm') {
+        const adpcmBytes = new Uint8Array(buf, start, entry.length);
+        const sr = Number(entry.sr) || 16000;
+        const n = Number(entry.n) || Math.max(1, (adpcmBytes.byteLength - 4) * 2 + 1);
+        const samples = decodeImaAdpcm(adpcmBytes, n);
+        const wavBuf = pcmToWavBuffer(int16ToLeBytes(samples), sr);
+        out.push({
+          key: entry.key,
+          mimeType: 'audio/wav',
+          buffer: wavBuf,
+          createdAt: now
+        });
+      } else {
+        out.push({
+          key: entry.key,
+          mimeType: entry.mimeType || 'audio/wav',
+          buffer: buf.slice(start, end),
+          createdAt: now
+        });
+      }
     }
     return out;
   }
 
-  async function exportAudioCachePack() {
+  async function exportAudioCachePack(opts) {
     const records = await getAllCachedRecords();
     if (!records.length) throw new Error('当前本地缓存为空，无需导出');
-    const packed = packClipsToParts(records);
+    const packed = packClipsToParts(records, opts);
     return {
       blob: new Blob(packed.parts, { type: 'application/octet-stream' }),
       count: packed.count
     };
+  }
+
+  // ---- GitHub Pages Static CDN Loader & Gemini-First Resolution ----
+  let cdnManifest = null;
+  const cdnKeyToPack = new Map();
+  const cdnPhraseBestKey = new Map();
+  const inflightCdnPacks = new Map();
+  const CDN_CONCURRENCY = 6;
+
+  function parseGeminiModelPriority(key) {
+    const model = String(key || '').split('|')[0];
+    if (model.indexOf('gemini-3.8-flash-tts') === 0) return 50;
+    if (model.indexOf('gemini-3.8-flash-lite-tts') === 0) return 45;
+    if (model.indexOf('gemini-3.8-') === 0) return 42;
+    if (model.indexOf('gemini-3.1-') === 0) return 35;
+    if (model.indexOf('gemini-2.5-pro') === 0) return 30;
+    if (model.indexOf('gemini-2.5-flash') === 0) return 25;
+    if (model.indexOf('gemini-') === 0) return 20;
+    return 0;
+  }
+
+  function extractGeminiKeyParts(key) {
+    const parts = String(key || '').split('|');
+    if (parts.length < 4 || parts[0].indexOf('gemini-') !== 0) return null;
+    return {
+      model: parts[0],
+      voiceName: parts[1],
+      accent: parts[2],
+      phraseLower: parts.slice(3).join('|').toLowerCase()
+    };
+  }
+
+  function scoreGeminiCandidate(key, cfg) {
+    const base = parseGeminiModelPriority(key) * 100;
+    if (!base) return 0;
+    const p = extractGeminiKeyParts(key);
+    if (!p) return base;
+    let bonus = 0;
+    if (cfg) {
+      if (cfg.accent && p.accent === cfg.accent) bonus += 10;
+      if (cfg.voiceName && p.voiceName === cfg.voiceName) bonus += 5;
+    }
+    return base + bonus;
+  }
+
+  function indexCdnManifest(data, baseUrl) {
+    const packs = Array.isArray(data && data.packs) ? data.packs : [];
+    cdnManifest = {
+      version: Number(data && data.version) || 1,
+      updatedAt: String((data && data.updatedAt) || ''),
+      baseUrl: baseUrl,
+      packs: packs
+    };
+    cdnKeyToPack.clear();
+    cdnPhraseBestKey.clear();
+    for (let i = 0; i < packs.length; i++) {
+      const p = packs[i];
+      if (!p || !p.file || !Array.isArray(p.keys)) continue;
+      for (let j = 0; j < p.keys.length; j++) {
+        const k = p.keys[j];
+        if (!k) continue;
+        cdnKeyToPack.set(k, { pack: p, baseUrl: baseUrl });
+        const gp = extractGeminiKeyParts(k);
+        if (gp && gp.phraseLower) {
+          const prev = cdnPhraseBestKey.get(gp.phraseLower);
+          if (!prev || parseGeminiModelPriority(k) > parseGeminiModelPriority(prev)) {
+            cdnPhraseBestKey.set(gp.phraseLower, k);
+          }
+        }
+      }
+    }
+    return cdnManifest;
+  }
+
+  function getCdnManifestStats() {
+    if (!cdnManifest) {
+      return { loaded: false, packCount: 0, totalClips: 0, geminiPhraseCount: 0, singleWordCount: 0, updatedAt: '' };
+    }
+    let singleWordCount = 0;
+    cdnKeyToPack.forEach(function (_v, k) {
+      if (k.indexOf('dict|uk|') === 0) singleWordCount++;
+    });
+    return {
+      loaded: true,
+      packCount: cdnManifest.packs.length,
+      totalClips: cdnKeyToPack.size,
+      geminiPhraseCount: cdnPhraseBestKey.size,
+      singleWordCount: singleWordCount,
+      updatedAt: cdnManifest.updatedAt || ''
+    };
+  }
+
+  async function loadCdnAudioManifest(opts) {
+    const o = opts || {};
+    const f = o.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) return null;
+    const baseUrl = String(o.baseUrl || './audio/').replace(/\/?$/, '/');
+    const url = baseUrl + 'manifest.json?v=' + encodeURIComponent(ASSET_VER);
+    try {
+      const res = await f(url, { cache: 'no-cache' });
+      if (!res || !res.ok) return null;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.packs)) return null;
+      return indexCdnManifest(data, baseUrl);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function fetchAndInstallCdnPack(pack, baseUrl, fetchImpl) {
+    const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!f) throw new Error('FETCH_UNAVAILABLE');
+    const cacheId = String(baseUrl || '') + pack.file;
+    if (inflightCdnPacks.has(cacheId)) return inflightCdnPacks.get(cacheId);
+
+    const promise = (async function () {
+      const url = String(baseUrl || './audio/') + pack.file + '?v=' + encodeURIComponent(ASSET_VER);
+      const res = await f(url);
+      if (!res || !res.ok) throw new Error('CDN 包拉取失败 HTTP ' + (res ? res.status : 'ERR'));
+      const buf = await res.arrayBuffer();
+      const records = unpackClipsFromBuffer(buf);
+      const localKeys = await getCachedKeysSet();
+      const toInstall = [];
+      for (let i = 0; i < records.length; i++) {
+        const r = records[i];
+        if (r && r.key && r.key.indexOf('fallback|') !== 0 && !localKeys.has(r.key)) {
+          toInstall.push(r);
+        }
+      }
+      if (toInstall.length) {
+        await putCachedRecordsBatch(toInstall);
+      }
+      return { file: pack.file, total: records.length, installed: toInstall.length };
+    })();
+
+    inflightCdnPacks.set(cacheId, promise);
+    try {
+      return await promise;
+    } finally {
+      inflightCdnPacks.delete(cacheId);
+    }
+  }
+
+  async function fetchCdnClipOnDemand(key, opts) {
+    if (!key) return null;
+    const o = opts || {};
+    if (!cdnManifest && o.autoLoadManifest !== false) {
+      await loadCdnAudioManifest(o);
+    }
+    const entry = cdnKeyToPack.get(key);
+    if (!entry) return null;
+    await fetchAndInstallCdnPack(entry.pack, entry.baseUrl, o.fetchImpl);
+    return cacheGet(key);
+  }
+
+  async function syncAudioFromCdn(opts) {
+    const o = opts || {};
+    const onProgress = typeof o.onProgress === 'function' ? o.onProgress : function () {};
+    const onPackLoaded = typeof o.onPackLoaded === 'function' ? o.onPackLoaded : null;
+    const priorityKeys = (o.priorityKeys && typeof o.priorityKeys.has === 'function') ? o.priorityKeys : null;
+
+    if (!cdnManifest || o.forceReload) {
+      await loadCdnAudioManifest(o);
+    }
+    const stats = getCdnManifestStats();
+    if (!cdnManifest || !cdnManifest.packs.length) {
+      return {
+        loadedPacks: 0,
+        downloaded: 0,
+        totalCdnClips: stats.totalClips,
+        geminiPhraseCount: stats.geminiPhraseCount,
+        singleWordCount: stats.singleWordCount
+      };
+    }
+
+    const localKeys = await getCachedKeysSet();
+    const needed = [];
+    for (let i = 0; i < cdnManifest.packs.length; i++) {
+      const p = cdnManifest.packs[i];
+      const keys = Array.isArray(p && p.keys) ? p.keys : [];
+      let missingCount = 0;
+      let priorityHits = 0;
+      let geminiHits = 0;
+      for (let j = 0; j < keys.length; j++) {
+        const k = keys[j];
+        if (!localKeys.has(k)) {
+          missingCount++;
+          if (priorityKeys && priorityKeys.has(k)) priorityHits++;
+          if (parseGeminiModelPriority(k) > 0) geminiHits++;
+        }
+      }
+      if (missingCount > 0) {
+        needed.push({ pack: p, score: priorityHits * 100 + geminiHits, missingCount: missingCount });
+      }
+    }
+
+    if (!needed.length) {
+      return {
+        loadedPacks: 0,
+        downloaded: 0,
+        totalCdnClips: stats.totalClips,
+        geminiPhraseCount: stats.geminiPhraseCount,
+        singleWordCount: stats.singleWordCount
+      };
+    }
+
+    needed.sort(function (a, b) { return b.score - a.score; });
+
+    let loadedPacks = 0;
+    let downloaded = 0;
+    let cursor = 0;
+    const conc = Math.max(1, Math.min(o.concurrency || CDN_CONCURRENCY, needed.length));
+    const workers = [];
+    for (let w = 0; w < conc; w++) {
+      workers.push((async function () {
+        while (true) {
+          const idx = cursor++;
+          if (idx >= needed.length) break;
+          const item = needed[idx];
+          const res = await fetchAndInstallCdnPack(item.pack, cdnManifest.baseUrl, o.fetchImpl);
+          loadedPacks++;
+          downloaded += res.installed;
+          onProgress('CDN 秒加载进度 ' + loadedPacks + '/' + needed.length + ' 包 (' + downloaded + ' 条)…');
+          if (onPackLoaded) {
+            try { onPackLoaded({ loadedPacks: loadedPacks, totalPacks: needed.length, downloaded: downloaded }); } catch (e) {}
+          }
+        }
+      })());
+    }
+    await Promise.all(workers);
+
+    return {
+      loadedPacks: loadedPacks,
+      downloaded: downloaded,
+      totalCdnClips: stats.totalClips,
+      geminiPhraseCount: stats.geminiPhraseCount,
+      singleWordCount: stats.singleWordCount
+    };
+  }
+
+  async function findBestCachedGeminiClip(cleanedText, preferredCfg) {
+    const cleaned = String(cleanedText || '').trim();
+    if (!cleaned) return null;
+    const cfg = preferredCfg || loadAiStudioConfig();
+    const exactKey = makeCacheKey(cleaned, cfg);
+    const exact = await cacheGet(exactKey);
+    if (exact && exact.buffer) {
+      return { buffer: exact.buffer, mimeType: exact.mimeType || 'audio/wav', key: exactKey, model: cfg.model };
+    }
+
+    const lower = cleaned.toLowerCase();
+    const allKeys = await getCachedKeysSet();
+    let bestKey = '';
+    let bestScore = -1;
+    allKeys.forEach(function (k) {
+      const gp = extractGeminiKeyParts(k);
+      if (!gp || gp.phraseLower !== lower) return;
+      const sc = scoreGeminiCandidate(k, cfg);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestKey = k;
+      }
+    });
+    if (!bestKey) return null;
+    const rec = await cacheGet(bestKey);
+    if (!rec || !rec.buffer) return null;
+    return { buffer: rec.buffer, mimeType: rec.mimeType || 'audio/wav', key: bestKey, model: bestKey.split('|')[0] };
+  }
+
+  function findBestCdnGeminiKey(cleanedText, preferredCfg) {
+    const lower = String(cleanedText || '').trim().toLowerCase();
+    if (!lower) return '';
+    const cfg = preferredCfg || loadAiStudioConfig();
+    const exactKey = makeCacheKey(lower, cfg);
+    if (cdnKeyToPack.has(exactKey)) return exactKey;
+    return cdnPhraseBestKey.get(lower) || '';
   }
 
   async function importAudioCachePack(arrayBuffer) {
@@ -3242,12 +3554,12 @@
     if (voiceMode === 'aistudio') {
       if (isPhrase) {
         const cfg = loadAiStudioConfig();
-        const aiCacheKey = makeCacheKey(cleaned, cfg);
-        const cachedAi = await cacheGet(aiCacheKey);
+        const cachedAi = await findBestCachedGeminiClip(cleaned, cfg);
         if (myId !== speakSeq) return false;
         if (cachedAi && cachedAi.buffer) {
+          const pMeta = extractGeminiKeyParts(cachedAi.key);
           const blobUrl = URL.createObjectURL(new Blob([cachedAi.buffer], { type: cachedAi.mimeType || 'audio/wav' }));
-          const label = cfg.model + ' · ' + cfg.voiceName + ' · ' + accentLabel(cfg.accent) + ' · 已缓存';
+          const label = (cachedAi.model || cfg.model) + ' · ' + ((pMeta && pMeta.voiceName) || cfg.voiceName) + ' · ' + accentLabel((pMeta && pMeta.accent) || cfg.accent) + ' · 已缓存';
           const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
             URL.revokeObjectURL(blobUrl);
           }, fireStart);
@@ -3257,6 +3569,29 @@
             notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
             return false;
           }
+        }
+
+        const cdnGeminiKey = findBestCdnGeminiKey(cleaned, cfg);
+        if (cdnGeminiKey) {
+          try {
+            notifyStatus('🌐 正在从 GitHub Pages CDN 秒加载 Gemini 语音…');
+            const cdnRec = await fetchCdnClipOnDemand(cdnGeminiKey, { autoLoadManifest: false });
+            if (myId !== speakSeq) return false;
+            if (cdnRec && cdnRec.buffer) {
+              const pMeta = extractGeminiKeyParts(cdnGeminiKey);
+              const blobUrl = URL.createObjectURL(new Blob([cdnRec.buffer], { type: cdnRec.mimeType || 'audio/wav' }));
+              const label = ((pMeta && pMeta.model) || cfg.model) + ' · CDN 已缓存';
+              const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+                URL.revokeObjectURL(blobUrl);
+              }, fireStart);
+              if (playRes === 'ended') return true;
+              if (playRes === 'cancelled') return false;
+              if (playRes === 'blocked') {
+                notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+                return false;
+              }
+            }
+          } catch (e) {}
         }
 
         // 正式音频不在缓存里时，先看兜底音频/已保存的直链：
@@ -3344,6 +3679,46 @@
         const singleOutcome = await playSingleWordCachedChain(cleaned, rate, myId, fireStart);
         if (singleOutcome === 'ended') return true;
         if (singleOutcome === 'stop') return false;
+      }
+    }
+
+    // Strict Gemini-first priority for >=2-word phrases even when voice mode is 'tts' or 'real'
+    if (voiceMode !== 'kokoro' && isPhrase) {
+      const cfg = loadAiStudioConfig();
+      const bestGemini = await findBestCachedGeminiClip(cleaned, cfg);
+      if (myId !== speakSeq) return false;
+      if (bestGemini && bestGemini.buffer) {
+        const blobUrl = URL.createObjectURL(new Blob([bestGemini.buffer], { type: bestGemini.mimeType || 'audio/wav' }));
+        const label = (bestGemini.model || 'Gemini TTS') + ' · 优先使用真人连读';
+        const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+          URL.revokeObjectURL(blobUrl);
+        }, fireStart);
+        if (playRes === 'ended') return true;
+        if (playRes === 'cancelled') return false;
+        if (playRes === 'blocked') {
+          notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+          return false;
+        }
+      }
+      const cdnKey = findBestCdnGeminiKey(cleaned, cfg);
+      if (cdnKey) {
+        try {
+          const cdnRec = await fetchCdnClipOnDemand(cdnKey, { autoLoadManifest: false });
+          if (myId !== speakSeq) return false;
+          if (cdnRec && cdnRec.buffer) {
+            const blobUrl = URL.createObjectURL(new Blob([cdnRec.buffer], { type: cdnRec.mimeType || 'audio/wav' }));
+            const label = (cdnKey.split('|')[0] || 'Gemini TTS') + ' · CDN 秒播';
+            const playRes = await playRemoteAudio(blobUrl, label, rate, myId, function () {
+              URL.revokeObjectURL(blobUrl);
+            }, fireStart);
+            if (playRes === 'ended') return true;
+            if (playRes === 'cancelled') return false;
+            if (playRes === 'blocked') {
+              notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+              return false;
+            }
+          }
+        } catch (e) {}
       }
     }
 
@@ -3471,6 +3846,12 @@
     unpackClipsFromBuffer: unpackClipsFromBuffer,
     exportAudioCachePack: exportAudioCachePack,
     importAudioCachePack: importAudioCachePack,
+    parseGeminiModelPriority: parseGeminiModelPriority,
+    loadCdnAudioManifest: loadCdnAudioManifest,
+    getCdnManifestStats: getCdnManifestStats,
+    syncAudioFromCdn: syncAudioFromCdn,
+    fetchCdnClipOnDemand: fetchCdnClipOnDemand,
+    findBestCachedGeminiClip: findBestCachedGeminiClip,
     startCorpusInit: startCorpusInit,
     pauseCorpusInit: pauseCorpusInit,
     getCorpusInitState: getCorpusInitState,

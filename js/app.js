@@ -772,7 +772,7 @@
           leechBadge +
           '<span class="tag">Ch ' + esc(currentItem.ch) + '</span>' +
           '<div class="card-top-right">' +
-            '<button class="btn btn-ghost btn-sm" id="btn-card-hint" type="button">👁 提示释义 [H]</button>' +
+            '<button class="btn btn-ghost btn-sm" id="btn-card-hint" type="button">👁 提示释义 [Alt+H / F1]</button>' +
             '<button class="btn btn-ghost btn-sm" id="btn-card-regen" type="button" title="删掉这条词的本地音频缓存，按当前音源重新合成">🔄 重新生成语音</button>' +
             '<button class="btn btn-ghost btn-sm" id="btn-card-sieve" type="button" title="已经完全反射的简单词直接归档，不占复习配额">⚡ 太熟归档 [Alt+S]</button>' +
           '</div>' +
@@ -794,7 +794,8 @@
             '<div class="kbd-hint">' +
               '<span><kbd>Enter</kbd> 提交 / 确认评分</span>' +
               '<span><kbd>F2</kbd> 或 <kbd>Tab</kbd> 重播</span>' +
-              '<span><kbd>1</kbd>~<kbd>4</kbd> 手动评分</span>' +
+              '<span><kbd>Alt+H</kbd> / <kbd>F1</kbd> / <kbd>?</kbd> 提示释义</span>' +
+              '<span><kbd>1</kbd>~<kbd>4</kbd> 直接评分（输入时可用）</span>' +
               '<span><kbd>Alt+S</kbd> 秒过归档</span>' +
             '</div>' +
             '<div class="card-main-actions" id="fsrs-actions"></div>' +
@@ -830,7 +831,7 @@
       if (cardPhase !== 'ask' || e.isComposing) return;
       if (e.key === 'Backspace' || e.key === 'Delete') {
         cardBackspaces++;
-      } else if (!cardFirstKeyMs && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      } else if (!cardFirstKeyMs && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !parseGradeKey(e) && e.key !== '?' && e.key !== '？') {
         cardFirstKeyMs = Date.now();
       }
     });
@@ -1096,6 +1097,57 @@
     };
     saveBtn.onclick = saveFn;
     noteInp.addEventListener('change', saveFn);
+  }
+
+  function parseGradeKey(e) {
+    if (!e || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return 0;
+    const k = String(e.key || '');
+    if (k === '1' || k === '2' || k === '3' || k === '4') return parseInt(k, 10);
+    const c = String(e.code || '');
+    if (c === 'Digit1' || c === 'Numpad1') return 1;
+    if (c === 'Digit2' || c === 'Numpad2') return 2;
+    if (c === 'Digit3' || c === 'Numpad3') return 3;
+    if (c === 'Digit4' || c === 'Numpad4') return 4;
+    return 0;
+  }
+
+  function quickGradeFromAsk(grade) {
+    if (!currentItem || cardPhase !== 'ask') return;
+    const inp = qs('#fsrs-input');
+    const typed = inp ? inp.value : '';
+    if (grade === 1 && !FSRS.isSpellingMatch(typed, currentItem.w)) {
+      submitCurrentAnswer();
+      return;
+    }
+    const now = Date.now();
+    const baseMs = (cardAudioStartMs > 0 && (!cardFirstKeyMs || cardAudioStartMs <= cardFirstKeyMs))
+      ? cardAudioStartMs
+      : (cardFirstKeyMs || cardStartMs);
+    const durationMs = Math.max(200, now - baseMs);
+    const thinkMs = (cardAudioStartMs > 0 && cardFirstKeyMs >= cardAudioStartMs)
+      ? (cardFirstKeyMs - cardAudioStartMs)
+      : 0;
+    const cleanLen = FSRS.primaryAnswerForm(currentItem.w).length;
+    const evalRes = FSRS.evaluateFamiliarity({
+      ok: grade > 1,
+      durationMs: durationMs,
+      thinkMs: thinkMs,
+      replays: cardReplays,
+      backspaces: cardBackspaces,
+      hintUsed: cardHintUsed,
+      wordLen: cleanLen,
+      prevCard: currentItem.card
+    });
+    lastCardEval = evalRes;
+    lastCardTelemetry = {
+      ok: grade > 1,
+      durationMs: durationMs,
+      replays: cardReplays,
+      backspaces: cardBackspaces,
+      hintUsed: cardHintUsed,
+      famScore: evalRes.score
+    };
+    applyGrade(grade);
   }
 
   function applyGrade(grade) {
@@ -2703,7 +2755,19 @@
     // Global keyboard shortcuts on Review screen
     document.addEventListener('keydown', function (e) {
       if (e.isComposing || e.repeat) return;
-      if (e.key === 'Escape') { closeSyncModal(); closeAiStudioModal(); return; }
+      if (e.key === 'Escape') {
+        const modalOpen = qs('#modal-sync').classList.contains('on') || qs('#modal-aistudio').classList.contains('on');
+        if (modalOpen) {
+          closeSyncModal();
+          closeAiStudioModal();
+        } else {
+          const act = document.activeElement;
+          if (act && (act.id === 'fsrs-input' || act.id === 'fsrs-retype')) {
+            act.blur();
+          }
+        }
+        return;
+      }
       if (activeScreen !== 'review' || !currentItem) return;
       if (qs('#modal-sync').classList.contains('on') || qs('#modal-aistudio').classList.contains('on')) return;
 
@@ -2716,29 +2780,46 @@
         playCurrentCardAudio(true);
         return;
       }
-      if (e.altKey && (e.key === 's' || e.key === 'S')) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 's' || e.key === 'S' || e.code === 'KeyS')) {
         e.preventDefault();
         quickArchiveCurrent();
         return;
       }
+
+      const inInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
+      const isAltH = e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'h' || e.key === 'H' || e.code === 'KeyH');
+      const isQuestionHint = !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '?' || e.key === '？');
+      const isBareH = !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'h' || e.key === 'H') && !inInput;
+      if (cardPhase === 'ask' && (e.key === 'F1' || isAltH || isQuestionHint || isBareH)) {
+        e.preventDefault();
+        toggleHint();
+        return;
+      }
+
+      const g = parseGradeKey(e);
       if (cardPhase === 'ask') {
         if (e.key === 'Enter' && e.target && e.target.id === 'fsrs-input' && activeEl && activeEl.id === 'fsrs-input') {
           e.preventDefault();
           submitCurrentAnswer();
-        } else if ((e.key === 'h' || e.key === 'H') && (!activeEl || activeEl.id !== 'fsrs-input')) {
+        } else if (g) {
           e.preventDefault();
-          toggleHint();
+          quickGradeFromAsk(g);
         }
       } else if (cardPhase === 'feedback-ok') {
-        if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+        if (g) {
           e.preventDefault();
-          applyGrade(parseInt(e.key, 10));
+          applyGrade(g);
         } else if (e.key === 'a' || e.key === 'A') {
           e.preventDefault();
           quickArchiveCurrent();
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           applyGrade(recommendedGrade);
+        }
+      } else if (cardPhase === 'feedback-err') {
+        if (g === 1) {
+          e.preventDefault();
+          applyGrade(1);
         }
       }
     });

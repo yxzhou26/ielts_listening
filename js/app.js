@@ -788,7 +788,7 @@
               '<span>' + esc(currentItem.m || '暂无释义') + '</span>' +
             '</div>' +
             '<div class="input-row">' +
-              '<input class="spell-input" id="fsrs-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="听音盲打拼写 (含单复数)...">' +
+              '<input class="spell-input" id="fsrs-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="听音盲打拼写（简写/全称与单复数均容错）...">' +
               '<button class="btn btn-primary" id="btn-fsrs-submit" type="button">提交</button>' +
             '</div>' +
             '<div class="kbd-hint">' +
@@ -973,6 +973,7 @@
       fb.innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
           '<span class="latency-badge">' + speedText + '</span>' +
+          (diag.softNote ? '<span class="tag" style="color:var(--green);border-color:var(--green);">✓ ' + esc(diag.softNote) + '</span>' : '') +
           (cardReplays > 0 ? '<span class="tag">重听 ' + cardReplays + ' 次</span>' : '') +
           (cardBackspaces >= 2 ? '<span class="tag">退格 ' + cardBackspaces + ' 次</span>' : '') +
         '</div>' +

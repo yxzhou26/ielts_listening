@@ -99,8 +99,9 @@ test('Spelling match handles UK/US variants, special corpus entries, and error d
   assert.equal(FSRS.isSpellingMatch('research assistant', 'RA(research assistant)'), true);
 
   const dPlural = FSRS.diagnoseSpelling('banana', 'bananas', '3.2');
-  assert.equal(dPlural.ok, false);
-  assert.ok(dPlural.tags.includes('单复数漏错'));
+  assert.equal(dPlural.ok, true);
+  assert.equal(dPlural.matchKind, 'plural');
+  assert.equal(dPlural.softNote, '单复数容错通过');
 
   const dDouble = FSRS.diagnoseSpelling('accomodation', 'accommodation', '3.2');
   assert.equal(dDouble.ok, false);
@@ -1760,4 +1761,42 @@ test('AudioEngine syncAudioFromCdn and fetchCdnClipOnDemand load manifest, prior
   const rec = await AudioEngine.fetchCdnClipOnDemand(k1, { autoLoadManifest: false, fetchImpl: mockFetch });
   assert.ok(rec && rec.buffer);
   assert.equal(rec.mimeType, 'audio/wav');
+});
+
+test('FSRS spelling match accepts abbreviation/full-form equivalents, singular/plural tolerance, and UK/US hyphen variants', () => {
+  // Abbreviations <-> full forms (both directions)
+  assert.equal(FSRS.isSpellingMatch('teaching assistant', 'TA'), true);
+  assert.equal(FSRS.isSpellingMatch('ta', 'teaching assistant'), true);
+  assert.equal(FSRS.isSpellingMatch('Doctor of Philosophy', 'PHD'), true);
+  assert.equal(FSRS.isSpellingMatch('Ph.D.', 'PHD'), true);
+  assert.equal(FSRS.isSpellingMatch('be allergic to something', 'be allergic to sth.'), true);
+  assert.equal(FSRS.isSpellingMatch('be allergic to sth', 'be allergic to something'), true);
+  assert.equal(FSRS.isSpellingMatch('give somebody a sack', 'give sb. A sack'), true);
+  assert.equal(FSRS.isSpellingMatch('give sb a sack', 'give sb. A sack'), true);
+  assert.equal(FSRS.isSpellingMatch('self access laboratory', 'self-access lab'), true);
+  assert.equal(FSRS.isSpellingMatch('self-access lab', 'self-access laboratory'), true);
+  assert.equal(FSRS.isSpellingMatch('closed circuit television', 'closed-circuit TV'), true);
+  assert.equal(FSRS.isSpellingMatch('open book examination', 'open-book exam'), true);
+  assert.equal(FSRS.isSpellingMatch('curriculum vitae', 'CV'), true);
+  assert.equal(FSRS.isSpellingMatch('automated teller machine', 'ATM'), true);
+  assert.equal(FSRS.diagnoseSpelling('self-access laboratory', 'self-access lab', '5.3-9').softNote, '简写/全称等价通过');
+
+  // Singular <-> plural tolerance (single words & multi-word phrases)
+  assert.equal(FSRS.isSpellingMatch('tutorials', 'tutorial'), true);
+  assert.equal(FSRS.isSpellingMatch('bus', 'buses'), true);
+  assert.equal(FSRS.isSpellingMatch('butterfly', 'butterflies'), true);
+  assert.equal(FSRS.isSpellingMatch('shelf', 'shelves'), true);
+  assert.equal(FSRS.isSpellingMatch('solar panels', 'solar panel'), true);
+  assert.equal(FSRS.isSpellingMatch('case study', 'case studies'), true);
+  assert.equal(FSRS.isSpellingMatch('self-access laboratories', 'self-access lab'), true);
+  assert.equal(FSRS.diagnoseSpelling('solar panels', 'solar panel', '11.3').softNote, '单复数容错通过');
+
+  // UK/US phrase variants + hyphen/possessive normalization
+  assert.equal(FSRS.isSpellingMatch('semi synthesized material', 'semi-synthesised materials'), true);
+  assert.equal(FSRS.isSpellingMatch("traveler's cheque", "traveller's check"), true);
+
+  // Safety guards against false positives
+  assert.equal(FSRS.isSpellingMatch('a', 'as'), false);
+  assert.equal(FSRS.isSpellingMatch('accomodation', 'accommodation'), false);
+  assert.equal(FSRS.isSpellingMatch('a great variety', 'a great variety of'), false);
 });

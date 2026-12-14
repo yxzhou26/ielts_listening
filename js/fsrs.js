@@ -23,8 +23,125 @@
     ['honour', 'honor'], ['recognise', 'recognize'], ['specialise', 'specialize'], ['analyse', 'analyze'],
     ['travelled', 'traveled'], ['travelling', 'traveling'], ['catalogue', 'catalog'], ['programme', 'program'],
     ['archaeologist', 'archeologist'], ['fertiliser', 'fertilizer'], ['centre', 'center'],
-    ['theatre', 'theater'], ['metre', 'meter'], ['kilometre', 'kilometer'], ['cancelled', 'canceled']
+    ['theatre', 'theater'], ['metre', 'meter'], ['kilometre', 'kilometer'], ['cancelled', 'canceled'],
+    ['traveller', 'traveler'], ['cheque', 'check'], ['synthesised', 'synthesized'],
+    ['centred', 'centered'], ['email', 'e-mail'], ['wifi', 'wi-fi']
   ];
+
+  // Safe shorthand <-> full-form equivalence groups (first entry is canonical form)
+  const ABBREV_GROUPS = [
+    ['sb', 'somebody', 'someone'],
+    ['sth', 'something'],
+    ['tv', 'television', 'tvs', 'televisions'],
+    ['ta', 'teaching assistant', 'teaching assistants', 'tas'],
+    ['ra', 'research assistant', 'research assistants', 'ras'],
+    ['phd', 'doctor of philosophy', 'phds'],
+    ['cv', 'curriculum vitae', 'cvs'],
+    ['atm', 'automated teller machine', 'automated teller machines', 'automatic teller machine', 'automatic teller machines', 'atms'],
+    ['vip', 'very important person', 'very important persons', 'vips'],
+    ['cd', 'compact disc', 'compact discs', 'compact disk', 'compact disks', 'cds'],
+    ['id', 'identity', 'identification', 'ids'],
+    ['lab', 'laboratory', 'laboratories', 'labs'],
+    ['exam', 'examination', 'examinations', 'exams'],
+    ['gym', 'gymnasium', 'gymnasiums', 'gyms'],
+    ['uni', 'university', 'universities', 'unis'],
+    ['info', 'information'],
+    ['photo', 'photograph', 'photographs', 'photos'],
+    ['phone', 'telephone', 'telephones', 'phones'],
+    ['bike', 'bicycle', 'bicycles', 'bikes'],
+    ['fridge', 'refrigerator', 'refrigerators', 'fridges'],
+    ['advert', 'advertisement', 'advertisements', 'adverts', 'ad', 'ads'],
+    ['math', 'maths', 'mathematics'],
+    ['prof', 'professor', 'professors', 'profs'],
+    ['dept', 'department', 'departments', 'depts'],
+    ['dr', 'doc', 'doctor', 'doctors'],
+    ['vet', 'veterinarian', 'veterinarians', 'veterinary', 'vets'],
+    ['dorm', 'dormitory', 'dormitories', 'dorms'],
+    ['memo', 'memorandum', 'memoranda', 'memos'],
+    ['flu', 'influenza'],
+    ['veg', 'veggie', 'veggies', 'vegetable', 'vegetables'],
+    ['stats', 'statistics'],
+    ['intro', 'introduction', 'introductions', 'intros'],
+    ['admin', 'administration'],
+    ['demo', 'demonstration', 'demonstrations', 'demos'],
+    ['tech', 'technology', 'technologies'],
+    ['bio', 'biology'],
+    ['chem', 'chemistry'],
+    ['psych', 'psychology'],
+    ['econ', 'economics'],
+    ['approx', 'approximately'],
+    ['max', 'maximum'],
+    ['min', 'minimum'],
+    ['avg', 'average'],
+    ['govt', 'government', 'governments'],
+    ['org', 'organisation', 'organisations', 'organization', 'organizations', 'orgs'],
+    ['km', 'kilometre', 'kilometres', 'kilometer', 'kilometers', 'kms'],
+    ['kg', 'kilogram', 'kilograms', 'kilogramme', 'kilogrammes', 'kgs'],
+    ['cm', 'centimetre', 'centimetres', 'centimeter', 'centimeters', 'cms'],
+    ['mm', 'millimetre', 'millimetres', 'millimeter', 'millimeters', 'mms'],
+    ['ml', 'millilitre', 'millilitres', 'milliliter', 'milliliters', 'mls'],
+    ['ave', 'avenue', 'avenues'],
+    ['rd', 'road', 'roads'],
+    ['blvd', 'boulevard', 'boulevards'],
+    ['ltd', 'limited'],
+    ['inc', 'incorporated'],
+    ['vs', 'versus'],
+    ['etc', 'et cetera'],
+    ['ok', 'okay'],
+    ['uk', 'united kingdom'],
+    ['usa', 'united states', 'united states of america'],
+    ['ac', 'air conditioning', 'air conditioner', 'air conditioners'],
+    ['pc', 'personal computer', 'personal computers', 'pcs'],
+    ['diy', 'do it yourself'],
+    ['jan', 'january'],
+    ['feb', 'february'],
+    ['apr', 'april'],
+    ['jun', 'june'],
+    ['jul', 'july'],
+    ['aug', 'august'],
+    ['sep', 'sept', 'september'],
+    ['oct', 'october'],
+    ['nov', 'november'],
+    ['dec', 'december'],
+    ['mon', 'monday'],
+    ['tue', 'tues', 'tuesday'],
+    ['thu', 'thur', 'thurs', 'thursday'],
+    ['fri', 'friday'],
+    ['1st', 'first'],
+    ['2nd', 'second'],
+    ['3rd', 'third'],
+    ['4th', 'fourth']
+  ];
+
+  const VARIANT_CANON_MAP = new Map();
+  for (let vi = 0; vi < VARIANTS.length; vi++) {
+    const ukForm = VARIANTS[vi][0];
+    const usForm = VARIANTS[vi][1];
+    VARIANT_CANON_MAP.set(ukForm, ukForm);
+    VARIANT_CANON_MAP.set(usForm, ukForm);
+    VARIANT_CANON_MAP.set(ukForm + 's', ukForm + 's');
+    VARIANT_CANON_MAP.set(usForm + 's', ukForm + 's');
+  }
+
+  const ABBREV_TOKEN_MAP = new Map();
+  const ABBREV_PHRASE_RULES = [];
+  for (let ai = 0; ai < ABBREV_GROUPS.length; ai++) {
+    const grp = ABBREV_GROUPS[ai];
+    const canon = grp[0];
+    for (let aj = 0; aj < grp.length; aj++) {
+      const form = grp[aj];
+      if (form.indexOf(' ') !== -1) {
+        ABBREV_PHRASE_RULES.push({ form: form, canon: canon });
+      } else {
+        ABBREV_TOKEN_MAP.set(form, canon);
+      }
+    }
+  }
+  ABBREV_PHRASE_RULES.sort(function (a, b) { return b.form.length - a.form.length; });
+  for (let pi = 0; pi < ABBREV_PHRASE_RULES.length; pi++) {
+    const escForm = ABBREV_PHRASE_RULES[pi].form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    ABBREV_PHRASE_RULES[pi].re = new RegExp('(?:^|\\s)' + escForm + '(?=\\s|$)', 'g');
+  }
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
@@ -63,22 +180,128 @@
 
   function isVariantEqual(a, b) {
     if (a === b) return true;
-    for (let i = 0; i < VARIANTS.length; i++) {
-      const uk = VARIANTS[i][0];
-      const us = VARIANTS[i][1];
-      if ((a === uk && b === us) || (a === us && b === uk)) return true;
+    return canonicalUkUsToken(a) === canonicalUkUsToken(b);
+  }
+
+  function canonicalUkUsToken(tok) {
+    if (!tok) return '';
+    if (VARIANT_CANON_MAP.has(tok)) return VARIANT_CANON_MAP.get(tok);
+    if (tok.slice(-2) === "'s") {
+      const stem = tok.slice(0, -2);
+      if (VARIANT_CANON_MAP.has(stem)) return VARIANT_CANON_MAP.get(stem) + "'s";
+    }
+    return tok;
+  }
+
+  function normalizeFlexible(s) {
+    return String(s || '')
+      .trim()
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/\./g, '')
+      .replace(/-/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isSingleWordPluralEqual(a, b) {
+    if (!a || !b || a === b) return false;
+    if (a.length < 3 || b.length < 3) return false;
+    if (!/^[a-z']+$/.test(a) || !/^[a-z']+$/.test(b)) return false;
+    if (a + 's' === b || b + 's' === a) return true;
+    if (a + 'es' === b || b + 'es' === a) return true;
+    if ((a.slice(-1) === 'y' && a.length > 2 && !/[aeiou]y$/.test(a) && a.slice(0, -1) + 'ies' === b) ||
+        (b.slice(-1) === 'y' && b.length > 2 && !/[aeiou]y$/.test(b) && b.slice(0, -1) + 'ies' === a)) {
+      return true;
+    }
+    if ((a.slice(-1) === 'f' && a.slice(0, -1) + 'ves' === b) ||
+        (b.slice(-1) === 'f' && b.slice(0, -1) + 'ves' === a) ||
+        (a.slice(-2) === 'fe' && a.slice(0, -2) + 'ves' === b) ||
+        (b.slice(-2) === 'fe' && b.slice(0, -2) + 'ves' === a)) {
+      return true;
     }
     return false;
   }
 
-  function isSpellingMatch(typed, answer) {
-    const a = norm(typed);
-    if (!a) return false;
-    const forms = expandAcceptedForms(answer);
-    for (let i = 0; i < forms.length; i++) {
-      if (isVariantEqual(a, forms[i])) return true;
+  function canonicalizeAbbrevText(flexStr) {
+    let out = String(flexStr || '');
+    for (let i = 0; i < ABBREV_PHRASE_RULES.length; i++) {
+      const rule = ABBREV_PHRASE_RULES[i];
+      out = out.replace(rule.re, function (m) {
+        return (m.charAt(0) === ' ' ? ' ' : '') + rule.canon;
+      });
     }
-    return false;
+    const tokens = out.split(/\s+/).filter(Boolean);
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (ABBREV_TOKEN_MAP.has(t)) {
+        tokens[i] = ABBREV_TOKEN_MAP.get(t);
+      }
+    }
+    return tokens.join(' ');
+  }
+
+  function tokensMatchWithPlural(strA, strB) {
+    const wa = String(strA || '').split(/\s+/).filter(Boolean);
+    const wb = String(strB || '').split(/\s+/).filter(Boolean);
+    if (!wa.length || wa.length !== wb.length) {
+      return { matched: false, usedPlural: false, usedVariant: false };
+    }
+    let usedPlural = false;
+    let usedVariant = false;
+    for (let i = 0; i < wa.length; i++) {
+      if (wa[i] === wb[i]) continue;
+      const ca = canonicalUkUsToken(wa[i]);
+      const cb = canonicalUkUsToken(wb[i]);
+      if (ca === cb) {
+        usedVariant = true;
+        continue;
+      }
+      if (isSingleWordPluralEqual(ca, cb)) {
+        usedPlural = true;
+        continue;
+      }
+      return { matched: false, usedPlural: false, usedVariant: false };
+    }
+    return { matched: true, usedPlural: usedPlural, usedVariant: usedVariant };
+  }
+
+  function evaluateSpellingMatch(typed, answer) {
+    const a = norm(typed);
+    if (!a) return { ok: false, matchKind: 'none' };
+    const forms = expandAcceptedForms(answer);
+
+    for (let i = 0; i < forms.length; i++) {
+      if (a === forms[i]) return { ok: true, matchKind: 'exact' };
+      if (isVariantEqual(a, forms[i])) return { ok: true, matchKind: 'variant' };
+    }
+
+    const flexA = normalizeFlexible(a);
+    const canonA = canonicalizeAbbrevText(flexA);
+    for (let i = 0; i < forms.length; i++) {
+      const flexB = normalizeFlexible(forms[i]);
+      if (flexA === flexB) return { ok: true, matchKind: 'variant' };
+
+      const directTok = tokensMatchWithPlural(flexA, flexB);
+      if (directTok.matched) {
+        return { ok: true, matchKind: directTok.usedPlural ? 'plural' : 'variant' };
+      }
+
+      const canonB = canonicalizeAbbrevText(flexB);
+      if (canonA === canonB) {
+        return { ok: true, matchKind: 'abbrev' };
+      }
+      const canonTok = tokensMatchWithPlural(canonA, canonB);
+      if (canonTok.matched) {
+        return { ok: true, matchKind: canonTok.usedPlural ? 'plural' : 'abbrev' };
+      }
+    }
+
+    return { ok: false, matchKind: 'none' };
+  }
+
+  function isSpellingMatch(typed, answer) {
+    return evaluateSpellingMatch(typed, answer).ok;
   }
 
   function primaryAnswerForm(answer) {
@@ -151,18 +374,23 @@
   }
 
   function diagnoseSpelling(typed, answer, chapter) {
-    const ok = isSpellingMatch(typed, answer);
+    const matchRes = evaluateSpellingMatch(typed, answer);
+    const ok = matchRes.ok;
     const a = norm(typed);
     const b = primaryAnswerForm(answer);
     const diff = diffChars(a, answer);
     const tags = [];
-    if (!ok) {
+    let softNote = '';
+    if (ok) {
+      if (matchRes.matchKind === 'plural') softNote = '单复数容错通过';
+      else if (matchRes.matchKind === 'abbrev') softNote = '简写/全称等价通过';
+    } else {
       if (isPluralDiff(a, b)) tags.push('单复数漏错');
       if (/\s/.test(b) || String(chapter || '').indexOf('5.') === 0) tags.push('吞音/连读短语');
       if (a && hasDoubleLetterIssue(a, b)) tags.push('双写字母');
       if (!tags.length) tags.push(a ? '拼写混淆' : '未听出留空');
     }
-    return { ok: ok, diff: diff, tags: tags };
+    return { ok: ok, diff: diff, tags: tags, matchKind: matchRes.matchKind, softNote: softNote };
   }
 
   function retrievability(elapsedDays, stability) {
@@ -653,6 +881,7 @@
     norm: norm,
     wordKey: wordKey,
     startOfLocalDay: startOfLocalDay,
+    evaluateSpellingMatch: evaluateSpellingMatch,
     isSpellingMatch: isSpellingMatch,
     primaryAnswerForm: primaryAnswerForm,
     diffChars: diffChars,

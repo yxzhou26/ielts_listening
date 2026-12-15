@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261215f';
+  const ASSET_VER = '20261215g';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -1698,7 +1698,7 @@
         }
       }
       if (missingCount > 0) {
-        needed.push({ pack: p, score: priorityHits * 100 + geminiHits, missingCount: missingCount });
+        needed.push({ pack: p, score: priorityHits * 1000 + geminiHits, missingCount: missingCount });
       }
     }
 
@@ -1782,6 +1782,13 @@
     const exactKey = makeCacheKey(lower, cfg);
     if (cdnKeyToPack.has(exactKey)) return exactKey;
     return cdnPhraseBestKey.get(lower) || '';
+  }
+
+  function findCdnSingleKey(cleanedText) {
+    const lower = String(cleanedText || '').trim().toLowerCase();
+    if (!lower || isMultiWordPhrase(lower)) return '';
+    const k = makeSingleDictCacheKey(lower);
+    return cdnKeyToPack.has(k) ? k : '';
   }
 
   async function importAudioCachePack(arrayBuffer) {
@@ -3174,14 +3181,25 @@
     return 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(text) + '&type=' + type;
   }
 
+  let youdaoFetchCorsBlocked = false;
+
   async function fetchDictionaryAudio(word, fetchImpl) {
     const failedAt = realFailures.get(word) || 0;
     if (failedAt && Date.now() - failedAt < 60000) return null;
     if (audioUrls[word] && audioUrls[word].indexOf('dict.youdao.com') === -1) return audioUrls[word];
     const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) return null;
+    let ac = null;
+    let timer = null;
     try {
-      const res = await f('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word));
+      const fetchOpts = {};
+      if (!fetchImpl && typeof AbortController !== 'undefined') {
+        ac = new AbortController();
+        timer = setTimeout(function () { try { ac.abort(); } catch (e2) {} }, 2500);
+        fetchOpts.signal = ac.signal;
+      }
+      const res = await f('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word), fetchOpts);
+      if (timer) { clearTimeout(timer); timer = null; }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       const ph = (data && data[0] && data[0].phonetics) || [];
@@ -3193,7 +3211,9 @@
         scheduleSaveAudioUrls();
         return url;
       }
-    } catch (e) {}
+    } catch (e) {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
     realFailures.set(word, Date.now());
     return null;
   }
@@ -3246,6 +3266,7 @@
   async function fetchAndCacheYoudaoUkMp3(cleanedText, fetchImpl) {
     const cleaned = String(cleanedText || '').trim();
     if (!cleaned || isMultiWordPhrase(cleaned)) return null;
+    if (!fetchImpl && youdaoFetchCorsBlocked) return null;
     const f = fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
     if (!f) return null;
     const cacheKey = makeSingleDictCacheKey(cleaned);
@@ -3265,6 +3286,9 @@
       });
       return { buffer: buf, mimeType: cleanMime, fromCache: false, source: 'youdao' };
     } catch (e) {
+      if (!fetchImpl && typeof window !== 'undefined') {
+        youdaoFetchCorsBlocked = true;
+      }
       return null;
     }
   }
@@ -3401,33 +3425,55 @@
     return '英音';
   }
 
-  async function prefetch(word, voiceMode) {
+  async function prefetch(word, voiceMode, opts) {
     const cleaned = normalizeTtsText(word);
     if (!cleaned) return;
+    const o = opts || {};
     if (voiceMode === 'kokoro') {
       try { await synthesizeKokoroAudio(cleaned, loadKokoroConfig()); } catch (e) {}
       return;
     }
     if (isMultiWordPhrase(cleaned)) {
       const cfg = loadAiStudioConfig();
-      if (!cfg.apiKey || isGeminiQuotaExhaustedToday(cfg.apiKey)) {
-        try { await fetchAndCachePhraseFallbackAudio(cleaned); } catch (e) {}
+      const cachedAi = await findBestCachedGeminiClip(cleaned, cfg);
+      if (cachedAi && cachedAi.buffer) return;
+      const cdnKey = findBestCdnGeminiKey(cleaned, cfg);
+      if (cdnKey) {
+        try {
+          const cdnRec = await fetchCdnClipOnDemand(cdnKey, { autoLoadManifest: false, fetchImpl: o.fetchImpl });
+          if (cdnRec && cdnRec.buffer) return;
+        } catch (e) {}
+      }
+      if (voiceMode !== 'aistudio') return;
+      if (!cfg.apiKey || isGeminiQuotaExhaustedToday(cfg.apiKey, cfg.model)) {
+        try { await fetchAndCachePhraseFallbackAudio(cleaned, o.fetchImpl); } catch (e) {}
         return;
       }
-      try { await synthesizeAiStudioAudio(cleaned, cfg); } catch (e) {}
+      try { await synthesizeAiStudioAudio(cleaned, cfg, o.fetchImpl); } catch (e) {}
     } else {
-      try { await fetchAndCacheSingleWordAudio(cleaned); } catch (e) {}
+      const preKey = makeSingleDictCacheKey(cleaned);
+      const cached = await cacheGet(preKey);
+      if (cached && cached.buffer) return;
+      const cdnSingleKey = findCdnSingleKey(cleaned);
+      if (cdnSingleKey) {
+        try {
+          const cdnRec = await fetchCdnClipOnDemand(cdnSingleKey, { autoLoadManifest: false, fetchImpl: o.fetchImpl });
+          if (cdnRec && cdnRec.buffer) return;
+        } catch (e) {}
+      }
+      if (!o.fetchImpl && youdaoFetchCorsBlocked && audioUrls[cleaned]) return;
+      try { await fetchAndCacheSingleWordAudio(cleaned, o.fetchImpl); } catch (e) {}
     }
   }
 
   async function playSingleWordCachedChain(cleaned, rate, myId, fireStart) {
-    // 先纯读缓存：命中就走本地，不提示"正在读取词典/有道"，也不再发任何请求
+    // 1. 本地 IndexedDB 缓存命中 -> 0 请求秒播
     const preKey = makeSingleDictCacheKey(cleaned);
     const preCached = await cacheGet(preKey);
     if (myId !== speakSeq) return 'stop';
     if (preCached && preCached.buffer) {
       const preBlobUrl = URL.createObjectURL(new Blob([preCached.buffer], { type: preCached.mimeType || 'audio/mpeg' }));
-      const preRes = await playRemoteAudio(preBlobUrl, '词典/有道英音 (已缓存 · 0 请求)', rate, myId, function () {
+      const preRes = await playRemoteAudio(preBlobUrl, '英音单词 (已缓存 · 0 请求)', rate, myId, function () {
         URL.revokeObjectURL(preBlobUrl);
       }, fireStart);
       if (preRes === 'ended') return 'ended';
@@ -3436,6 +3482,35 @@
         notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
         return 'stop';
       }
+    }
+
+    // 2. GitHub Pages CDN 静态语音包按需秒加载（装包后整批单词都会进本地 IndexedDB）
+    const cdnSingleKey = findCdnSingleKey(cleaned);
+    if (cdnSingleKey) {
+      try {
+        notifyStatus('🌐 正在从 GitHub Pages CDN 秒加载单词语音包…');
+        const cdnRec = await fetchCdnClipOnDemand(cdnSingleKey, { autoLoadManifest: false });
+        if (myId !== speakSeq) return 'stop';
+        if (cdnRec && cdnRec.buffer) {
+          const cdnBlobUrl = URL.createObjectURL(new Blob([cdnRec.buffer], { type: cdnRec.mimeType || 'audio/mpeg' }));
+          const cdnRes = await playRemoteAudio(cdnBlobUrl, '英音单词 (CDN 已缓存)', rate, myId, function () {
+            URL.revokeObjectURL(cdnBlobUrl);
+          }, fireStart);
+          if (cdnRes === 'ended') return 'ended';
+          if (cdnRes === 'cancelled') return 'stop';
+          if (cdnRes === 'blocked') {
+            notifyStatus('浏览器拦截自动播放，请点击喇叭按钮重听 (F2)', true);
+            return 'stop';
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 3. 已知 CORS 拦截且保存过有道直链时，直接播直链而不反复卡在 dictionaryapi.dev / doomed fetch
+    if (youdaoFetchCorsBlocked && audioUrls[cleaned] && audioUrls[cleaned].indexOf('dict.youdao.com') !== -1) {
+      const rFast = await playRemoteAudio(audioUrls[cleaned], '有道英音 (直连)', rate, myId, null, fireStart);
+      if (rFast === 'ended') return 'ended';
+      if (rFast === 'cancelled') return 'stop';
     }
 
     notifyStatus('📖 单词免AI额度 · 正在读取词典/有道英音…');
@@ -3723,6 +3798,32 @@
     }
 
     if (voiceMode === 'real' && isSingleToken) {
+      const preKey = makeSingleDictCacheKey(cleaned);
+      const preCached = await cacheGet(preKey);
+      if (myId !== speakSeq) return false;
+      if (preCached && preCached.buffer) {
+        const preBlobUrl = URL.createObjectURL(new Blob([preCached.buffer], { type: preCached.mimeType || 'audio/mpeg' }));
+        const preRes = await playRemoteAudio(preBlobUrl, '词典真人发音 · 已缓存', rate, myId, function () {
+          URL.revokeObjectURL(preBlobUrl);
+        }, fireStart);
+        if (preRes === 'ended') return true;
+        if (preRes === 'cancelled') return false;
+      }
+      const cdnSingleKey = findCdnSingleKey(cleaned);
+      if (cdnSingleKey) {
+        try {
+          const cdnRec = await fetchCdnClipOnDemand(cdnSingleKey, { autoLoadManifest: false });
+          if (myId !== speakSeq) return false;
+          if (cdnRec && cdnRec.buffer) {
+            const cdnBlobUrl = URL.createObjectURL(new Blob([cdnRec.buffer], { type: cdnRec.mimeType || 'audio/mpeg' }));
+            const cdnRes = await playRemoteAudio(cdnBlobUrl, '词典/英音发音 · CDN 已缓存', rate, myId, function () {
+              URL.revokeObjectURL(cdnBlobUrl);
+            }, fireStart);
+            if (cdnRes === 'ended') return true;
+            if (cdnRes === 'cancelled') return false;
+          }
+        } catch (e) {}
+      }
       notifyStatus('正在加载词典真人发音…');
       const cachedDict = await fetchAndCacheDictionaryMp3(cleaned);
       if (myId !== speakSeq) return false;
@@ -3858,6 +3959,7 @@
     syncAudioFromCdn: syncAudioFromCdn,
     fetchCdnClipOnDemand: fetchCdnClipOnDemand,
     findBestCachedGeminiClip: findBestCachedGeminiClip,
+    findCdnSingleKey: findCdnSingleKey,
     startCorpusInit: startCorpusInit,
     pauseCorpusInit: pauseCorpusInit,
     getCorpusInitState: getCorpusInitState,

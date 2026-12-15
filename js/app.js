@@ -760,12 +760,14 @@
     renderCurrentCard();
     playCurrentCardAudio(false);
 
-    if ((store.settings.audioVoice === 'aistudio' || store.settings.audioVoice === 'kokoro') && queue.length > 1) {
-      const nextWord = queue[1].w;
-      const vMode = store.settings.audioVoice;
+    if (queue.length > 1) {
+      const nextWords = queue.slice(1, 4).map(function (it) { return it.w; }).filter(Boolean);
+      const vMode = store.settings.audioVoice || 'tts';
       prefetchTimer = setTimeout(function () {
-        AudioEng.prefetch(nextWord, vMode);
-      }, 700);
+        nextWords.forEach(function (nw) {
+          AudioEng.prefetch(nw, vMode);
+        });
+      }, 350);
     }
   }
 

@@ -188,10 +188,137 @@ function selectAndPublishRecords(allRecords) {
   console.log('\nNext step: git add audio && git commit -m "feat: publish CDN audio packs" && git push origin main');
 }
 
+async function fetchYoudaoUkMp3(word, retries = 3) {
+  const url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=2';
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 8000);
+      const res = await fetch(url, { signal: ac.signal });
+      clearTimeout(timer);
+      if (res && res.ok) {
+        const mime = (res.headers.get('content-type') || 'audio/mpeg').split(';')[0].trim() || 'audio/mpeg';
+        const buf = await res.arrayBuffer();
+        if (buf && buf.byteLength > 200) {
+          return {
+            key: AudioEngine.makeSingleDictCacheKey(word),
+            mimeType: mime,
+            buffer: buf
+          };
+        }
+      }
+    } catch (e) {}
+    if (attempt < retries) {
+      await new Promise(r => setTimeout(r, 200 * attempt));
+    }
+  }
+  return null;
+}
+
+async function appendSinglesToCdn() {
+  const { singles } = buildCorpusSets();
+  let manifest = { version: 1, updatedAt: '', packs: [] };
+  if (fs.existsSync(MANIFEST_PATH)) {
+    manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+    if (!Array.isArray(manifest.packs)) manifest.packs = [];
+  }
+
+  const existingKeys = new Set();
+  let maxPackIdx = 0;
+  for (const p of manifest.packs) {
+    const m = String(p.file || '').match(/pack-(\d+)\.icpack/i);
+    if (m) maxPackIdx = Math.max(maxPackIdx, parseInt(m[1], 10));
+    for (const k of (p.keys || [])) existingKeys.add(k);
+  }
+
+  const missingSingles = [];
+  for (const w of singles) {
+    const k = AudioEngine.makeSingleDictCacheKey(w);
+    if (!existingKeys.has(k)) missingSingles.push(w);
+  }
+
+  if (!missingSingles.length) {
+    console.log('All singles already covered in CDN manifest.');
+    printStats();
+    return;
+  }
+
+  console.log(`Downloading ${missingSingles.length} single-word UK MP3s (concurrency=24)...`);
+  const records = [];
+  const failed = [];
+  let cursor = 0;
+  const conc = Math.min(24, missingSingles.length);
+  const workers = Array.from({ length: conc }, async () => {
+    while (true) {
+      const idx = cursor++;
+      if (idx >= missingSingles.length) break;
+      const w = missingSingles[idx];
+      const rec = await fetchYoudaoUkMp3(w, 3);
+      if (rec) records.push(rec);
+      else failed.push(w);
+      const done = records.length + failed.length;
+      if (done % 250 === 0 || done === missingSingles.length) {
+        process.stdout.write(`\rFetched ${done}/${missingSingles.length} (ok=${records.length}, fail=${failed.length})   `);
+      }
+    }
+  });
+  await Promise.all(workers);
+  process.stdout.write('\n');
+
+  if (!records.length) {
+    throw new Error('Failed to fetch any single-word MP3 from Youdao.');
+  }
+
+  // Deterministic alphabetical order by key
+  records.sort((a, b) => a.key.localeCompare(b.key));
+
+  if (!fs.existsSync(AUDIO_DIR)) fs.mkdirSync(AUDIO_DIR, { recursive: true });
+  const newPacksMeta = [];
+  let pos = 0;
+  let packIdx = maxPackIdx + 1;
+  while (pos < records.length) {
+    let chunkSize = Math.min(450, records.length - pos);
+    let buf = AudioEngine.packClipsToBuffer(records.slice(pos, pos + chunkSize), { compress: false });
+    while (buf.byteLength > TARGET_PACK_BYTES && chunkSize > 25) {
+      chunkSize = Math.max(25, Math.floor(chunkSize * 0.7));
+      buf = AudioEngine.packClipsToBuffer(records.slice(pos, pos + chunkSize), { compress: false });
+    }
+    const batch = records.slice(pos, pos + chunkSize);
+    pos += chunkSize;
+    const fileName = 'pack-' + String(packIdx).padStart(2, '0') + '.icpack';
+    fs.writeFileSync(path.join(AUDIO_DIR, fileName), Buffer.from(buf));
+    const entry = {
+      file: fileName,
+      bytes: buf.byteLength,
+      count: batch.length,
+      keys: batch.map(r => r.key)
+    };
+    manifest.packs.push(entry);
+    newPacksMeta.push({ file: fileName, count: batch.length, bytes: buf.byteLength });
+    packIdx++;
+  }
+
+  manifest.updatedAt = new Date().toISOString();
+  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  console.log(JSON.stringify({
+    addedPacks: newPacksMeta.length,
+    singlesFetched: records.length,
+    singlesFailed: failed.length,
+    failedSample: failed.slice(0, 10),
+    newPacksMeta
+  }, null, 2));
+  printStats();
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (!args.length || args.includes('--stats')) {
     printStats();
+    return;
+  }
+
+  if (args.includes('--append-singles')) {
+    await appendSinglesToCdn();
     return;
   }
 
@@ -225,7 +352,7 @@ async function main() {
     return;
   }
 
-  console.error('Usage:\n  node scripts/publish-cdn-audio.mjs --stats\n  node scripts/publish-cdn-audio.mjs --icpack <exported.icpack>\n  node scripts/publish-cdn-audio.mjs --from-gist <ghp_token>');
+  console.error('Usage:\n  node scripts/publish-cdn-audio.mjs --stats\n  node scripts/publish-cdn-audio.mjs --append-singles\n  node scripts/publish-cdn-audio.mjs --icpack <exported.icpack>\n  node scripts/publish-cdn-audio.mjs --from-gist <ghp_token>');
   process.exit(1);
 }
 

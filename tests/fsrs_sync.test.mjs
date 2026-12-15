@@ -1916,3 +1916,66 @@ test('SyncManager syncWithGist applies opts.transformStore before PATCHing Gist 
   );
   assert.equal(checkMig.changed, false);
 });
+
+test('AudioEngine CDN packs cover single-word MP3s, prioritize queue single words, and prefetch without external requests', async () => {
+  await AudioEngine.clearAudioCache();
+  const fakeMp3 = new Uint8Array([0x49, 0x44, 0x33, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xfb]).buffer;
+  const fakeMp3B = new Uint8Array([0x49, 0x44, 0x33, 0x03, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0xff, 0xfb]).buffer;
+  const wavP1 = AudioEngine.pcmToWavBuffer(makeSyntheticTonePcm(24000, 200, 8000), 24000);
+
+  const geminiPackKeys = [];
+  const geminiRecords = [];
+  for (let i = 0; i < 5; i++) {
+    const gk = `gemini-3.8-flash-tts|Kore|uk|sample phrase ${i}`;
+    geminiPackKeys.push(gk);
+    geminiRecords.push({ key: gk, mimeType: 'audio/wav', buffer: wavP1 });
+  }
+  const singlePackKeys = ['dict|uk|schedule', 'dict|uk|tutorial'];
+  const geminiPackBuf = AudioEngine.packClipsToBuffer(geminiRecords, { compress: true });
+  const singlePackBuf = AudioEngine.packClipsToBuffer([
+    { key: 'dict|uk|schedule', mimeType: 'audio/mpeg', buffer: fakeMp3 },
+    { key: 'dict|uk|tutorial', mimeType: 'audio/mpeg', buffer: fakeMp3B }
+  ], { compress: false });
+
+  const manifest = {
+    version: 1,
+    updatedAt: '2026-12-15T14:00:00Z',
+    packs: [
+      { file: 'pack-01.icpack', bytes: geminiPackBuf.byteLength, count: geminiPackKeys.length, keys: geminiPackKeys },
+      { file: 'pack-08.icpack', bytes: singlePackBuf.byteLength, count: singlePackKeys.length, keys: singlePackKeys }
+    ]
+  };
+
+  const fetchedUrls = [];
+  const mockFetch = async (url) => {
+    fetchedUrls.push(url);
+    if (url.includes('manifest.json')) return { ok: true, json: async () => manifest };
+    if (url.includes('pack-01.icpack')) return { ok: true, arrayBuffer: async () => geminiPackBuf.slice(0) };
+    if (url.includes('pack-08.icpack')) return { ok: true, arrayBuffer: async () => singlePackBuf.slice(0) };
+    throw new Error('Unexpected external URL fetched: ' + url);
+  };
+
+  // Load manifest and prioritize single word 'dict|uk|schedule' over 5-clip Gemini pack
+  const syncRes = await AudioEngine.syncAudioFromCdn({
+    baseUrl: 'https://cdn.example/audio/',
+    forceReload: true,
+    concurrency: 1,
+    priorityKeys: new Set(['dict|uk|schedule']),
+    fetchImpl: mockFetch
+  });
+  assert.equal(syncRes.singleWordCount, 2);
+  assert.equal(syncRes.downloaded, 7);
+  const packOrder = fetchedUrls.filter(u => u.includes('.icpack'));
+  assert.ok(packOrder[0].includes('pack-08.icpack'), 'single-word queue priority pack must download before non-priority Gemini pack');
+
+  // Verify findCdnSingleKey & prefetch install from CDN pack without ever hitting external dictionary/Youdao URLs
+  await AudioEngine.clearAudioCache();
+  fetchedUrls.length = 0;
+  assert.equal(AudioEngine.findCdnSingleKey('schedule'), 'dict|uk|schedule');
+  await AudioEngine.prefetch('schedule', 'tts', { fetchImpl: mockFetch });
+  assert.equal(fetchedUrls.length, 1);
+  assert.ok(fetchedUrls[0].includes('pack-08.icpack'));
+  const cachedAfterPrefetch = await AudioEngine.getCachedRecordsByKeys(['dict|uk|schedule', 'dict|uk|tutorial']);
+  assert.equal(cachedAfterPrefetch.length, 2);
+  assert.equal(cachedAfterPrefetch[0].mimeType, 'audio/mpeg');
+});

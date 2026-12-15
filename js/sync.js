@@ -347,12 +347,14 @@
     }, fetchImpl);
   }
 
-  async function connectOrInitGist(token, localStore, fetchImpl) {
+  async function connectOrInitGist(token, localStore, fetchImpl, opts) {
     const cleanToken = String(token || '').trim();
+    const transform = opts && typeof opts.transformStore === 'function' ? opts.transformStore : null;
     const info = await verifyTokenAndDiscoverGist(cleanToken, fetchImpl);
     if (info.gistId) {
       const remoteStore = await fetchGistStore(cleanToken, info.gistId, fetchImpl);
-      const merged = mergeProgress(localStore, remoteStore);
+      let merged = mergeProgress(localStore, remoteStore);
+      if (transform) merged = normalizeStore(transform(merged));
       await writeGistStore(cleanToken, info.gistId, merged, fetchImpl);
       return {
         action: 'merged',
@@ -361,22 +363,26 @@
         store: merged
       };
     }
-    const created = await writeGistStore(cleanToken, '', normalizeStore(localStore), fetchImpl);
+    let initial = normalizeStore(localStore);
+    if (transform) initial = normalizeStore(transform(initial));
+    const created = await writeGistStore(cleanToken, '', initial, fetchImpl);
     return {
       action: 'created',
       gistId: created.id,
       username: info.username,
-      store: normalizeStore(localStore)
+      store: initial
     };
   }
 
-  async function syncWithGist(cfg, localStore, mode, fetchImpl) {
+  async function syncWithGist(cfg, localStore, mode, fetchImpl, opts) {
     if (!cfg || !cfg.token) throw new Error('尚未配置 GitHub Token');
     if (!cfg.gistId) {
-      return connectOrInitGist(cfg.token, localStore, fetchImpl);
+      return connectOrInitGist(cfg.token, localStore, fetchImpl, opts);
     }
+    const transform = opts && typeof opts.transformStore === 'function' ? opts.transformStore : null;
     const remoteStore = await fetchGistStore(cfg.token, cfg.gistId, fetchImpl);
-    const merged = mergeProgress(localStore, remoteStore);
+    let merged = mergeProgress(localStore, remoteStore);
+    if (transform) merged = normalizeStore(transform(merged));
     if (mode !== 'pullOnly' || Object.keys(localStore.cards || {}).length > 0) {
       await writeGistStore(cfg.token, cfg.gistId, merged, fetchImpl);
     }

@@ -1850,3 +1850,69 @@ test('SyncManager migrateCardsToCatalog remaps legacy deduplicated/pruned keys, 
   assert.equal(res.store.cards['tutorial'].s, 8);
   assert.equal(res.store.cards['tutorial'].lapses, 1);
 });
+
+test('SyncManager syncWithGist applies opts.transformStore before PATCHing Gist so legacy keys do not persist', async () => {
+  let remoteStore = Sync.createEmptyStore();
+  remoteStore.cards['sun cream'] = { w: 'sun cream', ch: '5.3-10', st: 2, s: 5, d: 5, due: 2000, last: 1000, reps: 1, lapses: 0 };
+  remoteStore.cards['in chemistry lab'] = { w: 'in chemistry lab', ch: '5.3-6', st: 3, s: 0.4, d: 6, due: 1500, last: 1500, reps: 1, lapses: 1 };
+
+  const gistFile = Sync.GIST_FILENAME || 'ielts-fsrs-progress.json';
+  const patchedPayloads = [];
+  const mockFetch = async (url, opts) => {
+    const method = (opts && opts.method) || 'GET';
+    if (url.endsWith('/gists/gist_prog_1') && method === 'GET') {
+      return {
+        ok: true,
+        json: async () => ({
+          id: 'gist_prog_1',
+          files: { [gistFile]: { content: JSON.stringify(remoteStore) } }
+        })
+      };
+    }
+    if (url.endsWith('/gists/gist_prog_1') && method === 'PATCH') {
+      const body = JSON.parse(opts.body);
+      const written = JSON.parse(body.files[gistFile].content);
+      patchedPayloads.push(written);
+      remoteStore = written;
+      return { ok: true, json: async () => ({ id: 'gist_prog_1' }) };
+    }
+    throw new Error('Unexpected fetch ' + method + ' ' + url);
+  };
+
+  const canonMap = new Map([
+    ['sun cream', 'sun cream=suncream'],
+    ['in chemistry lab', 'chemistry lab'],
+    ['chemistry lab', 'chemistry lab']
+  ]);
+  const displayMap = new Map([
+    ['sun cream=suncream', 'sun cream=suncream'],
+    ['chemistry lab', 'chemistry lab']
+  ]);
+  const transformStore = (s) => Sync.migrateCardsToCatalog(
+    s,
+    k => canonMap.get(k) || '',
+    k => displayMap.get(k) || ''
+  ).store;
+
+  const localStore = Sync.createEmptyStore();
+  const cfg = { token: 'ghp_test', gistId: 'gist_prog_1', username: 'tester' };
+
+  // First sync: remote had legacy keys, transformStore runs BEFORE PATCH so Gist gets clean canonical keys
+  const res1 = await Sync.syncWithGist(cfg, localStore, 'bidirectional', mockFetch, { transformStore });
+  assert.equal(patchedPayloads.length, 1);
+  assert.equal(patchedPayloads[0].cards['sun cream'], undefined);
+  assert.equal(patchedPayloads[0].cards['in chemistry lab'], undefined);
+  assert.equal(patchedPayloads[0].cards['sun cream=suncream'].w, 'sun cream=suncream');
+  assert.equal(patchedPayloads[0].cards['chemistry lab'].w, 'chemistry lab');
+  assert.equal(res1.store.cards['sun cream'], undefined);
+  assert.equal(res1.store.cards['chemistry lab'].w, 'chemistry lab');
+
+  // Second sync: Gist no longer re-injects legacy keys, so migrateCardsToCatalog reports changed=false
+  const res2 = await Sync.syncWithGist(cfg, res1.store, 'bidirectional', mockFetch, { transformStore });
+  const checkMig = Sync.migrateCardsToCatalog(
+    res2.store,
+    k => canonMap.get(k) || '',
+    k => displayMap.get(k) || ''
+  );
+  assert.equal(checkMig.changed, false);
+});

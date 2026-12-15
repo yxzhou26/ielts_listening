@@ -112,6 +112,14 @@
     return '';
   }
 
+  function transformStoreToCatalog(s) {
+    if (typeof Sync.migrateCardsToCatalog !== 'function') return s;
+    return Sync.migrateCardsToCatalog(s, resolveCanonicalWordKey, function (k) {
+      const m = WORD_INDEX.get(k);
+      return m ? m.w : '';
+    }).store;
+  }
+
   function migrateStoreCardsInPlace() {
     if (typeof Sync.migrateCardsToCatalog !== 'function') return { changed: false };
     const res = Sync.migrateCardsToCatalog(store, resolveCanonicalWordKey, function (k) {
@@ -341,7 +349,7 @@
       store = res.store;
       Sync.saveLocalStore(store);
       if (idsChanged && ghCfg.gistId) {
-        await Sync.syncWithGist(ghCfg, store, 'bidirectional');
+        await Sync.syncWithGist(ghCfg, store, 'bidirectional', undefined, { transformStore: transformStoreToCatalog });
       }
       lastCloudAudioCount = res.totalCloudClips || 0;
       ghCfg.lastSyncAt = Date.now();
@@ -375,10 +383,9 @@
     refreshSyncPillFromCfg();
     const shouldSyncAudio = opts && typeof opts.syncAudio === 'boolean' ? opts.syncAudio : !!showInfo;
     try {
-      const res = await Sync.syncWithGist(ghCfg, store, 'bidirectional');
-      store = res.store;
-      const migRes = migrateStoreCardsInPlace();
-      if (!migRes.changed) Sync.saveLocalStore(store);
+      const res = await Sync.syncWithGist(ghCfg, store, 'bidirectional', undefined, { transformStore: transformStoreToCatalog });
+      store = transformStoreToCatalog(Sync.mergeProgress(store, res.store));
+      Sync.saveLocalStore(store);
       ghCfg.gistId = res.gistId || ghCfg.gistId;
       ghCfg.username = res.username || ghCfg.username;
       ghCfg.lastSyncAt = Date.now();
@@ -392,8 +399,13 @@
           info.textContent = '✓ 同步成功！账号: ' + (ghCfg.username || 'GitHub') + ' · Gist: ' + ghCfg.gistId;
         }
       }
-      if (migRes && migRes.changed) {
-        if (!restoreSavedSession()) buildTodayQueue();
+      // Refresh in-memory card pointers without disturbing active card or rebuilding the queue mid-study.
+      if (currentItem && store.cards[currentItem.key]) {
+        currentItem.card = store.cards[currentItem.key];
+      }
+      for (let i = 0; i < queue.length; i++) {
+        const qi = queue[i];
+        if (qi && store.cards[qi.key]) qi.card = store.cards[qi.key];
       }
       renderActiveScreen();
       if (ghCfg.syncAudio && shouldSyncAudio) {
@@ -2725,9 +2737,8 @@
       info.style.color = 'var(--dim)';
       info.textContent = '⏳ 正在验证 Token 并检索私有 Gist…';
       try {
-        const res = await Sync.connectOrInitGist(token, store);
+        const res = await Sync.connectOrInitGist(token, store, undefined, { transformStore: transformStoreToCatalog });
         store = res.store;
-        migrateStoreCardsInPlace();
         Sync.saveLocalStore(store);
         const keepAudioSync = qs('#gh-sync-audio-chk') ? qs('#gh-sync-audio-chk').checked : (ghCfg.syncAudio !== false);
         const keepCurOnly = qs('#gh-sync-current-model-chk') ? qs('#gh-sync-current-model-chk').checked : (ghCfg.syncAudioCurrentOnly !== false);

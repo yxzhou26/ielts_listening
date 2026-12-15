@@ -1053,6 +1053,56 @@
     return { store: store, importedCards: importedCards, importedSessions: importedSessions.length };
   }
 
+  function migrateCardsToCatalog(rawStore, resolveKeyFn, getWordFn) {
+    const store = normalizeStore(rawStore);
+    if (typeof resolveKeyFn !== 'function') {
+      return { store: store, migratedCount: 0, droppedCount: 0, changed: false };
+    }
+    const oldCards = store.cards || {};
+    const nextCards = {};
+    let migratedCount = 0;
+    let droppedCount = 0;
+    let changed = false;
+
+    const keys = Object.keys(oldCards);
+    for (let i = 0; i < keys.length; i++) {
+      const oldKey = keys[i];
+      const oldCard = oldCards[oldKey];
+      if (!oldCard) {
+        changed = true;
+        continue;
+      }
+      const canonKey = resolveKeyFn(oldKey);
+      if (!canonKey) {
+        droppedCount++;
+        changed = true;
+        continue;
+      }
+      if (canonKey !== oldKey) {
+        migratedCount++;
+        changed = true;
+      }
+      const merged = nextCards[canonKey] ? mergeCards(nextCards[canonKey], oldCard) : Object.assign({}, oldCard);
+      if (typeof getWordFn === 'function') {
+        const displayW = getWordFn(canonKey);
+        if (displayW && merged.w !== displayW) {
+          merged.w = displayW;
+        }
+      }
+      nextCards[canonKey] = merged;
+    }
+
+    if (changed) {
+      store.cards = nextCards;
+    }
+    return {
+      store: store,
+      migratedCount: migratedCount,
+      droppedCount: droppedCount,
+      changed: changed
+    };
+  }
+
   function clampD(v) {
     return Math.max(1, Math.min(10, Number(v.toFixed(2))));
   }
@@ -1078,6 +1128,7 @@
     mergeDailyLogs: mergeDailyLogs,
     mergeSessions: mergeSessions,
     mergeProgress: mergeProgress,
+    migrateCardsToCatalog: migrateCardsToCatalog,
     verifyTokenAndDiscoverGist: verifyTokenAndDiscoverGist,
     connectOrInitGist: connectOrInitGist,
     syncWithGist: syncWithGist,

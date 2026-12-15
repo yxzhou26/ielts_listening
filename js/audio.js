@@ -5,7 +5,7 @@
   const AISTUDIO_CFG_KEY = 'ielts_fsrs_aistudio_cfg_v1';
   const KOKORO_CFG_KEY = 'ielts_fsrs_kokoro_cfg_v1';
   const GEMINI_QUOTA_KEY = 'ielts_fsrs_gemini_quota_v1';
-  const ASSET_VER = '20261215d';
+  const ASSET_VER = '20261215e';
   const IDB_NAME = 'ielts_fsrs_ai_audio_db';
   const IDB_STORE = 'clips';
   const TTS_FIXES = {
@@ -3742,6 +3742,12 @@
         if (res === 'ended') return true;
         if (res === 'cancelled') return false;
       }
+    }
+
+    if (voiceMode === 'tts' && isSingleToken) {
+      const cachedSingleOutcome = await playSingleWordCachedChain(cleaned, rate, myId, fireStart);
+      if (cachedSingleOutcome === 'ended') return true;
+      if (cachedSingleOutcome === 'stop') return false;
     }
 
     const localOk = await playLocalTts(word, rate, myId, fireStart);

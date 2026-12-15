@@ -23,6 +23,8 @@ test('Corpus integrity: 32 chapters and 4927 streamlined deduplicated words load
   const noSpaceSet = new Set();
   for (const ch of chs) {
     for (const item of VOCAB[ch]) {
+      assert.ok(item.p && String(item.p).trim(), `Entry missing IPA phonetic: ${item.w}`);
+      assert.ok(item.m && String(item.m).trim(), `Entry missing Chinese meaning: ${item.w}`);
       const nk = norm(item.w);
       const nsk = nk.replace(/[\s-]+/g, '');
       assert.equal(normSet.has(nk), false, `Duplicate normalized entry found: ${nk}`);
@@ -1807,4 +1809,44 @@ test('FSRS spelling match accepts abbreviation/full-form equivalents, singular/p
   assert.equal(FSRS.isSpellingMatch('a', 'as'), false);
   assert.equal(FSRS.isSpellingMatch('accomodation', 'accommodation'), false);
   assert.equal(FSRS.isSpellingMatch('a great variety', 'a great variety of'), false);
+});
+
+test('SyncManager migrateCardsToCatalog remaps legacy deduplicated/pruned keys, merges progress, and drops orphans', () => {
+  const store = Sync.createEmptyStore();
+  store.cards['sun cream'] = { w: 'sun cream', ch: '5.3-10', st: 2, s: 5, d: 5, due: 2000, last: 1000, reps: 1, lapses: 0, note: '旧笔记', noteUpdatedAt: 1000 };
+  store.cards['tutorials'] = { w: 'tutorials', ch: '11.4', st: 2, s: 3, d: 6, due: 4000, last: 2000, reps: 2, lapses: 1 };
+  store.cards['tutorial'] = { w: 'tutorial', ch: '3.2', st: 2, s: 8, d: 4, due: 9000, last: 5000, reps: 4, lapses: 0 };
+  store.cards['in chemistry lab'] = { w: 'in chemistry lab', ch: '5.3-6', st: 3, s: 0.4, d: 6, due: 1500, last: 1500, reps: 1, lapses: 1 };
+  store.cards['removed_ghost_word'] = { w: 'removed_ghost_word', ch: '3.2', st: 2, s: 2, d: 5, due: 2000, last: 1000, reps: 1, lapses: 0 };
+
+  const canonMap = new Map([
+    ['sun cream', 'sun cream=suncream'],
+    ['tutorials', 'tutorial'],
+    ['tutorial', 'tutorial'],
+    ['in chemistry lab', 'chemistry lab']
+  ]);
+  const displayMap = new Map([
+    ['sun cream=suncream', 'sun cream=suncream'],
+    ['tutorial', 'tutorial'],
+    ['chemistry lab', 'chemistry lab']
+  ]);
+
+  const res = Sync.migrateCardsToCatalog(
+    store,
+    k => canonMap.get(k) || '',
+    k => displayMap.get(k) || ''
+  );
+
+  assert.equal(res.changed, true);
+  assert.equal(res.migratedCount, 3);
+  assert.equal(res.droppedCount, 1);
+  assert.equal(res.store.cards['sun cream'], undefined);
+  assert.equal(res.store.cards['in chemistry lab'], undefined);
+  assert.equal(res.store.cards['removed_ghost_word'], undefined);
+  assert.equal(res.store.cards['sun cream=suncream'].w, 'sun cream=suncream');
+  assert.equal(res.store.cards['sun cream=suncream'].note, '旧笔记');
+  assert.equal(res.store.cards['chemistry lab'].w, 'chemistry lab');
+  // Merged tutorial keeps newer last=5000 stability=8 AND preserves max lapses=1 from tutorials
+  assert.equal(res.store.cards['tutorial'].s, 8);
+  assert.equal(res.store.cards['tutorial'].lapses, 1);
 });

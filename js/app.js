@@ -16,6 +16,7 @@
   ];
 
   const WORD_INDEX = new Map();
+  const WORD_ALIAS_INDEX = new Map();
   const ORDERED_KEYS = [];
   ORDERED_CHAPTERS.forEach(function (ch) {
     (VOCAB[ch] || []).forEach(function (item) {
@@ -29,6 +30,100 @@
       }
     });
   });
+
+  function registerWordAlias(alias, canonKey) {
+    const a = String(alias || '').trim().toLowerCase();
+    if (a && !WORD_INDEX.has(a) && !WORD_ALIAS_INDEX.has(a)) {
+      WORD_ALIAS_INDEX.set(a, canonKey);
+    }
+  }
+
+  ORDERED_KEYS.forEach(function (k) {
+    const meta = WORD_INDEX.get(k);
+    if (!meta) return;
+    const forms = typeof FSRS.expandAcceptedForms === 'function' ? FSRS.expandAcceptedForms(meta.w) : [k];
+    for (let i = 0; i < forms.length; i++) {
+      const f = forms[i];
+      registerWordAlias(f, k);
+      const noHyphen = f.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+      registerWordAlias(noHyphen, k);
+      const noSpace = noHyphen.replace(/\s+/g, '');
+      if (noSpace !== noHyphen) registerWordAlias(noSpace, k);
+    }
+    const base = forms[0] || k;
+    if (/^[a-z]+(?: [a-z]+)*$/.test(base)) {
+      registerWordAlias(base + 's', k);
+      registerWordAlias(base + 'es', k);
+      if (base.slice(-1) === 'y' && base.length > 2 && !/[aeiou]y$/.test(base)) {
+        registerWordAlias(base.slice(0, -1) + 'ies', k);
+      }
+      if (base.length >= 4 && base.slice(-1) === 's' && base.slice(-2) !== 'ss') {
+        registerWordAlias(base.slice(0, -1), k);
+      }
+      if (base.length >= 4 && base.slice(-3) === 'ies') {
+        registerWordAlias(base.slice(0, -3) + 'y', k);
+      }
+    }
+  });
+
+  const LEGACY_SHELL_CORES = {
+    'academic teaching staff': 'teaching staff',
+    'family ticket type': 'family ticket',
+    'subject access guide': 'subject access',
+    'special feature': 'feature',
+    'general english practice': 'general english',
+    'organic food vegetable': 'organic food',
+    'be prone to': 'prone'
+  };
+  const LEGACY_PREFIXES = new Set([
+    'in', 'on', 'at', 'under', 'off', 'out', 'per', 'inside', 'outside', 'be',
+    'north', 'south', 'east', 'west', 'northern', 'southern', 'eastern', 'western',
+    'side', 'back', 'front', 'rear', 'top', 'bottom', 'upper', 'lower',
+    'inner', 'outer', 'outdoor', 'indoor', 'underground', 'main',
+    'local', 'current', 'previous', 'extra', 'free', 'big', 'good',
+    'short', 'long', 'total', 'high', 'low',
+    'first', 'second', 'third'
+  ]);
+
+  function resolveCanonicalWordKey(rawKey) {
+    const nk = FSRS.wordKey(rawKey);
+    if (!nk) return '';
+    if (WORD_INDEX.has(nk)) return nk;
+    if (WORD_ALIAS_INDEX.has(nk)) return WORD_ALIAS_INDEX.get(nk);
+    const cleaned = nk.replace(/\(.*?\)/g, '').replace(/=.*$/, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+    if (WORD_INDEX.has(cleaned)) return cleaned;
+    if (WORD_ALIAS_INDEX.has(cleaned)) return WORD_ALIAS_INDEX.get(cleaned);
+    if (LEGACY_SHELL_CORES[cleaned]) {
+      const sh = LEGACY_SHELL_CORES[cleaned];
+      if (WORD_INDEX.has(sh)) return sh;
+      if (WORD_ALIAS_INDEX.has(sh)) return WORD_ALIAS_INDEX.get(sh);
+    }
+    const ws = cleaned.split(' ').filter(Boolean);
+    if (ws.length >= 2 && LEGACY_PREFIXES.has(ws[0])) {
+      const rest = ws.slice(1).join(' ');
+      if (WORD_INDEX.has(rest)) return rest;
+      if (WORD_ALIAS_INDEX.has(rest)) return WORD_ALIAS_INDEX.get(rest);
+      if (ws.length >= 3 && (ws[1] === 'the' || ws[1] === 'a' || ws[1] === 'an')) {
+        const rest2 = ws.slice(2).join(' ');
+        if (WORD_INDEX.has(rest2)) return rest2;
+        if (WORD_ALIAS_INDEX.has(rest2)) return WORD_ALIAS_INDEX.get(rest2);
+      }
+    }
+    return '';
+  }
+
+  function migrateStoreCardsInPlace() {
+    if (typeof Sync.migrateCardsToCatalog !== 'function') return { changed: false };
+    const res = Sync.migrateCardsToCatalog(store, resolveCanonicalWordKey, function (k) {
+      const m = WORD_INDEX.get(k);
+      return m ? m.w : '';
+    });
+    if (res.changed) {
+      store = res.store;
+      Sync.saveLocalStore(store);
+    }
+    return res;
+  }
 
   // App state
   let store = Sync.loadLocalStore();
@@ -282,7 +377,8 @@
     try {
       const res = await Sync.syncWithGist(ghCfg, store, 'bidirectional');
       store = res.store;
-      Sync.saveLocalStore(store);
+      const migRes = migrateStoreCardsInPlace();
+      if (!migRes.changed) Sync.saveLocalStore(store);
       ghCfg.gistId = res.gistId || ghCfg.gistId;
       ghCfg.username = res.username || ghCfg.username;
       ghCfg.lastSyncAt = Date.now();
@@ -295,6 +391,9 @@
           info.style.color = 'var(--green)';
           info.textContent = '✓ 同步成功！账号: ' + (ghCfg.username || 'GitHub') + ' · Gist: ' + ghCfg.gistId;
         }
+      }
+      if (migRes && migRes.changed) {
+        if (!restoreSavedSession()) buildTodayQueue();
       }
       renderActiveScreen();
       if (ghCfg.syncAudio && shouldSyncAudio) {
@@ -345,10 +444,11 @@
   }
 
   function makeQueueItem(key, overrideChap) {
-    const meta = WORD_INDEX.get(key) || { key: key, w: key, p: '', m: '', ch: overrideChap || '' };
-    const card = getOrCreateCard(key);
+    const canonKey = resolveCanonicalWordKey(key) || key;
+    const meta = WORD_INDEX.get(canonKey) || { key: canonKey, w: canonKey, p: '', m: '', ch: overrideChap || '' };
+    const card = getOrCreateCard(canonKey);
     return {
-      key: key,
+      key: canonKey,
       w: meta.w,
       p: meta.p,
       m: meta.m,
@@ -389,7 +489,7 @@
     const seen = new Set();
 
     for (let i = 0; i < snap.queueKeys.length; i++) {
-      const k = snap.queueKeys[i];
+      const k = resolveCanonicalWordKey(snap.queueKeys[i]);
       if (!k || seen.has(k)) continue;
       seen.add(k);
       const item = makeQueueItem(k);
@@ -462,8 +562,10 @@
     const dueLearning = [];
     const dueReview = [];
 
-    Object.keys(store.cards).forEach(function (k) {
-      const c = store.cards[k];
+    Object.keys(store.cards).forEach(function (rawK) {
+      const k = resolveCanonicalWordKey(rawK);
+      if (!k) return;
+      const c = store.cards[rawK];
       if (!c || c.st === 0 || c.st === 4) return;
       if (o.onlyChap && c.ch !== o.onlyChap) return;
       const isDue = (c.st === 1 || c.st === 3) ? (c.due <= now + 60000) : (c.due <= todayEnd);
@@ -533,8 +635,10 @@
     let examStrongCount = 0;
     let famSum = 0;
 
-    Object.keys(store.cards).forEach(function (k) {
-      const c = store.cards[k];
+    Object.keys(store.cards).forEach(function (rawK) {
+      const k = resolveCanonicalWordKey(rawK);
+      if (!k) return;
+      const c = store.cards[rawK];
       if (!c || c.st === 0) return;
       learnedCount++;
       famSum += FSRS.getCardFamiliarity(c).score;
@@ -1511,8 +1615,9 @@
 
   // ── LEECH LAB ──
   function getLeechCards() {
-    const all = Object.keys(store.cards).map(function (k) {
-      const c = store.cards[k];
+    const all = Object.keys(store.cards).map(function (rawK) {
+      const k = resolveCanonicalWordKey(rawK) || rawK;
+      const c = store.cards[rawK];
       const meta = WORD_INDEX.get(k) || { w: c.w || k, p: '', m: '', ch: c.ch || '' };
       return Object.assign({}, meta, { key: k, card: c, fam: FSRS.getCardFamiliarity(c) });
     }).filter(function (x) {
@@ -1714,8 +1819,10 @@
   function drawExamChart() {
     const now = Date.now();
     const buckets = [0, 0, 0, 0]; // <60, 60-79, 80-89, >=90
-    Object.keys(store.cards).forEach(function (k) {
-      const c = store.cards[k];
+    Object.keys(store.cards).forEach(function (rawK) {
+      const k = resolveCanonicalWordKey(rawK);
+      if (!k) return;
+      const c = store.cards[rawK];
       if (!c || !c.st) return;
       const r = FSRS.examRetrievability(c, now, FSRS.EXAM_DATE_MS) * 100;
       if (r >= 90) buckets[3]++;
@@ -2620,6 +2727,7 @@
       try {
         const res = await Sync.connectOrInitGist(token, store);
         store = res.store;
+        migrateStoreCardsInPlace();
         Sync.saveLocalStore(store);
         const keepAudioSync = qs('#gh-sync-audio-chk') ? qs('#gh-sync-audio-chk').checked : (ghCfg.syncAudio !== false);
         const keepCurOnly = qs('#gh-sync-current-model-chk') ? qs('#gh-sync-current-model-chk').checked : (ghCfg.syncAudioCurrentOnly !== false);
@@ -2683,6 +2791,7 @@
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
           store = Sync.mergeProgress(store, parsed);
+          migrateStoreCardsInPlace();
           persistStore(true);
           alert('导入并合并成功！当前已有 ' + Object.keys(store.cards).length + ' 个词条记录。');
           buildTodayQueue();
@@ -2828,6 +2937,7 @@
 
   function init() {
     updateExamCountdown();
+    migrateStoreCardsInPlace();
     syncSettingsUI();
     const uiPrefs = loadInitUiPrefs();
     if (qs('#ai-init-scope')) qs('#ai-init-scope').value = uiPrefs.scope;

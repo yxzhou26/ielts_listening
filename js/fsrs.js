@@ -881,6 +881,7 @@
     norm: norm,
     wordKey: wordKey,
     startOfLocalDay: startOfLocalDay,
+    expandAcceptedForms: expandAcceptedForms,
     evaluateSpellingMatch: evaluateSpellingMatch,
     isSpellingMatch: isSpellingMatch,
     primaryAnswerForm: primaryAnswerForm,

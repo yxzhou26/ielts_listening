@@ -8,15 +8,23 @@ const FSRS = require('../js/fsrs.js');
 const Sync = require('../js/sync.js');
 const AudioEngine = require('../js/audio.js');
 
-test('Corpus integrity: 32 chapters and 4927 streamlined deduplicated words loaded', () => {
+test('Corpus integrity: 31 chapters (Ch.3/4/5 core + Ch.8 survival, no Ch.11) and 3612 deduplicated words loaded', () => {
   const chs = Object.keys(VOCAB);
-  assert.equal(chs.length, 32);
+  assert.equal(chs.length, 31);
+  assert.equal(chs.some(ch => ch.startsWith('11.')), false, 'Ch.11 must be excluded in 13-day minimalist corpus');
+  assert.deepEqual(chs.filter(ch => ch.startsWith('8.')).sort(), ['8.1', '8.2', '8.3']);
   for (const ch of chs) {
     assert.ok(VOCAB[ch].length > 0, `Chapter ${ch} must remain non-empty`);
   }
+  const coreTotal = chs.filter(ch => /^[345]\./.test(ch)).reduce((sum, ch) => sum + VOCAB[ch].length, 0);
+  const ch8Total = chs.filter(ch => ch.startsWith('8.')).reduce((sum, ch) => sum + VOCAB[ch].length, 0);
   const total = chs.reduce((sum, ch) => sum + VOCAB[ch].length, 0);
-  assert.equal(total, 4927);
-  assert.equal(CHAPTER_GROUPS.length, 4);
+  assert.equal(coreTotal, 3505);
+  assert.equal(ch8Total, 107);
+  assert.equal(total, 3612);
+  assert.deepEqual(CHAPTER_GROUPS.map(g => g.id), ['ch5', 'ch3', 'ch4', 'ch8']);
+  assert.equal(Sync.defaultSettings().priorityMode, 'core3');
+  assert.equal(Sync.normalizeStore({ settings: { priorityMode: 'ch5_ch3' } }).settings.priorityMode, 'core3');
 
   const norm = w => String(w || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/=.*$/, '').replace(/\s+/g, ' ').trim();
   const normSet = new Set();
@@ -53,7 +61,7 @@ test('Corpus integrity: 32 chapters and 4927 streamlined deduplicated words load
   for (const dropped of ['in chemistry lab', 'on small scale', 'per day', 'eastern beach', 'side entrance', 'local walking club', 'academic teaching staff', 'be out of temper']) {
     assert.equal(normSet.has(dropped), false, `Redundant wrapper still present: ${dropped}`);
   }
-  for (const kept of ['chemistry lab', 'small scale', 'at least', 'on foot', 'main course', 'current account', 'underground railway', 'out of temper', 'side effects', 'front desk', 'high seasons']) {
+  for (const kept of ['chemistry lab', 'small scale', 'at least', 'on foot', 'main course', 'current account', 'underground railway', 'out of temper', 'side effects']) {
     assert.equal(normSet.has(kept), true, `Expected core or semantic exception missing: ${kept}`);
   }
 });

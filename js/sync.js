@@ -36,7 +36,7 @@
     return {
       dailyNewQuota: 100,
       requestRetention: 0.92,
-      priorityMode: 'ch5_ch3', // 'ch5_ch3' | 'all' | 'custom'
+      priorityMode: 'core3', // 'core3' | 'ch5' | 'ch3' | 'ch4' | 'ch8' | 'all' | 'custom'
       customChapters: [],
       audioRate: 1.25,
       audioVoice: 'tts',
@@ -69,6 +69,9 @@
       gistIds: Array.from(new Set(rawGistIds.filter(Boolean)))
     };
     base.settings = Object.assign(defaultSettings(), raw.settings || {});
+    if (base.settings.priorityMode === 'ch5_ch3') {
+      base.settings.priorityMode = 'core3';
+    }
     return base;
   }
 

@@ -7,12 +7,12 @@
   const Sync = window.SyncManager;
   const AudioEng = window.AudioEngine;
 
-  // Build deduplicated word catalog prioritized by Ch5 -> Ch3 -> Ch4 -> Ch11
+  // Build deduplicated word catalog prioritized by Ch5 -> Ch3 -> Ch4 -> Ch8 (on-demand)
   const ORDERED_CHAPTERS = [
     ...Object.keys(VOCAB).filter(function (k) { return k.indexOf('5.') === 0; }),
     ...Object.keys(VOCAB).filter(function (k) { return k.indexOf('3.') === 0; }),
     ...Object.keys(VOCAB).filter(function (k) { return k.indexOf('4.') === 0; }),
-    ...Object.keys(VOCAB).filter(function (k) { return k.indexOf('11.') === 0; })
+    ...Object.keys(VOCAB).filter(function (k) { return k.indexOf('8.') === 0; })
   ];
 
   const WORD_INDEX = new Map();
@@ -449,8 +449,10 @@
     if (!meta) return true;
     if (priorityMode === 'ch5') return meta.chapters.some(function (c) { return c.indexOf('5.') === 0; });
     if (priorityMode === 'ch3') return meta.chapters.some(function (c) { return c.indexOf('3.') === 0; });
-    if (priorityMode === 'ch5_ch3') {
-      return meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0; });
+    if (priorityMode === 'ch4') return meta.chapters.some(function (c) { return c.indexOf('4.') === 0; });
+    if (priorityMode === 'ch8') return meta.chapters.some(function (c) { return c.indexOf('8.') === 0; });
+    if (priorityMode === 'core3' || priorityMode === 'ch5_ch3') {
+      return meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0 || c.indexOf('4.') === 0; });
     }
     return true;
   }
@@ -476,7 +478,7 @@
     }
     Sync.saveSessionCache({
       date: todayKey(),
-      priorityMode: store.settings.priorityMode || 'ch5_ch3',
+      priorityMode: store.settings.priorityMode || 'core3',
       customScopeLabel: customScopeLabel || '',
       queueKeys: queue.map(function (x) { return x.key; }),
       queueDone: queueDone,
@@ -490,7 +492,7 @@
     const snap = Sync.loadSessionCache();
     if (!snap || snap.date !== todayKey()) return false;
     if (!Array.isArray(snap.queueKeys) || !snap.queueKeys.length) return false;
-    const curPriority = store.settings.priorityMode || 'ch5_ch3';
+    const curPriority = store.settings.priorityMode || 'core3';
     if (!snap.customScopeLabel && snap.priorityMode !== curPriority) return false;
 
     const now = Date.now();
@@ -551,7 +553,7 @@
     const o = opts || {};
     const now = Date.now();
     const todayEnd = FSRS.startOfLocalDay(now) + FSRS.DAY_MS - 1;
-    const priorityMode = store.settings.priorityMode || 'ch5_ch3';
+    const priorityMode = store.settings.priorityMode || 'core3';
 
     if (o.customKeys && o.customKeys.length) {
       customScopeLabel = o.label || '专项训练';
@@ -716,7 +718,7 @@
   function syncSettingsUI() {
     qs('#cfg-retention').value = String(store.settings.requestRetention || 0.92);
     qs('#cfg-quota').value = String(store.settings.dailyNewQuota || 100);
-    qs('#cfg-priority').value = store.settings.priorityMode || 'ch5_ch3';
+    qs('#cfg-priority').value = store.settings.priorityMode || 'core3';
     qs('#cfg-rate').value = String(store.settings.audioRate || 1.25);
     qs('#cfg-voice').value = store.settings.audioVoice || 'tts';
   }
@@ -2031,7 +2033,7 @@
     const coreCount = getInitWordsList('dual_core').length;
     Array.prototype.forEach.call(scopeSel.options, function (opt) {
       if (opt.value === 'dual_all') opt.textContent = '🚀 全库并行 (短语 ' + phrases + ' + 单词 ' + singles + ' = ' + (phrases + singles) + ' 词)';
-      else if (opt.value === 'dual_core') opt.textContent = '⚡ 核心章节并行 (Ch5+Ch3 共 ' + coreCount + ' 词)';
+      else if (opt.value === 'dual_core') opt.textContent = '⚡ 13天核心3章并行 (Ch5+Ch3+Ch4 共 ' + coreCount + ' 词)';
       else if (opt.value === 'phrases_all') opt.textContent = '✨ 仅全库短语 (≥2词 · ' + phrases + '条)';
       else if (opt.value === 'singles_dict') opt.textContent = '📖 仅全部单词 (' + singles + '词)';
     });
@@ -2110,7 +2112,7 @@
       const meta = WORD_INDEX.get(k);
       if (!meta) return;
       if (scope === 'phrases_core' || scope === 'dual_core') {
-        const isCore = meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0; });
+        const isCore = meta.chapters.some(function (c) { return c.indexOf('5.') === 0 || c.indexOf('3.') === 0 || c.indexOf('4.') === 0; });
         if (!isCore) return;
       }
       const normText = AudioEng.normalizeTtsText(meta.w);
